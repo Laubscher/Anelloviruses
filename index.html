@@ -3,6 +3,7 @@
 <head>
 <!-- SCANellome genus trees v1 -->
 <meta charset="utf-8">
+<meta name="generator" content="SCANellome Database UI-5">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' data: blob: about:; script-src 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src data: blob:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta http-equiv="x-dns-prefetch-control" content="off">
@@ -38,7 +39,7 @@ h2{font-size:20px;letter-spacing:-.4px;font-weight:640;margin:0}h3{font-size:15p
 .entries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px;margin-top:16px}
 .entries a{display:flex;align-items:center;justify-content:center;position:relative;min-width:0;min-height:44px;text-decoration:none;padding:7px 10px;font:clamp(18px,1.6vw,21px)/1.2 Advent,sans-serif;text-align:center;border-radius:999px;overflow-wrap:anywhere;color:#0c2132;transition:transform 1s ease,box-shadow .3s ease}
 .entries a:first-child{grid-column:1/-1}
-.entries a[href*="/Sadetorquevirus"]{color:white}
+.entries a[href*="/Sadetorquevirus"]{color:#000}
 .pages .treeTitle{color:#fff;margin:0 0 19px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 30px}
 .tile{padding:14px 8px;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:115px;border-radius:15px;background:var(--tile);color:#112738;font:clamp(26px,3.2vw,40px)/1.2 Advent,sans-serif;box-shadow:0 2px 5px #16324910;transition:transform 1s ease,box-shadow .3s ease;overflow-wrap:anywhere}
@@ -91,13 +92,13 @@ a.tile:focus-visible{transform:scale(1.1)}
 #detailInfo{flex-wrap:wrap;gap:5px 18px;min-height:32px}
 #detailInfo .speciesCount{font-variant-numeric:tabular-nums}
 #detailInfo .revision{font-size:12px;margin-left:auto}
-#detailInfo .starIcon{color:#2469a8;-webkit-text-stroke:.5px #fff;filter:drop-shadow(0 0 1px #5276a4);font-size:18px}
+#detailInfo .starIcon{color:#2469a8;-webkit-text-stroke:.5px #000;filter:drop-shadow(0 0 1px #5276a4);font-size:18px}
 #opening{position:absolute;z-index:4;inset:0;background:white}
 #method p{font-size:14px}
 #home{cursor:pointer}
 #genusMethods a{overflow-wrap:anywhere}
 #catalogue .tile small{font-size:13px;font-weight:600;letter-spacing:.05px}
-#catalogue a.tile[data-key="sadetorquevirus"]{color:#fff}
+#catalogue a.tile[data-key="sadetorquevirus"]{color:#000}
 @media(max-width:1020px){#picker{max-width:176px}.brand span{display:none}}
 @media(max-width:900px){header{grid-template-columns:minmax(0,1fr) auto}header .brand span{display:inline}#picker{max-width:min(42vw,224px);min-width:0}header>nav{min-width:0;gap:3px}}
 @media(max-width:670px){#picker{padding:4px 2px;min-height:30px;font-size:12px}#detailInfo .revision{display:none}#detailInfo{gap:5px 10px}}
@@ -134,10 +135,10 @@ a.tile:focus-visible{transform:scale(1.1)}
 <section class="downloads" aria-labelledby="dl-title">
 <h2 id="dl-title">Databases <span>(.fasta)</span></h2>
 <p>Choose a database to open its release on GitHub.</p>
-<div class="entries"><a rel="noreferrer" target="_blank" style="background:#e6e6e6" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Anellovirus_2025.3">Anellovirus_2025.3 (Primates)</a><a rel="noreferrer" target="_blank" style="background:#79b3d4" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Alphatorquevirus_2025.3">Alphatorquevirus_2025.3</a><a rel="noreferrer" target="_blank" style="background:#ff974b" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Betatorquevirus_2025.3">Betatorquevirus_2025.3</a><a rel="noreferrer" target="_blank" style="background:#d6a4f1" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Gammatorquevirus_2025.3">Gammatorquevirus_2025.3</a><a rel="noreferrer" target="_blank" style="background:#74bc9b" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Hetorquevirus_2025.1">Hetorquevirus_2025.1</a><a rel="noreferrer" target="_blank" style="background:#2271b1" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Sadetorquevirus_2025.1">Sadetorquevirus_2025.1</a><a rel="noreferrer" target="_blank" style="background:#ffffb3" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Yodtorquevirus_2026.1">Yodtorquevirus_2026.1</a><a rel="noreferrer" target="_blank" style="background:#ff80b3" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Lamedtorquevirus">Lamedtorquevirus</a><a rel="noreferrer" target="_blank" style="background:#94b8b8" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Memtorquevirus_2026.1">Memtorquevirus_2026.1</a><a rel="noreferrer" target="_blank" style="background:#ff6666" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Samektorquevirus_2026.1">Samektorquevirus_2026.1</a></div>
+<div class="entries"><a rel="noreferrer" target="_blank" style="background:#e6e6e6" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Anellovirus_2025.3">Anellovirus_2025.3 (Primates)</a><a rel="noreferrer" target="_blank" style="background:#79b3d4" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Alphatorquevirus_2025.3">Alphatorquevirus_2025.3</a><a rel="noreferrer" target="_blank" style="background:#ff974b" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Betatorquevirus_2025.3">Betatorquevirus_2025.3</a><a rel="noreferrer" target="_blank" style="background:#d6a4f1" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Gammatorquevirus_2025.3">Gammatorquevirus_2025.3</a><a rel="noreferrer" target="_blank" style="background:#74bc9b" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Hetorquevirus_2025.1">Hetorquevirus_2025.1</a><a rel="noreferrer" target="_blank" style="background:#4b8bda" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Sadetorquevirus_2025.1">Sadetorquevirus_2025.1</a><a rel="noreferrer" target="_blank" style="background:#ffffb3" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Yodtorquevirus_2026.1">Yodtorquevirus_2026.1</a><a rel="noreferrer" target="_blank" style="background:#ff80b3" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Lamedtorquevirus">Lamedtorquevirus</a><a rel="noreferrer" target="_blank" style="background:#94b8b8" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Memtorquevirus_2026.1">Memtorquevirus_2026.1</a><a rel="noreferrer" target="_blank" style="background:#ff6666" href="https://github.com/Laubscher/Anelloviruses/releases/tag/Samektorquevirus_2026.1">Samektorquevirus_2026.1</a></div>
 </section>
 <h2 class="treeTitle">Phylogenies by genus</h2>
-<div class="grid"><a class="tile" style="--tile:#74bc9b" href="phylogeny/hetorquevirus.html" data-key="hetorquevirus">Hetorquevirus<small>Open in Auspice - 85 sequences - 2026.1</small></a><a class="tile" style="--tile:#2271b1" href="phylogeny/sadetorquevirus.html" data-key="sadetorquevirus">Sadetorquevirus<small>Open in Auspice - 42 sequences - 2026.1</small></a><a class="tile" style="--tile:#ffffb3" href="phylogeny/yodtorquevirus.html" data-key="yodtorquevirus">Yodtorquevirus<small>Open in Auspice - 21 sequences - 2026.1</small></a><a class="tile" style="--tile:#ff80b3" href="phylogeny/lamedtorquevirus.html" data-key="lamedtorquevirus">Lamedtorquevirus<small>Open in Auspice - 41 sequences - 2026.1</small></a><a class="tile" style="--tile:#94b8b8" href="phylogeny/memtorquevirus.html" data-key="memtorquevirus">Memtorquevirus<small>Open in Auspice - 71 sequences - 2026.1</small></a><a class="tile" style="--tile:#ff6666" href="phylogeny/samektorquevirus.html" data-key="samektorquevirus">Samektorquevirus<small>Open in Auspice - 156 sequences - 2026.1</small></a></div></div>
+<div class="grid"><a class="tile" style="--tile:#74bc9b" href="phylogeny/hetorquevirus.html" data-key="hetorquevirus">Hetorquevirus<small>Open in Auspice - 85 sequences - 2026.1</small></a><a class="tile" style="--tile:#4b8bda" href="phylogeny/sadetorquevirus.html" data-key="sadetorquevirus">Sadetorquevirus<small>Open in Auspice - 42 sequences - 2026.1</small></a><a class="tile" style="--tile:#ffffb3" href="phylogeny/yodtorquevirus.html" data-key="yodtorquevirus">Yodtorquevirus<small>Open in Auspice - 21 sequences - 2026.1</small></a><a class="tile" style="--tile:#ff80b3" href="phylogeny/lamedtorquevirus.html" data-key="lamedtorquevirus">Lamedtorquevirus<small>Open in Auspice - 41 sequences - 2026.1</small></a><a class="tile" style="--tile:#94b8b8" href="phylogeny/memtorquevirus.html" data-key="memtorquevirus">Memtorquevirus<small>Open in Auspice - 71 sequences - 2026.1</small></a><a class="tile" style="--tile:#ff6666" href="phylogeny/samektorquevirus.html" data-key="samektorquevirus">Samektorquevirus<small>Open in Auspice - 156 sequences - 2026.1</small></a></div></div>
 </section>
 </main>
 <dialog id="notices" aria-labelledby="noticeTitle">
@@ -153,19 +154,28 @@ a.tile:focus-visible{transform:scale(1.1)}
 <dialog id="method" aria-labelledby="mt">
 <div class="top"><h2 id="mt">Methods</h2><button aria-label="Close" onclick="this.closest('dialog').close()">×</button></div>
 <div class="content">
-<div id="genusMethods"></div><h3>Downloads</h3>
+<p>Click a circle or star to view sequence details. Click an accession in the tree or its details to open GenBank in a new tab. Click a branch to zoom. Hold Shift and click a branch to inspect its mutations.</p>
+<div id="genusMethods"></div>
+<h3>Inferred ORF1 substitutions</h3>
+<p><b>Branch mutations</b> compare the selected tip or node with its immediate parent. <b>Changes from root</b> compare it with the midpoint root of the full tree. Reversions can cancel earlier changes. Zooming and filtering leave the comparisons unchanged.</p>
+<p>We used equal-cost maximum parsimony on the existing tree, separately for amino acids (AA) and nucleotides (NT). Positions are one-based columns in the respective ORF1 alignments. Each column with a gap or ambiguous character anywhere in the genus was excluded. <span id="comparison-size"></span></p>
+<p>A position is comparable only if both states agree across all equally parsimonious assignments. The two comparisons can therefore cover different sites. Zero means no resolved substitutions over the comparable sites. Uncertain changes and indels are omitted.</p>
+<p>These estimates depend on the alignment, topology and root placement. The midpoint root is a display choice. Inferred direction is uncertain, particularly across divergent lineages. The AA and NT counts describe separate comparisons and should not be added together.</p>
+<h3>Downloads</h3>
 <p class="hint">This page includes the tree and both alignments. Downloads include all accessions, even when the view is filtered.</p>
-<p class="hint">The JSON contains the displayed tree and its annotations. The viewer draws stars from the representative field. The Newick preserves the original FastTree topology before midpoint rooting, with SH-like local support values.</p>
+<p class="hint">The JSON contains the original tree and metadata. You can copy inferred substitutions from the details panel. The viewer uses the representative field to draw stars on top of overlapping circles. The Newick preserves the original FastTree topology before midpoint rooting, with SH-like local support values.</p>
 <div class="actions"><button id="json">Auspice JSON</button><button id="nwk">Newick</button><button id="aa">AA alignment (.fasta)</button><button id="codons">Codon alignment (.fasta)</button></div>
 <p class="hint">Powered by <a href="https://nextstrain.org/" rel="noreferrer" target="_blank">Nextstrain</a> - Auspice 3.2.0, AGPL-3.0. The viewer uses local data. External links require a connection.</p>
 </div></dialog>
 <script type="text/plain" id="licenses"></script>
 <script type="application/json" id="payload">{"mode":"catalog","initial":"","sets":{}}</script>
+<script type="application/json" id="comparison-data">{}</script>
 
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
 const {mode,initial,sets}=JSON.parse(el('payload').textContent);
+const changes=JSON.parse(el('comparison-data').textContent);
 const reader=el('reader'),local=mode==='local',catalog=mode==='catalog';
 let current=null,view=null,raw=null,serial=0,markup='',source='';
 const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
@@ -235,11 +245,18 @@ async function display(id){
  document.title=view.json.meta.title+' - SCANellome Database';reader.title=view.json.meta.title+' in Auspice';
  setInfo(view);
  try{
-  const base=await unpack();if(ticket!==serial)return;
+  const [base,comparisons]=await Promise.all([unpack(),changes[id]?decompress(changes[id]):'{}']);
+  if(ticket!==serial)return;
   const tree=JSON.stringify(view.json).replaceAll('<','\\u003c');
   markup=base.replace(/(id="auspice-dataset">)[^<]*/,(_,start)=>start+tree)
+    .replace(/(id="scan-comparisons">)[^<]*/,(_,start)=>start+comparisons.replaceAll('<','\\u003c'))
     .replace('window.SCAN_NAME="scanellome";',()=> 'window.SCAN_NAME='+JSON.stringify(id)+';')
     .replace('<title>SCANellome Database</title>',()=>'<title>'+escapeHTML(view.json.meta.title)+'</title>');
+  const info=JSON.parse(comparisons);
+  if(info.columns){
+   const [[aa,aaLen],[nt,ntLen]]=info.columns;
+   el('comparison-size').textContent=aa+' of '+aaLen+' amino acid columns and '+nt+' of '+ntLen+' nucleotide columns passed this filter for '+view.name+'.';
+  }
   reader.hidden=false;reader.srcdoc=markup;
  }catch(e){
   el('opening').textContent='Unable to open this tree. Use a current version of Chrome, Firefox or Edge and check the viewer files.';el('reset').disabled=false
