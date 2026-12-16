@@ -1,6 +1,7 @@
 'use strict';
 const el=id=>document.getElementById(id);
 const {mode,initial,sets}=JSON.parse(el('payload').textContent);
+const changes=JSON.parse(el('comparison-data').textContent);
 const reader=el('reader'),local=mode==='local',catalog=mode==='catalog';
 let current=null,view=null,raw=null,serial=0,markup='',source='';
 const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
@@ -70,11 +71,18 @@ async function display(id){
  document.title=view.json.meta.title+' - SCANellome Database';reader.title=view.json.meta.title+' in Auspice';
  setInfo(view);
  try{
-  const base=await unpack();if(ticket!==serial)return;
+  const [base,comparisons]=await Promise.all([unpack(),changes[id]?decompress(changes[id]):'{}']);
+  if(ticket!==serial)return;
   const tree=JSON.stringify(view.json).replaceAll('<','\\u003c');
   markup=base.replace(/(id="auspice-dataset">)[^<]*/,(_,start)=>start+tree)
+    .replace(/(id="scan-comparisons">)[^<]*/,(_,start)=>start+comparisons.replaceAll('<','\\u003c'))
     .replace('window.SCAN_NAME="scanellome";',()=> 'window.SCAN_NAME='+JSON.stringify(id)+';')
     .replace('<title>SCANellome Database</title>',()=>'<title>'+escapeHTML(view.json.meta.title)+'</title>');
+  const info=JSON.parse(comparisons);
+  if(info.columns){
+   const [[aa,aaLen],[nt,ntLen]]=info.columns;
+   el('comparison-size').textContent=aa+' of '+aaLen+' amino acid columns and '+nt+' of '+ntLen+' nucleotide columns passed this filter for '+view.name+'.';
+  }
   reader.hidden=false;reader.srcdoc=markup;
  }catch(e){
   el('opening').textContent='Unable to open this tree. Use a current version of Chrome, Firefox or Edge and check the viewer files.';el('reset').disabled=false

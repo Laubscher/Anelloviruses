@@ -5,6 +5,11 @@ import re
 from html.parser import HTMLParser
 from pathlib import Path
 
+if __package__:
+    from .comparisons import comparisons
+else:
+    from comparisons import comparisons
+
 HERE = Path(__file__).resolve().parent
 SMALL = (
     "Hetorquevirus",
@@ -20,7 +25,7 @@ COLORS = {
     "Betatorquevirus": "#ff974b",
     "Gammatorquevirus": "#d6a4f1",
     "Hetorquevirus": "#74bc9b",
-    "Sadetorquevirus": "#2271b1",
+    "Sadetorquevirus": "#4b8bda",
     "Yodtorquevirus": "#ffffb3",
     "Lamedtorquevirus": "#ff80b3",
     "Memtorquevirus": "#94b8b8",
@@ -118,7 +123,7 @@ def render(folder, mode, allsets, slug="", index=""):
     if local:
         reader = "<script>" + (HERE / "reader.js").read_text(encoding="utf-8") + "</script>"
     elif separate:
-        reader = '<script src="reader.js"></script>'
+        reader = '<script src="reader.js?v=5"></script>'
     options = "".join(f'<option value="{key}">{name}</option>' for key, name in active.items())
     title = (active[slug] + " - " if separate else "") + "SCANellome Database"
     values = {
@@ -126,7 +131,7 @@ def render(folder, mode, allsets, slug="", index=""):
         "SOURCELINK": (
             '<a href="https://registry.npmjs.org/auspice/-/auspice-3.2.0.tgz">Original Auspice source (.tgz)</a>'
             if local
-            else '<a href="viewer-source.zip" download>Download the adapted viewer source and license (.zip)</a>'
+            else '<a href="viewer-source.zip?v=5" download>Download the adapted viewer source and license (.zip)</a>'
             if separate
             else ""
         ),
@@ -144,5 +149,6 @@ def render(folder, mode, allsets, slug="", index=""):
         else "",
         "CLIENT": (HERE / "client.js").read_text(encoding="utf-8"),
         "PAYLOAD": encode(data),
+        "COMPARISONS": encode({key: comparisons(record) for key, record in sets.items()}),
     }
     return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], page)

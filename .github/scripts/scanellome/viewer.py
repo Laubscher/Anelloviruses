@@ -128,15 +128,30 @@ def bundle(tree, name, dest, hook=None, package=ROOT):
         out.write(
             '<script type="application/json" id="offline-source">' + json_text(build) + "</script>\n"
         )
-        replacements = 0
+        replacements = label_replacements = panel_replacements = hover_replacements = 0
         for p in files:
             js = p.read_text(encoding="utf-8")
-            old = '.append("circle").attr("class","tip")'
+            old = '.selectAll(".tip").data(t).enter().append("circle").attr("class","tip")'
             replacements += js.count(old)
             js = js.replace(
                 old,
+                '.selectAll(".tip").data(window.scanTipOrder(t)).enter()'
                 '.append(window.scanTipElement).attr("class",function(){return this.tagName.toLowerCase()==="path"?"tip star-rep":"tip"})',
             )
+            label = '.attr("class","tipLabel")'
+            label_replacements += js.count(label)
+            js = js.replace(label, label + ".each(window.scanTipLink)")
+
+            js, count = re.subn(
+                r'r\.createElement\(\w+\.\w+,\{node:(\w+),geneSortFn:\w+,isTip:\w+,observedMutations:\w+\}\)',
+                r'window.scanChanges(r,\1)', js,
+            )
+            panel_replacements += count
+            js, count = re.subn(
+                r'r\.createElement\(\w+,\{node:(\w+),geneSortFn:\w+,observedMutations:\w+,proteinOnly:\w+,t:\w+\}\)',
+                r'window.scanHover(r,\1)', js,
+            )
+            hover_replacements += count
 
             js = re.sub(
                 r'\b[\w$]+\.p\+"([0-9a-f]{20}\.(?:woff2?|png|svg))"',
@@ -155,7 +170,7 @@ def bundle(tree, name, dest, hook=None, package=ROOT):
                 '"Showing {{x}} of {{y}} genomes":"Showing {{x}} of {{y}} genomes"',
                 '"Showing {{x}} of {{y}} genomes":"Showing {{x}} of {{y}} ORF1 sequences"',
             )
-            js = js.replace('"Data updated":"Data updated"', '"Data updated":"Exploratory tree built on"')
+            js = js.replace('"Data updated":"Data updated"', '"Data updated":"Tree built on"')
             js = js.replace(
                 'placeholder:"Type filter query here..."', 'placeholder:"Search accessions or traits"'
             )
@@ -166,9 +181,10 @@ def bundle(tree, name, dest, hook=None, package=ROOT):
                 r"\1+7.2*\2}return Math.max(r,window.innerWidth>640?89:72)}function ee(e)",
                 js,
             )
+            js = js.replace('t("Filtered to")+" "', '" "+t("Filtered to")+" "')
             js = js.replace('href:"/"', 'href:""')
             out.write("<!-- " + p.name + " -->\n" + script(js))
-        if replacements != 2:
+        if (replacements, label_replacements, panel_replacements, hover_replacements) != (2, 2, 2, 2):
             raise ValueError("Auspice tip renderer changed")
         out.write("</body></html>\n")
 
