@@ -361,7 +361,8 @@ def update_index(content, items):
     return content
 
 
-def update_pages(items, api):
+def update_pages(items, api, revision, bootstrap=False):
+    failures = []
     settings = api.request("/pages")
     source = settings.get("source", {})
     if settings.get("build_type", "legacy") != "legacy" or source.get("branch") != PAGES_BRANCH or source.get("path") != "/":
@@ -374,17 +375,37 @@ def update_pages(items, api):
             path = checkout / "index.html"
             original = path.read_text(encoding="utf-8")
             updated = update_index(original, items)
+            try:
+                from scanellome.publish import plan
+                updated, additions, failures = plan(checkout, updated, items, revision, bootstrap)
+            except Exception as exc:
+                additions = {}
+                failures = [f"Previous trees retained. {exc}"]
+            for failure in failures:
+                print("::warning::" + failure.replace("\n", " "))
+            for relative, content in additions.items():
+                target = checkout / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(content)
             if original != updated:
                 path.write_text(updated, encoding="utf-8")
-                git("add", "--", "index.html", cwd=checkout)
+            git("add", "--", "index.html", *additions, cwd=checkout)
+            if git("diff", "--cached", "--name-only", cwd=checkout):
+                label = ", ".join(item["tag"] for item in items) or "initial six trees"
                 git("-c", "user.name=github-actions[bot]", "-c",
                     "user.email=41898282+github-actions[bot]@users.noreply.github.com", "commit", "-m",
-                    "Update database download links: " + ", ".join(item["tag"] for item in items), cwd=checkout)
+                    "Update SCANellome Database - " + label, cwd=checkout)
                 commit = git("rev-parse", "HEAD", cwd=checkout).decode().strip()
                 git("push", "origin", f"{commit}:refs/heads/{PAGES_BRANCH}")
             expected = git("rev-parse", "HEAD", cwd=checkout).decode().strip()
         finally:
             git("worktree", "remove", "--force", str(checkout))
+    confirm_pages(expected, api, settings)
+    if failures:
+        raise RuntimeError("Tree publication incomplete. " + " | ".join(failures))
+
+
+def confirm_pages(expected, api, settings):
     build = api.request("/pages/builds/latest", missing=True)
     if build and build.get("commit") == expected and build.get("status") == "built":
         print("GitHub Pages est déjà à jour.")
@@ -410,7 +431,12 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="Vérifier et afficher les notes sans publier")
     args = parser.parse_args()
     items = candidates(args.before, args.after)
-    if not items:
+    marker = ".github/scripts/scanellome/initial.json"
+    bootstrap = bool(git("diff", "--diff-filter=A", "--no-renames", "--name-only",
+                         args.before, args.after, "--", marker))
+    bootstrap = bootstrap or bool(git("diff", "--diff-filter=AM", "--name-only", args.before, args.after,
+                                      "--", ".github/scripts/scanellome/shell.html"))
+    if not items and not bootstrap:
         print("Aucun nouveau FASTA de genre à publier dans FASTA/.")
         return
     api = None
@@ -420,10 +446,14 @@ def main():
         api = GitHub(os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"])
     published = []
     try:
-        publish_items(items, args.after, api, args.dry_run, published)
+        if items:
+            publish_items(items, args.after, api, args.dry_run, published)
+        if bootstrap and args.dry_run:
+            from scanellome.publish import initial
+            print(f"Ready to install {len(initial())} reviewed trees")
     finally:
-        if published:
-            update_pages(published, api)
+        if not args.dry_run and (published or bootstrap):
+            update_pages(published, api, args.after, bootstrap)
 
 
 if __name__ == "__main__":

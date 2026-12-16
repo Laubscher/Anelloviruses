@@ -1,10 +1,12 @@
-name: Prérelease par genre
+name: SCANellome - genus releases and phylogenies
 
 on:
   push:
     branches: [dev]
     paths:
       - 'FASTA/*_20*.fasta'
+      - '.github/scripts/scanellome/initial.json'
+      - '.github/scripts/scanellome/shell.html'
 
 permissions:
   contents: write
@@ -17,21 +19,36 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'Laubscher/Anelloviruses'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    if: github.repository == 'Laubscher/Anelloviruses' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      BEFORE_SHA: ${{ github.event.before }}
+      AFTER_SHA: ${{ github.sha }}
     steps:
-      - name: Lire le commit reçu sur dev
+      - name: Check out the exact release commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           ref: ${{ github.sha }}
 
-      - name: Publier les nouveaux FASTA par genre
+      - name: Check for newly added representative FASTAs
+        id: detect
+        run: |
+          git diff --diff-filter=A --no-renames --name-only "$BEFORE_SHA" "$AFTER_SHA" -- FASTA/ > "$RUNNER_TEMP/changed.txt"
+          if grep -Eq '^FASTA/(Hetorquevirus|Sadetorquevirus|Yodtorquevirus|Lamedtorquevirus|Memtorquevirus|Samektorquevirus)_20[0-9]{2}\.[1-9][0-9]*\.fasta$' "$RUNNER_TEMP/changed.txt"; then
+            echo "trees=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install tools for new tree versions
+        if: steps.detect.outputs.trees == 'yes'
+        continue-on-error: true
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mafft fasttree python3-biopython
+
+      - name: Publish FASTAs and update the Pages catalog and trees
         env:
           GH_TOKEN: ${{ github.token }}
-          BEFORE_SHA: ${{ github.event.before }}
-          AFTER_SHA: ${{ github.sha }}
-        run: >-
-          python3 .github/scripts/publish_genus.py
-          --before "$BEFORE_SHA" --after "$AFTER_SHA"
+        run: |
+          /usr/bin/python3 -B .github/scripts/publish_genus.py --before "$BEFORE_SHA" --after "$AFTER_SHA"
