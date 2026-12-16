@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' data: blob: about:; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src data: blob:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta http-equiv="x-dns-prefetch-control" content="off">
+<title>Lamedtorquevirus - SCANellome Database</title>
+<link rel="icon" type="image/png" href="../blue.png">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;color:#163249;font:14px/1.42 system-ui,sans-serif}body{display:flex;flex-direction:column;overflow:hidden}
+button,a{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}button:focus-visible,a:focus-visible{outline:3px solid #009d9c;outline-offset:2px}button{font-weight:560}a{color:#116497}button:disabled{opacity:.5;cursor:wait}button:hover{background:#ebf2f5}button:active{transform:translateY(1px)}
+[hidden]{display:none!important}
+header{display:flex;align-items:stretch;gap:9px;box-shadow:0 1px 0 #d7e1e8;z-index:3;min-height:52px;background:#f8fbfb;padding:0 18px;flex-wrap:wrap}
+.brand{display:flex;gap:9px;align-items:center;font-size:17px;letter-spacing:-.4px;margin-right:14px;font-weight:680}.brand span{font-weight:440}.brand img{width:34px}
+header button{padding:9px 13px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+nav{display:flex;align-items:stretch;gap:5px}nav button{border-bottom:3px solid transparent;padding-top:12px;color:#455c6c}
+nav button[aria-pressed=true]{border-color:#087c78;color:#066764;background:#e7f3f2}
+nav svg, header button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tools{margin-left:auto;display:flex;align-items:center;gap:4px}
+.tools button,dialog button{border-radius:7px}.tools button{font-size:13px}
+main{flex:1;min-height:0;position:relative}iframe{display:block;border:none;width:100%;height:100%}
+#opening{text-align:center;padding:16vh 8px 0;font-size:16px;color:#476075}
+dialog{width:min(790px,94vw);padding:0;border:0;box-shadow:0 24px 110px #14203255;border-radius:14px;max-height:86vh;color:inherit}
+dialog::backdrop{background:#132b3d69}dialog .content{padding:0 23px 18px}
+.top{background:#fff;position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:16px 23px;border-bottom:1px solid #dae5e9}.top button{font-size:24px;line-height:1;padding:5px 8px}
+h2{font-size:20px;letter-spacing:-.4px;font-weight:640;margin:0}h3{font-size:15px;margin:20px 0 6px;color:#116860}p{margin:10px 0 12px}p,li{line-height:1.55}.hint{font-size:13px;color:#4a6173}code{overflow-wrap:anywhere}
+#method{max-width:670px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}.actions button,.secondary{color:#165775;background:#eaf3f6;padding:9px 12px}.actions button:hover,.secondary:hover{background:#d6e9f0}
+#catalogue{height:100%;overflow:auto;background:url(../bgT.jpg) no-repeat fixed 50% 50%;background-size:cover}
+@font-face{font-family:Advent;src:url(../assets/fonts/AdventPro-Medium.ttf)}
+.pages{max-width:1048px;padding:32px 32px 56px;margin:auto}
+.pages h2{margin:0;font-size:22px;line-height:1.24}
+.pages p{margin:5px 0 0;font-size:14px}
+.downloads{background:#536579;color:#fff;padding:18px 25px 23px;border-radius:10px;margin-bottom:28px}
+.downloads h2{display:flex;align-items:baseline;gap:10px;font-weight:620}
+.downloads h2 span{letter-spacing:.1px;font:500 18px ui-monospace,monospace}
+.entries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px;margin-top:16px}
+.entries a{display:flex;align-items:center;justify-content:center;position:relative;min-width:0;min-height:44px;text-decoration:none;padding:7px 10px;font:clamp(18px,1.6vw,21px)/1.2 Advent,sans-serif;text-align:center;border-radius:999px;overflow-wrap:anywhere;color:#0c2132;transition:transform 1s ease,box-shadow .3s ease}
+.entries a:first-child{grid-column:1/-1}
+.entries a[href*="/Sadetorquevirus"]{color:white}
+.pages .treeTitle{color:#fff;margin:0 0 19px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 30px}
+.tile{padding:14px 8px;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:115px;border-radius:15px;background:var(--tile);color:#112738;font:clamp(26px,3.2vw,40px)/1.2 Advent,sans-serif;box-shadow:0 2px 5px #16324910;transition:transform 1s ease,box-shadow .3s ease;overflow-wrap:anywhere}
+.tile small{font:600 13px/1.55 system-ui,sans-serif;letter-spacing:.1px;margin-top:6px}
+a.tile{text-decoration:none;border:1px solid #2541584a;box-shadow:0 4px 12px #0d1e361c}a.tile:focus-visible{outline:3px solid #fff;outline-offset:3px}
+a.tile:hover{background:var(--tile)}
+@media(hover:hover) and (pointer:fine){
+ .entries a:hover{z-index:1;transform:scale(1.05);box-shadow:0 4px 12px #17334844}
+ .tile:hover{z-index:1;transform:scale(1.10);box-shadow:0 8px 18px #102b4540}
+}
+.entries a:focus-visible,a.tile:focus-visible{outline:3px solid #132f47;outline-offset:2px;box-shadow:0 0 0 2px white;z-index:2}
+.entries a:focus-visible{transform:scale(1.05)}
+a.tile:focus-visible{transform:scale(1.1)}
+.entries a:active,a.tile:active{transform:scale(.985);transition-duration:.1s}
+@media(prefers-reduced-motion:reduce){.tile,.entries a{transition:none}.grid .tile:hover,.grid a.tile:focus-visible,.entries a:hover,.entries a:focus-visible,.entries a:active,.grid a.tile:active{transform:none}}
+@media(max-width:860px){.entries{grid-template-columns:repeat(2,minmax(0,1fr))}.entries a:last-child{grid-column:1/-1}.pages{padding:22px 24px 42px}.downloads{padding:17px 20px 20px}}
+@media(max-width:570px){.entries{grid-template-columns:minmax(0,1fr);gap:9px}.entries a{font-size:19px;padding:7px 4px}.downloads{padding:15px 11px}.pages h2{font-size:20px}.pages p{font-size:13px}.pages .grid{gap:14px}.pages .tile{min-height:94px}.pages{padding:15px 18px 36px}}
+@media (max-width:870px){.brand span,.extended{display:none}header{padding:0 8px;gap:4px}.brand{font-size:15px;margin-right:2px}header button{font-size:13px;padding-inline:8px}.tools{gap:0}}
+@media(max-width:650px){.brand{display:none}.tools{margin-left:auto}.tools button,nav button{font-size:12px;padding-inline:6px;gap:4px}header{gap:0;min-height:44px}nav{gap:0}.tools svg{display:none}#reset svg{display:block}.grid{grid-template-columns:1fr;gap:15px}.tile{min-height:88px}dialog .content{padding-inline:12px}h2{font-size:17px}.top{padding:11px 12px}}
+#detailInfo{font-size:13px;display:flex;align-items:center;gap:20px;padding:7px 19px;color:#17364d;background:#e8f1f3}
+#detailInfo span:last-child{margin-left:auto}
+@media(max-width:1080px){.extended{display:none}}
+@media(max-width:600px){#detailInfo{font-size:11px;justify-content:space-between;gap:2px;padding:7px 10px}nav button svg{display:none}.tools button,nav button{font-size:12px;padding-inline:5px}#about{font-size:11px}#reset{padding-inline:2px}}
+@media(max-width:368px){.tools button,nav button,#about{font-size:11px;padding-inline:3px}header{padding:0 2px}}
+#reader[hidden]{display:block!important;position:absolute;inset:0;visibility:hidden;pointer-events:none}
+.external{display:flex;align-items:center;gap:2px;white-space:nowrap;margin-left:4px}
+.external:before{content:"";height:20px;width:1px;margin-right:8px;background:#cedbdf}
+.external a{color:#24495c;font-size:13px;display:inline-flex;align-items:center;gap:5px;border-radius:6px;text-decoration:none;font-weight:620;padding:9px 10px}
+.external a:hover,.external a:focus-visible{color:#065d61;background:#e4f1ee}
+@media(max-width:1290px){header .extended{display:none}}
+@media(max-width:1040px){header{gap:3px;padding-inline:10px}.brand{margin-right:4px;font-size:15px}.brand span{display:none}header button,.external a{padding-inline:8px}.tools{gap:1px}.external{margin-left:0}.external:before{margin-right:3px}}
+@media(max-width:900px){
+ header{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 4px;padding:0 13px}
+ header>.brand{display:flex;grid-column:1;grid-row:1;gap:6px}.brand img{width:28px}.brand span{display:inline}
+ .external{grid-column:2;grid-row:1;justify-self:end}.external a{min-height:40px}
+ .external:before{display:none}
+ header>nav{grid-column:1;grid-row:2}header>.tools{grid-column:2;grid-row:2;justify-self:end}
+ header>nav button,.tools button{min-height:40px;padding-top:8px;padding-bottom:7px}
+}
+@media(max-width:530px){
+ header{padding:0 7px;gap:0 2px}.brand span{display:block;font-size:11px;line-height:1.05;letter-spacing:.2px}.brand{line-height:1.2}.brand img{width:24px}.external a{min-height:38px;font-size:12px;padding:6px}.external{gap:1px}
+ header>nav button,.tools button{font-size:12px;padding-inline:5px}
+ #about{font-size:12px}
+}
+@media(max-width:379px){header{padding:0 3px}.tools button,header>nav button,#about{padding-inline:3px;font-size:11px}.external a{padding-inline:3px}.tools{gap:0}header>nav{gap:0}}
+@media(max-width:335px){.brand{font-size:13px}}
+.pages .treeTitle{text-shadow:0 1px 3px #142533,0 1px 8px #14253385}
+#picker{align-self:center;border:1px solid #c5d7db;border-radius:7px;min-height:33px;max-width:242px;padding:5px 24px 5px 10px;font:550 13px/1.35 system-ui;color:#185364;background:#fff;cursor:pointer}
+#picker:focus-visible{outline:2px solid teal;outline-offset:1px}
+#detailInfo{flex-wrap:wrap;gap:5px 18px;min-height:32px}
+#detailInfo .speciesCount{font-variant-numeric:tabular-nums}
+#detailInfo .revision{font-size:12px;margin-left:auto}
+#detailInfo .starIcon{color:#2469a8;-webkit-text-stroke:.5px #fff;filter:drop-shadow(0 0 1px #5276a4);font-size:18px}
+#opening{position:absolute;z-index:4;inset:0;background:white}
+#method p{font-size:14px}
+#home{cursor:pointer}
+#genusMethods a{overflow-wrap:anywhere}
+#catalogue .tile small{font-size:13px;font-weight:600;letter-spacing:.05px}
+#catalogue a.tile[data-key="sadetorquevirus"]{color:#fff}
+@media(max-width:1020px){#picker{max-width:176px}.brand span{display:none}}
+@media(max-width:900px){header{grid-template-columns:minmax(0,1fr) auto}header .brand span{display:inline}#picker{max-width:min(42vw,224px);min-width:0}header>nav{min-width:0;gap:3px}}
+@media(max-width:670px){#picker{padding:4px 2px;min-height:30px;font-size:12px}#detailInfo .revision{display:none}#detailInfo{gap:5px 10px}}
+@media(max-width:530px){header .brand span{display:block}header .tools button{padding-inline:4px}#picker{flex:1;max-width:190px}}
+@media(max-width:380px){header .tools button{font-size:11px;padding-inline:2px}#detailInfo{font-size:10.7px}header #about{font-size:11px}}
+#summary{display:contents}
+#license{font-size:12px;color:#165775;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;padding:0}
+#notices pre{font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:670px){#license{font-size:11px;margin-left:auto}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><img alt="" src="../blue.png"><div>SCANellome <span>Database</span></div></div>
+<nav aria-label="Phylogenies">
+<button id="home" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Catalogue</button>
+<select id="picker" aria-label="Choose a tree" hidden><option value="">Choose a tree</option><option value="hetorquevirus">Hetorquevirus</option><option value="sadetorquevirus">Sadetorquevirus</option><option value="yodtorquevirus">Yodtorquevirus</option><option value="lamedtorquevirus">Lamedtorquevirus</option><option value="memtorquevirus">Memtorquevirus</option><option value="samektorquevirus">Samektorquevirus</option></select>
+</nav>
+<div class="tools">
+<button id="about" hidden>Methods</button>
+<button id="reset" hidden title="Reset tree and filters" aria-label="Reset tree and filters"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button>
+</div>
+<div class="external">
+<a href="https://laubscher.github.io/Anelloviruses/SCANellome.html" target="_blank" rel="noopener noreferrer" title="Open the SCANellome software page in a new tab">SCANellome</a>
+<a href="https://github.com/Laubscher/Anelloviruses" target="_blank" rel="noopener noreferrer" title="Open the Anelloviruses repository in a new tab">GitHub</a>
+</div>
+</header>
+<div id="detailInfo" hidden><div id="summary"></div><button type="button" id="license" disabled>Source &amp; license</button></div>
+<main>
+<div id="opening" role="status" hidden>Opening tree…</div>
+<iframe id="reader" title="Phylogeny in Auspice" hidden></iframe>
+
+</main>
+<dialog id="notices" aria-labelledby="noticeTitle">
+<div class="top"><h2 id="noticeTitle">Source &amp; license</h2><button aria-label="Close" onclick="this.closest('dialog').close()">×</button></div>
+<div class="content">
+<h3>Nextstrain Auspice 3.2.0</h3>
+<p>Copyright 2014-2022 Trevor Bedford and Richard Neher. Modified for SCANellome Database on 16 December 2026 to load embedded trees, display representative stars and export alignments.</p>
+<p>The adapted viewer is distributed under the GNU Affero General Public License, version 3 only, without warranty. You may copy, modify and redistribute it under this license.</p>
+<p><a href="viewer-source.zip" download>Download the adapted viewer source and license (.zip)</a></p>
+<div class="actions"><button id="source">Download viewer changes (.json)</button></div>
+<details><summary>License and third-party notices</summary><pre id="terms"></pre></details>
+</div></dialog>
+<dialog id="method" aria-labelledby="mt">
+<div class="top"><h2 id="mt">Methods</h2><button aria-label="Close" onclick="this.closest('dialog').close()">×</button></div>
+<div class="content">
+<div id="genusMethods"></div><h3>Downloads</h3>
+<p class="hint">This page includes the tree and both alignments. Downloads include all accessions, even when the view is filtered.</p>
+<p class="hint">The JSON contains the displayed tree and its annotations. The viewer draws stars from the representative field. The Newick preserves the original FastTree topology before midpoint rooting, with SH-like local support values.</p>
+<div class="actions"><button id="json">Auspice JSON</button><button id="nwk">Newick</button><button id="aa">AA alignment (.fasta)</button><button id="codons">Codon alignment (.fasta)</button></div>
+<p class="hint">Powered by <a href="https://nextstrain.org/" rel="noreferrer" target="_blank">Nextstrain</a> - Auspice 3.2.0, AGPL-3.0. The viewer uses local data. External links require a connection.</p>
+</div></dialog>
+<script type="text/plain" id="licenses"></script>
+<script type="application/json" id="payload">{"mode":"tree","initial":"lamedtorquevirus","sets":{"lamedtorquevirus":{"name":"Lamedtorquevirus","version":"2026.1","n":41,"r":6,"species":{"hominid11":41},"revision":"8457df2471baec3d8602f7e579c13434a02f99ca","repVersion":"2025.3","method":"L-INS-i","aligner":"7.525","fasttree":"2.1.11","splits":37,"alternatives":0,"unique":40,"distinctAligned":40,"json":{"version":"v2","meta":{"title":"Lamedtorquevirus - 2026.1","updated":"2026-12-16","colorings":[{"key":"species","title":"SCANellome species","type":"categorical","scale":[["hominid11","#2565ae"]]},{"key":"representative","title":"Representative status","type":"categorical","scale":[["Representative","#15796c"],["Other accession","#849aac"]]}],"filters":["species","representative"],"panels":["tree"],"display_defaults":{"layout":"rect","color_by":"species","distance_measure":"div","language":"en"},"description":"**Lamedtorquevirus - 2026.1** All 41 accessions in this genus are included. The star symbol marks the 6 representatives in SCANellome Database. Species labels come from the database directories. Each accession appears once, even when sequences are identical.\n\n**Methods** MAFFT 7.525 (L-INS-i) aligned ORF1 amino acids. Each aligned residue was replaced with its original codon, without the terminal stop. FastTree 2.1.11 (GTR + CAT) inferred the tree from this nucleotide alignment, midpoint-rooted for display. Branch lengths represent substitutions per site. [Source directory](https://github.com/Laubscher/Anelloviruses/tree/8457df2471baec3d8602f7e579c13434a02f99ca/src/db_Lamedtorquevirus-NA)."},"tree":{"name":"NODE_00001","node_attrs":{"div":0,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00002","node_attrs":{"div":0.0894272105,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00003","node_attrs":{"div":0.2041271735,"species":{"value":"hominid11"}},"children":[{"name":"MN780435","node_attrs":{"div":0.2272696715,"species":{"value":"hominid11"},"representative":{"value":"Representative"},"accession":"MN780435"}},{"name":"NODE_00004","node_attrs":{"div":0.2232021145,"species":{"value":"hominid11"}},"children":[{"name":"MN780455","node_attrs":{"div":0.2250568865,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780455"}},{"name":"NODE_00005","node_attrs":{"div":0.2236108805,"species":{"value":"hominid11"}},"children":[{"name":"MN780454","node_attrs":{"div":0.2270123825,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780454"}},{"name":"NODE_00006","node_attrs":{"div":0.2241762755,"species":{"value":"hominid11"}},"children":[{"name":"OL694780","node_attrs":{"div":0.2258763965,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"OL694780"}},{"name":"NODE_00007","node_attrs":{"div":0.2247443155,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00008","node_attrs":{"div":0.2253097035,"species":{"value":"hominid11"}},"children":[{"name":"MN780445","node_attrs":{"div":0.2258759145,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780445"}},{"name":"MN780456","node_attrs":{"div":0.2270122585,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780456"}}]},{"name":"NODE_00009","node_attrs":{"div":0.2258735925,"species":{"value":"hominid11"}},"children":[{"name":"PP728778","node_attrs":{"div":0.2281446865,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"PP728778"}},{"name":"NODE_00010","node_attrs":{"div":0.2287119635,"species":{"value":"hominid11"}},"children":[{"name":"PV858772","node_attrs":{"div":0.2287119635,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"PV858772"}},{"name":"PV859358","node_attrs":{"div":0.2287119635,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"PV859358"}}]}]}]}]}]}]}]},{"name":"NODE_00011","node_attrs":{"div":0.2479910055,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00019","node_attrs":{"div":0.2603326465,"species":{"value":"hominid11"}},"children":[{"name":"PP816720","node_attrs":{"div":0.2809008915,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"PP816720"}},{"name":"NODE_00020","node_attrs":{"div":0.2772159275,"species":{"value":"hominid11"}},"children":[{"name":"PP816721","node_attrs":{"div":0.3034742135,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"PP816721"}},{"name":"PV860182","node_attrs":{"div":0.2915331915,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"PV860182"}}]}]},{"name":"NODE_00012","node_attrs":{"div":0.2785020175,"species":{"value":"hominid11"}},"children":[{"name":"MN780444","node_attrs":{"div":0.2847227305,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780444"}},{"name":"NODE_00013","node_attrs":{"div":0.2814217125,"species":{"value":"hominid11"}},"children":[{"name":"MN780441","node_attrs":{"div":0.2865291635,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780441"}},{"name":"NODE_00014","node_attrs":{"div":0.2814217175,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00018","node_attrs":{"div":0.2864501035,"species":{"value":"hominid11"}},"children":[{"name":"MN780439","node_attrs":{"div":0.2892628845,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780439"}},{"name":"MN780440","node_attrs":{"div":0.2864501085,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780440"}}]},{"name":"NODE_00015","node_attrs":{"div":0.2825869215,"species":{"value":"hominid11"}},"children":[{"name":"MN780438","node_attrs":{"div":0.2865000965,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780438"}},{"name":"NODE_00016","node_attrs":{"div":0.2839185295,"species":{"value":"hominid11"}},"children":[{"name":"MN780433","node_attrs":{"div":0.2870664975,"species":{"value":"hominid11"},"representative":{"value":"Representative"},"accession":"MN780433"}},{"name":"NODE_00017","node_attrs":{"div":0.2856172115,"species":{"value":"hominid11"}},"children":[{"name":"MN780442","node_attrs":{"div":0.2909218185,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780442"}},{"name":"MN780443","node_attrs":{"div":0.2899472135,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780443"}}]}]}]}]}]}]}]}]},{"name":"NODE_00021","node_attrs":{"div":0.0778865755,"species":{"value":"hominid11"}},"children":[{"name":"MN780450","node_attrs":{"div":0.2932994035,"species":{"value":"hominid11"},"representative":{"value":"Representative"},"accession":"MN780450"}},{"name":"NODE_00022","node_attrs":{"div":0.1792897985,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00035","node_attrs":{"div":0.2346623035,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00036","node_attrs":{"div":0.2529373045,"species":{"value":"hominid11"}},"children":[{"name":"MN780437","node_attrs":{"div":0.2575740435,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780437"}},{"name":"MN780448","node_attrs":{"div":0.2573789015,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780448"}}]},{"name":"NODE_00037","node_attrs":{"div":0.2522048875,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00040","node_attrs":{"div":0.2528687555,"species":{"value":"hominid11"}},"children":[{"name":"MN780446","node_attrs":{"div":0.2551249295,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780446"}},{"name":"MN780447","node_attrs":{"div":0.2545772075,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780447"}}]},{"name":"NODE_00038","node_attrs":{"div":0.2549544915,"species":{"value":"hominid11"}},"children":[{"name":"MN780457","node_attrs":{"div":0.2589172615,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780457"}},{"name":"NODE_00039","node_attrs":{"div":0.2549544965,"species":{"value":"hominid11"}},"children":[{"name":"MN774989","node_attrs":{"div":0.2572139275,"species":{"value":"hominid11"},"representative":{"value":"Representative"},"accession":"MN774989"}},{"name":"MN780436","node_attrs":{"div":0.2583489585,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780436"}}]}]}]}]},{"name":"NODE_00023","node_attrs":{"div":0.2093786025,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00033","node_attrs":{"div":0.2595741015,"species":{"value":"hominid11"}},"children":[{"name":"MN780463","node_attrs":{"div":0.2807209705,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780463"}},{"name":"NODE_00034","node_attrs":{"div":0.2782111045,"species":{"value":"hominid11"}},"children":[{"name":"MN780462","node_attrs":{"div":0.2796791935,"species":{"value":"hominid11"},"representative":{"value":"Representative"},"accession":"MN780462"}},{"name":"MN780474","node_attrs":{"div":0.2795831715,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780474"}}]}]},{"name":"NODE_00024","node_attrs":{"div":0.2502012325,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00032","node_attrs":{"div":0.2897156605,"species":{"value":"hominid11"}},"children":[{"name":"PP857193","node_attrs":{"div":0.2913563755,"species":{"value":"hominid11"},"representative":{"value":"Representative"},"accession":"PP857193"}},{"name":"PV679900","node_attrs":{"div":0.3034742135,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"PV679900"}}]},{"name":"NODE_00025","node_attrs":{"div":0.2683308585,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00026","node_attrs":{"div":0.2747735715,"species":{"value":"hominid11"}},"children":[{"name":"MN780476","node_attrs":{"div":0.2753449675,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780476"}},{"name":"NODE_00027","node_attrs":{"div":0.2764619995,"species":{"value":"hominid11"}},"children":[{"name":"MN780477","node_attrs":{"div":0.2798493075,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780477"}},{"name":"NODE_00028","node_attrs":{"div":0.2770102485,"species":{"value":"hominid11"}},"children":[{"name":"MN780461","node_attrs":{"div":0.2770102535,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780461"}},{"name":"MN780475","node_attrs":{"div":0.2803824875,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780475"}}]}]}]},{"name":"NODE_00029","node_attrs":{"div":0.2716607725,"species":{"value":"hominid11"}},"children":[{"name":"MN780449","node_attrs":{"div":0.2773905985,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780449"}},{"name":"NODE_00030","node_attrs":{"div":0.2732570195,"species":{"value":"hominid11"}},"children":[{"name":"MN780458","node_attrs":{"div":0.2794927755,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780458"}},{"name":"NODE_00031","node_attrs":{"div":0.2778152975,"species":{"value":"hominid11"}},"children":[{"name":"MN780459","node_attrs":{"div":0.2817304115,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780459"}},{"name":"MN780460","node_attrs":{"div":0.2835123805,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780460"}}]}]}]}]}]}]}]}]}]}},"newick":"(MN780461:0.000000005,MN780475:0.003372239,(MN780477:0.003387308,(MN780476:0.000571396,(((PP857193:0.001640715,PV679900:0.013758553)1.000:0.039514428,((MN780463:0.021146869,(MN780462:0.001468089,MN780474:0.001372067)0.999:0.018637003)1.000:0.050195499,((MN780450:0.215412828,((MN780435:0.023142498,(MN780455:0.001854772,(MN780454:0.003401502,(((MN780445:0.000566211,MN780456:0.001702555)0.741:0.000565388,(PP728778:0.002271094,(PV858772:0.0,PV859358:0.0):0.002838371)0.871:0.001129277)0.767:0.000568040,OL694780:0.001700121)0.763:0.000565395)0.722:0.000408766)0.980:0.019074941)1.000:0.114699963,(((MN780441:0.005107451,(((MN780433:0.003147968,(MN780442:0.005304607,MN780443:0.004330002)0.726:0.001698682)0.384:0.001331608,MN780438:0.003913175)0.217:0.001165204,(MN780439:0.002812781,MN780440:0.000000005)0.986:0.005028386)0.887:0.000000005)0.889:0.002919695,MN780444:0.006220713)0.999:0.030511012,(PP816720:0.020568245,(PP816721:0.026258286,PV860182:0.014317264)0.997:0.016883281)0.255:0.012341641)1.000:0.158563795)1.000:0.167313786)1.000:0.101403223,((MN780437:0.004636739,MN780448:0.004441597)0.998:0.018275001,((MN780457:0.003962770,(MN774989:0.002259431,MN780436:0.003394462)0.888:0.000000005)0.955:0.002749604,(MN780446:0.002256174,MN780447:0.001708452)0.425:0.000663868)0.994:0.017542584)1.000:0.055372505)0.878:0.030088804)1.000:0.040822630)0.992:0.018129626,(MN780449:0.005729826,(MN780458:0.006235756,(MN780459:0.003915114,MN780460:0.005697083)0.988:0.004558278)0.848:0.001596247)0.893:0.003329914)0.980:0.006442713)0.912:0.001688428)0.753:0.000548249);\n","fasta":{"aa":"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","codons":"H4sIAAAAAAACA+2dyXIjO86F9/0uN6KqbnmoTUcgsMDmH+4C0e//KK3EOeCQmZJSoyWZ1W5f25IymRzwEeAh+O///b+Pj99/Pv/8S9xU3WX3/+lLTHT3u7ib7X422/2sGj/vftn9hjfHr9Nfdj//9ddfuvvU9LV7dXop/mJqcSW8U+Pqu7/EF96Dfzq9irtMF1RBMaZL87Pxb1ck/hzfp3LhJ58uLvGb7n6brrC7x/Tz7oXpQ7vyTn/3eLPHY9j0ETyxx6V3l7OpfNOD4sH5menl6U0+vVmjFNPb45bTw0/FmO4cF5q+4wq77x6VGheYLjddZXo2md4w3cziOlHmeODpxanwIigcCrl7VaOIhr/HrXFvi7JotFHzdNF4Ho8wtYbz0yhwfE7xCLzmVFeK0opF8RRvmL7rVLyoTeV/o9anK+FuqOXoD/iTo8WnfqBxjenBND6Hb6jEaDg0DW6DL1w86lH5+LuO4Kg8KVXNforix/NOH3BFsacb4fZ8s7PMU6uYo/7QK+P2fK549mhriZZyvIT+MV0mqgGP4mzi6OPRQCpsDoleZbhkdJrpI1HFGiMmWpY9QaP5dqNAWLesdMUVWTDDR6a6kFIluDgHRdQAP6UYRlPvRIGizM7aizvi73H3+IjFCJ2KER2n9j2fxqlxbEVTG/vGVEEWzezoiuwpaCyL+6GSolPH8PUYkSiM51iYhmFYhyhEdMepm6JnxRjjLeKWUTlRIY6ejD5mGM/R4rhnXMDwWad1iLdF0zsvxiGrWYNhsuLvqDhhB8DDothhKgy9ProqxrmygLCneFR2Al5BWC0SliQeITqP5oDg8EfbhN2I8c6RYmwpjtbpPlosMGwGDCMqIE0OBw9KCJMXxWMfRhOELTT0jRiFLhxxsOgslMGmusKyqMLyYLBHAxv63e67GgqL/2Jwo1XClDjGVLR4lBZDQvj2bA7YYpSQxh8fRosqXgSsMA6MgDLaxWgxxYW0GBGRtFzRSaaX4rbRuw2lQvtqEimGkTmsVHS4AiiLGtYyWPAVhdIcPR61hC+WJ/6S/bR9VcofPawLzbjnOMAtJcue5ov2L3rS9M+jL8i//r2j/eeP33//PaO9wyCosQLVkjxxl93TBJYVL+2+orcV+KNv4y9sJT44aaosrVmhvXCmEDYq0BCWodJeE/KOBpcCtvwph0tDe9SYSn6i8DCtrUsaCE3ao9EMBa601y20h3UI02GF9iBmjFoQGMNMyV0H7WPYwSAU2mPaoFE4GMvkKYFUae8YrxghJAwnLA0K0S4z2odNirGAH/kqrJVlQwZSMC6FEyGndW1pD7NqSXtOWkh7tC8Z7dkqSXsXWlZHo2mYnmO0l4RoNAafRmjWlHcjimDQkz2aExTzSvuY6aDBeZ2ch5D2/CQx6GVCRwOZJFFaU1p4PD66OswIuyhuR4LSwoOEaJFsetzfOOlDsQ18dCu05+wkrASasFI9ruZ8fkW1JIfKLIKcCaMVNoK9FiNPOeNWgj2qaEF7XdA+7JKlvSIYOFd00l4saW+cfBbaG8aYcfbKmYEX2hutVvwWBE3asyo4rHFZVAj6tibtFWaS/avS3rX0ycIAR3Hq9FmUvkAMYvRYz4ldAtM5SVLhHDDeNpUT5TLY6Ri56HqYTMHCo0/G8ylGtmJ8ht2OwRiFUY4XTlob2pdOlLNCndE+KgNuXaE9KpOjwzjtpHvgmJS5Ju3dFrQXwjBpj5lJNHHcDJaJVyHtMYenM0YbFK04p/00ZV+jPZ2WsLsB6ul/BpdDhbw+Rnuf0V4a2lvQ3vlxfJDTUBZfZrQ3yXlJTH9ani9oj8rNesh35qwWc2RLW1HKDjKC9gJvp6H9dJ9C+7cV39572kuhfSAabwacw9tXEBsPRg9cMxyw8O1Xad9MFjBFnT4+8+079x6GkbSXNdrTbQNVF759S/vO63UMQvadJe1zWk2Hr9DeNaMAZs4xBKuEtycZpt/gsHDWUNwKS9oD2zPfnrZ4zbenxypJe8Chob3Q5yHtYSVa2kvSHsQzGA6jkxvOsKG7Y85J376hvRPd8RiNb19o75z6wZxWl4f2CR9I65VzVJWDtCcnWK9ezG/GRjC3SCOEWVXSHtwCk1ra148n7cMGpm/PMFRDe0sD6RgXmBw4PVsn9Eh7RXiM+EU/ifsxelLw5rB9OfVLHCP+A1fW6cfk0ACkMCh72nPOxikVbjRdwtKshIfISnJ6+J7xjmLDOABlTnvx7Iqdbw/Oc26yoD2tZjhgMA0w+dGgYa6tTNI5ocBEyg7SXhraS9LeOKlM2qu3vv0+2ktDe7VKe+tp7z3t8SnPkKE0tOfg5U1Aezx3iT+S9pa+vdC8w4gpu3BDe21onwhCtcxpn1Yr//W+faG9L2iPm6BoHO7RgY/49uJ0ahvaV99eCITOt9fsagbfBLQvnnRPe1wUk9/et5f07aMLsUuaonOplhCXGqfXRuhJT3t6odExtPPtnf7Awre38O2tB74U2uuc9ragPZz5QnvVdGJgLTXjsXPamyPKtUb76tu/v2ok3y6L5NuI5N8hki/PFsmXm0Ty5fRIvtwyku/F1x+R/IeM5OuI5I9I/hmR/I8jtJc70l5Opr3sob2cu27va7TX29BekvZ2Fu11QXtL2ts22qNP+YL21tDeG9ozGrqf9rKgvd9m3V4ZgyLtDURnlV6T9rpG+zKcaFsa2quUUE2lfcZnSXttaK+HaW8d7bWhfcbCF7SXjvZKfzqjvD3traG9NbRnvPgY7WUD7eUatNfetz+J9og0H6Z9CbApXLfTae+ecZJttJekvSft/RjtZc+6vRTam6b9P0R7fxLa67m0l0eivTwU7T/Huj1i7bdYt9dt6/Yy1u1feN1eHnHd3rt1e+3W7bNDur7Iur19xbq9P/C6vY91+++5bv/n5WnvX6fSO0x7eRKVntyO9rqX9n5t2ssFtNcXUOnJAZXeOu31SWjve9btB+1vRHsbtH9O2v/+MWj/VbS3QXsbtH88TX4JNg3aD9oP2r8S7X9+O9rLV9Jen38HnlyZ9nYf2j/cDjzfTHu/dSS/boCoO/Ceh/Z3juTbiOQP2je0lyei/a/b0l6+qW8v9/ft9aVof7d1e/8i2stX+Pay6tvbbL89yPY0kfxvuG7vg/bDtz+D9o+WXUdGJH+o9B5WpWd3oL3dP5JvHe2BcWyIHbQftB+0fxnf/vd+2rPur0P7w9l1et/eB+1PpT2s481or7ekvRE6xyP5NnLp3SqSzw1MNZKvI5J/M9rbk0fy9Rza+/Dtv5z2G3Lp6cPm0uv227skOc/KpVdoz3x2luQ4PZeeNJlzy2DghvbIShfsqPvtmTqvyaVXab8nl57tz6VnfjyXnje092O59GRzLj3pc+nJWi49ZLfzJpeenZtLTy7OpSfXy6VnNMhdLj3ahZJLT5gGjyL5U3PpwaKD9sdy6cm+XHrG6SZyLZRcerSDyKWX069KqkfNpefn5tI7THtf5NLzi3Pp+eZcemW/vTe59ORYLj29by49b2g/cuk9RS693+/jVJyRS+9WufT83qfi+GPk0muz6/htcuntPRVHTs6lZxnPmmXXucqpOPI9cul55tKTcSrOyKX3qLn0fn8M2g/aD9rfjvZ6Z9qfkDnXusy5VnPpyaD9oP2g/evR/vN+mXPtfrQ/I3Ouj8y5J2XO1eOZc+VmmXO9z5wrz5k51y7InOvbMufKlsy5cmbmXH+SzLn+kJlz9YLMuToy547MuWfQ/s8ZtLckc6W9XIP218uTX9ftO9rnZq8UY1EKkhwsQpJV317Opb2v0b6cgXeGb+97aH/ct5cV2q/69kwmvEb7BsiV9lm36YQcPAMvaZ+thkXBnvZH1u2t0p49y0uVZvNjZl0d4Ep76Wmfz+VcVEdbc52bHlu6YRgcHe25tEvjXmlPlJS1caERyih6rtvn+faU1pW5qmXXqr4918+DsnjqqtIj7XmKGo4IgjolFVwleq+FQ3XdfvoBtFfut2eVFgPW094XKj1Uji7W7SkRaKVmDe27dXtWr2JhNqosusEG394v8O2pg1317blMP6c9KEvtRtxAi29fVHqG+R2XXOsZeCot7WUP7bWhfRG/OmaIa7Rnb17QPszppbTXU2kvh2hvXo63aGjvHe3lAO1lm2/v7PRrtKfs1I7T3tZpzyBar8nf49vDpzuB9rqH9u26fYpRZD/trVfpvUUuPePAriq9csotNPmyUOlR4pR/zPdQgUjtnYg2O/A8ac8qwJYMVeyxzykDb21Fcl9dl8S7SRkS3M3ih2lf5D7EDNyEpUrPZpF8OOBJ+yLtaVR61tLeKa4r++1hfjvaQ1rU094qHDjcfUF7NuqeE289YwVJe9Gi0rMUx6ZIUPxQJN8yVFjcTKN0bBHJ1572LEDn26+q9CQ1rWWrQfHtW5WeH/DtrUbyJSP5hfbaa/JhxGouvbK1Ab1g1bdHKTOSXmgvGdsn7RUuXgrVU7bF6ZsZpaTw61Fcy60l5jliSHvuJCktYgjTkvdW42kwyVy9KFtUGtrnjDJ9+3zA9O01LbJSXkZhH2281jz5oL1mCMxWTsWBgHOTb4+JuXGDAAYLJjg4VdkoccNF42zfpD18JNC+VenlCmGsj3B0WNlzsFTp5fGExfVWSrhz5rykvdOQwXbmUUNllhQmWDmqVKSjvZQNELQYUveqMCJQ5yNSOjkV7Z7zu8ZlYeitVelhqxQ0/iJSI/mUwZXJvmbqwTWVni81+Wu+vbKFepWeNHJYq9XQ0j4lpOnbL2mfpiOsb1HpUQTd0j6U9sJzfjuVnnYqPU1ccnyJFNpD/EftYEt77zT5pa0WtKd5kfTtZV2lx91dGBy2oD3PQs7hroxcqJSAQO7McGqgG01+2dCTccRU6e3z7d9+30CTr0OTf7kmX59Qk+/30uTrfTX5/pCafLudJt+GJv8MTb7eVJPvQ5P/7TX5epkm/23swBu0fz7av/IOPLnbDjyrtC9ez6D9o+7AG7QftL9wB97b+6D92G8/9tvfmPa6ifbypfvtbey3H7QftH9p2o8deGMH3q124IG499yBp4+xA08v2oGneucdeOhCc02+XGUHnn2PHXiaO/B87MAbO/AedQfe2+fQ5FffPirnTpp8v0CTr2sqvT209wfT5MtCk2/7Nfn6Kpp89+tr8r3bgbdBk1/PtF3T5O9+m2vy9btp8vUyTb4NTf42Tb4MTf6XaPLHDrwvov31duAtaW+X7cCzy2ivGzT5G3fgXYX2fjPa6wbaMyzX0N42016P7cDzW+7A8572dhnt9UVpbzfbgSeD9oP2V6X9+49B++fz7Y/RXr6U9jWSb3ei/WwH3tm0l9vRXg7R3s/db39P2h/w7fVLfXt5GN9+0P6i/fYyaH9j2v8ctH862h/NpSen5NLbEsmXK0TyZYX29vXZdewU315n++0b2vvh7DrI9QcV3YL29rW0z43QZ9P+PpF8e5JIvo5I/vDtH5P2v56c9nYe7bWhvTW59BzWdy1zLmlvpLTvp73tp32e8nkkc66z/rfS3hrfXihNSdrzAOEjmXN1j0qvpb33tJ+feMv0KWw1T9qnTE0W2XVSzl2U74vsOsW31wPZdfxS336p0vOG9r6WXcf6zLnkcEv7enKxck7Ho6GhosKjLzLn5vn2FPsJ7W5R6eUIsFT+W4pRm+w6oLeUvQeQNeVw4cWFF8dgMvNyLCrz5Bv60oz2nrTXNdp7wn6d9nKU9phRrav01jLn2hba58HKZ9Le99C+ZNepvj23sfTZdVJu30hjIYnoaC8HaZ8BFCaN6c63T9prQ3ud0b4cBH0i7e1sld4ptLeDtJdjKr19mvwr0b6ceOv11Nw57e05aP/3GZr8QfsttNc1Tf5G2p+qyW9ob4don5F8X6O9Lnz7cr69n0J7T9pj3K/S3vMs9Y20P+Db+1VpX1PhJe3tXNpbob3upb2cS3ttaV/XMo7TXlvfnl0Ah6hTXMBB5Jnw7RTf/gDtdQ/tZTPt1yL5X0977Wiv3vv2a7SXjbSXB6D9Pk2+X057v8C313v69lto/2W+vR2kvfS0//g9fPu7+fb6PXx7H779o/v2OeFKJg7ffvj2w7d/ed/+4+2paC9j3X6s2z/pur3eZd3eFuv2vnnd3se6/Vi3H+v2L7RuP/ft34dK72VoL09HexkqvYvOwLuuSk8ee7/9oP2g/aD9Rb79x6D98O2Hb/8Ymny/N+11VZMvdl/a+6D9gvY+aD9ofz3a////vP/5vQP+yJP/YnnyZZyK89in4siVzsCTcQbeU+XJ15Enf+TJ/6I8+f/88/Hr8+Pj85vTXm9Pe/s2p+IM2m8+A8/Po73fh/bjVJzr0d7GqTgvQ3t5Xtp//nz/+DX37T1rotLeC+0jZBQoVk4Epkr0tCF4cPZDjHRL2utB2isPD5iC/xnVr7TXDOBTWFwgn30vbbM1kfzkQX6k0D5PJVn17RG9yUShp0TySwwXsdlC+5gHGPthDAkYWyWES+BUvI3kJ+2jAlXKAvc+2iuHstQpR12TwSkli1x67EhKCRlD62gB9zx8Vap5bGk/1+TXM/AYyZeO9hiY2mnySzQq4ULaa6ncw6fiWB42w9keZ0X4nrR3kj4PlSlGGX12TnvPj2MigKLzVBxD2XraSzGQGSUmAJLAuAa6Ok018IfJRdkGp5zCBk+cCyEpjI8tcQzOW5Mn3/pIvlBin5dqDqvhIRpSCKGl4jNPPiXzhgNb1HM2VOfcSa+O9gdPxVEunFXae92Rwh14wmC+WS6rFE0+Jz/GlSmeoNPQXnvae0N7S9oLgZS09+O0x1aS5lQcl6S99LSXhvboglWTz2D4gvY4uyhPxZGG9p7rMMWDcfTJXATJhbZGk19oj00c3Foyp31OX9do75X2sqC9az0Wmahx7J2I6UYJXi5oz+s0tIddxNjEdFUzqF9pr5ZhfdB+TZOP7rGM5GvS3nIxS6eTzpREqidNHjoVx/dp8vEoSfs8kqaL5LeOKyZSJlZob3Pa64L2cddKez635YJs2c5arC5pD+9hnfZWaP/zqrTPQX0H2rtbMUFlC0tP+3Qk70d77WmvR2gv16O9cVFujfYz334L7fVk2ttG2ttm2uMMPFvdgZdzuY2093Np76fQ3he0r2vpDe2FWMPtVmjvuWFRYO0a2mPN04tvz6XOMrMotK++PZu4pX02gak3YhdEEzQrKnclNkl4Cu35VEU/kLTXZgfejPbe+/be7Lc/QHvpaS9n015Po/3Mtz9Ae99MeyzEe/VQjOVa0F562ktPe9tDe78X7S1pr89G+8aIXI32tkZ765buH4L2bx8//+zJrrNO+9mJt7qi0pMLVHp6NZWerJ9426n0yvzGrqfS81NOxdl+4m0lQpMnv82u4/P99isqPT9Fpbe6354WswbbV068LafieBPJ94VKj0c2Wtlvv67SW9I+YyY32W/vzYm3BHav0hMeybpXpecXnIrjezT5Zb+9Nyq9krin+Pbaq/QMT1VcblTOhjz5flCT72sqPdmYXYdIPqLJZ32feCqOXKzS09UTb7mlsVfpSVXplew69cTbEsnPs1+dceuk/ZpKr+y3tw2afD1FpcdMDK+r0pPTVXr2zVR6//zn/ePPnx8/Bu1ntJdr0F6+Ge39BrT3Pb79pbS3LbS3A7T3y2jfafKxEQBL+mfRXk+gvZUYSqfJZzyL59vvo72u0t6fgfZ2Ju3t5rSXA9l1fNB+0P5qtP98+/z4+DU0+YdVevpsmvzrqvT0dJWeDZXecZWeDpXeUOldS6XnQ6X3dJp8va9Kb0f7P3+/fQ7aD9oP2g/aD9oP2g/avzDt33/8/Pz1rJp8r/rWodIbKr1HUOnJuiY/rMRMpRcj3mgKfKbSQ+QRtaGNJh9yM4xlX2jymRIptXEzTT67/0yTr+3pLrmYYvlI9eiNQ5p8P6jJ94Umn7RvNPlO4J+pyfdjKj17DJWev4pKT4dK75hKTx5Lpfdf0xXXSh5FAQA="}}}}</script>
+<script src="reader.js"></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const {mode,initial,sets}=JSON.parse(el('payload').textContent);
+const reader=el('reader'),local=mode==='local',catalog=mode==='catalog';
+let current=null,view=null,raw=null,serial=0,markup='',source='';
+const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+function escapeHTML(text){
+ const t=document.createElement('span');t.textContent=String(text);return t.innerHTML.replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+function save(name,body,type='text/plain'){
+ const blob=URL.createObjectURL(new Blob([body],{type:type+';charset=utf-8'}));
+ const link=document.createElement('a');link.href=blob;link.download=name;link.click();
+ setTimeout(()=>URL.revokeObjectURL(blob),5000);
+}
+function gotoTree(key){
+ if(local)location.hash=key||'catalog';
+ else if(!key){if(!catalog)location.href='../index.html'}
+ else location.href=(catalog?'phylogeny/':'')+key+'.html';
+}
+el('home').onclick=()=>gotoTree('');
+el('picker').onchange=()=>gotoTree(el('picker').value);
+el('license').onclick=()=>el('notices').showModal();
+el('about').onclick=()=>el('method').showModal();
+function setInfo(v){
+ const star='<span class="starIcon" aria-hidden="true">★</span> ';
+ const method=el('genusMethods'),summary=el('detailInfo');
+ summary.hidden=false;
+ const nsp=Object.keys(v.species).length;
+ const title=escapeHTML(v.name);
+ const source='https://github.com/Laubscher/Anelloviruses/tree/' +encodeURIComponent(v.revision)+'/src/db_'+title+'-NA';
+ const rep='https://github.com/Laubscher/Anelloviruses/blob/' +encodeURIComponent(v.revision)+'/FASTA/'+title+'_' +escapeHTML(v.repVersion)+'.fasta';
+ el('mt').textContent=v.name+' - '+v.version;
+ el('summary').innerHTML='<b>'+star +Number(v.r)+' representatives</b><span class="speciesCount">' +Number(v.n)+' accessions - '+nsp+' species</span><span class="revision">' +title+' - ' +escapeHTML(v.version)+'</span>';
+ const species=Object.entries(v.species).sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true})).map(([name,count])=>escapeHTML(name)+' (' +Number(count)+')').join(' - ');
+ const note=v.version==='2026.1' && v.repVersion==='2025.3'
+   ? ' This representative set matches the 2026.1 archive by accession and ORF1 sequence.' : '';
+ method.innerHTML='<h3>Complete genus tree</h3><p>All ' +Number(v.n)+' accessions from the <a href="'+source+'" target="_blank" rel="noreferrer">'+title+' species folders</a> are included in this tree. Each accession has its own tip, including accessions that share an identical sequence. There are ' +Number(v.unique)+' distinct ORF1 sequences.</p>'+
+ '<p>'+species+'</p><p>Stars mark the ' +Number(v.r)+' <a target="_blank" rel="noreferrer" href="'+rep+'">representatives from ' +escapeHTML(v.repVersion)+'</a>. Their color follows the selected trait.'+note+'</p>'+
+ '<h3>Tree construction</h3><p>MAFFT '+escapeHTML(v.aligner)+' ('+escapeHTML(v.method)+') aligned the translated ORF1 proteins for this genus. Each aligned amino acid was replaced by its original codon, with three gaps for each protein gap. Terminal stop codons were omitted.</p><p>FastTree '+escapeHTML(v.fasttree)+' used the resulting nucleotide alignment to infer the tree by approximate maximum likelihood under GTR + CAT. The tree is midpoint-rooted for display. Divergence is measured in substitutions per nucleotide site.</p>'+
+ '<p>Species labels follow the database at revision <code>'+escapeHTML(v.revision.slice(0,8))+'</code>. Only internal branches with a single species among their descendants take that species color. The initial assignment remains unchanged when filtering. Tree placement alone cannot confirm a species assignment or recombination.</p>'+
+ (v.alternatives?'<p>FastTree found better local alternatives for ' +Number(v.alternatives)+' of ' +Number(v.splits)+' tested splits.</p>':'')
+}
+async function decompress(encoded){
+ const packed=Uint8Array.from(atob(encoded),s=>s.charCodeAt(0));
+ return new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+}
+async function unpack(){
+ if(!raw)raw=(async()=>{
+  if(!window.SCAN_READER)throw new Error('Reader file not found');
+  return decompress(window.SCAN_READER)
+ })();
+ return raw;
+}
+function controls(loading){
+ for(const id of ['reset','about','json','nwk','source','aa','codons','license'])el(id).disabled=loading;
+}
+function showCatalog(){
+ ++serial;current=null;view=null;reader.hidden=true;el('catalogue').hidden=false;
+ document.title='SCANellome Database';el('home').setAttribute('aria-pressed','true');el('picker').value='';
+ for(const id of ['picker','reset','about','detailInfo','opening'])el(id).hidden=true;
+}
+async function display(id){
+ if(!Object.hasOwn(sets,id))return showCatalog();
+ const ticket=++serial;
+ current=id;view=sets[id];
+ if(el('catalogue'))el('catalogue').hidden=true;
+ el('opening').textContent='Opening tree…';el('opening').hidden=false;
+ el('home').setAttribute('aria-pressed','false');el('picker').value=id;
+ el('picker').hidden=el('reset').hidden=el('about').hidden=false;controls(true);
+ document.title=view.json.meta.title+' - SCANellome Database';reader.title=view.json.meta.title+' in Auspice';
+ setInfo(view);
+ try{
+  const base=await unpack();if(ticket!==serial)return;
+  const tree=JSON.stringify(view.json).replaceAll('<','\\u003c');
+  markup=base.replace(/(id="auspice-dataset">)[^<]*/,(_,start)=>start+tree)
+    .replace('window.SCAN_NAME="scanellome";',()=> 'window.SCAN_NAME='+JSON.stringify(id)+';')
+    .replace('<title>SCANellome Database</title>',()=>'<title>'+escapeHTML(view.json.meta.title)+'</title>');
+  reader.hidden=false;reader.srcdoc=markup;
+ }catch(e){
+  el('opening').textContent='Unable to open this tree. Use a current version of Chrome, Firefox or Edge and check the viewer files.';el('reset').disabled=false
+ }
+}
+reader.addEventListener('load',()=>{
+ const doc=reader.contentDocument;
+ if(!current||!doc?.getElementById('auspice-dataset')||reader.contentWindow.SCAN_NAME!==current)return;
+ source=doc.getElementById('offline-source').textContent;
+ el('terms').textContent=doc.getElementById('auspice-licenses').textContent;
+ controls(false);el('opening').hidden=true;
+});
+el('reset').onclick=()=>display(current);
+const filename=()=>'SCANellome-'+view.name+'-'+view.version;
+el('json').onclick=()=>save(filename()+'.json',JSON.stringify(view.json),'application/json');
+el('nwk').onclick=()=>save(filename()+'.nwk',view.newick);
+for(const k of ['aa','codons'])el(k).onclick=async()=>{
+ const name=filename()+'-ORF1-'+k+'.aligned.fasta';
+ save(name,await decompress(view.fasta[k]));
+};
+el('source').onclick=()=>save('SCANellome-viewer-source.json',JSON.stringify({...JSON.parse(source),outer_html:original,licenses:reader.contentDocument.getElementById('auspice-licenses').textContent},null,2),'application/json');
+function route(){
+ for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+ if(local){const key=location.hash.slice(1).toLowerCase();if(Object.hasOwn(sets,key))display(key);else showCatalog()}
+ else if(catalog)showCatalog();else display(initial)
+}
+if(local)addEventListener('hashchange',route);
+route();
+
+</script>
+</body></html>
