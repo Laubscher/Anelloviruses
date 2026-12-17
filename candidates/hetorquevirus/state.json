@@ -1,0 +1,17 @@
+{
+  "base_commit": "16f6bc46bb29ae56d6b00649c285ad769f382f5f",
+  "counts": {
+    "eligible_sequences": 85,
+    "open_review": 0,
+    "representatives": 10
+  },
+  "generation": 1,
+  "genus": "Hetorquevirus",
+  "members_sha256": "01e5e4b4a06e9b621a11a65524f8e7a2159ed097454f4b991e84bbcfd25badc2",
+  "parent_state_sha256": null,
+  "representatives_sha256": "53d87e526276a3bbca277fd8ed8435a64207e4c854b94ce18fb1518fbff94b72",
+  "review_sha256": "3dc6b2b3d9a7a0ec585f160935f06f12b4a938ee8a9558ddbe18a17628da12f0",
+  "review_tsv_sha256": "3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644",
+  "schema": "scanellome-candidate-state-v1",
+  "target_version": "2025.4"
+}

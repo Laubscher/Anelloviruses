@@ -1,0 +1,71 @@
+{
+  "genera": {
+    "Hetorquevirus": {
+      "generation": 1,
+      "open_review": 0,
+      "producer_commit": "569bcc8231d2e434484b76654c47e8b14d0d35be",
+      "representatives": 10,
+      "representatives_sha256": "53d87e526276a3bbca277fd8ed8435a64207e4c854b94ce18fb1518fbff94b72",
+      "state_sha256": "db6ba81e9d176d14b4f52795d652bb7ad6e94f9b6ce619db714db9fcf583f886",
+      "target_version": "2025.4",
+      "tree_generation": 1,
+      "tree_status": "current"
+    },
+    "Lamedtorquevirus": {
+      "generation": 1,
+      "open_review": 0,
+      "producer_commit": "569bcc8231d2e434484b76654c47e8b14d0d35be",
+      "representatives": 6,
+      "representatives_sha256": "d0a737771e1a2271c3dff85301092722ef39a769bbbc5e298951e4e69a0f75bb",
+      "state_sha256": "0f15bd1bb43cd237336fe809bf8a6eb5a3ce56d3925517eaa47df86d1529c278",
+      "target_version": "2025.4",
+      "tree_generation": 1,
+      "tree_status": "current"
+    },
+    "Memtorquevirus": {
+      "generation": 1,
+      "open_review": 0,
+      "producer_commit": "569bcc8231d2e434484b76654c47e8b14d0d35be",
+      "representatives": 24,
+      "representatives_sha256": "5679df2409b08eab7877cb9db217ac7d20156cd13b8672725cc51f842252fba7",
+      "state_sha256": "d0d099770f0e785bee4e568dba1081e4c7b6d4154d30a417d3fc352f2ca13eea",
+      "target_version": "2026.2",
+      "tree_generation": 1,
+      "tree_status": "current"
+    },
+    "Sadetorquevirus": {
+      "generation": 1,
+      "open_review": 0,
+      "producer_commit": "569bcc8231d2e434484b76654c47e8b14d0d35be",
+      "representatives": 6,
+      "representatives_sha256": "6a94ecd9a836092a50ba65501fa8252ee5c9e7b9fefca6872889033c60be07d7",
+      "state_sha256": "0f9880e9e283ee5b1aaef15f754502a33d63c70e204766c0e38d91b177311a54",
+      "target_version": "2025.4",
+      "tree_generation": 1,
+      "tree_status": "current"
+    },
+    "Samektorquevirus": {
+      "generation": 1,
+      "open_review": 0,
+      "producer_commit": "569bcc8231d2e434484b76654c47e8b14d0d35be",
+      "representatives": 42,
+      "representatives_sha256": "b082a49cf36425a2253fd80f3ec8ad4ed50e319536b28c8730dd5b426d0de56f",
+      "state_sha256": "2d32bdae30e0cd924589794a3651aefd6dadba2b5f2f1ba2b432b110f543eaee",
+      "target_version": "2026.2",
+      "tree_generation": 1,
+      "tree_status": "current"
+    },
+    "Yodtorquevirus": {
+      "generation": 1,
+      "open_review": 0,
+      "producer_commit": "569bcc8231d2e434484b76654c47e8b14d0d35be",
+      "representatives": 3,
+      "representatives_sha256": "73e6b1deebabd93292da7c6ca7d94472e03c38645105652b9d83870e29d9e964",
+      "state_sha256": "84dc87988c2f2fe727fb611ae21133a7d30585ba96d9d5671a9a155a0369ee6a",
+      "target_version": "2026.2",
+      "tree_generation": 1,
+      "tree_status": "current"
+    }
+  },
+  "schema": "scanellome-candidate-pages-v1"
+}
