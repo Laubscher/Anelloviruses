@@ -1,0 +1,93 @@
+name: SCANellome - candidate trees
+
+on:
+  workflow_run:
+    workflows: [SCANellome - database]
+    types: [completed]
+    branches: [dev]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful database run on dev
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: candidate-trees-${{ github.event.workflow_run.id || inputs.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: >-
+      github.repository == 'Laubscher/Anelloviruses' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev') ||
+       (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'dev' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Check out trusted consumer code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: consumer
+          persist-credentials: false
+
+      - name: Install consumer package
+        working-directory: consumer
+        run: |
+          python3 -m venv "$RUNNER_TEMP/candidate-venv"
+          "$RUNNER_TEMP/candidate-venv/bin/python" -m pip install '.[trees]'
+
+      - name: Validate producer and download its artifact
+        id: input
+        working-directory: consumer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+          SOURCE_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt || '0' }}
+          CONSUMER_SHA: ${{ github.sha }}
+        run: |
+          "$RUNNER_TEMP/candidate-venv/bin/python" -m scanellome_db.candidate_artifacts \
+            --run-id "$SOURCE_RUN_ID" --run-attempt "$SOURCE_RUN_ATTEMPT" \
+            --consumer-sha "$CONSUMER_SHA" \
+            --out "$RUNNER_TEMP/candidate-input" \
+            --provenance "$RUNNER_TEMP/candidate-results/provenance.json"
+
+      - name: Check out the exact producer data
+        if: steps.input.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ steps.input.outputs.source_sha }}
+          path: source
+          persist-credentials: false
+
+      - name: Install tree tools
+        if: steps.input.outputs.ready == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mafft fasttree
+
+      - name: Build candidate tree previews
+        if: steps.input.outputs.ready == 'true'
+        working-directory: consumer
+        run: |
+          "$RUNNER_TEMP/candidate-venv/bin/python" -m scanellome_db candidate-trees \
+            --input "$RUNNER_TEMP/candidate-input" --repo "$GITHUB_WORKSPACE/source" \
+            --out "$RUNNER_TEMP/candidate-results/trees" --threads 2 \
+            --provenance "$RUNNER_TEMP/candidate-results/provenance.json"
+
+      - name: Upload previews and validation reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scanellome-candidate-trees-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate-results/
+          if-no-files-found: ignore
+          retention-days: 30

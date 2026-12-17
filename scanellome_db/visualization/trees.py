@@ -62,9 +62,10 @@ def oriented(tree):
     return graph, root
 
 
-def run_tree(folder, threads):
-    env = dict(os.environ, OMP_NUM_THREADS=str(threads))
-    align_proteins(folder, threads, env)
+def run_tree(folder, threads, *, translation="strict"):
+    env = {k: v for k, v in os.environ.items() if k not in {"GH_TOKEN", "GITHUB_TOKEN"}}
+    env["OMP_NUM_THREADS"] = str(threads)
+    align_proteins(folder, threads, env, translation=translation)
     with (
         (folder / "tree.nwk").open("wb") as out,
         (folder / "tree.log").open("wb") as log,
@@ -247,7 +248,8 @@ def make(folder, number, release, revision, date, mafft, ft):
 
 
 def tool_version(argv):
-    result = subprocess.run(argv, capture_output=True, text=True, check=True)
+    env = {k: v for k, v in os.environ.items() if k not in {"GH_TOKEN", "GITHUB_TOKEN"}}
+    result = subprocess.run(argv, capture_output=True, text=True, check=True, env=env)
     return re.search(r"\d+\.\d+(?:\.\d+)?", result.stdout + result.stderr)[0]
 
 

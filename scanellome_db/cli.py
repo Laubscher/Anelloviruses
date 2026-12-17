@@ -83,6 +83,17 @@ def parser():
         help="Test with archived labels and report exclusions without creating a release FASTA",
     )
     p = common(
+        "candidate-trees", "Build provisional tree previews from representative exports"
+    )
+    p.add_argument("--input", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--threads", type=int, default=2)
+    p.add_argument(
+        "--alignment", choices=["protein-x", "protein"], default="protein-x",
+        help="Use X for unresolved candidate amino acids, or require strict protein translation",
+    )
+    p.add_argument("--provenance", type=Path, help="Producer run provenance JSON")
+    p = common(
         "status", "List database contents and accessions missing from the history"
     )
     p = common(
@@ -141,6 +152,13 @@ def read_accessions(path):
 
 def execute(args):
     repo = Repository(args.repo)
+    if args.command == "candidate-trees":
+        from .candidate_trees import build_previews
+
+        return build_previews(
+            repo, args.input, args.out, threads=args.threads,
+            alignment=args.alignment, provenance=args.provenance,
+        )
     if args.command == "registry":
         from .registry import HEADER, parse, refresh_json, render_lookup
         from .core import accession

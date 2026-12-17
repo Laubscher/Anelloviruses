@@ -107,11 +107,47 @@ def cards(sets, local, *, pending=False):
     return "".join(result)
 
 
+def preview_notes(record):
+    translation = record.get("translation", {})
+    counts = translation.get("counts", {})
+    content = ""
+    if translation.get("policy") == "protein-x":
+        labels = (
+            ("x_codons", "X codons"),
+            ("ambiguous_codons", "Ambiguous codons"),
+            ("internal_stops", "Certain internal stops"),
+            ("noncanonical_starts", "Noncanonical starts"),
+            ("missing_terminal_stops", "Missing or unresolved terminal stops"),
+        )
+        content += '<p class="translationCounts">' + " - ".join(
+            label + ": " + str(int(counts.get(key, 0))) for key, label in labels
+        ) + "</p>"
+        content += (
+            "<p>X is an alignment placeholder, not validation of an ORF or classification. "
+            "Nucleotides behind X placeholders are retained.</p>"
+        )
+    warnings = record["preview"].get("warnings", [])
+    if warnings:
+        content += f"<details><summary>Review notes ({len(warnings)})</summary><ul>"
+        content += "".join("<li>" + html.escape(note) + "</li>" for note in warnings)
+        content += "</ul></details>"
+    return content
+
+
 def render(folder, mode, allsets, slug="", index=""):
-    if mode not in ("local", "catalog", "tree"):
+    if mode not in ("local", "catalog", "tree", "preview"):
         raise ValueError(f"Unsupported page mode {mode}")
-    local, separate = mode == "local", mode == "tree"
-    active = {name.lower(): name for name in TREE_GENERA if name.lower() in allsets}
+    preview = mode == "preview"
+    local, separate = mode == "local", mode in ("tree", "preview")
+    genera = TREE_GENERA
+    if preview:
+        if __package__:
+            from ..config import GENERA
+        else:
+            from config import GENERA
+
+        genera = tuple(GENERA.values())
+    active = {name.lower(): name for name in genera if name.lower() in allsets}
     if set(active) != set(allsets) or any(
         allsets[k]["name"] != n for k, n in active.items()
     ):
@@ -127,14 +163,24 @@ def render(folder, mode, allsets, slug="", index=""):
         page,
         flags=re.S,
     )
+    if preview:
+        page = re.sub(r"@font-face\{[^}]*\}", "", page)
 
     def asset(rel, mime):
+        if preview:
+            logo = (
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34">'
+                '<rect width="34" height="34" rx="8" fill="#165775"/>'
+                '<path d="M10 8v18m0-14h8m-8 10h8m0-16v12m0-9h7m-7 6h7" '
+                'fill="none" stroke="white" stroke-width="2"/></svg>'
+            )
+            return "data:image/svg+xml;base64," + base64.b64encode(logo.encode()).decode()
         if local:
             return uri(Path(folder) / rel, mime)
         return ("../" if separate else "") + rel
 
     reader = ""
-    if local:
+    if local or preview:
         reader = (
             "<script>" + (HERE / "reader.js").read_text(encoding="utf-8") + "</script>"
         )
@@ -144,22 +190,47 @@ def render(folder, mode, allsets, slug="", index=""):
         f'<option value="{key}">{name}</option>' for key, name in active.items()
     )
     title = (active[slug] + " - " if separate else "") + "SCANellome Database"
+    notice = ""
+    if preview:
+        review = allsets[slug]["preview"]
+        title = active[slug] + " - Provisional tree - SCANellome Database"
+        notice = (
+            '<section id="previewNotice" aria-label="Review status"><strong>'
+            + html.escape(review["label"])
+            + "</strong><span>Candidate representatives only. This is not a published release.</span>"
+            + f"<span>{review['candidates']} candidates - {review['references']} reference sequences"
+            + " - Source: " + html.escape(review["source_label"]) + "</span>"
+            + preview_notes(allsets[slug]) + "</section>"
+        )
     values = {
         "LOGO": asset("blue.png", "image/png"),
         "SOURCELINK": (
-            '<a href="https://registry.npmjs.org/auspice/-/auspice-3.2.0.tgz">Original Auspice source (.tgz)</a>'
+            '<a href="../viewer-source.zip" download>Download the adapted viewer source and license (.zip)</a>'
+            if preview
+            else '<a href="https://registry.npmjs.org/auspice/-/auspice-3.2.0.tgz">Original Auspice source (.tgz)</a>'
             if local
             else '<a href="viewer-source.zip?v=8" download>Download the adapted viewer source and license (.zip)</a>'
             if separate
             else ""
         ),
         "TITLE": title,
+        "PREVIEW": notice,
+        "HOMEHIDDEN": " hidden" if preview else "",
+        "FULLTREE": "Full input set" if preview else "Full genus",
+        "FILTERHINT": (
+            "Select a group, then an optional species. Full input set clears filters. "
+            "The tree, root and mutation coordinates stay unchanged."
+            if preview else
+            "Select a group, then an optional species. Full genus clears filters. "
+            "The tree, root and mutation coordinates stay unchanged."
+        ),
+        "SEQUENCEREFERENCE": "the supplied candidate FASTA" if preview else "SCANellome",
         "BG": asset("bgT.jpg", "image/jpeg"),
         "ADVENT": asset("assets/fonts/AdventPro-Medium.ttf", "font/ttf"),
         "DL": "" if separate else links(index),
         "CARDS": "" if separate else cards(allsets, local, pending=True),
-        "ASSETS": "" if local else "'self' ",
-        "POLICY": "'self' " if separate else "",
+        "ASSETS": "" if local or preview else "'self' ",
+        "POLICY": "'self' " if separate and not preview else "",
         "OPTIONS": options,
         "READER": reader,
         "OFL": (Path(folder) / "assets/fonts/Advent_Pro/OFL.txt").read_text(
@@ -174,3 +245,17 @@ def render(folder, mode, allsets, slug="", index=""):
         ),
     }
     return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], page)
+
+
+def render_preview(record):
+    """Return a standalone candidate tree without reading or writing Pages assets."""
+    review = record.get("preview")
+    if not isinstance(review, dict) or review.get("input_kind") != "candidate_representatives":
+        raise ValueError("Expected candidate representative preview metadata")
+    if any(not isinstance(review.get(key), str) or not review[key] for key in ("label", "source_label")):
+        raise ValueError("Expected a preview label and source label")
+    counts = [review.get("candidates"), review.get("references")]
+    if any(type(count) is not int or count < 0 for count in counts) or sum(counts) != record["n"]:
+        raise ValueError("Preview input counts do not match the tree")
+    key = record["name"].lower()
+    return render(None, "preview", {key: record}, key)

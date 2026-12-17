@@ -45,6 +45,8 @@ def payload(html):
 
 
 def validate(record, genus):
+    if "preview" in record:
+        raise ValueError("Candidate tree previews cannot be published as release trees")
     if record["name"] != genus or not re.fullmatch("[0-9a-f]{40}", record["revision"]):
         raise ValueError(f"Unexpected source for {genus}")
     version(record["version"])
