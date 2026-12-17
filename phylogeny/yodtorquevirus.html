@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="generator" content="SCANellome Database UI-7">
+<meta name="generator" content="SCANellome Database UI-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' data: blob: about:; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src data: blob:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta http-equiv="x-dns-prefetch-control" content="off">
@@ -43,6 +43,8 @@ h2{font-size:20px;letter-spacing:-.4px;font-weight:640;margin:0}h3{font-size:15p
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 30px}
 .tile{padding:14px 8px;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:115px;border-radius:15px;background:var(--tile);color:#112738;font:clamp(26px,3.2vw,40px)/1.2 Advent,sans-serif;box-shadow:0 2px 5px #16324910;transition:transform 1s ease,box-shadow .3s ease;overflow-wrap:anywhere}
 .tile small{font:600 13px/1.55 system-ui,sans-serif;letter-spacing:.1px;margin-top:6px}
+.tile.pending{opacity:.76;box-shadow:none;border:1px dashed #29405180}
+.tile.pending:hover{transform:none;box-shadow:none}
 a.tile{text-decoration:none;border:1px solid #2541584a;box-shadow:0 4px 12px #0d1e361c}a.tile:focus-visible{outline:3px solid #fff;outline-offset:3px}
 a.tile:hover{background:var(--tile)}
 @media(hover:hover) and (pointer:fine){
@@ -104,6 +106,13 @@ a.tile:focus-visible{transform:scale(1.1)}
 @media(max-width:530px){header .brand span{display:block}header .tools button{padding-inline:4px}#picker{flex:1;max-width:190px}}
 @media(max-width:380px){header .tools button{font-size:11px;padding-inline:2px}#detailInfo{font-size:10.7px}header #about{font-size:11px}}
 #summary{display:contents}
+#groupNavigation{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:8px 19px;background:#f4f8f9;border-bottom:1px solid #d8e4e8}
+#groupNavigation label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+#groupNavigation select{max-width:270px;min-height:32px;border:1px solid #bfd1d7;border-radius:6px;background:white;color:#17364d;padding:4px 8px;font:13px system-ui}
+#groupNavigation button{border:1px solid #bfd1d7;border-radius:6px;padding:6px 10px;background:white;font-size:13px}
+#groupNavigation :is(select,button):focus-visible{outline:2px solid teal;outline-offset:2px}
+#groupNavigation .hint{flex-basis:100%;font-size:11px;margin:0;color:#4a6173}
+@media(max-width:600px){#groupNavigation{padding:7px 10px;gap:6px 10px}#groupNavigation label{font-size:12px}#groupNavigation select{max-width:180px;font-size:12px}#groupNavigation .hint{font-size:10.5px}}
 #license{font-size:12px;color:#165775;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;padding:0}
 #notices pre{font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:670px){#license{font-size:11px;margin-left:auto}}
@@ -126,6 +135,12 @@ a.tile:focus-visible{transform:scale(1.1)}
 </div>
 </header>
 <div id="detailInfo" hidden><div id="summary"></div><button type="button" id="license" disabled>Source &amp; license</button></div>
+<section id="groupNavigation" aria-label="Group and species selection" hidden>
+<label for="groupPicker">Group <select id="groupPicker"><option value="">All groups</option></select></label>
+<label for="speciesPicker">Species <select id="speciesPicker"><option value="">All species</option></select></label>
+<button type="button" id="fullGenus">Full genus</button>
+<p class="hint">Select a group, then an optional species. Full genus clears filters. The tree, root and mutation coordinates stay unchanged.</p>
+</section>
 <main>
 <div id="opening" role="status" hidden>Opening tree…</div>
 <iframe id="reader" title="Phylogeny in Auspice" hidden></iframe>
@@ -137,7 +152,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <h3>Nextstrain Auspice 3.2.0</h3>
 <p>Copyright 2014-2022 Trevor Bedford and Richard Neher. Modified for SCANellome Database on 16 December 2026 to load embedded trees, display representative stars and export alignments.</p>
 <p>The adapted viewer is distributed under the GNU Affero General Public License, version 3 only, without warranty. You may copy, modify and redistribute it under this license.</p>
-<p><a href="viewer-source.zip?v=7" download>Download the adapted viewer source and license (.zip)</a></p>
+<p><a href="viewer-source.zip?v=8" download>Download the adapted viewer source and license (.zip)</a></p>
 <div class="actions"><button id="source">Download viewer changes (.json)</button></div>
 <details><summary>License and third-party notices</summary><pre id="terms"></pre></details>
 </div></dialog>
@@ -145,6 +160,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <div class="top"><h2 id="mt">Methods</h2><button aria-label="Close" onclick="this.closest('dialog').close()">×</button></div>
 <div class="content">
 <p>Click a circle or star to view sequence details. Click an accession in the tree or its details to open GenBank in a new tab. Click a branch to zoom. Hold Shift and click a branch to inspect its mutations.</p>
+<p>For Alpha, Beta and Gamma, the group selector follows the database group folders. A selected group may occupy several branches. Group and species filters retain all matching tips in the original tree. The Auspice controls allow additional filters and color choices.</p>
 <div id="genusMethods"></div>
 <h3>Inferred ORF1 substitutions</h3>
 <p><b>Branch mutations</b> compare the selected tip or node with its immediate parent. <b>Changes from root</b> compare it with the midpoint root of the full tree. Reversions can cancel earlier changes. Zooming and filtering leave the comparisons unchanged.</p>
@@ -161,7 +177,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <script type="text/plain" id="licenses"></script>
 <script type="application/json" id="payload">{"mode":"tree","initial":"yodtorquevirus","sets":{"yodtorquevirus":{"name":"Yodtorquevirus","version":"2026.1","n":21,"r":3,"species":{"hominid10":11,"hominid9":10},"revision":"8457df2471baec3d8602f7e579c13434a02f99ca","repVersion":"2026.1","method":"L-INS-i","aligner":"7.525","fasttree":"2.1.11","splits":18,"alternatives":0,"unique":21,"distinctAligned":21,"json":{"version":"v2","meta":{"title":"Yodtorquevirus - 2026.1","updated":"2026-12-16","colorings":[{"key":"species","title":"SCANellome species","type":"categorical","scale":[["hominid9","#2565ae"],["hominid10","#c36928"]]},{"key":"representative","title":"Representative status","type":"categorical","scale":[["Representative","#15796c"],["Other accession","#849aac"]]}],"filters":["species","representative"],"panels":["tree"],"display_defaults":{"layout":"rect","color_by":"species","distance_measure":"div","language":"en"},"description":"**Yodtorquevirus - 2026.1** All 21 accessions in this genus are included. The star symbol marks the 3 representatives in SCANellome Database. Species labels come from the database directories. Each accession appears once, even when sequences are identical.\n\n**Methods** MAFFT 7.525 (L-INS-i) aligned ORF1 amino acids. Each aligned residue was replaced with its original codon, without the terminal stop. FastTree 2.1.11 (GTR + CAT) inferred the tree from this nucleotide alignment, midpoint-rooted for display. Branch lengths represent substitutions per site. [Source directory](https://github.com/Laubscher/Anelloviruses/tree/8457df2471baec3d8602f7e579c13434a02f99ca/src/db_Yodtorquevirus-NA)."},"tree":{"name":"NODE_00001","node_attrs":{"div":0},"children":[{"name":"NODE_00002","node_attrs":{"div":0.268355921,"species":{"value":"hominid9"}},"children":[{"name":"NODE_00010","node_attrs":{"div":0.295045843,"species":{"value":"hominid9"}},"children":[{"name":"MN772775","node_attrs":{"div":0.332129121,"species":{"value":"hominid9"},"representative":{"value":"Other accession"},"accession":"MN772775"}},{"name":"PV860003","node_attrs":{"div":0.37441109,"species":{"value":"hominid9"},"representative":{"value":"Representative"},"accession":"PV860003"}}]},{"name":"NODE_00003","node_attrs":{"div":0.290925753,"species":{"value":"hominid9"}},"children":[{"name":"NODE_00004","node_attrs":{"div":0.338118616,"species":{"value":"hominid9"}},"children":[{"name":"PV013366","node_attrs":{"div":0.344264558,"species":{"value":"hominid9"},"representative":{"value":"Other accession"},"accession":"PV013366"}},{"name":"PV861237","node_attrs":{"div":0.343538909,"species":{"value":"hominid9"},"representative":{"value":"Other accession"},"accession":"PV861237"}}]},{"name":"NODE_00005","node_attrs":{"div":0.302052018,"species":{"value":"hominid9"}},"children":[{"name":"NODE_00006","node_attrs":{"div":0.319992791,"species":{"value":"hominid9"}},"children":[{"name":"MN772585","node_attrs":{"div":0.323640162,"species":{"value":"hominid9"},"representative":{"value":"Other accession"},"accession":"MN772585"}},{"name":"PV013365","node_attrs":{"div":0.325731667,"species":{"value":"hominid9"},"representative":{"value":"Other accession"},"accession":"PV013365"}}]},{"name":"NODE_00007","node_attrs":{"div":0.317537739,"species":{"value":"hominid9"}},"children":[{"name":"MN772183","node_attrs":{"div":0.323973596,"species":{"value":"hominid9"},"representative":{"value":"Other accession"},"accession":"MN772183"}},{"name":"NODE_00008","node_attrs":{"div":0.322127516,"species":{"value":"hominid9"}},"children":[{"name":"MN773812","node_attrs":{"div":0.330020007,"species":{"value":"hominid9"},"representative":{"value":"Representative"},"accession":"MN773812"}},{"name":"NODE_00009","node_attrs":{"div":0.324587559,"species":{"value":"hominid9"}},"children":[{"name":"MN772837","node_attrs":{"div":0.326396535,"species":{"value":"hominid9"},"representative":{"value":"Other accession"},"accession":"MN772837"}},{"name":"MN774203","node_attrs":{"div":0.324587565,"species":{"value":"hominid9"},"representative":{"value":"Other accession"},"accession":"MN774203"}}]}]}]}]}]}]},{"name":"NODE_00011","node_attrs":{"div":0.331269692,"species":{"value":"hominid10"}},"children":[{"name":"MN772342","node_attrs":{"div":0.362670845,"species":{"value":"hominid10"},"representative":{"value":"Other accession"},"accession":"MN772342"}},{"name":"NODE_00012","node_attrs":{"div":0.368979783,"species":{"value":"hominid10"}},"children":[{"name":"MN771619","node_attrs":{"div":0.371563387,"species":{"value":"hominid10"},"representative":{"value":"Other accession"},"accession":"MN771619"}},{"name":"NODE_00013","node_attrs":{"div":0.370421193,"species":{"value":"hominid10"}},"children":[{"name":"MN770091","node_attrs":{"div":0.372700315,"species":{"value":"hominid10"},"representative":{"value":"Representative"},"accession":"MN770091"}},{"name":"NODE_00014","node_attrs":{"div":0.370991139,"species":{"value":"hominid10"}},"children":[{"name":"MN770054","node_attrs":{"div":0.371560495,"species":{"value":"hominid10"},"representative":{"value":"Other accession"},"accession":"MN770054"}},{"name":"NODE_00015","node_attrs":{"div":0.370991144,"species":{"value":"hominid10"}},"children":[{"name":"MN770110","node_attrs":{"div":0.370991149,"species":{"value":"hominid10"},"representative":{"value":"Other accession"},"accession":"MN770110"}},{"name":"NODE_00016","node_attrs":{"div":0.371560595,"species":{"value":"hominid10"}},"children":[{"name":"NODE_00017","node_attrs":{"div":0.372129616,"species":{"value":"hominid10"}},"children":[{"name":"MN770066","node_attrs":{"div":0.373271745,"species":{"value":"hominid10"},"representative":{"value":"Other accession"},"accession":"MN770066"}},{"name":"MN774580","node_attrs":{"div":0.373270138,"species":{"value":"hominid10"},"representative":{"value":"Other accession"},"accession":"MN774580"}}]},{"name":"NODE_00018","node_attrs":{"div":0.3715606,"species":{"value":"hominid10"}},"children":[{"name":"MN773893","node_attrs":{"div":0.371560605,"species":{"value":"hominid10"},"representative":{"value":"Other accession"},"accession":"MN773893"}},{"name":"NODE_00019","node_attrs":{"div":0.372130102,"species":{"value":"hominid10"}},"children":[{"name":"MN771660","node_attrs":{"div":0.373269442,"species":{"value":"hominid10"},"representative":{"value":"Other accession"},"accession":"MN771660"}},{"name":"NODE_00020","node_attrs":{"div":0.372130107,"species":{"value":"hominid10"}},"children":[{"name":"MN768651","node_attrs":{"div":0.373270136,"species":{"value":"hominid10"},"representative":{"value":"Other accession"},"accession":"MN768651"}},{"name":"MN773892","node_attrs":{"div":0.37441109,"species":{"value":"hominid10"},"representative":{"value":"Other accession"},"accession":"MN773892"}}]}]}]}]}]}]}]}]}]}]}},"newick":"((MN770110:0.000000005,(MN770054:0.000569356,(MN770091:0.002279122,(MN771619:0.002583604,(MN772342:0.031401153,(((PV013366:0.006145942,PV861237:0.005420293)1.000:0.047192863,((MN772585:0.003647371,PV013365:0.005738876)1.000:0.017940773,(MN772183:0.006435857,(MN773812:0.007892491,(MN772837:0.001808976,MN774203:0.000000006)0.893:0.002460043)0.944:0.004589777)0.999:0.015485721)0.737:0.011126265)0.942:0.022569832,(MN772775:0.037083278,PV860003:0.079365247)0.973:0.026689922)1.000:0.599625613)0.975:0.037710091)0.147:0.001441410)0.751:0.000569946)0.583:0.000000005)0.940:0.000569451,(MN770066:0.001142129,MN774580:0.001140522)0.768:0.000569021,(MN773893:0.000000005,(MN771660:0.001139340,(MN768651:0.001140029,MN773892:0.002280983)0.086:0.000000005)0.847:0.000569502)0.181:0.000000005);\n","fasta":{"aa":"H4sIAAAAAAACA+3Z7U7jOhAG4P+5l0othcL+WcmqPzKaqTX2jBz5/m/kTMrHsrD0sCyLKJsK2pKmieN5+tbY3w/5enezu9oMB55qz7n3XmvnLrXm6jR31Wq3MdapVq4VyP7ild3ssdWK0XYdesWKhEp2V3phQsi4R8DUoiPAfXKpBqm5O3tZBRxziuxSSnGQBhiVkqNYwuhxqmmaFCVTJk/72ve92aFir6OHg+9NWhfadz5QGxKS2kH3I0slooIjQmssaI3hTIjc4YB2hj1LIWvVFGNBH8W3NBAdqKvIXsiPvRfR4lC8tgR9T7lliKVImlxwWTV1O6KWqH1KikNOoypyFg0ETJpAs/qUOeUsK98Ea8pE05g7jElKbhMIqiqpDIXVN0UqxAQt2EVm17P3yQ4ArVMTjYglT55Z1bOnFiVHholgoCkR+WkqSJWdFEhk56A9VBGMwnrI2q1J2UkEa2biKdjpfCWfB1GScepcoVt3FwfWRreXxE4ZOWTQNAVn9esSKeKUkvWcSPHg/GBXW1h6buxH622U4lxmlKpsPdS6m3zH6kPT4BxhNT1evFARioN6e69VxtCQzNc05uKKBggIVjiVDAcpqkEDBi2gxbqHVlhqoCHXQmMdwUxAsafWOWBdKf3gGMrw3Rxfr9dXl4tjK+vi+Mwd73aL4y+fx+HrO/62jCuWPD5/x5vNenG8OD53x5vd5tvi+AMd6587hl871n/b8W7J42W+4uwdX2xutuY4Tj3XblgNqaE1w73kqrap2qY6jfMLR7+c7M2z7vl3anWwRzTCYlWps2NUGPPRMUQmgr2Md47lYI7VObbn94716NjZtWoYBXvN5rhKDt0cOzt/anbwo+Pe7EfvHSsM1oU6HmbHcXYsDhFgdkzmuNSjY8QJkM3xpLeOywguqDkGMsfu1nGMzopRMFtBUux7yDw7xpQnpy6tzHHk7M1X70mtZ5OOSU2Zu3UsgDm0ZLKdqbASKc+OuzV6dlzHNpXG6EpgGVZz1ZDt+sxx97eOvTnWZAfp0Qods+3TA/OqevUEsaY+O24DjYnUT1DvHXtzbPbBalaj9b41xlzbh9Yc+xTMcdLQsifxPxy3OTaCOfbQcHZ84OpCIS3meGyh5yj3jjuXDMEc29nYRTbHGIiqOQ6eRzsx6+xYzHG1jy8YxVvH6HUlJAJWKtuYQ7WiOFo9vuHRcaAVkHBRLsFSSPZWHLRkqqVU62182N2i8uf3r/TO8fby4kzyuL1vHsOL44p4zON2Mo9lzuPRNj3OY8+pnMrjbO1627hCX5HH+VQe46vyuPzI4/gX8lj/Yh5f3Vx94TxuSx7/I3l8ff1lHMvsGN7BsRW4/cJxkFvH9d5x0XTr2M157JJZwSwWRPmHY4Nn32oW7o27WqF0WGV96piPjvMTx5bHK3yL4wY/O7b4//KOb7bXSx6/cx7jkscf7Xh7s7lYHL/ZsSzjis/i+NvFMu/2Jebdznz+GP7o/zxzvF0cL/PH5z5/fHmx3i7jimW+4tzHFZdXN8t63jKuOOs85rbebLe7Zf74rPJ4rsOSx4/z+M7x7rM7PvzO/PGzden4kY5ldqzyBcYV9O6Ovcffdzy+yvHNbr0+MT52b3WMJxzLbzku6WFc8dwxvpDH5bHj/oLjdmIdhJ6vg3SL2afrIOrsaw/wbh0kpTyvg/geyt06SHyyDiLBvr+HFc/rIO75OsjsGB4cy3EdpM7jitc5lgovroM8cQwnHcP/OM7mDj4mj8fySsebi8+/DvKJ81iWPP67efwKx/8B4ngBnmg6AAA=","codons":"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"}}}}</script>
 <script type="application/json" id="comparison-data">{"yodtorquevirus":"H4sIAAAAAAAC/+1d224cuRH9l3nuBxYvRdJvjbbUMeQo9qrhhSEYiyAJ8uLYQZJ9WvjfU2QVOeyeiy4ez8jSGBh1D/vKqnMOi0Vy/Mfqb18///6vL/9dvbq9xag6+nzqbrXyqkt/Pn3qVv/5+vV/q1er67+8vvhN0T9YdasvX//+D7rmj7b01e2X3z9/7tIfuqoe0OnWt8Zjd0t3uwUdVNqj3S2FzYWg8oUIvrtdDRpjT899Z7S7oe0bY+1b2t4Y6yfa/mocXNK2N0G9S8etCx9W+dbBpBtMQbmRDoxB4ZBODIDpwilA5O/WpO0QdUznTdHY9H2MTnG5N+n8AZRxaWcEZfkI7UB6t552cJQS3/M5Tk98COuOKTsuXT4BGJ+fRDuBb2i04mcZD3yy8XqUEtevGut9j2V0vsFzswxB6M/X3mvvHQNIB6rlB630m1R9Dfgh3dyo8J6210Znc703Jr/GO4P6Oh8PmLa/WIVX6Tzrs1XeumRmBhZx5JbeIGbzTdrpbC7NJ0466D7fSLMNjMv+mIzPZqUH5DpNVmM+br3m797m7w7YHE5zuWM3TA6z+XsX8gtPLkL+jiqbZkTF1yMELmfT9+gsbzHm+3oTsimDy+85BB+yIUPI5X2I2fh95Of30eR69dHy8eiVbLMnxhhcfm6Mcn4ULyrQggZwAhQ5lXYYcgCObwoQGVygwfM5Oho+hzw28o5xUuI9X2W152dZHfgqy283gfN0w5YwSyQUAhUk3EWkgpA5oWbIyGr2w5GxRMJjEXBvARCk9IHfcxdSlkKxRE4Rjj4i33+BpCIoBUmbCCLgGPV4zUk75g7x2QTpphxVtG6CtCpVRetOyXookEnf3n0I5GtlGn0jkMnbxgTeX8DZJG9vtcK0/VVD/JhBb3UC66UO+TvJoLQeYK8y2HV8ncsNXND2o7HqMn93eJNl0vmL/B3VFZMh2/aDiepNlkmlbvLWhrS9tC6Xv3YOrjNJnEvf36Pzf5rJqDdMbmQ3agDmiticSMkcQeaEYQxP1jK3LF83WszenyyyPWxkjDtQPW+zMwcHfL0zfL5DxrATczvPDkVkN6JntcXIHPE6c4m4A8wFxXIVgM8PVjiClrnE7z0Gz4gJ4vEQMvf6CE44xFyMOgh3cr2IS9lPQ7RKtozyyO9F6ovifxAoKa5h4koQrqAfBeO1JApFPN+e4CMloDSfA4ZrACANEO2g8AAzSKkk6EIIuVxreQQBjs/RVlRb23KIhTeRRmhtbEbBRDsCf8Idn2y5fSZm2EIR5/g1nEJ+hAMhgWPloxItBHVGxMAZX/gU+HJ0wHVHNKwTJETzNkPYVdizjrmYNaXJKOzZ1XQUFhX2lCbkLvaUJmYPi6TJ2c+iXexZsuYHsmXW0myyZnvLs4tNqSWas4jZU1qghj12H4vaFmnWAjVsMqV5eWyDM9zZ4DA9GzJu4eCiCToCK9umbDc9dzZue5i7lbDbWTnvGpaWL3cNP2iv32VwQ7ySsOpC4rkr3oZCzlFI2AsJbySek6bFpO+vrdIXeevtRelCOnrQGIBRFESrQ+SXjoqdGxnVY7Rswei4bYj8wCEKOyICoxQ1o8+jaLmgNggaJa6LQe4fi34XpylEKfESP6vgxY1JFOdx7w+3k/b2p7VTCy/L8DLJbClyupQOYtZmVC5p/AUqTNtfUPmrEsmErMHSp5lr8KAta6XmqH3QgRu9osWL6H+wLD2D5Takt86WXkB2jw3SH9yu1YPTatZLQMWCg0Z6A9KP8yhbYXBgrVxH+yW69xKhrPt3YtMQJZqIc7ki4bGiHOCkhdfS1wEjtwEbKvXFWwGyzIy0I2IQtDo+mHOLOmjG0j2dauBJOnWTkksnS/2Ksw9E2QKaPdSFHRTWCyqrQtw7Of0gRIoASJs4bsXoEpqlE6aob4coWhEJLBSPBYnHKJ7PKQAKIGZxQ9tgF+AbcQod4Q46dfrMLFpNIelGGuPMgBfKgAWkDsWJCs1KjorR+7CkwncXXQIC9UMauvQG1E1Ll8FrBocP0g/gCDb1hqcmY0SV0CjViqVhSRmYM0EeTZBi8/sSpfjm8ISpWcHDEqcFzdHakJoZvKMxqaGnjFnkDkdKwl0vxxzsLLO8yCRLprhkgkv/e/CCpSBp9qhBDFAyL8A96dppTHWSFKtVJTlZeqGznLr74Vyb59a9/g4LbKJbLBI4N78LxcViR+izqAeI+h6vCSS3eK2FW4legozDUvWTdYXaxnGHXdJEdQCC+ua5kl5zGsVzQzR4yQaIlCTpKAMEkyQ55XV1mCUtaKeop3YgFYhQ0g9CW0k2SCKh1foylnNUHPpG+xdwLCLfDvEMs3T1jsE+gW0ZsmkSaDwEUy1t/TaLbxPvaTvM/VOD+/0D/Aqb+xFgiagKpIYbNTXVkCSPIrvg1hGLhCpZgDxXzEYe73Fe8gnKlsQC0kNODdJZgHIG6aFBWt19X7Sq8Z6wnYUSAlvty8kPA7L0VJvQgoGsIIHDWN3GmxRfcvyFkjQma4/rDHEBtDkRoDE+HtDrkHoO7FrluwAuJjkm0MefS43VA2RZ+iGP1ucaxPiNICb3Lst0C8NDCmkijXSQQhnMGtppEtThWPYTUMIUzQ5JAyhS5/W4SRnH0cEu5yhxD2tKE+lOGC/7Jl7eNQelGkmosWmkQgkZqGk0fzphfF2c9ohe4hzyD+wd3kvAtd852IZmMbS2LUrPAQgEs4B3hKTbaXYQe4yH13rnRbc1s8iLOMqY55RqOq6nlBwvVbJnatRdcNyoZOneiVJvwLQa4X5wnTzy/cRY3wvfYuyTwHh8OjDePm2pCnbYjuiasTIceaCV5lUoGjmTRUgO6gn0/+IBdLXJ0s0Au7TBMhQpNnms/p519w7dNQH0vlT1JNNyKdbjPGHgLNkQou3blDUox1BLtenL/A4uodeRuRKonlBm40ESfSxkLw39PJDO2KiQr9g4KOTHHZDfG1THjbRHHtB0MtPKy+xusnovc3ufG3BLVQ8E4DbWGLYCeD9w2cRnqd4MkcNsVDFN1LkqUp1XyESW5EQ3NZ1BegbpCUBqdZm02CgqzhbCndF4RuMR0FjXV8IDF2ZmrTVWwuKM2I8aw2WeGO9tQu6FASir6l4LMq95kgIvRyHkXWbkaaUhJ+k4mps0ryMhxM1Xt6GsPhMEEXJkrRPPskhrmRghwJOnvZGZ5DLrIWjFq9oMzzRfr1ESz/KCmzFKAiFKij76WGdlc+MBIJ4EWHupL86RHKCJ1Tk1uVmdM8znV2tf1gyVcU3Deeg6V2CgEK140paxT5QbOhD4uDIR3aWJ6K2gPN49RRjO7jm8e1oOFjK5LP9W8wJEFychCXAmG1jn6zh85GnzzskSUFmOgbzMYi2znlOA6OsyjKEdn/eyOCpo1y6zmIIsSYhKgnsVy+Kk+RLQIJl75edr5eqsmTRBKyynkpWesTZFyuo8Gl/krmijKSv1slHyTpnxZQ1jp11gYPqtKw2afJQtS/acQJB25M6uDCsFiNMsX7/pmvSGZ9eczjXSHgGCdFRDGpF8a7V7I9Sxedl/aR2pUbS2XwT/rVN51dU0V79n7dzGNvu8LIt/2X53+V3BEQFQVdQ0EOAguIFAE2jptKxrHwRKBM0L8No8708EhXVYeQjCi9WWmBifjAQoFUH8bzlo1dTPz9xXsUwzK62yVX58MAJ+OjHYi4DhWSGgaoDdhoGX7enjcf2oss+kd5sOT/PyhlTfaXV2/PPxd6W42+bxs6efK8Wh/ALY2eHP3uGV47h2+eqS6vJx1Yj75HFHH45PPQEQ+JXOgPhhgPDbm3nXpmgOioSykO6MiKcY9mErEK+tx4tWIEZkE+XfzxpPi48XjwtxwlEBYl1ogobVTU3pFd2wVn6RJ+e1HgqQHenBs3Bs5AufYlMS7htOnqOJZ9h2mBDNGQAvPZyMW8PJkdxzpI7FGQGnkwBA3JpSSL+bWCbcpNUzTwII5Z2eHiDgeeYXtTpZ83AWhZOJApLJYKsoTKlSzaSgMxLuhwSUXy/9GSNEvdF5pENo8E3bieyD/CQ/ABt7LL2eEbK5D9StfB5Ikac8t37lt271z7/+O/8fKLP/bgJ0B5a8aaAzOm19ZyFhJ7iOPqkE6RCmMqtcRx/ac9F29KE9BNOhTmVobEeftIdU5tMVadothsj4sp1NT4jQRUz4UbEjm9JecKYLzuWyAB39MRlfdGv6k8s9YY3+6PI/pEDwjn8UgsqjyuUx+E4rMDxdF2kf/ebvz7+MCje/9fhSPFx/re8lVHj2Yz8vCNLfU2GrDb09nqLqGqm61DYcxu/lNxZeCtDr4uYXw+zwwqSsLjd7MR4uC5MsdjamahnV0Se9pHMdffJLgkGyh0+vGUIX8392B5HqQ3/c5qzyQ9yszk89zM1k3ttBblZm2BzmzSQ8OsTN6jDeIW5WE/+HgQYe7M3WqYcDVfMQDPj27f/bywlNFHIAAA=="}</script>
-<script src="reader.js?v=7"></script>
+<script src="reader.js?v=8"></script>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
@@ -169,7 +185,59 @@ const {mode,initial,sets}=JSON.parse(el('payload').textContent);
 const changes=JSON.parse(el('comparison-data').textContent);
 const reader=el('reader'),local=mode==='local',catalog=mode==='catalog';
 let current=null,view=null,raw=null,serial=0,markup='',source='';
+let traits=null,lastGroupFilter='';
 const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+function treeTraits(record){
+ const groups=new Map(),species=new Map(),pending=[record.json.tree];
+ while(pending.length){
+  const node=pending.pop();
+  if(node.children?.length){pending.push(...node.children);continue}
+  const taxon=node.node_attrs?.species?.value,group=node.node_attrs?.group?.value;
+  if(typeof taxon!=='string')continue;
+  species.set(taxon,(species.get(taxon)||0)+1);
+  if(typeof group!=='string'||!group)continue;
+  if(!groups.has(group))groups.set(group,{count:0,species:new Map()});
+  const item=groups.get(group);item.count++;
+  item.species.set(taxon,(item.species.get(taxon)||0)+1);
+ }
+ return {groups,species};
+}
+function groupSpecies(traits,selected){
+ if(!selected)return traits.species;
+ const result=new Map();
+ for(const name of selected.split(',')){
+  const group=traits.groups.get(name);
+  if(group)for(const [species,count] of group.species)result.set(species,(result.get(species)||0)+count);
+ }
+ return result;
+}
+function navigationQuery(group,species,grouped=true){
+ const query=new URLSearchParams({lang:'en'});
+ if(grouped){
+  if(group)query.set('f_group',group);
+  if(species)query.set('f_species',species);
+  query.set('c',group||species?'species':'group');
+ }
+ return '?'+query.toString();
+}
+function fillOptions(select,rows,allLabel,selected){
+ select.replaceChildren(new Option(allLabel,''));
+ for(const [name,count] of [...rows].sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true}))){
+  select.add(new Option(name+' ('+count+')',name));
+ }
+ if(selected&&!rows.has(selected)){
+  const option=new Option('Custom selection in Auspice','__custom__');option.disabled=true;select.add(option);
+  select.value='__custom__';
+ }else select.value=selected||'';
+}
+function setGroupControls(group='',species=''){
+ const available=traits?.groups.size>0;
+ el('groupNavigation').hidden=!available;
+ if(!available)return;
+ lastGroupFilter=group;
+ fillOptions(el('groupPicker'),new Map([...traits.groups].map(([name,info])=>[name,info.count])),'All groups',group);
+ fillOptions(el('speciesPicker'),groupSpecies(traits,group),'All species',species);
+}
 function escapeHTML(text){
  const t=document.createElement('span');t.textContent=String(text);return t.innerHTML.replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
@@ -193,7 +261,7 @@ function setInfo(v){
  summary.hidden=false;
  const nsp=Object.keys(v.species).length;
  const title=escapeHTML(v.name);
- const source='https://github.com/Laubscher/Anelloviruses/tree/' +encodeURIComponent(v.revision)+'/src/db_'+title+'-NA';
+ const source='https://github.com/Laubscher/Anelloviruses/tree/' +encodeURIComponent(v.revision)+'/src'+(traits.groups.size?'':'/db_'+title+'-NA');
  const rep='https://github.com/Laubscher/Anelloviruses/blob/' +encodeURIComponent(v.revision)+'/FASTA/'+title+'_' +escapeHTML(v.repVersion)+'.fasta';
  el('mt').textContent=v.name+' - '+v.version;
  el('summary').innerHTML='<b>'+star +Number(v.r)+' representatives</b><span class="speciesCount">' +Number(v.n)+' accessions - '+nsp+' species</span><span class="revision">' +title+' - ' +escapeHTML(v.version)+'</span>';
@@ -218,17 +286,19 @@ async function unpack(){
  return raw;
 }
 function controls(loading){
- for(const id of ['reset','about','json','nwk','source','aa','codons','license'])el(id).disabled=loading;
+ for(const id of ['reset','about','json','nwk','source','aa','codons','license','groupPicker','speciesPicker','fullGenus'])el(id).disabled=loading;
 }
 function showCatalog(){
  ++serial;current=null;view=null;reader.hidden=true;el('catalogue').hidden=false;
  document.title='SCANellome Database';el('home').setAttribute('aria-pressed','true');el('picker').value='';
- for(const id of ['picker','reset','about','detailInfo','opening'])el(id).hidden=true;
+ for(const id of ['picker','reset','about','detailInfo','opening','groupNavigation'])el(id).hidden=true;
 }
-async function display(id){
+async function display(id,navigation={}){
  if(!Object.hasOwn(sets,id))return showCatalog();
  const ticket=++serial;
  current=id;view=sets[id];
+ traits=treeTraits(view);
+ setGroupControls(navigation.group||'',navigation.species||'');
  if(el('catalogue'))el('catalogue').hidden=true;
  el('opening').textContent='Opening tree…';el('opening').hidden=false;
  el('home').setAttribute('aria-pressed','false');el('picker').value=id;
@@ -241,6 +311,7 @@ async function display(id){
   const tree=JSON.stringify(view.json).replaceAll('<','\\u003c');
   markup=base.replace(/(id="auspice-dataset">)[^<]*/,(_,start)=>start+tree)
     .replace(/(id="scan-comparisons">)[^<]*/,(_,start)=>start+comparisons.replaceAll('<','\\u003c'))
+    .replace(/(id="scan-navigation">)[^<]*/,(_,start)=>start+JSON.stringify({query:navigationQuery(navigation.group||'',navigation.species||'',traits.groups.size>0),ticket}).replaceAll('<','\\u003c'))
     .replace('window.SCAN_NAME="scanellome";',()=> 'window.SCAN_NAME='+JSON.stringify(id)+';')
     .replace('<title>SCANellome Database</title>',()=>'<title>'+escapeHTML(view.json.meta.title)+'</title>');
   const info=JSON.parse(comparisons);
@@ -261,6 +332,14 @@ reader.addEventListener('load',()=>{
  controls(false);el('opening').hidden=true;
 });
 el('reset').onclick=()=>display(current);
+el('fullGenus').onclick=()=>display(current);
+el('groupPicker').onchange=()=>display(current,{group:el('groupPicker').value});
+el('speciesPicker').onchange=()=>display(current,{group:lastGroupFilter,species:el('speciesPicker').value});
+addEventListener('message',event=>{
+ if(event.source!==reader.contentWindow||event.data?.type!=='scanellome-navigation'||event.data.name!==current||event.data.ticket!==serial)return;
+ const query=new URLSearchParams(event.data.query);
+ setGroupControls(query.get('f_group')||'',query.get('f_species')||'');
+});
 const filename=()=>'SCANellome-'+view.name+'-'+view.version;
 el('json').onclick=()=>save(filename()+'.json',JSON.stringify(view.json),'application/json');
 el('nwk').onclick=()=>save(filename()+'.nwk',view.newick);
