@@ -99,6 +99,11 @@ a.tile:focus-visible{transform:scale(1.1)}
 #method p{font-size:14px}
 #home{cursor:pointer}
 #genusMethods a{overflow-wrap:anywhere}
+#genusMethods summary{font-size:14px;font-weight:600;color:#165775;cursor:pointer}
+.omissions{max-height:240px;overflow:auto;margin:8px 0}
+.omissions table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}
+.omissions :is(th,td){padding:5px 8px;border-bottom:1px solid #dae6ec;overflow-wrap:anywhere}
+.omissions thead th{position:sticky;top:0;background:#e8f1f3}
 #catalogue .tile small{font-size:13px;font-weight:600;letter-spacing:.05px}
 #catalogue a.tile[data-key="sadetorquevirus"]{color:#000}
 @media(max-width:1020px){#picker{max-width:176px}.brand span{display:none}}
@@ -131,7 +136,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <nav aria-label="Phylogenies">
 <button id="home" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Catalogue</button>
 <select id="picker" aria-label="Choose a tree" hidden><option value="">Choose a tree</option><option value="hetorquevirus">Hetorquevirus</option><option value="sadetorquevirus">Sadetorquevirus</option><option value="yodtorquevirus">Yodtorquevirus</option><option value="lamedtorquevirus">Lamedtorquevirus</option><option value="memtorquevirus">Memtorquevirus</option><option value="samektorquevirus">Samektorquevirus</option></select>
-
+<a id="candidatesNav" href="../candidates/index.html">Candidates</a>
 </nav>
 <div class="tools">
 <button id="about" hidden>Methods</button>
@@ -178,7 +183,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <p>At each site, an internal node must lie on a path between two tips with observed states. We compare a site only when each endpoint has a unique state across all equally parsimonious assignments. The number of comparable sites can vary by branch and comparison. Zero means no resolved substitutions at the sites compared. We omit uncertain changes and indels.</p>
 <p>These estimates depend on the alignment, topology and root placement. The midpoint root is a display choice. Inferred direction is uncertain, particularly across divergent lineages. The AA and NT counts describe separate comparisons and should not be added together.</p>
 <h3>Downloads</h3>
-<p class="hint">This page includes the tree and both alignments. Downloads include all accessions, even when the view is filtered.</p>
+<p class="hint">Downloads include every tip in this tree and both alignments cover the same accessions. Filters only change the view.</p>
 <p class="hint">The JSON contains the original tree and metadata. You can copy inferred substitutions from the details panel. The viewer uses the representative field to draw stars on top of overlapping circles. The Newick preserves the original FastTree topology before midpoint rooting, with SH-like local support values.</p>
 <div class="actions"><button id="json">Auspice JSON</button><button id="nwk">Newick</button><button id="aa">AA alignment (.fasta)</button><button id="codons">Codon alignment (.fasta)</button></div>
 <p class="hint">Powered by <a href="https://nextstrain.org/" rel="noreferrer" target="_blank">Nextstrain</a> - Auspice 3.2.0, AGPL-3.0. The viewer uses local data. External links require a connection.</p>
@@ -286,6 +291,28 @@ function setPreviewInfo(v){
  '<p>Tree placement alone cannot confirm a species assignment or recombination.</p>'+
  (v.alternatives?'<p>FastTree found better local alternatives for '+Number(v.alternatives)+' of '+Number(v.splits)+' tested splits.</p>':'');
 }
+function treeReview(review){
+ if(!review)return '';
+ const notes=[];
+ if(review.acg_starts)notes.push('Sequences translated with their original ACG start - '+Number(review.acg_starts)+'.');
+ if(review.with_x)notes.push('Sequences with unresolved amino acids (X) - '+Number(review.with_x)+'. The codon alignment retains the original nucleotides.');
+ let html=notes.length?'<p>'+notes.join(' ')+'</p>':'';
+ if(!review.exclusions.length)return html;
+ const labels=new Map([
+  ['orf1_frame','Incomplete reading frame'],['orf1_boundaries','Invalid ORF1 boundaries'],
+  ['orf1_translation','Internal stop codon'],
+  ['blocked_accession','Blocked in the accession registry'],['missing_representative','Missing from the database'],
+  ['representative_sequence','Sequence differs from the released representative']
+ ]);
+ const reasons=new Map(),reps=new Set(review.omitted_representatives);
+ for(const {accession,code} of review.exclusions){
+  const key=accession||'Unknown accession';
+  if(!reasons.has(key))reasons.set(key,new Set());
+  reasons.get(key).add(labels.get(code)||String(code).replaceAll('_',' '));
+ }
+ const rows=[...reasons].map(([key,codes])=>'<tr><th scope="row">'+escapeHTML(key)+(reps.has(key)?' (representative)':'')+'</th><td>'+escapeHTML([...codes].join(', '))+'</td></tr>');
+ return html+'<details><summary>Entries omitted from the tree</summary><div class="omissions"><table><thead><tr><th scope="col">Accession</th><th scope="col">Reason</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div></details>';
+}
 function setInfo(v){
  if(preview)return setPreviewInfo(v);
  const star='<span class="starIcon" aria-hidden="true">★</span> ';
@@ -300,8 +327,14 @@ function setInfo(v){
  const species=Object.entries(v.species).sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true})).map(([name,count])=>escapeHTML(name)+' (' +Number(count)+')').join(' - ');
  const note=v.version==='2026.1' && v.repVersion==='2025.3'
    ? ' This representative set matches the 2026.1 archive by accession and ORF1 sequence.' : '';
- method.innerHTML='<h3>Complete genus tree</h3><p>All ' +Number(v.n)+' accessions from the <a href="'+source+'" target="_blank" rel="noreferrer">'+title+' species folders</a> are included in this tree. Each accession has its own tip, including accessions that share an identical sequence. There are ' +Number(v.unique)+' distinct ORF1 sequences.</p>'+
- '<p>'+species+'</p><p>Stars mark the ' +Number(v.r)+' <a target="_blank" rel="noreferrer" href="'+rep+'">representatives from ' +escapeHTML(v.repVersion)+'</a>. Their color follows the selected trait.'+note+'</p>'+
+ const review=v.review;
+ const filtered=review&&(review.omitted_files||review.omitted_representatives.length);
+ const heading=filtered?'Genus tree':'Complete genus tree';
+ const folders='<a href="'+source+'" target="_blank" rel="noreferrer">'+title+' species folders</a>';
+ const coverage=filtered?'This tree includes '+Number(v.n)+' accessions from '+Number(review.database_files)+' individual FASTA files in the '+folders+'.':'All '+Number(v.n)+' accessions from the '+folders+' are included in this tree.';
+ const stars=review?.omitted_representatives.length?Number(v.r)+' of '+Number(review.released_representatives):'the '+Number(v.r);
+ method.innerHTML='<h3>'+heading+'</h3><p>'+coverage+' Each accession has its own tip, including accessions that share an identical sequence. There are ' +Number(v.unique)+' distinct ORF1 sequences.</p>'+
+ '<p>'+species+'</p><p>Stars mark '+stars+' <a target="_blank" rel="noreferrer" href="'+rep+'">representatives from ' +escapeHTML(v.repVersion)+'</a>. Their color follows the selected trait.'+note+'</p>'+treeReview(review)+
  '<h3>Tree construction</h3><p>MAFFT '+escapeHTML(v.aligner)+' ('+escapeHTML(v.method)+') aligned the translated ORF1 proteins for this genus. Each aligned amino acid was replaced by its original codon, with three gaps for each protein gap. Terminal stop codons were omitted.</p><p>FastTree '+escapeHTML(v.fasttree)+' used the resulting nucleotide alignment to infer the tree by approximate maximum likelihood under GTR + CAT. The tree is midpoint-rooted for display. Divergence is measured in substitutions per nucleotide site.</p>'+
  '<p>Species labels follow the database at revision <code>'+escapeHTML(v.revision.slice(0,8))+'</code>. Only internal branches with a single species among their descendants take that species color. The initial assignment remains unchanged when filtering. Tree placement alone cannot confirm a species assignment or recombination.</p>'+
  (v.alternatives?'<p>FastTree found better local alternatives for ' +Number(v.alternatives)+' of ' +Number(v.splits)+' tested splits.</p>':'')
