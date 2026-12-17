@@ -13,10 +13,7 @@ on:
         default: gamma
         required: true
       version:
-        description: "Output version; tree modes default to the latest FASTA per genus"
-        required: false
-      previous:
-        description: "Previous version (optional, detected per genus)"
+        description: "Optional target; blank reuses the current candidate target, otherwise increments the latest published minor number"
         required: false
       threads:
         default: "4"
@@ -27,40 +24,124 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
-  group: scanellome-database-${{ github.ref }}
+  group: scanellome-processing
+  queue: max
   cancel-in-progress: false
 
 jobs:
   database:
+    if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      base_sha: ${{ steps.process.outputs.base_sha }}
+      persist_ready: ${{ steps.process.outputs.persist_ready }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
+          ref: dev
+      - name: Skip overlapping processing requests
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ github.run_id }}
+          SOURCE_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          python3 -m scanellome_db.candidate_actions guard \
+            --run-id "$SOURCE_RUN_ID" --run-attempt "$SOURCE_RUN_ATTEMPT" \
+            --out "$RUNNER_TEMP/processing-guard.json"
       - name: Install the shared package
+        if: steps.guard.outputs.ready == 'true'
         run: |
           python3 -m venv .venv
           .venv/bin/python -m pip install '.[all]'
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends cd-hit mafft fasttree
       - name: Run the requested command
+        id: process
+        if: steps.guard.outputs.ready == 'true'
         env:
           REQUEST_MODE: ${{ inputs.mode }}
           REQUEST_GENERA: ${{ inputs.genera }}
           REQUEST_VERSION: ${{ inputs.version }}
-          REQUEST_PREVIOUS: ${{ inputs.previous }}
           REQUEST_THREADS: ${{ inputs.threads }}
           NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
           NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
         run: .venv/bin/python .github/scripts/run_database.py
       - name: Upload available results
+        id: upload
         if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scanellome-processing-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/scanellome/
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 30
+      - name: Upload read-only processing results
+        if: always() && steps.process.outputs.persist_ready != 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: scanellome-database-${{ github.run_id }}
           path: ${{ runner.temp }}/scanellome/
           if-no-files-found: ignore
+          overwrite: true
+          retention-days: 30
+
+  persist:
+    needs: database
+    if: needs.database.outputs.persist_ready == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: publication-db-anellovirus
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - name: Check out trusted persistence code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: consumer
+          persist-credentials: false
+      - name: Check out the exact processing baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.database.outputs.base_sha }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download the processing delta
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.database.outputs.artifact_id }}
+          path: ${{ runner.temp }}/scanellome
+          digest-mismatch: error
+      - name: Persist finalized candidate state
+        working-directory: consumer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m scanellome_db.candidate_actions finalize \
+            --repo "$GITHUB_WORKSPACE/source" --input "$RUNNER_TEMP/scanellome" --restore --push
+      - name: Upload committed candidate exports and reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scanellome-database-${{ github.run_id }}
+          path: ${{ runner.temp }}/scanellome/
+          if-no-files-found: error
+          overwrite: true
           retention-days: 30

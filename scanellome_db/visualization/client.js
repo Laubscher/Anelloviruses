@@ -78,7 +78,8 @@ el('about').onclick=()=>el('method').showModal();
 function setPreviewInfo(v){
  const p=v.preview,title=escapeHTML(v.name),species=Object.keys(v.species).length;
  el('detailInfo').hidden=false;
- el('mt').textContent=v.name+' - Provisional tree';
+ const snapshot=v.candidate_snapshot;
+ el('mt').textContent=v.name+' - Provisional tree'+(snapshot?' - generation '+snapshot.generation:'');
  el('summary').innerHTML='<b>'+Number(p.candidates)+' candidate representatives</b><span class="speciesCount">'+Number(v.n)+' sequences - '+species+' species labels</span><span class="revision">'+title+' - '+escapeHTML(v.version)+'</span>';
  const aligner=v.aligner?' '+escapeHTML(v.aligner):'',strategy=v.method?' ('+escapeHTML(v.method)+')':'';
  const fasttree=v.fasttree?' '+escapeHTML(v.fasttree):'';

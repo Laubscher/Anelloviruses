@@ -1,0 +1,298 @@
+"""GitHub Actions coordination for persistent candidate processing."""
+
+import argparse
+import base64
+from contextlib import contextmanager
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import shutil
+import subprocess
+import tempfile
+
+from .candidate_artifacts import GitHub, REPOSITORY, WORKFLOW, require, timestamp
+from .config import GENERA
+
+PRODUCER = "candidate-producer.json"
+SCHEMA = "scanellome-candidate-producer-v1"
+SHA = re.compile(r"[0-9a-f]{40}")
+
+
+def git_environment(token="", index=None):
+    env = {k: v for k, v in os.environ.items()
+           if not k.startswith("GIT_") and k not in {"GH_TOKEN", "GITHUB_TOKEN", "NCBI_API_KEY"}}
+    env.update(GIT_TERMINAL_PROMPT="0", GIT_OPTIONAL_LOCKS="0")
+    if index is not None:
+        env["GIT_INDEX_FILE"] = str(index)
+    if token:
+        value = base64.b64encode(("x-access-token:" + token).encode()).decode()
+        env.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="http.https://github.com/.extraheader",
+                   GIT_CONFIG_VALUE_0="AUTHORIZATION: basic " + value)
+    return env
+
+
+def git(repo, *args, data=None, token="", index=None):
+    result = subprocess.run(["git", "-C", str(repo), *args], input=data,
+                            capture_output=True, env=git_environment(token, index))
+    if result.returncode:
+        raise RuntimeError("Git operation failed: " + " ".join(args[:2]))
+    return result.stdout
+
+
+def processing_guard(api, run_id, attempt):
+    current = api.get(f"/actions/runs/{run_id}")
+    require(current.get("id") == run_id and current.get("run_attempt") == attempt,
+            "Processing run identity changed")
+    require(current.get("repository", {}).get("full_name") == REPOSITORY
+            and current.get("head_repository", {}).get("full_name") == REPOSITORY
+            and current.get("head_branch") == "dev"
+            and current.get("event") in {"push", "workflow_dispatch"}
+            and current.get("path", "").split("@", 1)[0] == WORKFLOW,
+            "Processing is restricted to the trusted dev workflow")
+    requested = timestamp(current["run_started_at"] if attempt > 1 else current["created_at"])
+    for page in range(1, 101):
+        runs = api.get(f"/actions/workflows/database.yml/runs?branch=dev&per_page=100&page={page}")["workflow_runs"]
+        for prior in runs:
+            if prior["id"] == run_id or prior.get("event") not in {"push", "workflow_dispatch"}:
+                continue
+            created = timestamp(prior["created_at"])
+            if (created, prior["id"]) >= (requested, run_id):
+                continue
+            started = timestamp(prior.get("run_started_at") or prior["created_at"])
+            ended = timestamp(prior["updated_at"]) if prior.get("status") == "completed" else None
+            if started <= requested and (ended is None or requested <= ended):
+                return dict(ready=False, status="skipped", reason="Another processing run was active when this request was made",
+                            source_run_id=run_id, overlapping_run_id=prior["id"])
+        if len(runs) < 100:
+            return dict(ready=True, status="ready", source_run_id=run_id, run_attempt=attempt)
+    raise ValueError("Too many processing runs to verify the request window")
+
+
+def allowed_path(name):
+    if not isinstance(name, str) or "\\" in name:
+        return False
+    path = PurePosixPath(name)
+    if path.is_absolute() or str(path) != name or ".." in path.parts:
+        return False
+    if name in {"src/accessions.tsv", "src/accessions.json"}:
+        return True
+    parts = path.parts
+    if len(parts) == 4 and parts[0] == "src" and parts[1].startswith("db_"):
+        genera = [g for g in GENERA.values() if parts[1] == "db_" + g or parts[1].startswith("db_" + g + "-")]
+        return (len(genera) == 1 and parts[2].startswith((genera[0] + "-", genera[0] + "_"))
+                and bool(re.fullmatch(r"[A-Za-z0-9_.-]+\.fasta", parts[3])))
+    if len(parts) >= 3 and parts[:2] == ("candidates", "Unclassified"):
+        return (len(parts) == 3 and parts[2] in {"review.json", "review.tsv"}
+                or len(parts) == 4 and parts[2] == "sequences" and bool(re.fullmatch(r"[0-9a-f]{64}\.fasta", parts[3])))
+    if len(parts) < 3 or parts[0] != "candidates" or parts[1] not in GENERA.values():
+        return False
+    return (len(parts) == 3 and parts[2] in {"state.json", "representatives.fasta", "review.json", "review.tsv", "members.json"}
+            or len(parts) == 4 and parts[2] == "sequences" and bool(re.fullmatch(r"[0-9a-f]{64}\.fasta", parts[3])))
+
+
+def file_digest(repo, name):
+    path = Path(repo) / name
+    require(not any(p.is_symlink() for p in (path, *path.parents)), "Candidate paths cannot contain symlinks")
+    if not path.exists():
+        return None
+    require(path.is_file(), "Candidate path is not a regular file")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_json(path, value):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    with temporary.open("x", encoding="utf-8") as stream:
+        json.dump(value, stream, indent=2)
+        stream.write("\n")
+    temporary.replace(path)
+
+
+def require_finalized(repo):
+    repo = Path(repo)
+    pending = [repo / "src" / name for name in (".update2026-application.json", ".scanellome-merge.json")]
+    pending += list((repo / "candidates/.transactions").glob("*.json"))
+    require(not any(os.path.lexists(path) for path in pending), "An application, merge or candidate journal is unfinished")
+
+
+def prepare_producer(repo, output, summary, *, base_sha, origin_sha, run_id, run_attempt):
+    require_finalized(repo)
+    require(SHA.fullmatch(base_sha) and SHA.fullmatch(origin_sha), "Invalid producer revision")
+    names = summary.get("changed_files", [])
+    require(isinstance(names, list) and len(names) == len(set(names)) and all(allowed_path(p) for p in names),
+            "Candidate cycle proposed an unauthorized path")
+    info = dict(schema=SCHEMA, status="prepared", cycle_status=summary["status"],
+                run_id=run_id, run_attempt=run_attempt, origin_sha=origin_sha, base_sha=base_sha,
+                source_sha=None, changes=[dict(path=name, sha256=file_digest(repo, name)) for name in names])
+    selected = {row.get("genus") for row in summary.get("exports", [])}
+    selected.update(PurePosixPath(name).parts[1] for name in names
+                    if name.startswith("candidates/") and name.endswith("/state.json"))
+    info["genera"] = sorted(genus for genus in selected if genus in GENERA.values()
+                            and file_digest(repo, "candidates/" + genus + "/state.json") is not None)
+    for row in info["changes"]:
+        if row["sha256"] is not None:
+            target = Path(output) / "commit-files" / row["path"]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("xb") as stream:
+                stream.write((Path(repo) / row["path"]).read_bytes())
+            require(hashlib.sha256(target.read_bytes()).hexdigest() == row["sha256"], "Candidate payload changed while preparing artifact")
+    write_json(Path(output) / PRODUCER, info)
+    return info
+
+
+def restore_changes(repo, output, info):
+    """Restore a verified payload onto its exact pristine baseline paths only."""
+    planned = []
+    for row in info["changes"]:
+        name = row["path"]
+        require(allowed_path(name), "Unauthorized candidate restore path")
+        entry = git(repo, "ls-tree", info["base_sha"], "--", name)
+        before = hashlib.sha256(git(repo, "show", info["base_sha"] + ":" + name)).hexdigest() if entry else None
+        require(file_digest(repo, name) == before, "Candidate destination differs from its baseline")
+        raw = None
+        if row["sha256"] is not None:
+            require(file_digest(Path(output) / "commit-files", name) == row["sha256"], "Candidate commit payload checksum mismatch")
+            raw = (Path(output) / "commit-files" / name).read_bytes()
+        planned.append((Path(repo) / name, raw))
+    from .core import atomic_bytes
+    for target, raw in planned:
+        if raw is None:
+            target.unlink()
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            atomic_bytes(target, raw)
+
+
+def finalize_candidates(repo, output, *, push=False, token="", restore=False):
+    repo, output = Path(repo).resolve(), Path(output).resolve()
+    info = json.loads((output / PRODUCER).read_text())
+    require(info.get("schema") == SCHEMA and info.get("status") == "prepared", "Expected a prepared candidate producer manifest")
+    require(info.get("cycle_status") in {"ready", "incomplete", "skipped"}, "Candidate cycle did not finalize")
+    base, origin = info["base_sha"], info["origin_sha"]
+    require(SHA.fullmatch(base) and SHA.fullmatch(origin), "Invalid producer revision")
+    require(git(repo, "rev-parse", "HEAD").decode().strip() == base, "Source checkout changed during processing")
+    git(repo, "merge-base", "--is-ancestor", origin, base)
+    require_finalized(repo)
+    changes = info["changes"]
+    require(isinstance(changes, list), "Invalid changed-file manifest")
+    names = [row["path"] for row in changes]
+    require(len(names) == len(set(names)) and all(allowed_path(name) for name in names), "Unauthorized candidate commit path")
+    if push:
+        require(token, "Set GH_TOKEN to persist candidates")
+        remote = git(repo, "remote", "get-url", "origin").decode().strip()
+        require(remote.rstrip("/").removesuffix(".git") == "https://github.com/" + REPOSITORY,
+                "Candidate persistence requires the expected GitHub repository")
+        git(repo, "fetch", "origin", "refs/heads/dev:refs/remotes/origin/dev", token=token)
+        require(git(repo, "rev-parse", "origin/dev").decode().strip() == base,
+                "Dev changed during processing; retry against the latest candidate state")
+    if restore:
+        restore_changes(repo, output, info)
+    for row in changes:
+        require(file_digest(repo, row["path"]) == row["sha256"], "Candidate data changed after preparation")
+        if row["path"].startswith("src/db_"):
+            require(row["sha256"] is not None and not git(repo, "ls-tree", base, "--", row["path"]),
+                    "Existing database sequences cannot be replaced or deleted")
+    source = base
+    if names:
+        with tempfile.TemporaryDirectory(prefix="candidate-index-") as tmp:
+            index = Path(tmp) / "index"
+            git(repo, "read-tree", base, index=index)
+            git(repo, "--literal-pathspecs", "add", "-A", "--", *names, index=index)
+            staged = {p.decode() for p in git(repo, "diff", "--cached", "--name-only", "--no-renames", "-z", base, index=index).split(b"\0") if p}
+            require(staged <= set(names), "Unexpected path entered the candidate commit")
+            if staged:
+                tree = git(repo, "write-tree", index=index).decode().strip()
+                message = ("Update persistent candidates\n\n" + f"Producer-Run: {info['run_id']}\n"
+                           + f"Producer-Attempt: {info['run_attempt']}\nProducer-Origin: {origin}\n")
+                source = git(repo, "-c", "user.name=github-actions[bot]", "-c",
+                             "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+                             "commit-tree", tree, "-p", base, data=message.encode()).decode().strip()
+    for row in changes:
+        require(file_digest(repo, row["path"]) == row["sha256"], "Candidate data changed before persistence")
+    require_finalized(repo)
+    if push and source != base:
+        git(repo, "push", "origin", f"{source}:refs/heads/dev", token=token)
+    info.update(source_sha=source, status="committed" if source != base else "unchanged", persisted=push)
+    write_json(output / PRODUCER, info)
+    if push:
+        shutil.rmtree(output / "commit-files", ignore_errors=True)
+    return info
+
+
+@contextmanager
+def git_credentials(token):
+    keys = {k for k in os.environ if k.startswith("GIT_")}
+    saved = {k: os.environ[k] for k in keys}
+    updated = {k: v for k, v in git_environment(token).items() if k.startswith("GIT_")}
+    try:
+        for key in keys:
+            os.environ.pop(key, None)
+        os.environ.update(updated)
+        yield
+    finally:
+        for key in list(os.environ):
+            if key.startswith("GIT_"):
+                del os.environ[key]
+        os.environ.update(saved)
+
+
+def publish_pages(repo, bundle, *, token):
+    from .candidate_pages import publish_candidates
+    from .publication import GitHub as PublicationAPI
+
+    bundle = Path(bundle)
+    provenance = json.loads((bundle / "provenance.json").read_text())
+    require(provenance.get("producer", {}).get("persisted") is True, "Candidate state was not persisted")
+    source = provenance["source_sha"]
+    require(isinstance(source, str) and SHA.fullmatch(source), "Invalid candidate source commit")
+    require(token, "Set GH_TOKEN to publish candidate pages")
+    with git_credentials(token):
+        return publish_candidates(repo, bundle / "trees", source,
+                                  api=PublicationAPI(REPOSITORY, token),
+                                  genera=provenance["producer"].get("genera") or None, dry_run=False)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    guard = commands.add_parser("guard")
+    guard.add_argument("--run-id", type=int, required=True)
+    guard.add_argument("--run-attempt", type=int, required=True)
+    guard.add_argument("--out", type=Path, required=True)
+    finalize = commands.add_parser("finalize")
+    finalize.add_argument("--repo", type=Path, default=Path.cwd())
+    finalize.add_argument("--input", type=Path, required=True)
+    finalize.add_argument("--push", action="store_true")
+    finalize.add_argument("--restore", action="store_true", help="Restore the artifact delta onto the exact clean source baseline")
+    publish = commands.add_parser("publish-pages")
+    publish.add_argument("--repo", type=Path, default=Path.cwd())
+    publish.add_argument("--input", type=Path, required=True)
+    args = parser.parse_args(argv)
+    token = os.getenv("GH_TOKEN", "")
+    if args.command == "guard":
+        result = processing_guard(GitHub(token), args.run_id, args.run_attempt)
+        write_json(args.out, result)
+        if os.getenv("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
+                stream.write("ready=" + str(result["ready"]).lower() + "\n")
+        if not result["ready"]:
+            print(result["reason"])
+            if os.getenv("GITHUB_STEP_SUMMARY"):
+                with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as stream:
+                    stream.write("Processing skipped: " + result["reason"] + ".\n")
+    elif args.command == "finalize":
+        if not (args.input / PRODUCER).is_file():
+            print("No candidate state changes to persist")
+            return 0
+        result = finalize_candidates(args.repo, args.input, push=args.push, token=token, restore=args.restore)
+        print("Candidate source commit: " + result["source_sha"])
+    else:
+        print("Candidate Pages commit: " + publish_pages(args.repo, args.input, token=token))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

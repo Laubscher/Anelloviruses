@@ -5,7 +5,7 @@ from .align import prepare_sequence
 from .core import write_tsv
 
 
-def check_references(references, output, skip_invalid=False):
+def check_references(references, output, skip_invalid=False, *, allow_empty=False):
     rows, invalid, counts = [], [], Counter()
     collections = [
         ("species", root, records) for root, records in references.by_root.items()
@@ -82,8 +82,17 @@ def check_references(references, output, skip_invalid=False):
     )
     if invalid and not skip_invalid:
         raise ValueError(f"{len(invalid)} invalid references - {report.name}")
-    if empty:
+    if empty and not allow_empty:
         raise ValueError("No valid reference for " + ", ".join(empty))
+    if allow_empty:
+        write_tsv(
+            output / "reference_unavailable.tsv",
+            ["kind", "label", "reason"],
+            [("group", label[6:], "no_translatable_reference")
+             if label.startswith("group ") else
+             ("species", label, "no_translatable_reference")
+             for label in sorted(set(empty))],
+        )
     if skip_invalid:
         for records, retained in replacements:
             records[:] = retained
@@ -95,4 +104,5 @@ def check_references(references, output, skip_invalid=False):
         **dict(counts),
         "excluded_accessions": sorted(set(invalid)) if skip_invalid else [],
         "warnings": len(rows) - len(invalid),
+        **({"unavailable_labels": sorted(set(empty))} if allow_empty else {}),
     }

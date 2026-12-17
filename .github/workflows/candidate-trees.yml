@@ -31,6 +31,9 @@ jobs:
         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      publish_ready: ${{ steps.input.outputs.publish_ready }}
     steps:
       - name: Check out trusted consumer code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -84,6 +87,7 @@ jobs:
             --provenance "$RUNNER_TEMP/candidate-results/provenance.json"
 
       - name: Upload previews and validation reports
+        id: upload
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -91,3 +95,40 @@ jobs:
           path: ${{ runner.temp }}/candidate-results/
           if-no-files-found: ignore
           retention-days: 30
+
+  publish:
+    needs: preview
+    if: always() && !cancelled() && needs.preview.outputs.publish_ready == 'true' && needs.preview.outputs.artifact_id != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+      pages: write
+    concurrency:
+      group: publication-db-anellovirus
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - name: Check out trusted publisher code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download the verified tree build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.preview.outputs.artifact_id }}
+          path: ${{ runner.temp }}/candidate-publish
+          digest-mismatch: error
+      - name: Install publisher dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[trees]'
+      - name: Publish current candidate pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          .venv/bin/python -m scanellome_db.candidate_actions publish-pages \
+            --repo . --input "$RUNNER_TEMP/candidate-publish"

@@ -546,8 +546,10 @@ class Publisher:
             finally:
                 self.git("worktree", "remove", "--force", str(checkout))
 
-    def update_pages(self, items, api, revision, bootstrap=False):
-        failures = []
+    def commit_pages(self, api, planner, message, *, before_push=None, attempts=3):
+        """Plan against the latest Pages commit and publish with a normal Git push."""
+        if type(attempts) is not int or attempts < 1:
+            raise ValueError("Expected a positive Pages attempt count")
         settings = api.request("/pages")
         source = settings.get("source", {})
         if (
@@ -555,64 +557,116 @@ class Publisher:
             or source.get("branch") != PAGES_BRANCH
             or source.get("path") != "/"
         ):
-            raise ValueError(
-                "Set GitHub Pages to publish from the root of gh-pages. Prereleases have been retained."
-            )
-        self.git(
-            "fetch",
-            "origin",
-            f"+refs/heads/{PAGES_BRANCH}:refs/remotes/origin/{PAGES_BRANCH}",
-        )
-        with tempfile.TemporaryDirectory(prefix="scanellome-pages-") as temporary:
-            checkout = Path(temporary) / "pages"
-            self.git(
-                "worktree", "add", "--detach", str(checkout), f"origin/{PAGES_BRANCH}"
-            )
-            try:
-                path = checkout / "index.html"
-                original = path.read_text(encoding="utf-8")
-                updated = update_index(original, items)
-                try:
-                    from .visualization.publish import plan
+            raise ValueError("Set GitHub Pages to publish from the root of gh-pages.")
 
-                    updated, additions, failures = plan(
-                        checkout, updated, items, revision, bootstrap, self.repo
-                    )
-                except Exception as exc:
-                    additions = {}
-                    failures = [f"Previous trees retained. {exc}"]
-                for failure in failures:
-                    print("::warning::" + failure.replace("\n", " "))
-                for relative, content in additions.items():
-                    target = checkout / relative
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_bytes(content)
-                if original != updated:
-                    path.write_text(updated, encoding="utf-8")
-                self.git("add", "--", "index.html", *additions, cwd=checkout)
-                if self.git("diff", "--cached", "--name-only", cwd=checkout):
-                    label = (
-                        ", ".join((item["tag"] for item in items))
-                        or "viewer and tree catalog"
-                    )
-                    self.git(
-                        "-c",
-                        "user.name=github-actions[bot]",
-                        "-c",
-                        "user.email=41898282+github-actions[bot]@users.noreply.github.com",
-                        "commit",
-                        "-m",
-                        "Update SCANellome Database - " + label,
-                        cwd=checkout,
-                    )
-                    commit = (
-                        self.git("rev-parse", "HEAD", cwd=checkout).decode().strip()
-                    )
-                    self.git("push", "origin", f"{commit}:refs/heads/{PAGES_BRANCH}")
-                expected = self.git("rev-parse", "HEAD", cwd=checkout).decode().strip()
-            finally:
-                self.git("worktree", "remove", "--force", str(checkout))
+        def fetch():
+            self.git(
+                "fetch", "origin",
+                f"+refs/heads/{PAGES_BRANCH}:refs/remotes/origin/{PAGES_BRANCH}",
+            )
+            return self.git("rev-parse", f"origin/{PAGES_BRANCH}").decode().strip()
+
+        def validate_files(checkout, files):
+            if not isinstance(files, dict):
+                raise ValueError("Pages planner must return a file mapping")
+            for relative, content in files.items():
+                if (
+                    not isinstance(relative, str)
+                    or not relative
+                    or "\\" in relative
+                    or "\x00" in relative
+                    or any(part in {"", ".", ".."} or part.lower() == ".git"
+                           for part in relative.split("/"))
+                    or not isinstance(content, bytes)
+                ):
+                    raise ValueError("Expected a safe relative Pages path and bytes")
+                target = checkout / relative
+                if target.is_absolute() and checkout not in target.parents:
+                    raise ValueError("Pages output escapes its checkout")
+                if any(p.is_symlink() for p in (target, *target.parents) if p != checkout and checkout in p.parents):
+                    raise ValueError("Unexpected symlink in Pages output")
+                if target.exists() and not target.is_file():
+                    raise ValueError("Pages output must replace a regular file")
+                if any(str(parent) in files for parent in Path(relative).parents if str(parent) != "."):
+                    raise ValueError("Pages file and directory paths overlap")
+
+        expected = None
+        for attempt in range(attempts):
+            base = fetch()
+            retry = False
+            with tempfile.TemporaryDirectory(prefix="scanellome-pages-") as temporary:
+                checkout = Path(temporary) / "pages"
+                self.git("worktree", "add", "--detach", str(checkout), base)
+                try:
+                    files = planner(checkout)
+                    validate_files(checkout, files)
+                    for relative, content in files.items():
+                        target = checkout / relative
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        target.write_bytes(content)
+                    if files:
+                        self.git("--literal-pathspecs", "add", "--", *files, cwd=checkout)
+                    staged = self.git(
+                        "diff", "--cached", "--name-only", "--no-renames", "-z", cwd=checkout
+                    ).decode().split("\x00")
+                    changed = {path for path in staged if path}
+                    if not changed <= files.keys():
+                        raise ValueError("Pages planner staged an unexpected file")
+                    if changed:
+                        self.git(
+                            "-c", "user.name=github-actions[bot]",
+                            "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+                            "commit", "-m", message, cwd=checkout,
+                        )
+                    expected = self.git("rev-parse", "HEAD", cwd=checkout).decode().strip()
+                    if before_push is not None:
+                        before_push(checkout)
+                    if changed:
+                        try:
+                            self.git("push", "origin", f"{expected}:refs/heads/{PAGES_BRANCH}")
+                        except RuntimeError:
+                            latest = fetch()
+                            if latest == base:
+                                raise
+                            self.git("merge-base", "--is-ancestor", base, latest)
+                            retry = True
+                    else:
+                        latest = fetch()
+                        if latest != base:
+                            self.git("merge-base", "--is-ancestor", base, latest)
+                            retry = True
+                finally:
+                    self.git("worktree", "remove", "--force", str(checkout))
+            if not retry:
+                break
+            if attempt + 1 == attempts:
+                raise RuntimeError("Pages changed during each publication attempt; retry the run")
         confirm_pages(expected, api, settings)
+        return expected
+
+    def update_pages(self, items, api, revision, bootstrap=False):
+        failures = []
+
+        def planner(checkout):
+            nonlocal failures
+            path = checkout / "index.html"
+            original = path.read_text(encoding="utf-8")
+            updated = update_index(original, items)
+            try:
+                from .visualization.publish import plan
+
+                updated, additions, failures = plan(
+                    checkout, updated, items, revision, bootstrap, self.repo
+                )
+            except Exception as exc:
+                additions = {}
+                failures = [f"Previous trees retained. {exc}"]
+            for failure in failures:
+                print("::warning::" + failure.replace("\n", " "))
+            return {**additions, "index.html": updated.encode("utf-8")}
+
+        label = ", ".join(item["tag"] for item in items) or "viewer and tree catalog"
+        self.commit_pages(api, planner, "Update SCANellome Database - " + label)
         if failures:
             raise RuntimeError("Tree publication incomplete. " + " | ".join(failures))
 

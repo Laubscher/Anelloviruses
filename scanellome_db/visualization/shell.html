@@ -17,6 +17,7 @@ header{display:flex;align-items:stretch;gap:9px;box-shadow:0 1px 0 #d7e1e8;z-ind
 header button{padding:9px 13px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 nav{display:flex;align-items:stretch;gap:5px}nav button{border-bottom:3px solid transparent;padding-top:12px;color:#455c6c}
 nav button[aria-pressed=true]{border-color:#087c78;color:#066764;background:#e7f3f2}
+nav>a{align-self:center;padding:8px 10px;border-radius:6px;text-decoration:none;font-weight:600;font-size:13px}nav>a[aria-current=page]{background:#fff3d4;color:#674613}
 nav svg, header button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tools{margin-left:auto;display:flex;align-items:center;gap:4px}
 .tools button,dialog button{border-radius:7px}.tools button{font-size:13px}
@@ -130,6 +131,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <nav aria-label="Phylogenies">
 <button id="home" aria-pressed="true"@@HOMEHIDDEN@@><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Catalogue</button>
 <select id="picker" aria-label="Choose a tree" hidden><option value="">Choose a tree</option>@@OPTIONS@@</select>
+@@CANDIDATENAV@@
 </nav>
 <div class="tools">
 <button id="about" hidden>Methods</button>

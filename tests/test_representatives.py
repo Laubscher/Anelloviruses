@@ -96,6 +96,22 @@ def test_existing_records_kept_byte_for_byte_and_global_is_separate(repo, tmp_pa
 
 def test_ci_adapter_and_local_cli_generate_identical_fasta(repo, tmp_path):
     tools()
+    from scanellome_db.registry import Entry, encode, refresh_json
+
+    accessions = repo.history.read_text().splitlines()
+    (repo.src / "accessions.tsv").write_bytes(encode({
+        acc: Entry("integrated", "fixture", True, True, "fixture")
+        for acc in accessions
+    }))
+    refresh_json(repo.src)
+    for arguments in (
+        ["init", "-q"],
+        ["config", "user.name", "Test"],
+        ["config", "user.email", "test@example.invalid"],
+        ["add", "."],
+        ["commit", "-qm", "Fixture"],
+    ):
+        subprocess.run(["git", "-C", str(repo.root), *arguments], check=True, capture_output=True)
     script = Path(__file__).resolve().parents[1] / ".github/scripts/run_database.py"
     local = tmp_path / "local"
     subprocess.run(
@@ -103,7 +119,7 @@ def test_ci_adapter_and_local_cli_generate_identical_fasta(repo, tmp_path):
             sys.executable,
             "-m",
             "scanellome_db",
-            "representatives",
+            "candidate-refresh",
             "he",
             "--repo",
             str(repo.root),
@@ -134,7 +150,7 @@ def test_ci_adapter_and_local_cli_generate_identical_fasta(repo, tmp_path):
         capture_output=True,
     )
     genus = GENERA["he"]
-    assert (local / genus / (genus + "_2026.1.fasta")).read_bytes() == (
+    assert (local / "representatives" / genus / (genus + "_2026.1.fasta")).read_bytes() == (
         runner / "scanellome/representatives" / genus / (genus + "_2026.1.fasta")
     ).read_bytes()
 

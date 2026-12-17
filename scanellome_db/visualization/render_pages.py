@@ -134,7 +134,7 @@ def preview_notes(record):
     return content
 
 
-def render(folder, mode, allsets, slug="", index=""):
+def render(folder, mode, allsets, slug="", index="", *, public=False):
     if mode not in ("local", "catalog", "tree", "preview"):
         raise ValueError(f"Unsupported page mode {mode}")
     preview = mode == "preview"
@@ -156,6 +156,8 @@ def render(folder, mode, allsets, slug="", index=""):
         raise ValueError("Unknown genus page")
     sets = allsets if local else ({slug: allsets[slug]} if separate else {})
     data = {"mode": mode, "initial": slug if separate else "", "sets": sets}
+    if public:
+        data["public"] = True
     page = (HERE / "shell.html").read_text(encoding="utf-8")
     page = re.sub(
         r"@@CATALOGSTART@@(.*?)@@CATALOGEND@@",
@@ -202,10 +204,34 @@ def render(folder, mode, allsets, slug="", index=""):
             + " - Source: " + html.escape(review["source_label"]) + "</span>"
             + preview_notes(allsets[slug]) + "</section>"
         )
+        if public:
+            published = allsets[slug]["candidate_publication"]
+            generation = published["generation"]
+            tree_generation = published["tree_generation"]
+            status = (
+                f"Current candidate generation {generation}. Tree built from generation {tree_generation}."
+                if published["status"] == "current" else
+                f"Current candidate generation {generation}. Showing the previous compatible tree from generation {tree_generation}."
+            )
+            key = active[slug].lower()
+            notice = notice.replace(
+                "</section>", '<p><strong>' + status + '</strong></p><p>'
+                + f"Current candidate: {published['representatives']} representatives; {published['open_review']} open review records. "
+                + f'<a download href="{key}/representatives.fasta">Candidate FASTA</a> - '
+                + f'<a href="{key}/review.html">Review</a> - '
+                + f'<a download href="{key}/review.tsv">Review TSV</a> - '
+                + f'<a href="{key}/state.json">State</a></p></section>', 1,
+            )
+    navigation = ""
+    if public:
+        navigation = '<a href="../index.html">Published databases</a><a id="candidatesNav" aria-current="page" href="index.html">Candidates</a>'
+    elif not local and not preview and (Path(folder) / "candidates/index.html").is_file():
+        target = ("../" if separate else "") + "candidates/index.html"
+        navigation = '<a id="candidatesNav" href="' + target + '">Candidates</a>'
     values = {
         "LOGO": asset("blue.png", "image/png"),
         "SOURCELINK": (
-            '<a href="../viewer-source.zip" download>Download the adapted viewer source and license (.zip)</a>'
+            '<a href="' + ("viewer-source.zip" if public else "../viewer-source.zip") + '" download>Download the adapted viewer source and license (.zip)</a>'
             if preview
             else '<a href="https://registry.npmjs.org/auspice/-/auspice-3.2.0.tgz">Original Auspice source (.tgz)</a>'
             if local
@@ -215,6 +241,7 @@ def render(folder, mode, allsets, slug="", index=""):
         ),
         "TITLE": title,
         "PREVIEW": notice,
+        "CANDIDATENAV": navigation,
         "HOMEHIDDEN": " hidden" if preview else "",
         "FULLTREE": "Full input set" if preview else "Full genus",
         "FILTERHINT": (
@@ -247,7 +274,7 @@ def render(folder, mode, allsets, slug="", index=""):
     return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], page)
 
 
-def render_preview(record):
+def render_preview(record, *, public=False):
     """Return a standalone candidate tree without reading or writing Pages assets."""
     review = record.get("preview")
     if not isinstance(review, dict) or review.get("input_kind") != "candidate_representatives":
@@ -258,4 +285,4 @@ def render_preview(record):
     if any(type(count) is not int or count < 0 for count in counts) or sum(counts) != record["n"]:
         raise ValueError("Preview input counts do not match the tree")
     key = record["name"].lower()
-    return render(None, "preview", {key: record}, key)
+    return render(None, "preview", {key: record}, key, public=public)

@@ -82,6 +82,19 @@ def parser():
         action="store_true",
         help="Test with archived labels and report exclusions without creating a release FASTA",
     )
+    for name, refresh_only, help_text in (
+        ("candidate-update", False, "Process new records and complete the current genus candidates"),
+        ("candidate-refresh", True, "Refresh current candidates from accepted database sequences"),
+    ):
+        p = common(name, help_text)
+        p.set_defaults(refresh_only=refresh_only)
+        p.add_argument("genera", nargs="+")
+        p.add_argument("--out", type=Path, required=True, help="New directory for run reports and tree inputs")
+        p.add_argument("--version", help="Target release version; reuse the current candidate target when omitted")
+        p.add_argument("--threads", type=int, default=4)
+        if not refresh_only:
+            p.add_argument("--email", default=os.getenv("NCBI_EMAIL", ""))
+            p.add_argument("--input", type=Path, help="Completed download or import snapshot to reuse")
     p = common(
         "candidate-trees", "Build provisional tree previews from representative exports"
     )
@@ -152,6 +165,23 @@ def read_accessions(path):
 
 def execute(args):
     repo = Repository(args.repo)
+    if args.command in {"candidate-update", "candidate-refresh"}:
+        from .candidate_cycle import candidate_cycle
+
+        result = candidate_cycle(
+            repo, args.genera, args.out, version=args.version, threads=args.threads,
+            email=getattr(args, "email", ""), input=getattr(args, "input", None),
+            refresh_only=args.refresh_only,
+        )
+        print("Candidate run: " + result["status"])
+        if result.get("reason"):
+            print(result["reason"])
+        for item in result.get("exports", []):
+            if item.get("error"):
+                print(item["genus"] + ": " + item["error"], file=sys.stderr)
+        if result["status"] != "skipped":
+            print("Run reports: " + str(args.out.absolute()))
+        return result
     if args.command == "candidate-trees":
         from .candidate_trees import build_previews
 

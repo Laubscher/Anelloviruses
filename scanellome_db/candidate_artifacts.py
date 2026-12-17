@@ -234,6 +234,43 @@ def representative_exports(root):
     return exports
 
 
+def committed_source(root, run, api):
+    path = Path(root) / "candidate-producer.json"
+    if not path.exists():
+        return run["head_sha"], None
+    require(path.is_file() and not path.is_symlink() and path.stat().st_size <= 16 * 1024 * 1024,
+            "Invalid candidate producer manifest")
+    producer = json.loads(path.read_text())
+    require(isinstance(producer, dict) and producer.get("schema") == "scanellome-candidate-producer-v1"
+            and producer.get("status") in {"committed", "unchanged"} and producer.get("persisted") is True,
+            "Candidate state was not successfully persisted")
+    require(producer.get("run_id") == run["id"] and producer.get("run_attempt") == run["run_attempt"]
+            and producer.get("origin_sha") == run["head_sha"], "Candidate commit does not belong to this producer run")
+    from .config import GENERA
+    require(isinstance(producer.get("genera", []), list)
+            and all(genus in GENERA.values() for genus in producer.get("genera", [])),
+            "Invalid committed candidate genus list")
+    base, source = producer.get("base_sha"), producer.get("source_sha")
+    require(all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) for value in (base, source)),
+            "Invalid committed candidate revision")
+    for earlier, later in ((run["head_sha"], base), (base, source), (source, "dev")):
+        if earlier == later:
+            continue
+        comparison = api.get(f"/compare/{earlier}...{later}")
+        require(comparison.get("status") in {"ahead", "identical"}
+                and comparison.get("merge_base_commit", {}).get("sha") == earlier,
+                "Candidate commit is outside the trusted producer ancestry")
+    if source != base:
+        commit = api.get("/commits/" + source)
+        require([row["sha"] for row in commit.get("parents", [])] == [base],
+                "Candidate commit parent differs from the producer baseline")
+        message = commit.get("commit", {}).get("message", "").splitlines()
+        require(all(line in message for line in (
+            f"Producer-Run: {run['id']}", f"Producer-Attempt: {run['run_attempt']}",
+            "Producer-Origin: " + run["head_sha"])), "Candidate commit lacks producer provenance")
+    return source, producer
+
+
 def output_paths(destination, provenance):
     destination, provenance = Path(destination).absolute(), Path(provenance).absolute()
     for target in (destination, provenance):
@@ -271,11 +308,13 @@ def prepare(run_id, destination, provenance, *, consumer_sha, api, expected_atte
             require("sha256:" + digest == artifact["digest"], "Artifact SHA256 mismatch")
             extract_archive(archive, extracted)
             exports = representative_exports(extracted)
+            source, producer = committed_source(extracted, run, api)
             latest = api.get(f"/actions/runs/{run_id}")
             validate_run(latest, run_id, run["run_attempt"])
             require(latest["head_sha"] == run["head_sha"], "Producer revision changed during download")
             info.update(artifact_id=artifact["id"], artifact_name=artifact["name"],
-                        artifact_sha256=digest, exports=exports, ready=bool(exports))
+                        artifact_sha256=digest, exports=exports, ready=bool(exports),
+                        source_sha=source, origin_sha=run["head_sha"], producer=producer)
             extracted.rename(destination)
         if not info["ready"]:
             info["skip_reason"] = "Producer artifact contains no completed representative exports"
@@ -346,6 +385,8 @@ def main(argv=None):
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
             stream.write(f"source_sha={info['source_sha']}\nready={str(info['ready']).lower()}\n")
+            stream.write("publish_ready=" + str(bool(info.get("producer")
+                         and (info["ready"] or info["producer"].get("genera")))).lower() + "\n")
     if not info["ready"]:
         print(info["skip_reason"])
         if os.environ.get("GITHUB_STEP_SUMMARY"):

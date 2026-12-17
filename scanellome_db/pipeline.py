@@ -109,9 +109,11 @@ def reference_flags(repo, refs, raw, policy):
 
 
 def classify_batch(
-    repo, passing, refs, compare, statuses, flags, raw, stage, reports, ledger
+    repo, passing, refs, compare, statuses, flags, raw, stage, reports, ledger,
+    *, quality_gate=None, previous_by_genus=None,
 ):
-    species_meta = {g: prior(repo, g)[2] for g in refs.genera}
+    previous_by_genus = previous_by_genus or {}
+    species_meta = {g: prior(repo, g, previous_by_genus.get(g))[2] for g in refs.genera}
     ictv = {species: str(status).lower() for species, status in statuses.items()}
     classifier = Classifier(refs, compare, statuses)
     accepted, routing, matches, traced, proposals = [], {}, {}, {}, {}
@@ -124,7 +126,15 @@ def classify_batch(
         for i, (acc, seq, g, key) in enumerate(pending, 1):
             if i > 1 and (i - 1) % 100 == 0:
                 print(f"Classified {i - 1}/{len(pending)}", flush=True)
-            hits, sp, decision, sources, steps = classifier.decide(acc, seq, g)
+            try:
+                hits, sp, decision, sources, steps = classifier.decide(acc, seq, g)
+            except (InvalidORF1, ValueError) as exc:
+                if quality_gate is None:
+                    raise
+                ledger.append((g, key, "review", "classification_error: " + str(exc)))
+                routing[acc] = (key, g, "", pass_id, "classification_error", "")
+                classifier.forget(acc)
+                continue
             dest = refs.species_genus[sp] if sp else ""
             routing[acc] = (key, g, dest, pass_id, decision, ";".join(steps))
             matches[acc] = [
@@ -197,6 +207,10 @@ def classify_batch(
                     reasons.append(issue)
             if reasons:
                 ledger.append((g, key, "deferred", "+".join(reasons)))
+            elif quality_gate is not None and not (
+                quality := quality_gate.evaluate(acc, seq, sp)
+            ).accepted:
+                ledger.append((g, key, "review", "candidate_qc:" + quality.status))
             else:
                 rel = Path("src") / db / sp / filename
                 require(
@@ -270,6 +284,8 @@ def classify_batch(
         ],
         accepted,
     )
+    if quality_gate is not None:
+        quality_gate.write(reports)
     return {row[0] for row in accepted}
 
 
@@ -281,6 +297,9 @@ def review(
     threads=4,
     keep_intermediates=False,
     comparator_factory=Comparator,
+    candidate_mode=False,
+    previous_by_genus=None,
+    held_accessions=(),
 ):
     """Stage additions and reports without changing the database or registry."""
     require(threads > 0, "Thread count must be positive")
@@ -300,6 +319,18 @@ def review(
         save_json(output / "run.json", info)
         try:
             refs = References(repo.src)
+            quality_gate = None
+            if candidate_mode:
+                from .candidate_quality import CandidateQualityGate, exclude_references
+                held = set(policy.rules) | set(held_accessions)
+                excluded_refs = exclude_references(refs, held)
+                write_tsv(
+                    reports / "candidate_reference_exclusions.tsv",
+                    ["accession", "reason"],
+                    [(acc, policy.rules.get(acc, ("review", "persistent_review"))[1])
+                     for acc in sorted(excluded_refs)],
+                )
+                quality_gate = CandidateQualityGate(refs, held)
             statuses = read_ictv(repo.src)
             write_tsv(
                 reports / "ictv_unknown.tsv",
@@ -310,7 +341,9 @@ def review(
                     if ictv_status(s, statuses) == "unknown"
                 ],
             )
-            ref_check = check_references(refs, reports, skip_invalid=True)
+            ref_check = check_references(
+                refs, reports, skip_invalid=True, allow_empty=candidate_mode
+            )
             flags = reference_flags(repo, refs, raw, policy)
             write_tsv(
                 reports / "reference_flags.tsv",
@@ -340,6 +373,8 @@ def review(
                     stage,
                     reports,
                     ledger,
+                    quality_gate=quality_gate,
+                    previous_by_genus=previous_by_genus,
                 )
             finally:
                 compare.close()
@@ -395,6 +430,7 @@ def review(
                 reference_check=ref_check,
                 comparisons=compare.calls,
                 threads=threads,
+                candidate_mode=candidate_mode,
                 candidates=len(accepted),
                 recombination_screen=False,
                 registry_decisions=sorted(
