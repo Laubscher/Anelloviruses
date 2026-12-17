@@ -37,7 +37,7 @@ def test_small_genus_has_no_artificial_group(repo):
     assert "groups" not in stats
 
 
-def test_preflight_reports_all_blockers_without_tool_calls_or_writes(repo, tmp_path, monkeypatch):
+def test_preflight_separates_local_omissions_and_fatal_errors(repo, tmp_path, monkeypatch):
     genus = GENERA["alpha"]
     folder = repo.src / f"db_{genus}-A/{genus}-hominid1"
     write_fasta(folder / "XY123456.fasta", [("XY123456", "ATGTARTAA")])
@@ -51,12 +51,25 @@ def test_preflight_reports_all_blockers_without_tool_calls_or_writes(repo, tmp_p
     before = {path: path.read_bytes() for path in repo.root.rglob("*") if path.is_file()}
     monkeypatch.setattr("scanellome_db.visualization.trees.tool_version", lambda *_: pytest.fail("Tools ran before preflight"))
     report = inspect_genus(repo.root, genus, "2025.3")
-    assert not report["ready"]
+    assert report["ready"]
+    assert report["counts"]["included_sequences"] == 1
+    assert report["counts"]["included_representatives"] == 0
+    fasta, meta, stats = read_genus(repo.root, genus, "2025.3")
+    assert fasta == b">XY123457\nATGNNNTAA\n"
+    assert not meta["XY123457"]["representative"]
+    assert stats["review"]["with_x"] == 1
+    assert {row["code"] for row in report["warnings"]} == {"orf1_ambiguity", "species_without_representative"}
     codes = {issue["code"] for issue in report["issues"]}
-    assert codes >= {"orf1_translation", "orf1_ambiguity", "orf1_boundaries", "accession_filename", "blocked_accession", "representative_group"}
+    assert codes >= {"orf1_translation", "orf1_frame", "accession_filename", "blocked_accession", "representative_group"}
     assert report["counts"]["issues"] == len(report["issues"])
     assert report["counts"]["sequences"] == 4
     assert inspect_genus(repo.root, genus, "2025.3") == report
+    assert before == {path: path.read_bytes() for path in repo.root.rglob("*") if path.is_file()}
+    (repo.src / "accessions.tsv").write_text("broken registry")
+    report = inspect_genus(repo.root, genus, "2025.3")
+    assert not report["ready"]
+    assert [row["code"] for row in report["issues"] if row["severity"] == "error"] == ["invalid_registry"]
+    before = {path: path.read_bytes() for path in repo.root.rglob("*") if path.is_file()}
     with pytest.raises(TreeInputError) as raised:
         build(repo.root, genus, "2025.3", "a" * 40, tmp_path / "tree.json")
     assert raised.value.report == report

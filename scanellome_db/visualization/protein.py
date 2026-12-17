@@ -1,3 +1,4 @@
+from functools import lru_cache
 import itertools
 import re
 import subprocess
@@ -40,6 +41,15 @@ def translate_orf1(seq, accession):
     return aa
 
 
+@lru_cache(maxsize=4096)
+def _possibilities(codon):
+    table = CodonTable.unambiguous_dna_by_id[1]
+    return frozenset(
+        "*" if dna in table.stop_codons else table.forward_table[dna]
+        for bases in itertools.product(*(IUPACData.ambiguous_dna_values[base] for base in codon))
+        for dna in ("".join(bases),)
+    )
+
 
 def translate_preview(seq, accession):
     """Translate the supplied frame, preserving its nucleotides for projection.
@@ -52,15 +62,7 @@ def translate_preview(seq, accession):
         raise ORF1Error("orf1_alphabet", f"{accession} requires nonempty ungapped IUPAC DNA")
     if len(seq) % 3:
         raise ORF1Error("orf1_frame", f"{accession} length {len(seq)} is not divisible by three; no frame correction is performed")
-    table = CodonTable.unambiguous_dna_by_id[1]
     diagnostics = []
-
-    def possibilities(codon):
-        return {
-            "*" if dna in table.stop_codons else table.forward_table[dna]
-            for bases in itertools.product(*(IUPACData.ambiguous_dna_values[base] for base in codon))
-            for dna in ("".join(bases),)
-        }
 
     def note(code, position, codon, detail, severity="warning"):
         diagnostics.append(dict(
@@ -72,7 +74,7 @@ def translate_preview(seq, accession):
     if seq[:3] != "ATG":
         note("noncanonical_start", 1, seq[:3], "Observed start codon translated without replacing it with methionine")
     last = len(seq) // 3
-    if possibilities(seq[-3:]) == {"*"}:
+    if _possibilities(seq[-3:]) == {"*"}:
         coding = seq[:-3]
         note("terminal_stop_removed", last, seq[-3:], "Guaranteed terminal stop excluded from protein alignment and codon projection", "info")
     else:
@@ -83,7 +85,7 @@ def translate_preview(seq, accession):
     peptide = []
     for offset in range(0, len(coding), 3):
         codon = coding[offset:offset + 3]
-        outcomes = possibilities(codon)
+        outcomes = _possibilities(codon)
         if outcomes == {"*"}:
             peptide.append("X")
             note("internal_stop_masked", offset // 3 + 1, codon, "Certain internal stop represented by X for preview alignment; original nucleotides retained")
@@ -94,13 +96,38 @@ def translate_preview(seq, accession):
             peptide.append(next(iter(outcomes)))
     return "".join(peptide), coding, diagnostics
 
+
+def translate_public(seq, accession):
+    """Keep observed codons and unresolved residues, but never mask a certain stop."""
+    seq = str(seq).upper()
+    if len(seq) % 3:
+        raise ORF1Error("orf1_frame", f"{accession} length {len(seq)} is not divisible by three")
+    if seq[:3] not in {"ATG", "ACG"}:
+        raise ORF1Error(
+            "orf1_boundaries",
+            f"{accession} has length {len(seq)} and start {seq[:3]}",
+        )
+    peptide, coding, notes = translate_preview(seq, accession)
+    if len(coding) == len(seq):
+        raise ORF1Error("orf1_boundaries", f"{accession} lacks a definite terminal stop")
+    for row in notes:
+        if row["code"] == "internal_stop_masked":
+            raise ORF1Error(
+                "orf1_translation",
+                f"{accession} has an internal stop at codon {row['position']} ({row['codon']})",
+            )
+    return peptide, coding
+
+
 def align_proteins(folder, threads, env, *, translation="strict"):
     dna = SeqIO.to_dict(SeqIO.parse(folder / "input.fa", "fasta"))
-    if translation not in {"strict", "protein-x"}:
+    if translation not in {"strict", "protein-x", "public"}:
         raise ValueError("Unknown protein translation policy")
     peptide, coding = {}, {}
     for key, record in dna.items():
-        if translation == "protein-x":
+        if translation == "public":
+            peptide[key], coding[key] = translate_public(record.seq, key)
+        elif translation == "protein-x":
             peptide[key], coding[key], _ = translate_preview(record.seq, key)
         else:
             peptide[key] = translate_orf1(record.seq, key)

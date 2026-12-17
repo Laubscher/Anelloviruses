@@ -196,8 +196,15 @@ def make(folder, number, release, revision, date, mafft, ft):
             "type": "categorical",
             "scale": list(zip(group_names, group_colors)),
         })
+    review = number.get("review")
+    coverage = (
+        f"{number['n']} accessions from {review['database_files']} individual FASTA files are shown. "
+        f"Stars mark {number['r']} of {review['released_representatives']} released representatives. "
+        "ACG starts are translated as observed. X indicates an unresolved residue. "
+        if review else f"This tree contains {number['n']} accessions. "
+    )
     desc = (
-        f"**{genus} - {release}** All {number['n']} accessions in this genus are included. The star symbol marks the {number['r']} representatives in SCANellome Database. "
+        f"**{genus} - {release}** {coverage}"
         "Species and group labels come from the database directories. Each accession appears once, even when sequences are identical.\n\n"
         f"**Methods** MAFFT {mafft} ({strategy}) aligned ORF1 amino acids. Each aligned residue was replaced with its original codon, without the terminal stop. FastTree {ft} (GTR + CAT) inferred the tree from this nucleotide alignment, midpoint-rooted for display. Branch lengths represent substitutions per site. "
         f"[Source directory](https://github.com/Laubscher/Anelloviruses/tree/{revision}/src)."
@@ -234,6 +241,8 @@ def make(folder, number, release, revision, date, mafft, ft):
         "json": {"version": "v2", "meta": meta, "tree": tree},
         "newick": (folder / "tree.nwk").read_text(),
     }
+    if review:
+        result["review"] = review
     if groups:
         result["groups"] = groups
     result["fasta"] = {
@@ -292,7 +301,7 @@ def _build(repo, genus, release, revision, output, *, threads=2):
         folder.mkdir()
         (folder / "input.fa").write_bytes(records)
         (folder / "metadata.json").write_text(json.dumps(metadata))
-        run_tree(folder, threads)
+        run_tree(folder, threads, translation="public")
         info = make(folder, stats, release, revision, date, mafft, ft)
         from ..core import atomic_bytes
 

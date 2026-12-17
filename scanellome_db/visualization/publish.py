@@ -61,15 +61,30 @@ def validate(record, genus):
             if node["name"] in leaves:
                 raise ValueError(f"Repeated tip in {genus}")
             leaves[node["name"]] = node["node_attrs"]
-    reps = sum(
-        a["representative"]["value"] == "Representative" for a in leaves.values()
-    )
+    stars = {
+        key for key, attrs in leaves.items()
+        if attrs["representative"]["value"] == "Representative"
+    }
+    reps = len(stars)
+    review = record.get("review")
+    if review is not None:
+        omitted = set(review["omitted_representatives"])
+        excluded = {row["accession"] for row in review["exclusions"]}
+        if (
+            review["database_files"] != len(leaves) + review["omitted_files"]
+            or review["omitted_files"] < 0
+            or not review["released_representatives"]
+            or review["released_representatives"] != reps + len(omitted)
+            or not omitted <= excluded
+            or excluded.intersection(leaves)
+        ):
+            raise ValueError(f"Tree omissions are inconsistent for {genus}")
     species = Counter(a["species"]["value"] for a in leaves.values())
     if (
         not leaves
         or len(leaves) != record["n"]
         or reps != record["r"]
-        or not reps
+        or (not reps and review is None)
         or dict(species) != record["species"]
         or not record["newick"].strip().endswith(";")
     ):
@@ -87,6 +102,24 @@ def validate(record, genus):
         widths.append(lengths.pop())
     if not widths[0] or widths[1] != 3 * widths[0]:
         raise ValueError(f"Inconsistent alignment lengths for {genus}")
+    return leaves, stars
+
+
+def validate_release(record, item, revision, report):
+    from .collect import tip_digest
+
+    leaves, stars = validate(record, item["genus"])
+    review = report["review"]
+    omitted = set(review["omitted_representatives"])
+    if (
+        record["revision"] != revision
+        or record["version"] != item["version"]
+        or record["repVersion"] != item["version"]
+        or record.get("review") != review
+        or tip_digest(leaves) != report["tips_sha256"]
+        or (stars | omitted) != set(item["records"])
+    ):
+        raise ValueError("Release does not match the tree")
 
 
 def initial():
@@ -136,6 +169,13 @@ def build(item, revision, repo):
     save_report()
     if not report["ready"]:
         raise TreeInputError(report)
+    review = report["review"]
+    if review["exclusions"]:
+        print(
+            f"{genus} {item['version']} - {review['omitted_files']} individual files and "
+            f"{len(review['omitted_representatives'])} released representatives omitted from the tree. "
+            "See the tree input report."
+        )
     env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
     try:
         with tempfile.TemporaryDirectory(prefix="scanellome-tree-") as temporary:
@@ -169,14 +209,7 @@ def build(item, revision, repo):
                 if code:
                     raise RuntimeError(f"Tree construction failed for {genus} (exit {code})")
             record = json.loads(output.read_text())
-        validate(record, genus)
-        if (
-            record["revision"] != revision
-            or record["version"] != item["version"]
-            or record["repVersion"] != item["version"]
-            or record["r"] != len(item["records"])
-        ):
-            raise ValueError("Release does not match the tree")
+        validate_release(record, item, revision, report)
         report["tree_status"] = "complete"
         save_report()
         return record

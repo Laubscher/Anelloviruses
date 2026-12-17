@@ -99,6 +99,11 @@ a.tile:focus-visible{transform:scale(1.1)}
 #method p{font-size:14px}
 #home{cursor:pointer}
 #genusMethods a{overflow-wrap:anywhere}
+#genusMethods summary{font-size:14px;font-weight:600;color:#165775;cursor:pointer}
+.omissions{max-height:240px;overflow:auto;margin:8px 0}
+.omissions table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}
+.omissions :is(th,td){padding:5px 8px;border-bottom:1px solid #dae6ec;overflow-wrap:anywhere}
+.omissions thead th{position:sticky;top:0;background:#e8f1f3}
 #catalogue .tile small{font-size:13px;font-weight:600;letter-spacing:.05px}
 #catalogue a.tile[data-key="sadetorquevirus"]{color:#000}
 @media(max-width:1020px){#picker{max-width:176px}.brand span{display:none}}
@@ -187,7 +192,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <p>At each site, an internal node must lie on a path between two tips with observed states. We compare a site only when each endpoint has a unique state across all equally parsimonious assignments. The number of comparable sites can vary by branch and comparison. Zero means no resolved substitutions at the sites compared. We omit uncertain changes and indels.</p>
 <p>These estimates depend on the alignment, topology and root placement. The midpoint root is a display choice. Inferred direction is uncertain, particularly across divergent lineages. The AA and NT counts describe separate comparisons and should not be added together.</p>
 <h3>Downloads</h3>
-<p class="hint">This page includes the tree and both alignments. Downloads include all accessions, even when the view is filtered.</p>
+<p class="hint">Downloads include every tip in this tree and both alignments cover the same accessions. Filters only change the view.</p>
 <p class="hint">The JSON contains the original tree and metadata. You can copy inferred substitutions from the details panel. The viewer uses the representative field to draw stars on top of overlapping circles. The Newick preserves the original FastTree topology before midpoint rooting, with SH-like local support values.</p>
 <div class="actions"><button id="json">Auspice JSON</button><button id="nwk">Newick</button><button id="aa">AA alignment (.fasta)</button><button id="codons">Codon alignment (.fasta)</button></div>
 <p class="hint">Powered by <a href="https://nextstrain.org/" rel="noreferrer" target="_blank">Nextstrain</a> - Auspice 3.2.0, AGPL-3.0. The viewer uses local data. External links require a connection.</p>

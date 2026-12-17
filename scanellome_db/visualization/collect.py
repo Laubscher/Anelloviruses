@@ -1,6 +1,8 @@
 """Collect and validate all records needed for a genus tree."""
 
 from collections import Counter
+import csv
+import hashlib
 from pathlib import Path
 import re
 
@@ -18,7 +20,7 @@ class TreeInputError(ValueError):
         ]
         lines.extend(
             f"- {row['code']}: {row['accession'] or row['path']}: {row['detail']}"
-            for row in report["issues"][:12]
+            for row in sorted(report["issues"], key=lambda item: item.get("severity") != "error")[:12]
         )
         if len(report["issues"]) > 12:
             lines.append(
@@ -66,34 +68,49 @@ def records(path):
         yield _record(block, path)
 
 
+def tip_digest(keys):
+    return hashlib.sha256("\n".join(sorted(keys)).encode("ascii")).hexdigest()
+
+
 def _inspect(repo, genus, release):
     from ..core import accession
     from ..metadata import group_name, species_name
     from ..registry import BLOCKED, history_path, migrate_bytes, parse
-    from .protein import ORF1Error, translate_orf1
+    from .protein import ORF1Error, translate_public
 
     repo = Path(repo).resolve()
-    issues = []
+    issues, warnings = [], []
+    omitted, acg, ambiguous = set(), set(), set()
     seqs, species, groups, reps = {}, {}, {}, {}
     database_files = 0
 
-    def add(code, path, detail, key=""):
+    def add(code, path, detail, key="", *, severity="omit"):
         path = Path(path)
         try:
             label = str(path.relative_to(repo))
         except ValueError:
             label = str(path)
         detail = str(detail).replace(str(repo) + "/", "")
-        issues.append(dict(code=code, accession=key, path=label, detail=detail))
+        if severity == "omit" and key:
+            omitted.add(key)
+        target = warnings if severity == "warning" else issues
+        target.append(dict(code=code, accession=key, path=label, detail=detail, severity=severity))
 
     def read(path):
-        if path.parent.is_symlink():
-            add("unsafe_path", path, "FASTA parent directory is a symlink")
+        individual = path.parent != repo / "FASTA"
+        if path.is_symlink() or path.parent.is_symlink():
+            add("unsafe_path", path, "Symlink in FASTA path", severity="error")
             return []
         try:
             blocks = _blocks(path)
         except (OSError, UnicodeError, ValueError) as exc:
-            add("invalid_fasta", path, exc)
+            if not individual or isinstance(exc, OSError):
+                add("invalid_fasta", path, exc, severity="error")
+            else:
+                add("invalid_fasta", path, exc, path.name.split(".")[0])
+            return []
+        if individual and len(blocks) != 1:
+            add("record_count", path, "Expected one FASTA record per database file", path.name.split(".")[0])
             return []
         rows = []
         for block in blocks:
@@ -109,14 +126,14 @@ def _inspect(repo, genus, release):
     try:
         roots = genus_directories(repo / "src", genus)
     except (OSError, ValueError) as exc:
-        add("database_layout", repo / "src", exc)
+        add("database_layout", repo / "src", exc, severity="error")
         roots = []
     try:
         history = history_path(repo / "src")
         data = history.read_bytes() if history.name == "accessions.tsv" else migrate_bytes(repo)
         registry = parse(data)
-    except (OSError, UnicodeError, ValueError) as exc:
-        add("invalid_registry", repo / "src", exc)
+    except (OSError, UnicodeError, ValueError, csv.Error) as exc:
+        add("invalid_registry", repo / "src", exc, severity="error")
         registry = {}
 
     for root in roots:
@@ -124,14 +141,12 @@ def _inspect(repo, genus, release):
         try:
             annotated_group = group_name(genus, root.name)
         except ValueError as exc:
-            add("unknown_group", root, exc)
+            add("unknown_group", root, exc, severity="error")
             annotated_group = None
         for path in sorted(root.glob("*/*.fasta")):
             database_files += 1
             entries = read(path)
-            if len(entries) != 1:
-                if entries:
-                    add("record_count", path, "Expected one FASTA record per database file")
+            if not entries:
                 continue
             key, tags, seq = entries[0]
             if key != path.name.split(".")[0]:
@@ -151,7 +166,13 @@ def _inspect(repo, genus, release):
             if entry is not None and entry.status in BLOCKED:
                 add("blocked_accession", path, f"{entry.status}: {entry.reason}", key)
             try:
-                translate_orf1(seq, key)
+                peptide, _ = translate_public(seq, key)
+                if seq.startswith("ACG"):
+                    acg.add(key)
+                if "X" in peptide:
+                    ambiguous.add(key)
+                    positions = [str(i) for i, aa in enumerate(peptide, 1) if aa == "X"]
+                    add("orf1_ambiguity", path, "X at codons " + ", ".join(positions), key, severity="warning")
             except ORF1Error as exc:
                 add(exc.code, path, exc, key)
 
@@ -178,48 +199,61 @@ def _inspect(repo, genus, release):
                 continue
             if tags.get("GROUP") != expected:
                 add("representative_group", rep_path, f"Expected GROUP={expected} for directory group {groups[key]}", key)
-    represented = {species[key] for key in reps if key in species}
-    for taxon in sorted(set(species.values()) - represented):
-        add("species_without_representative", rep_path, taxon)
-    if not seqs:
-        add("empty_database", repo / "src", "No usable FASTA records for this genus")
+    kept = {key: seq for key, seq in seqs.items() if key not in omitted}
+    stars = reps.keys() & kept.keys()
+    taxa = {species[key] for key in kept}
+    represented = {species[key] for key in stars}
+    for taxon in sorted(taxa - represented):
+        add("species_without_representative", rep_path, taxon, severity="warning")
+    if not kept:
+        add("empty_database", repo / "src", "No usable FASTA records for this genus", severity="error")
     if not reps:
-        add("empty_representatives", rep_path, "No usable representative FASTA records")
+        add("empty_representatives", rep_path, "No readable representative FASTA records", severity="error")
+    elif not reps.keys() & seqs.keys():
+        add("unrelated_release", rep_path, "No accession in common with this database", severity="error")
+
+    warnings = [row for row in warnings if row["accession"] not in omitted]
     issues.sort(key=lambda row: (row["path"], row["accession"], row["code"], row["detail"]))
-    group_counts = dict(sorted(Counter(groups.values()).items()))
+    group_counts = dict(sorted(Counter(groups[key] for key in kept if key in groups).items()))
+    review = dict(
+        database_files=database_files, released_representatives=len(reps),
+        omitted_files=database_files - len(kept),
+        omitted_representatives=sorted(reps.keys() - stars),
+        acg_starts=len(acg & kept.keys()), with_x=len(ambiguous & kept.keys()),
+        exclusions=[
+            dict(accession=row["accession"], code=row["code"])
+            for row in issues if row["severity"] == "omit"
+        ],
+    )
+    errors = sum(row["severity"] == "error" for row in issues)
     report = dict(
-        schema="scanellome-tree-inputs-v1",
-        genus=genus,
-        version=release,
-        ready=not issues,
+        schema="scanellome-tree-inputs-v2", genus=genus, version=release, ready=not errors,
         counts=dict(
-            database_files=database_files,
-            sequences=len(seqs),
-            representatives=len(reps),
-            species=len(set(species.values())),
-            unique_sequences=len(set(seqs.values())),
-            issues=len(issues),
+            database_files=database_files, sequences=len(seqs), representatives=len(reps),
+            included_sequences=len(kept), included_representatives=len(stars),
+            species=len(taxa), unique_sequences=len(set(kept.values())),
+            issues=len(issues), errors=errors, warnings=len(warnings),
         ),
-        groups=group_counts,
-        issues=issues,
+        groups=group_counts, issues=issues, warnings=warnings, review=review,
+        tips_sha256=tip_digest(kept),
     )
     meta = {
-        key: dict(species=species[key], representative=key in reps)
-        for key in sorted(seqs)
+        key: dict(species=species[key], representative=key in stars)
+        for key in sorted(kept)
     }
-    for key, group in groups.items():
-        meta[key]["group"] = group
+    for key in kept.keys() & groups.keys():
+        meta[key]["group"] = groups[key]
     stats = dict(
-        n=len(seqs), r=len(reps), sp=len(set(species.values())),
-        unique=len(set(seqs.values())), rep_version=release,
+        n=len(kept), r=len(stars), sp=len(taxa),
+        unique=len(set(kept.values())), rep_version=release, review=review,
     )
     if group_counts:
         stats["groups"] = group_counts
-    return report, (canonical_fasta(seqs), meta, stats)
+    return report, (canonical_fasta(kept), meta, stats)
 
 
 def inspect_genus(repo, genus, release):
-    """Return all input blockers without aligning sequences or changing files."""
+    """Report included and omitted entries and fatal input errors without aligning sequences or changing files."""
     return _inspect(repo, genus, release)[0]
 
 
