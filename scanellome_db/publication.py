@@ -260,6 +260,9 @@ class Publisher:
         self.repo = Path(repo).resolve()
 
     def assets_changed(self, before, after):
+        workflow = ".github/workflows/prerelease-genus.yml"
+        if self.blob(before, workflow) != self.blob(after, workflow):
+            return True
         # Moving identical files should not trigger a Pages deployment.
         for name in (
             "initial.json", "shell.html", "client.js", "ui.html", "reader.js",

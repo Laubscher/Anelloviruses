@@ -4,6 +4,7 @@ on:
   push:
     branches: [dev]
     paths:
+      - '.github/workflows/prerelease-genus.yml'
       - 'FASTA/Alphatorquevirus_20*.fasta'
       - 'FASTA/Betatorquevirus_20*.fasta'
       - 'FASTA/Gammatorquevirus_20*.fasta'
@@ -39,7 +40,6 @@ jobs:
     env:
       BEFORE_SHA: ${{ github.event.before }}
       AFTER_SHA: ${{ github.sha }}
-      SCANELLOME_TREE_REPORTS: ${{ runner.temp }}/tree-reports
     steps:
       - name: Check out the exact release commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -70,6 +70,7 @@ jobs:
       - name: Publish FASTAs and update the Pages catalog and trees
         env:
           GH_TOKEN: ${{ github.token }}
+          SCANELLOME_TREE_REPORTS: ${{ runner.temp }}/tree-reports
         run: |
           .venv/bin/python -B -m scanellome_db.publication --before "$BEFORE_SHA" --after "$AFTER_SHA" --publish
 
