@@ -4,7 +4,59 @@ const {mode,initial,sets}=JSON.parse(el('payload').textContent);
 const changes=JSON.parse(el('comparison-data').textContent);
 const reader=el('reader'),local=mode==='local',catalog=mode==='catalog';
 let current=null,view=null,raw=null,serial=0,markup='',source='';
+let traits=null,lastGroupFilter='';
 const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+function treeTraits(record){
+ const groups=new Map(),species=new Map(),pending=[record.json.tree];
+ while(pending.length){
+  const node=pending.pop();
+  if(node.children?.length){pending.push(...node.children);continue}
+  const taxon=node.node_attrs?.species?.value,group=node.node_attrs?.group?.value;
+  if(typeof taxon!=='string')continue;
+  species.set(taxon,(species.get(taxon)||0)+1);
+  if(typeof group!=='string'||!group)continue;
+  if(!groups.has(group))groups.set(group,{count:0,species:new Map()});
+  const item=groups.get(group);item.count++;
+  item.species.set(taxon,(item.species.get(taxon)||0)+1);
+ }
+ return {groups,species};
+}
+function groupSpecies(traits,selected){
+ if(!selected)return traits.species;
+ const result=new Map();
+ for(const name of selected.split(',')){
+  const group=traits.groups.get(name);
+  if(group)for(const [species,count] of group.species)result.set(species,(result.get(species)||0)+count);
+ }
+ return result;
+}
+function navigationQuery(group,species,grouped=true){
+ const query=new URLSearchParams({lang:'en'});
+ if(grouped){
+  if(group)query.set('f_group',group);
+  if(species)query.set('f_species',species);
+  query.set('c',group||species?'species':'group');
+ }
+ return '?'+query.toString();
+}
+function fillOptions(select,rows,allLabel,selected){
+ select.replaceChildren(new Option(allLabel,''));
+ for(const [name,count] of [...rows].sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true}))){
+  select.add(new Option(name+' ('+count+')',name));
+ }
+ if(selected&&!rows.has(selected)){
+  const option=new Option('Custom selection in Auspice','__custom__');option.disabled=true;select.add(option);
+  select.value='__custom__';
+ }else select.value=selected||'';
+}
+function setGroupControls(group='',species=''){
+ const available=traits?.groups.size>0;
+ el('groupNavigation').hidden=!available;
+ if(!available)return;
+ lastGroupFilter=group;
+ fillOptions(el('groupPicker'),new Map([...traits.groups].map(([name,info])=>[name,info.count])),'All groups',group);
+ fillOptions(el('speciesPicker'),groupSpecies(traits,group),'All species',species);
+}
 function escapeHTML(text){
  const t=document.createElement('span');t.textContent=String(text);return t.innerHTML.replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
@@ -28,7 +80,7 @@ function setInfo(v){
  summary.hidden=false;
  const nsp=Object.keys(v.species).length;
  const title=escapeHTML(v.name);
- const source='https://github.com/Laubscher/Anelloviruses/tree/' +encodeURIComponent(v.revision)+'/src/db_'+title+'-NA';
+ const source='https://github.com/Laubscher/Anelloviruses/tree/' +encodeURIComponent(v.revision)+'/src'+(traits.groups.size?'':'/db_'+title+'-NA');
  const rep='https://github.com/Laubscher/Anelloviruses/blob/' +encodeURIComponent(v.revision)+'/FASTA/'+title+'_' +escapeHTML(v.repVersion)+'.fasta';
  el('mt').textContent=v.name+' - '+v.version;
  el('summary').innerHTML='<b>'+star +Number(v.r)+' representatives</b><span class="speciesCount">' +Number(v.n)+' accessions - '+nsp+' species</span><span class="revision">' +title+' - ' +escapeHTML(v.version)+'</span>';
@@ -53,17 +105,19 @@ async function unpack(){
  return raw;
 }
 function controls(loading){
- for(const id of ['reset','about','json','nwk','source','aa','codons','license'])el(id).disabled=loading;
+ for(const id of ['reset','about','json','nwk','source','aa','codons','license','groupPicker','speciesPicker','fullGenus'])el(id).disabled=loading;
 }
 function showCatalog(){
  ++serial;current=null;view=null;reader.hidden=true;el('catalogue').hidden=false;
  document.title='SCANellome Database';el('home').setAttribute('aria-pressed','true');el('picker').value='';
- for(const id of ['picker','reset','about','detailInfo','opening'])el(id).hidden=true;
+ for(const id of ['picker','reset','about','detailInfo','opening','groupNavigation'])el(id).hidden=true;
 }
-async function display(id){
+async function display(id,navigation={}){
  if(!Object.hasOwn(sets,id))return showCatalog();
  const ticket=++serial;
  current=id;view=sets[id];
+ traits=treeTraits(view);
+ setGroupControls(navigation.group||'',navigation.species||'');
  if(el('catalogue'))el('catalogue').hidden=true;
  el('opening').textContent='Opening tree…';el('opening').hidden=false;
  el('home').setAttribute('aria-pressed','false');el('picker').value=id;
@@ -76,6 +130,7 @@ async function display(id){
   const tree=JSON.stringify(view.json).replaceAll('<','\\u003c');
   markup=base.replace(/(id="auspice-dataset">)[^<]*/,(_,start)=>start+tree)
     .replace(/(id="scan-comparisons">)[^<]*/,(_,start)=>start+comparisons.replaceAll('<','\\u003c'))
+    .replace(/(id="scan-navigation">)[^<]*/,(_,start)=>start+JSON.stringify({query:navigationQuery(navigation.group||'',navigation.species||'',traits.groups.size>0),ticket}).replaceAll('<','\\u003c'))
     .replace('window.SCAN_NAME="scanellome";',()=> 'window.SCAN_NAME='+JSON.stringify(id)+';')
     .replace('<title>SCANellome Database</title>',()=>'<title>'+escapeHTML(view.json.meta.title)+'</title>');
   const info=JSON.parse(comparisons);
@@ -96,6 +151,14 @@ reader.addEventListener('load',()=>{
  controls(false);el('opening').hidden=true;
 });
 el('reset').onclick=()=>display(current);
+el('fullGenus').onclick=()=>display(current);
+el('groupPicker').onchange=()=>display(current,{group:el('groupPicker').value});
+el('speciesPicker').onchange=()=>display(current,{group:lastGroupFilter,species:el('speciesPicker').value});
+addEventListener('message',event=>{
+ if(event.source!==reader.contentWindow||event.data?.type!=='scanellome-navigation'||event.data.name!==current||event.data.ticket!==serial)return;
+ const query=new URLSearchParams(event.data.query);
+ setGroupControls(query.get('f_group')||'',query.get('f_species')||'');
+});
 const filename=()=>'SCANellome-'+view.name+'-'+view.version;
 el('json').onclick=()=>save(filename()+'.json',JSON.stringify(view.json),'application/json');
 el('nwk').onclick=()=>save(filename()+'.nwk',view.newick);

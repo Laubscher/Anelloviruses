@@ -7,15 +7,20 @@ import re
 import subprocess
 import sys
 import tempfile
+import signal
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .render_pages import SMALL, Releases, cards, render
+from ..config import GROUPS, PRERELEASE_GENERA, genus_directories
 
 HERE = Path(__file__).resolve().parent
 INITIAL_HASH = "5b26f997bd5f026a04e4a659e7b3e0692d68760f61c2e9fdfc43022bb58e4a54"
 MARKER = "<!-- SCANellome genus trees v1 -->"
-KEYS = tuple(genus.lower() for genus in SMALL)
+TREE_GENERA = PRERELEASE_GENERA
+KEYS = tuple(genus.lower() for genus in TREE_GENERA)
+INITIAL_KEYS = tuple(genus.lower() for genus in SMALL)
 
 
 def version(label):
@@ -87,7 +92,7 @@ def initial():
     if hashlib.sha256(seed).hexdigest() != INITIAL_HASH:
         raise ValueError("The reviewed initial data changed")
     data = json.loads(seed)
-    if set(data) != set(KEYS):
+    if set(data) != set(INITIAL_KEYS):
         raise ValueError("Expected six reviewed trees")
     for genus in SMALL:
         validate(data[genus.lower()], genus)
@@ -95,6 +100,8 @@ def initial():
 
 
 def build(item, revision, repo):
+    from .collect import inspect_genus, TreeInputError
+
     genus = item["genus"]
     if (
         subprocess.check_output(
@@ -102,44 +109,80 @@ def build(item, revision, repo):
         ).strip()
         != revision
     ):
-        raise ValueError("The release requires a checkout of the triggering dev commit")
+        raise ValueError("The release requires a checkout of the triggering commit")
     if (repo / item["path"]).read_bytes() != item["data"]:
         raise ValueError("Representative file differs from the published FASTA")
-    folder = f"src/db_{genus}-NA"
+    folders = [str(path.relative_to(repo)) for path in genus_directories(repo / "src", genus)]
     if subprocess.check_output(
-        ["git", "status", "--porcelain", "--untracked-files=all", "--", folder],
+        ["git", "status", "--porcelain", "--untracked-files=all", "--", *folders],
         cwd=repo,
     ):
-        raise ValueError("Uncommitted changes in " + folder)
+        raise ValueError("Uncommitted changes in tree input directories for " + genus)
+    report = inspect_genus(repo, genus, item["version"])
+    report["revision"] = revision
+    report["tree_status"] = "ready" if report["ready"] else "blocked"
+    report_root = os.environ.get("SCANELLOME_TREE_REPORTS")
+    report_path = None
+    if report_root:
+        report_path = Path(report_root) / (item["tag"] + ".inputs.json")
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+
+    def save_report():
+        if report_path:
+            report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    save_report()
+    if not report["ready"]:
+        raise TreeInputError(report)
     env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
-    with tempfile.TemporaryDirectory(prefix="scanellome-tree-") as temporary:
-        output = Path(temporary) / "view.json"
-        subprocess.run(
-            [
-                sys.executable,
-                "-B",
-                "-m",
-                "scanellome_db.visualization.trees",
-                genus,
-                item["version"],
-                revision,
-                str(output),
-            ],
-            env=env,
-            cwd=repo,
-            timeout=900,
-            check=True,
-        )
-        record = json.loads(output.read_text())
-    validate(record, genus)
-    if (
-        record["revision"] != revision
-        or record["version"] != item["version"]
-        or record["repVersion"] != item["version"]
-        or record["r"] != len(item["records"])
-    ):
-        raise ValueError("Release does not match the tree")
-    return record
+    try:
+        with tempfile.TemporaryDirectory(prefix="scanellome-tree-") as temporary:
+            output = Path(temporary) / "view.json"
+            command = [
+                sys.executable, "-B", "-m", "scanellome_db.visualization.trees",
+                genus, item["version"], revision, str(output),
+            ]
+            # Limit each large genus separately; two builds can run concurrently.
+            timeout = 9000 if genus in GROUPS else 900
+            with subprocess.Popen(command, env=env, cwd=repo, start_new_session=True) as process:
+                try:
+                    code = process.wait(timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(process.pid, signal.SIGTERM)
+                    except ProcessLookupError:
+                        pass
+                    try:
+                        process.wait(timeout=10)
+                    except subprocess.TimeoutExpired:
+                        pass
+                    finally:
+                        # The parent can exit before an aligner descendant.
+                        try:
+                            os.killpg(process.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        process.wait()
+                    raise RuntimeError(f"Tree construction exceeded {timeout} seconds for {genus}") from None
+                if code:
+                    raise RuntimeError(f"Tree construction failed for {genus} (exit {code})")
+            record = json.loads(output.read_text())
+        validate(record, genus)
+        if (
+            record["revision"] != revision
+            or record["version"] != item["version"]
+            or record["repVersion"] != item["version"]
+            or record["r"] != len(item["records"])
+        ):
+            raise ValueError("Release does not match the tree")
+        report["tree_status"] = "complete"
+        save_report()
+        return record
+    except Exception as exc:
+        report["tree_status"] = "failed"
+        report["error"] = str(exc)
+        save_report()
+        raise
 
 
 def show_card(index, key, record):
@@ -158,7 +201,7 @@ def plan(pages, index, items, revision, bootstrap, repo):
     requested = {}
     for item in items:
         name = item["genus"]
-        if name in SMALL and (
+        if name in TREE_GENERA and (
             name not in requested
             or version(item["version"]) > version(requested[name]["version"])
         ):
@@ -181,26 +224,30 @@ def plan(pages, index, items, revision, bootstrap, repo):
             "Run the installation commit first to publish the six approved trees"
         )
     current = initial() if first else {}
-    for genus in SMALL:
+    for genus in TREE_GENERA:
         key = genus.lower()
         existing = folder / (key + ".html")
-        if first and not existing.exists():
-            continue
+        if not existing.exists():
+            if first or genus not in SMALL:
+                continue
+            raise ValueError("Missing published tree - " + genus)
         data = payload(existing.read_text())
         if set(data) != {key}:
             raise ValueError("Unexpected existing tree in " + existing.name)
         validate(data[key], genus)
-        if not first or version(data[key]["version"]) > version(
+        if key not in current or not first or version(data[key]["version"]) > version(
             current[key]["version"]
         ):
             current[key] = data[key]
     files, errors = {}, []
     refresh = first or bootstrap
-    changed = set(KEYS) if refresh else set()
+    catalog_refresh = refresh
+    changed = set(current) if refresh else set()
+    queued = []
     for name, item in requested.items():
         key = name.lower()
         try:
-            old = current[key]
+            old = current.get(key)
             tag = tags[name][0]
             if tag != item["tag"]:
                 if "_" in tag and version(tag.split("_")[1]) > version(item["version"]):
@@ -212,23 +259,40 @@ def plan(pages, index, items, revision, bootstrap, repo):
                     "The download link does not point to the published release"
                 )
             new = version(item["version"])
-            already = version(old["version"])
-            if new < already or (
+            already = version(old["version"]) if old else None
+            if old and (new < already or (
                 new == already and old["repVersion"] == item["version"]
-            ):
+            )):
                 print(f"Tree already current for {name}")
                 continue
-            candidate = build(item, revision, repo)
-            if not refresh:
-                index = show_card(index, key, candidate)
-            current[key] = candidate
-            changed.add(key)
-            print(
-                f"{name} {item['version']} - {candidate['n']} accessions, {candidate['r']} representatives"
-            )
+            queued.append((key, item))
         except Exception as exc:
-            errors.append(f"{name} {item['version']} - previous tree retained. {exc}")
-    if refresh:
+            errors.append(f"{name} {item['version']} - tree not updated. {exc}")
+
+    prepared = {}
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        jobs = [(key, item, executor.submit(build, item, revision, repo)) for key, item in queued]
+        for key, item, future in jobs:
+            name = item["genus"]
+            try:
+                candidate = future.result()
+                validate(candidate, name)
+                html = render(pages, "tree", {key: candidate}, key)
+                if payload(html) != {key: candidate}:
+                    raise ValueError("Tree export failed for " + key)
+                if key not in current:
+                    catalog_refresh = True
+                elif not catalog_refresh:
+                    index = show_card(index, key, candidate)
+                current[key] = candidate
+                prepared[key] = html
+                changed.add(key)
+                print(
+                    f"{name} {item['version']} - {candidate['n']} accessions, {candidate['r']} representatives"
+                )
+            except Exception as exc:
+                errors.append(f"{name} {item['version']} - tree not updated; previous page retained when available. {exc}")
+    if catalog_refresh:
         index = render(pages, "catalog", current, index=index).replace(
             "<head>", "<head>\n" + MARKER, 1
         )
@@ -240,12 +304,12 @@ def plan(pages, index, items, revision, bootstrap, repo):
     ):
         raise ValueError("Missing Auspice reader")
     for key in sorted(changed):
-        html = render(pages, "tree", current, key)
+        html = prepared.get(key) or render(pages, "tree", current, key)
         if payload(html) != {key: current[key]}:
             raise ValueError("Tree export failed for " + key)
         files[f"phylogeny/{key}.html"] = html.encode("utf-8")
     if release_tags(index) != tags or any(
-        index.count(f'href="phylogeny/{k}.html"') != 1 for k in KEYS
+        index.count(f'href="phylogeny/{k}.html"') != 1 for k in current
     ):
         raise ValueError("Catalog validation failed")
     return index, files, errors

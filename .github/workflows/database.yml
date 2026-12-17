@@ -5,7 +5,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [check, download, update, representatives, global, tree]
+        options: [check, download, update, representatives, global, tree-check, tree]
         default: check
         required: true
       genera:
@@ -13,7 +13,7 @@ on:
         default: gamma
         required: true
       version:
-        description: "Output version for representatives, global or tree"
+        description: "Output version; tree modes default to the latest FASTA per genus"
         required: false
       previous:
         description: "Previous version (optional, detected per genus)"

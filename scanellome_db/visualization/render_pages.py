@@ -19,6 +19,7 @@ SMALL = (
     "Memtorquevirus",
     "Samektorquevirus",
 )
+TREE_GENERA = ("Alphatorquevirus", "Betatorquevirus", "Gammatorquevirus", *SMALL)
 COLORS = {
     "Anellovirus": "#e6e6e6",
     "Alphatorquevirus": "#79b3d4",
@@ -83,11 +84,17 @@ def links(index):
     return "".join(result)
 
 
-def cards(sets, local):
+def cards(sets, local, *, pending=False):
     result = []
-    for name in SMALL:
+    for name in TREE_GENERA:
         key = name.lower()
         if key not in sets:
+            if pending and name not in SMALL:
+                result.append(
+                    f'<div class="tile pending" style="--tile:{COLORS[name]}" '
+                    f'aria-disabled="true" data-pending-key="{key}">{name}'
+                    "<small>Tree not yet published</small></div>"
+                )
             continue
         record = sets[key]
         title = f"{int(record['n'])} sequences"
@@ -104,7 +111,7 @@ def render(folder, mode, allsets, slug="", index=""):
     if mode not in ("local", "catalog", "tree"):
         raise ValueError(f"Unsupported page mode {mode}")
     local, separate = mode == "local", mode == "tree"
-    active = {name.lower(): name for name in SMALL if name.lower() in allsets}
+    active = {name.lower(): name for name in TREE_GENERA if name.lower() in allsets}
     if set(active) != set(allsets) or any(
         allsets[k]["name"] != n for k, n in active.items()
     ):
@@ -132,7 +139,7 @@ def render(folder, mode, allsets, slug="", index=""):
             "<script>" + (HERE / "reader.js").read_text(encoding="utf-8") + "</script>"
         )
     elif separate:
-        reader = '<script src="reader.js?v=7"></script>'
+        reader = '<script src="reader.js?v=8"></script>'
     options = "".join(
         f'<option value="{key}">{name}</option>' for key, name in active.items()
     )
@@ -142,7 +149,7 @@ def render(folder, mode, allsets, slug="", index=""):
         "SOURCELINK": (
             '<a href="https://registry.npmjs.org/auspice/-/auspice-3.2.0.tgz">Original Auspice source (.tgz)</a>'
             if local
-            else '<a href="viewer-source.zip?v=7" download>Download the adapted viewer source and license (.zip)</a>'
+            else '<a href="viewer-source.zip?v=8" download>Download the adapted viewer source and license (.zip)</a>'
             if separate
             else ""
         ),
@@ -150,7 +157,7 @@ def render(folder, mode, allsets, slug="", index=""):
         "BG": asset("bgT.jpg", "image/jpeg"),
         "ADVENT": asset("assets/fonts/AdventPro-Medium.ttf", "font/ttf"),
         "DL": "" if separate else links(index),
-        "CARDS": "" if separate else cards(allsets, local),
+        "CARDS": "" if separate else cards(allsets, local, pending=True),
         "ASSETS": "" if local else "'self' ",
         "POLICY": "'self' " if separate else "",
         "OPTIONS": options,

@@ -1,23 +1,47 @@
 import subprocess
 
 from Bio import SeqIO
+from Bio.Data.CodonTable import TranslationError
+from Bio.Seq import Seq
+
+
+class ORF1Error(ValueError):
+    def __init__(self, code, message):
+        self.code = code
+        super().__init__(message)
+
+
+def translate_orf1(seq, accession):
+    """Check the coding boundaries used by the protein-guided tree alignment."""
+    seq = str(seq).upper()
+    if not (
+        seq.startswith("ATG")
+        and seq[-3:] in {"TAA", "TAG", "TGA"}
+        and len(seq) % 3 == 0
+    ):
+        raise ORF1Error(
+            "orf1_boundaries",
+            f"{accession} requires ORF1 frame or boundary review "
+            f"(length={len(seq)}, start={seq[:3]}, stop={seq[-3:]})",
+        )
+    try:
+        aa = str(Seq(seq).translate(table=1, cds=True))
+    except (TranslationError, ValueError) as exc:
+        raise ORF1Error(
+            "orf1_translation", f"{accession} requires translation review: {exc}"
+        ) from exc
+    if "X" in aa or "*" in aa:
+        raise ORF1Error(
+            "orf1_ambiguity", f"{accession} requires translation review"
+        )
+    return aa
 
 
 def align_proteins(folder, threads, env):
     dna = SeqIO.to_dict(SeqIO.parse(folder / "input.fa", "fasta"))
     peptide = {}
     for key, record in dna.items():
-        seq = str(record.seq).upper()
-        if not (
-            seq.startswith("ATG")
-            and seq[-3:] in {"TAA", "TAG", "TGA"}
-            and len(seq) % 3 == 0
-        ):
-            raise ValueError(f"{key} requires ORF1 frame or boundary review")
-        aa = str(record.seq.translate(table=1, cds=True))
-        if "X" in aa or "*" in aa:
-            raise ValueError(f"{key} requires translation review")
-        peptide[key] = aa
+        peptide[key] = translate_orf1(record.seq, key)
     (folder / "proteins.fa").write_text(
         "".join(f">{k}\n{v}\n" for k, v in peptide.items())
     )

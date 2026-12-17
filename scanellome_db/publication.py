@@ -261,7 +261,10 @@ class Publisher:
 
     def assets_changed(self, before, after):
         # Moving identical files should not trigger a Pages deployment.
-        for name in ("initial.json", "shell.html"):
+        for name in (
+            "initial.json", "shell.html", "client.js", "ui.html", "reader.js",
+            "viewer-source.zip", "render_pages.py", "comparisons.py",
+        ):
             path = "scanellome_db/visualization/" + name
             old = self.blob(before, path)
             if old is None:
@@ -586,7 +589,7 @@ class Publisher:
                 if self.git("diff", "--cached", "--name-only", cwd=checkout):
                     label = (
                         ", ".join((item["tag"] for item in items))
-                        or "initial six trees"
+                        or "viewer and tree catalog"
                     )
                     self.git(
                         "-c",

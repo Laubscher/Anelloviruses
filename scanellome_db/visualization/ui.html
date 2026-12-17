@@ -87,8 +87,20 @@ body:has(.panel .scan-diff) div[style*="z-index: 9000"]{display:none!important}
 }
 </style>
 <script type="application/json" id="scan-comparisons">{}</script>
+<script type="application/json" id="scan-navigation">{}</script>
 <script>
+const scanNavigation=JSON.parse(document.getElementById('scan-navigation').textContent);
+if(typeof scanNavigation.query==='string')window.__scanLocation.search=scanNavigation.query;
 window.__scanLocation.searchParams.set('lang','en');
+function scanNotifyNavigation(){
+ if(window.parent!==window)window.parent.postMessage({type:'scanellome-navigation',name:window.SCAN_NAME,ticket:scanNavigation.ticket,query:window.__scanLocation.search},'*');
+}
+for(const method of ['pushState','replaceState']){
+ const original=window.__scanHistory[method];
+ window.__scanHistory[method]=function(...args){
+  original.apply(this,args);queueMicrotask(scanNotifyNavigation);
+ };
+}
 const scanTips=new Map();
 function scanRead(n){
  if(n.children)return n.children.forEach(scanRead);
@@ -149,10 +161,10 @@ window.scanChanges=function(React,node){
     try{copied=document.execCommand('copy')}catch{}
     field.remove();
     button.focus({preventScroll:true});
+    const selection=window.getSelection();
     if(!copied){
      const range=document.createRange();
      range.selectNodeContents(button.parentElement.nextElementSibling);
-     const selection=window.getSelection();
      selection.removeAllRanges();selection.addRange(range);
     }
     if(copied)selection.removeAllRanges();

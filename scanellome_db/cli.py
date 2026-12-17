@@ -101,9 +101,13 @@ def parser():
     )
     p = common("tree", "Build a MAFFT/FastTree phylogeny and prepare its Auspice data")
     p.add_argument("genus")
-    p.add_argument("--version", required=True)
+    p.add_argument("--version", help="Representative version; defaults to the latest for this genus")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--threads", type=int, default=2)
+    p.add_argument(
+        "--check", action="store_true",
+        help="Write an input validation report without aligning or building a tree",
+    )
     p = common("recombination", "Screen multiple assignments with MAFFT and 3SEQ")
     p.add_argument("--run", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
@@ -284,18 +288,35 @@ def execute(args):
         return assemble_global(repo, args.out, release=args.version, inputs=files)
     if args.command == "tree":
         from .visualization.trees import build
+        from .visualization.collect import inspect_genus, TreeInputError
+        from .config import locked, save_json
+        from .metadata import previous
 
         genera = select_genera([args.genus])
         if len(genera) != 1:
             raise ValueError("Each tree requires a single genus")
-        return build(
-            repo.root,
-            genera[0],
-            args.version,
-            repo.revision(),
-            args.out,
-            threads=args.threads,
-        )
+        release = args.version or previous(repo, genera[0]).stem[len(genera[0]) + 1:]
+        if args.check:
+            target = repo.output(args.out)
+            with locked(repo.src, shared=True):
+                report = inspect_genus(repo.root, genera[0], release)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            save_json(target, report)
+            print("Tree input report: " + str(target))
+            if not report["ready"]:
+                raise TreeInputError(report)
+            return report
+        try:
+            return build(
+                repo.root, genera[0], release, repo.revision(), args.out,
+                threads=args.threads,
+            )
+        except TreeInputError as exc:
+            target = repo.output(args.out.with_suffix(".inputs.json"))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            save_json(target, exc.report)
+            print("Tree input report: " + str(target))
+            raise
     if args.command == "recombination":
         from .recombination import screen_run
 

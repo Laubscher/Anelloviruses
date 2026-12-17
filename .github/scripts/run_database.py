@@ -24,7 +24,7 @@ def run():
         genera = " ".join(request[1:])
     selected = select_genera(
         genera.split(),
-        include_unclassified=mode not in {"representatives", "tree", "global"},
+        include_unclassified=mode not in {"representatives", "tree", "tree-check", "global"},
     )
     if not selected:
         raise ValueError("Select at least one genus")
@@ -74,19 +74,26 @@ def run():
         call(command)
     elif mode == "global":
         call(["global", "--out", str(root / "global"), "--version", version])
-    elif mode == "tree":
+    elif mode in {"tree", "tree-check"}:
+        failed = []
         for genus in selected:
-            call(
-                [
-                    "tree",
-                    genus,
-                    "--version",
-                    version,
-                    "--out",
-                    str(root / (genus + ".json")),
-                    "--threads",
-                    threads,
-                ]
+            command = [
+                "tree",
+                genus,
+                "--version",
+                version,
+                "--out",
+                str(root / (genus + ".json")),
+                "--threads",
+                threads,
+            ]
+            if mode == "tree-check":
+                command.append("--check")
+            if main(command + common):
+                failed.append(genus)
+        if failed:
+            raise RuntimeError(
+                "Tree inputs or construction need review: " + ", ".join(failed)
             )
     else:
         raise ValueError("Unknown mode - " + mode)

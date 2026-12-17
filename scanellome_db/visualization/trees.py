@@ -33,7 +33,10 @@ def trace(graph, start):
 
 def oriented(tree):
     graph = defaultdict(dict)
-    for n in tree.find_clades():
+    pending = [tree.root]
+    while pending:
+        n = pending.pop()
+        pending.extend(reversed(n.clades))
         for child in n.clades:
             length = child.branch_length
             if length is None or length < 0 or not math.isfinite(length):
@@ -81,18 +84,44 @@ def record(folder, number):
     parents = [item for item, v in info.items() if v["representative"]]
     species = Counter(v["species"] for v in info.values())
     tree = Phylo.read(folder / "tree.nwk", "newick")
-    if Counter(n.name for n in tree.get_terminals()) != Counter(info.keys()):
+    tips, pending = [], [tree.root]
+    while pending:
+        node = pending.pop()
+        if node.clades:
+            pending.extend(node.clades)
+        else:
+            tips.append(node.name)
+    if Counter(tips) != Counter(info.keys()):
         raise ValueError(f"Unexpected leaves for {folder}")
     if (
         len(info) != number["n"]
         or len(parents) != number["r"]
         or len(species) != number["sp"]
+        or dict(Counter(v["group"] for v in info.values() if "group" in v))
+        != number.get("groups", {})
     ):
         raise ValueError(f"Inconsistent input counts in {folder}")
     graph, root = oriented(tree)
     ids = itertools.count(1)
 
-    def convert(node, previous=None, dist=0):
+    converted, opened = {}, {}
+    pending = [(root, None, 0, False)]
+    while pending:
+        node, previous, dist, closing = pending.pop()
+        neighbors = [(c, length) for c, length in graph[node].items() if c != previous]
+        if closing:
+            name, a = opened.pop(node)
+            kids = [converted.pop(child) for child, _ in neighbors]
+            children = [k for k, n in sorted(kids, key=lambda v: (v[1], v[0]["name"]))]
+            for trait in ("species", "group"):
+                common = {c["node_attrs"].get(trait, {}).get("value") for c in children}
+                if len(common) == 1 and None not in common:
+                    a[trait] = {"value": common.pop()}
+            converted[node] = (
+                {"name": name, "node_attrs": a, "children": children},
+                sum(n for _, n in kids),
+            )
+            continue
         a = {"div": round(dist, 10)}
         if getattr(node, "name", None) in info:
             key = node.name
@@ -106,20 +135,18 @@ def record(folder, number):
                 },
                 accession=key,
             )
-            return {"name": key, "node_attrs": a}, 1
+            if "group" in x:
+                a["group"] = {"value": x["group"]}
+            converted[node] = {"name": key, "node_attrs": a}, 1
+            continue
         name = "NODE_%05d" % next(ids)
-        kids = [
-            convert(c, node, dist + l) for c, l in graph[node].items() if c != previous
-        ]
-        children = [k for k, n in sorted(kids, key=lambda v: (v[1], v[0]["name"]))]
-        common = {c["node_attrs"].get("species", {}).get("value") for c in children}
-        if len(common) == 1 and None not in common:
-            a["species"] = {"value": common.pop()}
-        return {"name": name, "node_attrs": a, "children": children}, sum(
-            n for k, n in kids
+        opened[node] = name, a
+        pending.append((node, previous, dist, True))
+        pending.extend(
+            (child, node, dist + length, False)
+            for child, length in reversed(neighbors)
         )
-
-    tree, n = convert(root)
+    tree, n = converted[root]
     return tree, species
 
 
@@ -155,9 +182,22 @@ def make(folder, number, release, revision, date, mafft, ft):
             "scale": [["Representative", "#15796c"], ["Other accession", "#849aac"]],
         },
     ]
+    groups = number.get("groups", {})
+    if groups:
+        group_names = sorted(groups)
+        group_colors = list(colors)
+        while len(group_names) > len(group_colors):
+            rgb = colorsys.hls_to_rgb((len(group_colors) * 0.618034) % 1, 0.45, 0.65)
+            group_colors.append("#" + "".join(f"{round(c * 255):02x}" for c in rgb))
+        scales.insert(0, {
+            "key": "group",
+            "title": "SCANellome group",
+            "type": "categorical",
+            "scale": list(zip(group_names, group_colors)),
+        })
     desc = (
         f"**{genus} - {release}** All {number['n']} accessions in this genus are included. The star symbol marks the {number['r']} representatives in SCANellome Database. "
-        "Species labels come from the database directories. Each accession appears once, even when sequences are identical.\n\n"
+        "Species and group labels come from the database directories. Each accession appears once, even when sequences are identical.\n\n"
         f"**Methods** MAFFT {mafft} ({strategy}) aligned ORF1 amino acids. Each aligned residue was replaced with its original codon, without the terminal stop. FastTree {ft} (GTR + CAT) inferred the tree from this nucleotide alignment, midpoint-rooted for display. Branch lengths represent substitutions per site. "
         f"[Source directory](https://github.com/Laubscher/Anelloviruses/tree/{revision}/src)."
     )
@@ -165,11 +205,11 @@ def make(folder, number, release, revision, date, mafft, ft):
         "title": genus + " - " + release,
         "updated": date,
         "colorings": scales,
-        "filters": ["species", "representative"],
+        "filters": (["group"] if groups else []) + ["species", "representative"],
         "panels": ["tree"],
         "display_defaults": {
             "layout": "rect",
-            "color_by": "species",
+            "color_by": "group" if groups else "species",
             "distance_measure": "div",
             "language": "en",
         },
@@ -193,6 +233,8 @@ def make(folder, number, release, revision, date, mafft, ft):
         "json": {"version": "v2", "meta": meta, "tree": tree},
         "newick": (folder / "tree.nwk").read_text(),
     }
+    if groups:
+        result["groups"] = groups
     result["fasta"] = {
         key: base64.b64encode(
             gzip.compress(
@@ -250,9 +292,9 @@ def _build(repo, genus, release, revision, output, *, threads=2):
         (folder / "metadata.json").write_text(json.dumps(metadata))
         run_tree(folder, threads)
         info = make(folder, stats, release, revision, date, mafft, ft)
-        output.write_text(
-            json.dumps(info, ensure_ascii=False, allow_nan=False), encoding="utf-8"
-        )
+        from ..core import atomic_bytes
+
+        atomic_bytes(output, json.dumps(info, ensure_ascii=False, allow_nan=False).encode("utf-8"))
 
 
 if __name__ == "__main__":

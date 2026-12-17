@@ -15,6 +15,12 @@ on:
       - 'FASTA/Samektorquevirus_20*.fasta'
       - 'scanellome_db/visualization/initial.json'
       - 'scanellome_db/visualization/shell.html'
+      - 'scanellome_db/visualization/client.js'
+      - 'scanellome_db/visualization/ui.html'
+      - 'scanellome_db/visualization/reader.js'
+      - 'scanellome_db/visualization/viewer-source.zip'
+      - 'scanellome_db/visualization/render_pages.py'
+      - 'scanellome_db/visualization/comparisons.py'
 
 permissions:
   contents: write
@@ -29,10 +35,11 @@ jobs:
   publish:
     if: github.repository == 'Laubscher/Anelloviruses' && !github.event.deleted
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 350
     env:
       BEFORE_SHA: ${{ github.event.before }}
       AFTER_SHA: ${{ github.sha }}
+      SCANELLOME_TREE_REPORTS: ${{ runner.temp }}/tree-reports
     steps:
       - name: Check out the exact release commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -49,7 +56,7 @@ jobs:
         id: detect
         run: |
           git diff --diff-filter=A --no-renames --name-only "$BEFORE_SHA" "$AFTER_SHA" -- FASTA/ > "$RUNNER_TEMP/changed.txt"
-          if grep -Eq '^FASTA/(Hetorquevirus|Sadetorquevirus|Yodtorquevirus|Lamedtorquevirus|Memtorquevirus|Samektorquevirus)_20[0-9]{2}\.[1-9][0-9]*\.fasta$' "$RUNNER_TEMP/changed.txt"; then
+          if grep -Eq '^FASTA/(Alphatorquevirus|Betatorquevirus|Gammatorquevirus|Hetorquevirus|Sadetorquevirus|Yodtorquevirus|Lamedtorquevirus|Memtorquevirus|Samektorquevirus)_20[0-9]{2}\.[1-9][0-9]*\.fasta$' "$RUNNER_TEMP/changed.txt"; then
             echo "trees=yes" >> "$GITHUB_OUTPUT"
           fi
 
@@ -65,3 +72,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           .venv/bin/python -B -m scanellome_db.publication --before "$BEFORE_SHA" --after "$AFTER_SHA" --publish
+
+      - name: Save tree validation reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scanellome-trees-${{ github.run_id }}
+          path: ${{ runner.temp }}/tree-reports/
+          if-no-files-found: ignore
+          retention-days: 30
