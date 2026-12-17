@@ -1,0 +1,424 @@
+"""Classify sequences with sequential assignments and parallel pairwise comparisons."""
+
+from collections import Counter
+from pathlib import Path
+import os
+import shutil
+import shlex
+from .acquisition import load_snapshot, stamp, require
+from .align import Comparator, METHOD
+from .classify import References, Classifier
+from .config import GENERA, UNCLASSIFIED, locked, save_json, source_fingerprint
+from .core import (
+    accession,
+    digest,
+    extract_orfs,
+    ictv_status,
+    inventory,
+    read_ictv,
+    validate_orf1,
+    InvalidORF1,
+    write_fasta,
+    write_tsv,
+)
+from .metadata import accession_filename, annotation, prior
+from .policy import CurationPolicy
+from .reference_check import check_references
+
+SHEET = ["genus", "accession", "status", "reason"]
+
+
+def screen(repo, work, folder, ledger, threads, policy, *, orf1=False, keep=False):
+    passing = []
+    for genus, rows in work.items():
+        if not rows:
+            continue
+        dest = folder / genus
+        dest.mkdir(parents=True)
+        if orf1:
+            unique, issues = [], []
+            for header, seq in rows:
+                try:
+                    validate_orf1(seq, header)
+                except InvalidORF1 as exc:
+                    issues.append((accession(header), "invalid_orf1: " + str(exc), 0))
+                else:
+                    unique.append((accession(header), seq))
+            write_fasta(dest / "ORF1_candidates.fasta", unique)
+        else:
+            unique, issues = extract_orfs(rows, repo.src, dest, threads=threads)
+        ids = {accession(h): h for h, _ in rows}
+        require(
+            Counter([a for a, _ in unique] + [a for a, _, _ in issues])
+            == Counter(ids.keys()),
+            "Incomplete ORF inventory for " + genus,
+        )
+        for acc, reason, _ in issues:
+            ledger.append(
+                (
+                    genus,
+                    ids[acc],
+                    "processed" if reason == "no_complete_ORF" else "review",
+                    reason,
+                )
+            )
+        for acc, seq in unique:
+            reasons = policy.quality(seq)
+            if reasons:
+                ledger.append(
+                    (
+                        genus,
+                        ids[acc],
+                        "excluded" if "ambiguity_over_0.5pct" in reasons else "review",
+                        "+".join(reasons),
+                    )
+                )
+            else:
+                passing.append((acc, seq, genus, ids[acc]))
+        if not keep:
+            shutil.rmtree(dest / "orf_work", ignore_errors=True)
+    return passing
+
+
+def reference_flags(repo, refs, raw, policy):
+    signals = (
+        {}
+        if repo.history.name == "accessions.tsv"
+        else {a: {"AC_list"} for a in inventory(repo.src)[3]}
+    )
+    for genus in raw["genera"]:
+        for label in ("patent", "synthetic"):
+            for key in raw["searches"][genus][label]["ids"]:
+                signals.setdefault(accession(key), set()).add(label)
+    for acc, (_, reason) in policy.rules.items():
+        signals.setdefault(acc, set()).add(reason)
+    flagged = {}
+    buckets = list(refs.by_root.values()) + [
+        r for groups in refs.groups.values() for r in groups.values()
+    ]
+    for entries in buckets:
+        for _, acc, seq in entries:
+            reasons = set(signals.get(acc, ()))
+            if set(seq) - set("ACGT"):
+                reasons.update(policy.quality(seq))
+            if len(seq) < 1800 or seq[:3] not in ("ATG", "ACG"):
+                reasons.add("historical_boundary_warning")
+            if reasons:
+                flagged.setdefault(acc, set()).update(reasons)
+    return flagged
+
+
+def classify_batch(
+    repo, passing, refs, compare, statuses, flags, raw, stage, reports, ledger
+):
+    species_meta = {g: prior(repo, g)[2] for g in refs.genera}
+    ictv = {species: str(status).lower() for species, status in statuses.items()}
+    classifier = Classifier(refs, compare, statuses)
+    accepted, routing, matches, traced, proposals = [], {}, {}, {}, {}
+    pending = sorted(passing)
+    pass_id = 0
+    while pending:
+        pass_id += 1
+        unresolved, added = [], 0
+        print(f"Classification - pass={pass_id} records={len(pending)}", flush=True)
+        for i, (acc, seq, g, key) in enumerate(pending, 1):
+            if i > 1 and (i - 1) % 100 == 0:
+                print(f"Classified {i - 1}/{len(pending)}", flush=True)
+            hits, sp, decision, sources, steps = classifier.decide(acc, seq, g)
+            dest = refs.species_genus[sp] if sp else ""
+            routing[acc] = (key, g, dest, pass_id, decision, ";".join(steps))
+            matches[acc] = [
+                (
+                    key,
+                    s,
+                    hit[1],
+                    "%.8f" % hit[0],
+                    hit[2],
+                    hit[3],
+                    ictv_status(s, statuses),
+                )
+                for s, hit in sorted(hits.items())
+                if hit[0] >= 69
+            ]
+            if decision != "single_species" and sp:
+                command = (
+                    shlex.join(
+                        [
+                            "python",
+                            "-m",
+                            "scanellome_db",
+                            "merge",
+                            dest,
+                            "--repo",
+                            ".",
+                            "--from",
+                            *sources,
+                            "--into",
+                            sp,
+                        ]
+                    )
+                    if sources
+                    else ""
+                )
+                proposals[acc] = (key, decision, sp, ";".join(sources), command)
+            group_refs = set()
+            traced[acc] = []
+            for (a, genus), group in classifier.group_cache.items():
+                if a == acc:
+                    for root, hit in sorted(group.items()):
+                        group_refs.add(hit[1])
+                        traced[acc].append((key, genus, root, hit[1], "%.8f" % hit[0]))
+            if decision != "single_species":
+                unresolved.append((acc, seq, g, key))
+                continue
+            ref = hits[sp][1]
+            db = refs.species_path[sp].parent.name
+            host = raw["files"][g]["hosts"][key]
+            reasons = []
+            filename = accession_filename(repo, acc, host)
+            if filename is None:
+                reasons.append("host_code_unverified")
+            if dest != g and g != UNCLASSIFIED:
+                reasons.append("other_genus")
+            if ref in flags:
+                reasons.append("reference_review=" + ref)
+            if group_refs & flags.keys():
+                reasons.append(
+                    "group_reference_review="
+                    + ",".join(sorted(group_refs & flags.keys()))
+                )
+            if dest == g or g == UNCLASSIFIED:
+                _, issue = annotation(
+                    dict(genus=dest, database=db, species=sp, accession=acc, host=host),
+                    species_meta[dest],
+                    ictv,
+                )
+                if issue:
+                    reasons.append(issue)
+            if reasons:
+                ledger.append((g, key, "deferred", "+".join(reasons)))
+            else:
+                rel = Path("src") / db / sp / filename
+                require(
+                    (repo.root / rel.parent).resolve() == refs.species_path[sp]
+                    and not os.path.lexists(repo.root / rel)
+                    and not (stage / rel).exists(),
+                    "Candidate path conflict for " + acc,
+                )
+                path = stage / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                write_fasta(path, [(acc, seq)])
+                accepted.append(
+                    (acc, dest, db, sp, host, ref, pass_id, "%.8f" % hits[sp][0], key)
+                )
+                ledger.append((g, key, "candidate", decision))
+                refs.add(sp, acc, seq)
+                added += 1
+            classifier.forget(acc)
+        if not added:
+            for a, _, genus, key in unresolved:
+                ledger.append((genus, key, "review", routing[a][4]))
+            break
+        pending = unresolved
+    write_tsv(
+        reports / "classification.tsv",
+        [
+            "accession",
+            "source_genus",
+            "target_genus",
+            "pass",
+            "decision",
+            "search_stages",
+        ],
+        routing.values(),
+    )
+    write_tsv(
+        reports / "matches.tsv",
+        [
+            "accession",
+            "species",
+            "reference",
+            "identity_percent",
+            "identical_columns",
+            "max_raw_length",
+            "ictv_status",
+        ],
+        [row for values in matches.values() for row in values],
+    )
+    write_tsv(
+        reports / "proposals.tsv",
+        ["accession", "decision", "target_species", "merge_sources", "preview_command"],
+        proposals.values(),
+    )
+    write_tsv(
+        reports / "groups.tsv",
+        ["accession", "genus", "database", "reference", "identity_percent"],
+        [row for values in traced.values() for row in values],
+    )
+    write_tsv(
+        reports / "candidates.tsv",
+        [
+            "accession",
+            "genus",
+            "database",
+            "species",
+            "host",
+            "reference",
+            "pass",
+            "identity_percent",
+            "accession_version",
+        ],
+        accepted,
+    )
+    return {row[0] for row in accepted}
+
+
+def review(
+    repo,
+    snapshot,
+    output,
+    *,
+    threads=4,
+    keep_intermediates=False,
+    comparator_factory=Comparator,
+):
+    """Stage additions and reports without changing the database or registry."""
+    require(threads > 0, "Thread count must be positive")
+    output = repo.output(output)
+    policy = CurationPolicy.load(repo.curation)
+    with locked(repo.src, shared=True):
+        raw, work, ledger = load_snapshot(repo, snapshot, policy)
+        info = stamp(repo, raw["genera"])
+        info.update(
+            schema="scanellome-review-v1",
+            status="running",
+            acc_sha256=digest(repo.history),
+        )
+        reports, stage = output / "reports", output / "staging"
+        reports.mkdir(parents=True)
+        (stage / "src").mkdir(parents=True)
+        save_json(output / "run.json", info)
+        try:
+            refs = References(repo.src)
+            statuses = read_ictv(repo.src)
+            write_tsv(
+                reports / "ictv_unknown.tsv",
+                ["species", "database"],
+                [
+                    (s, p.parent.name)
+                    for s, p in sorted(refs.species_path.items())
+                    if ictv_status(s, statuses) == "unknown"
+                ],
+            )
+            ref_check = check_references(refs, reports, skip_invalid=True)
+            flags = reference_flags(repo, refs, raw, policy)
+            write_tsv(
+                reports / "reference_flags.tsv",
+                ["accession", "reasons"],
+                [(a, "+".join(sorted(r))) for a, r in sorted(flags.items())],
+            )
+            passing = screen(
+                repo,
+                work,
+                reports / "orf",
+                ledger,
+                threads,
+                policy,
+                orf1=raw.get("orf1", False),
+                keep=keep_intermediates,
+            )
+            compare = comparator_factory(threads=threads)
+            try:
+                accepted = classify_batch(
+                    repo,
+                    passing,
+                    refs,
+                    compare,
+                    statuses,
+                    flags,
+                    raw,
+                    stage,
+                    reports,
+                    ledger,
+                )
+            finally:
+                compare.close()
+            require(
+                Counter((g, k) for g, k, _, _ in ledger)
+                == Counter(
+                    (g, k)
+                    for g in raw["genera"]
+                    for k in raw["searches"][g]["all"]["ids"]
+                ),
+                "Incomplete decision log",
+            )
+            require(
+                {p.name.split(".")[0] for p in stage.rglob("*.fasta")} == accepted,
+                "Staged additions do not match accepted records",
+            )
+            require(
+                source_fingerprint(repo.src) == info["source_sha256"]
+                and repo.metadata_fingerprint() == info["metadata_sha256"],
+                "The database changed during processing",
+            )
+            write_tsv(
+                stage / "accessions_added.tsv",
+                ["accession"],
+                [(a,) for a in sorted(accepted)],
+            )
+            write_tsv(reports / "decisions.tsv", SHEET, sorted(ledger))
+            labels = [
+                "skipped",
+                "excluded",
+                "review",
+                "deferred",
+                "processed",
+                "candidate",
+            ]
+            for label in labels[1:]:
+                write_tsv(
+                    reports / (label + ".tsv"),
+                    SHEET,
+                    sorted(r for r in ledger if r[2] == label),
+                )
+            summary = []
+            for genus in raw["genera"]:
+                count = Counter(s for g, _, s, _ in ledger if g == genus)
+                summary.append(
+                    (genus, sum(count.values()), *(count[k] for k in labels))
+                )
+            write_tsv(reports / "summary.tsv", ["genus", "hits"] + labels, summary)
+            info.update(
+                status="prepared",
+                input_sha256=digest(Path(snapshot) / "snapshot.json"),
+                method=METHOD,
+                reference_check=ref_check,
+                comparisons=compare.calls,
+                threads=threads,
+                candidates=len(accepted),
+                recombination_screen=False,
+                registry_decisions=sorted(
+                    [accession(k), status, reason]
+                    for _, k, status, reason in ledger
+                    if status in {"excluded", "deferred", "review", "processed"}
+                    and accession(k) not in policy.rules
+                )
+                if repo.history.name == "accessions.tsv"
+                else [],
+                no_complete_orfs=sorted(
+                    accession(k) for _, k, s, why in ledger if s == "processed"
+                ),
+                additions_sha256={
+                    p.relative_to(output).as_posix(): digest(p)
+                    for p in sorted((stage / "src").rglob("*.fasta"))
+                },
+            )
+            save_json(output / "run.json", info)
+            for name in ("candidates.tsv", "summary.tsv"):
+                shutil.copyfile(reports / name, stage / name)
+            print(f"Staged {len(accepted)} additions in {output}", flush=True)
+        except BaseException as exc:
+            info.update(status="failed", error=str(exc))
+            save_json(output / "run.json", info)
+            raise
+    return info

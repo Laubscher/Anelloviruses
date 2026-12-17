@@ -1,0 +1,79 @@
+"""Resolve paths relative to the repository root."""
+
+from dataclasses import dataclass
+from pathlib import Path
+import hashlib
+import os
+import subprocess
+from .registry import history_path
+
+
+@dataclass(frozen=True)
+class Repository:
+    root: Path
+
+    def __post_init__(self):
+        root = Path(self.root).resolve()
+        if not history_path(root / "src").is_file():
+            raise ValueError(f"Missing accession history in repository root {root}")
+        object.__setattr__(self, "root", root)
+
+    @property
+    def src(self):
+        return self.root / "src"
+
+    @property
+    def fasta(self):
+        return self.root / "FASTA"
+
+    @property
+    def curation(self):
+        if self.history.name == "accessions.tsv":
+            return self.history
+        return self.root / "config/curation.tsv"
+
+    @property
+    def history(self):
+        return history_path(self.src)
+
+    def revision(self):
+        try:
+            return subprocess.check_output(
+                ["git", "rev-parse", "HEAD"],
+                cwd=self.root,
+                stderr=subprocess.DEVNULL,
+                text=True,
+            ).strip()
+        except (OSError, subprocess.CalledProcessError):
+            return None
+
+    def metadata_fingerprint(self):
+        """Include annotations and manual curation decisions in the fingerprint."""
+        paths = list(self.fasta.glob("*.fasta"))
+        paths += list((self.root / "CSV").glob("*.csv"))
+        paths.append(self.src / "lookUpTable/HOST.csv")
+        if self.curation != self.history:
+            paths.append(self.curation)
+        h = hashlib.sha256()
+        for p in sorted(paths):
+            if p.is_symlink():
+                raise ValueError(f"Unexpected symlink - {p}")
+            h.update(str(p.relative_to(self.root)).encode() + b"\0")
+            h.update(
+                hashlib.sha256(p.read_bytes()).digest() if p.exists() else b"absent"
+            )
+        return h.hexdigest()
+
+    def output(self, path):
+        path = Path(path).absolute()
+        resolved = path.resolve()
+        if resolved == self.root or resolved == self.src or resolved == self.fasta:
+            raise ValueError("Choose a new subdirectory for the results")
+        if any(
+            p.name.startswith("db_") or p.name in {"lookUpTable", "AC_list", ".git"}
+            for p in (resolved, *resolved.parents)
+        ):
+            raise ValueError("Save results outside the reference directories")
+        if os.path.lexists(path):
+            raise ValueError(f"Output path already exists - {path}")
+        return resolved

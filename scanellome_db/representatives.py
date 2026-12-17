@@ -1,0 +1,462 @@
+"""Retain previous representatives and append new records."""
+
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import csv
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+from .acquisition import require as check
+from .config import locked, save_json, source_fingerprint
+from .core import (
+    accession,
+    digest,
+    inventory,
+    read_fasta,
+    read_ictv,
+    write_tsv,
+    write_fasta as plain_fasta,
+)
+from .metadata import annotated_records, database_records, fields, previous, version
+from .policy import CurationPolicy
+
+
+def make_aligner():
+    import io
+    from Bio import Align
+    from Bio.Align import substitution_matrices
+
+    matrix = """\
+  A T G C S W R Y K M B V H D N
+A 1 -2 -2 -2 -2 -1 -1 -2 -2 -1 -2 -1 -1 -1 -1
+T -2 1 -2 -2 -2 -1 -2 -1 -1 -2 -1 -2 -1 -1 -1
+G -2 -2 1 -2 -1 -2 -1 -2 -1 -2 -1 -1 -2 -1 -1
+C -2 -2 -2 1 -1 -2 -2 -1 -2 -1 -1 -1 -1 -2 -1
+S -2 -2 -1 -1 -1 -2 -1 -1 -1 -1 -1 -1 -1 -1 -1
+W -1 -1 -2 -2 -2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+R -1 -2 -1 -2 -1 -1 -1 -2 -1 -1 -1 -1 -1 -1 -1
+Y -2 -1 -2 -1 -1 -1 -2 -1 -1 -1 -1 -1 -1 -1 -1
+K -2 -1 -1 -2 -1 -1 -1 -1 -1 -2 -1 -1 -1 -1 -1
+M -1 -2 -2 -1 -1 -1 -1 -1 -2 -1 -1 -1 -1 -1 -1
+B -2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+V -1 -2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+H -1 -1 -2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+D -1 -1 -1 -2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+N -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+"""
+    aligner = Align.PairwiseAligner()
+    aligner.substitution_matrix = substitution_matrices.read(io.StringIO(matrix))
+    aligner.open_gap_score = -2.5
+    aligner.extend_gap_score = -2.5
+    aligner.mode = "global"
+    return aligner
+
+
+def identity(alignment):
+    points = (
+        list(zip(*alignment.coordinates))
+        if hasattr(alignment, "coordinates")
+        else alignment.path
+    )
+    matches = columns = 0
+    for (a, b), (c, d) in zip(points, points[1:]):
+        x, y = int(c - a), int(d - b)
+        check(x >= 0 and y >= 0 and (not x or not y or x == y), "Invalid alignment")
+        columns += max(x, y)
+        if x and y:
+            matches += sum(
+                i == j for i, j in zip(alignment.target[a:c], alignment.query[b:d])
+            )
+    check(columns, "Empty alignment")
+    return matches / columns
+
+
+def write_records(path, records):
+    plain_fasta(path, records.values())
+
+
+def cluster_map(path, expected, leaders):
+    """Validate cluster membership and reject clusters spanning species."""
+    links = {}
+    for block in path.read_text().split(">Cluster ")[1:]:
+        members, stars = [], []
+        for line in block.strip().splitlines()[1:]:
+            acc = line.partition(">")[2].partition(",")[0].partition("...")[0]
+            check(
+                acc in expected and acc not in links,
+                "Unknown or duplicate cluster member - " + acc,
+            )
+            members.append(acc)
+            links[acc] = None
+            if line.rstrip().endswith(" *"):
+                stars.append(acc)
+        check(
+            len(stars) == 1 and stars[0] in leaders,
+            "Invalid cluster representative",
+        )
+        rep = stars[0]
+        for acc in members:
+            check(
+                fields(expected[acc][0])["SPECIES"]
+                == fields(expected[rep][0])["SPECIES"],
+                f"Cross-species cluster requires review - {acc} / {rep}",
+            )
+            links[acc] = rep
+    check(
+        set(links) == set(expected) and set(links.values()) == set(leaders),
+        "Incomplete clustering output",
+    )
+    return links
+
+
+def cluster(records, threshold, work, label, tool, *, protected=None):
+    """Run each CD-HIT pass with one thread for reproducibility."""
+    if not records:
+        return {}, {}
+    source, target = work / (label + ".input.fa"), work / (label + ".out.fa")
+    write_records(source, records)
+    command = [tool, "-o", str(target), "-c", str(threshold), "-d", "0", "-T", "1"]
+    if protected:
+        reference = work / (label + ".protected.fa")
+        write_records(reference, protected)
+        command += [
+            "-i",
+            str(reference),
+            "-i2",
+            str(source),
+            "-s2",
+            "0",
+            "-S2",
+            "999999",
+        ]
+    elif protected is not None:
+        return dict(records), {}
+    else:
+        command += ["-i", str(source)]
+    result = subprocess.run(
+        command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+    )
+    check(result.returncode == 0, f"CD-HIT failed ({label}) - {result.stdout[-2000:]}")
+    chosen = annotated_records(target) if target.stat().st_size else {}
+    check(
+        all(records.get(a) == record for a, record in chosen.items()),
+        "CD-HIT changed a record",
+    )
+    expected = (
+        records
+        if protected is None
+        else {**protected, **{a: r for a, r in records.items() if a not in chosen}}
+    )
+    leaders = chosen if protected is None else protected
+    links = cluster_map(Path(str(target) + ".clstr"), expected, leaders)
+    return chosen, links
+
+
+def coverage(candidates, historical, *, threads=1):
+    """Check global nucleotide identity against prior representatives of the same species."""
+    refs = defaultdict(list)
+    for acc, (header, seq) in historical.items():
+        refs[fields(header)["SPECIES"]].append((acc, seq))
+
+    def compare(item):
+        acc, (header, seq) = item
+        aligner = make_aligner()
+        best = (0.0, "")
+        for ref, sequence in refs[fields(header)["SPECIES"]]:
+            # At most one match per column.
+            if min(len(seq), len(sequence)) / max(len(seq), len(sequence)) < 0.91:
+                continue
+            score = identity(aligner.align(sequence, seq)[0])
+            if score > best[0]:
+                best = score, ref
+            if score >= 0.91:
+                break
+        return acc, best
+
+    if threads < 1:
+        raise ValueError("Expected a positive thread count")
+    if threads == 1:
+        return dict(map(compare, candidates.items()))
+    with ThreadPoolExecutor(max_workers=threads) as pool:
+        return dict(pool.map(compare, candidates.items()))
+
+
+def build_representatives(
+    repo,
+    genus,
+    output,
+    *,
+    release,
+    previous_fasta=None,
+    baseline=None,
+    accessions=None,
+    threads=1,
+    cdhit="cd-hit-est",
+    cdhit2d="cd-hit-est-2d",
+    preview=False,
+):
+    """Export ALL and representatives to a new directory."""
+    out = repo.output(output)
+    old_path = previous(repo, genus, previous_fasta, before=release)
+    check(
+        version(release) > version(old_path.stem[len(genus) + 1 :]),
+        "The new version must be later than the baseline",
+    )
+    tools = [shutil.which(exe) for exe in (cdhit, cdhit2d)]
+    check(all(tools), "Install cd-hit-est and cd-hit-est-2d")
+    check(
+        not (baseline and accessions is not None), "Choose --baseline or --accessions"
+    )
+    with locked(repo.src, shared=True):
+        fingerprint = source_fingerprint(repo.src)
+        metadata_hash = repo.metadata_fingerprint()
+        old_bytes = old_path.read_bytes()
+        prior_hash = hashlib.sha256(old_bytes).hexdigest()
+        old = annotated_records(old_path, ictv=read_ictv(repo.src))
+        repaired = {
+            accession(h) for h, _ in read_fasta(old_path) if h != old[accession(h)][0]
+        }
+        if repaired and not preview:
+            lines = old_bytes.decode("utf-8-sig").splitlines(keepends=True)
+            for i, line in enumerate(lines):
+                if line.startswith(">") and accession(line) in repaired:
+                    ending = (
+                        "\r\n"
+                        if line.endswith("\r\n")
+                        else "\n"
+                        if line.endswith("\n")
+                        else ""
+                    )
+                    lines[i] = ">" + old[accession(line)][0] + ending
+            old_bytes = "".join(lines).encode("utf-8")
+        preview_labels = {} if preview else None
+        current, annotations = database_records(
+            repo, genus, old, preview_labels=preview_labels
+        )
+        check(
+            all(fields(h)["GENUS"] == genus for h, _ in old.values()),
+            "Unexpected genus in previous release",
+        )
+        historical_review = [
+            (a, "legacy_only" if a not in current else "changed_record")
+            for a, r in old.items()
+            if current.get(a) != r
+        ]
+        historical_review += [
+            (
+                a,
+                "missing_ictv_lookup_only"
+                if preview
+                else "missing_ictv_completed_from_lookup",
+            )
+            for a in sorted(repaired)
+        ]
+        if preview:
+            historical_review += [
+                (acc, "legacy_filename")
+                for acc, path, *_ in annotations
+                if Path(path).name.split(".")[0] != acc
+            ]
+        excluded = (
+            inventory(repo.src)[3] | CurationPolicy.load(repo.curation).rules.keys()
+        )
+        conflicts = sorted((set(current) | set(old)) & excluded)
+        if conflicts and not preview:
+            raise ValueError(
+                "Excluded or deferred accessions require review - "
+                + ", ".join(conflicts)
+            )
+        if baseline:
+            earlier = annotated_records(baseline, ictv=read_ictv(repo.src))
+            selected = {a for a, r in current.items() if earlier.get(a) != r}
+            scope = "changed_since_baseline"
+        elif accessions is not None:
+            selected = set(accessions)
+            check(
+                selected <= current.keys(),
+                "Requested accession missing from database",
+            )
+            scope = "explicit_accessions"
+        else:
+            selected = set(current) - set(old)
+            scope = "all_nonrepresentative_records"
+        # Keep prior records intact even if the source has changed.
+        candidates = {a: current[a] for a in sorted(selected - old.keys() - excluded)}
+        print(
+            f"{genus} - {len(current)} records, {len(old)} previous representatives, {len(candidates)} candidates",
+            flush=True,
+        )
+        scores = coverage(candidates, old, threads=threads)
+        uncovered = {a: r for a, r in candidates.items() if scores[a][0] < 0.91}
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(
+            dir=out.parent, prefix=".representatives-"
+        ) as tmp:
+            work = Path(tmp)
+            stage = work / "export"
+            stage.mkdir()
+            chosen, link91 = cluster(uncovered, 0.91, work, "new91", tools[0])
+            novel, linkold = cluster(
+                chosen, 0.92, work, "old92", tools[1], protected=old
+            )
+            extra, link92 = cluster(novel, 0.92, work, "new92", tools[0])
+            final = {**old, **extra}
+            check(not set(old) & set(extra), "Previous representative replaced")
+            check(
+                {fields(h)["SPECIES"] for h, _ in current.values()}
+                <= {fields(h)["SPECIES"] for h, _ in final.values()},
+                "Species without a representative",
+            )
+            if preview:
+                write_tsv(
+                    stage / "missing_ictv.tsv",
+                    ["group", "species", "archived_label"],
+                    [
+                        (g, sp, label)
+                        for (g, sp), label in sorted(preview_labels.items())
+                    ],
+                )
+                write_tsv(
+                    stage / "exclusion_conflicts.tsv",
+                    ["accession", "in_previous", "in_database"],
+                    [(a, a in old, a in current) for a in conflicts],
+                )
+                target = stage / "representatives.preview.fasta"
+            else:
+                write_records(stage / f"{genus}_ALL_{release}.fasta", current)
+                target = stage / f"{genus}_{release}.fasta"
+            with target.open("xb") as stream:
+                stream.write(old_bytes)
+                if extra and not old_bytes.endswith(b"\n"):
+                    stream.write(b"\n")
+                for header, seq in extra.values():
+                    stream.write(f">{header}\n{seq}\n".encode("ascii"))
+            exported = annotated_records(
+                target, ictv=read_ictv(repo.src) if preview else None
+            )
+            removed = set(old) - exported.keys()
+            check(
+                not removed
+                and target.read_bytes().startswith(old_bytes)
+                and list(exported.items()) == list(final.items()),
+                "Previous representatives changed or export order differs",
+            )
+            decisions = []
+            for acc in candidates:
+                score, ref = scores[acc]
+                if score >= 0.91:
+                    destination, why = ref, "covered_91"
+                else:
+                    leader = link91[acc]
+                    destination = (
+                        linkold[leader] if leader in linkold else link92[leader]
+                    )
+                    why = "previous_priority_92" if leader in linkold else "new_cluster"
+                    if destination == acc:
+                        why = "new_representative"
+                decisions.append(
+                    (
+                        acc,
+                        fields(candidates[acc][0])["SPECIES"],
+                        ref,
+                        f"{score * 100:.8f}" if ref else "",
+                        destination,
+                        why,
+                    )
+                )
+            summary = dict(
+                genus=genus,
+                all_sequences=len(current),
+                screened_sequences=len(candidates),
+                previous_representatives=len(old),
+                uncovered_at_91=len(uncovered),
+                new_clusters_at_91=len(chosen),
+                final_representatives=len(final),
+                added_representatives=len(extra),
+                removed_representatives=len(removed),
+            )
+            if preview:
+                summary.update(
+                    preview=True,
+                    exclusion_conflicts=len(conflicts),
+                    missing_ictv_labels=len(preview_labels),
+                )
+            write_tsv(stage / "summary.tsv", list(summary), [list(summary.values())])
+            write_tsv(
+                stage / "decisions.tsv",
+                [
+                    "accession",
+                    "species",
+                    "previous_reference",
+                    "identity_percent",
+                    "final_representative",
+                    "decision",
+                ],
+                decisions,
+            )
+            write_tsv(
+                stage / "historical_review.tsv",
+                ["accession", "issue"],
+                historical_review,
+            )
+            write_tsv(
+                stage / "annotations.tsv",
+                ["accession", "source", "host_source", "genotype"],
+                annotations,
+            )
+            write_tsv(
+                stage / "representative_changes.tsv",
+                ["accession", "action"],
+                [(a, "added") for a in extra],
+            )
+            (stage / "clusters").mkdir()
+            for path in work.glob("*.clstr"):
+                shutil.copyfile(path, stage / "clusters" / path.name)
+            save_json(
+                stage / "run.json",
+                dict(
+                    schema="scanellome-representatives-v1",
+                    genus=genus,
+                    version=release,
+                    previous=str(old_path),
+                    previous_sha256=prior_hash,
+                    preview=preview,
+                    repaired_legacy_headers=[] if preview else sorted(repaired),
+                    baseline_sha256=digest(baseline) if baseline else None,
+                    candidate_accessions=sorted(candidates),
+                    source_sha256=fingerprint,
+                    metadata_sha256=metadata_hash,
+                    summary=summary,
+                    scope=scope,
+                    coverage="Biopython 1.85 global megablast; identical symbols / alignment columns >=91%",
+                    clustering="CD-HIT-EST 91%; CD-HIT-EST-2D 92% against fixed historical records; new-only 92%",
+                    cd_hit_threads=1,
+                    coverage_threads=threads,
+                    tools={Path(t).name: digest(Path(t)) for t in tools},
+                ),
+            )
+            heading = "Test only - no publication\n\n" if preview else ""
+            (stage / ("PREVIEW.md" if preview else "prerelease.md")).write_text(
+                heading + f"{genus} {release}\n\n"
+                f"{len(final)} representatives, {len(extra)} added, 0 removed.\n"
+                f"All {len(old)} previous representatives retained.\n"
+                f"Source records - {len(current)}.\n",
+                encoding="utf-8",
+            )
+            check(
+                source_fingerprint(repo.src) == fingerprint
+                and digest(old_path) == prior_hash
+                and repo.metadata_fingerprint() == metadata_hash,
+                "Inputs changed during clustering",
+            )
+            check(
+                not os.path.lexists(out),
+                "Output directory appeared during processing",
+            )
+            stage.rename(out)
+    return summary
