@@ -24,6 +24,8 @@ from .core import (
 )
 from .metadata import annotated_records, database_records, fields, previous, version
 from .policy import CurationPolicy
+from .representative_review import fasta_bytes, load_review
+from .terminal_qc import screen, selected_alerts
 
 
 def make_aligner():
@@ -199,6 +201,7 @@ def build_representatives(
     cdhit="cd-hit-est",
     cdhit2d="cd-hit-est-2d",
     preview=False,
+    qc_only=False,
 ):
     """Export ALL and representatives to a new directory."""
     out = repo.output(output)
@@ -208,7 +211,7 @@ def build_representatives(
         "The new version must be later than the baseline",
     )
     tools = [shutil.which(exe) for exe in (cdhit, cdhit2d)]
-    check(all(tools), "Install cd-hit-est and cd-hit-est-2d")
+    check(qc_only or all(tools), "Install cd-hit-est and cd-hit-est-2d")
     check(
         not (baseline and accessions is not None), "Choose --baseline or --accessions"
     )
@@ -266,12 +269,30 @@ def build_representatives(
             inventory(repo.src)[3] | CurationPolicy.load(repo.curation).rules.keys()
         )
         conflicts = sorted((set(current) | set(old)) & excluded)
-        if conflicts and not preview:
+        prior_ids = set(old)
+        review = load_review(repo, genus, release, prior_hash, current, old, conflicts)
+        cached = review is not None and review.scores is not None
+        if review:
+            check(not baseline and accessions is None, "A reviewed release defines its own scope")
+            check(repo.fasta.resolve() not in (out, *out.parents), "Keep review outputs outside FASTA")
+            old = review.protected
+            old_bytes = fasta_bytes(old)
+            historical_review.extend(
+                (a, "reviewed_withdrawal") for a in sorted(prior_ids - old.keys())
+            )
+            historical_review.extend(
+                (a, "review_only_in_ALL") for a in review.plan["flagged_all_only"]
+            )
+            print(f"{genus} {release} - reviewed candidate only, no publication", flush=True)
+        elif conflicts and not preview and not qc_only:
             raise ValueError(
                 "Excluded or deferred accessions require review - "
                 + ", ".join(conflicts)
             )
-        if baseline:
+        if cached:
+            selected = set(review.scores)
+            scope = "reviewed_accessions"
+        elif baseline:
             earlier = annotated_records(baseline, ictv=read_ictv(repo.src))
             selected = {a for a, r in current.items() if earlier.get(a) != r}
             scope = "changed_since_baseline"
@@ -285,14 +306,13 @@ def build_representatives(
         else:
             selected = set(current) - set(old)
             scope = "all_nonrepresentative_records"
-        # Keep prior records intact even if the source has changed.
+        # Retain historical records except for verified, explicit withdrawals.
         candidates = {a: current[a] for a in sorted(selected - old.keys() - excluded)}
         print(
-            f"{genus} - {len(current)} records, {len(old)} previous representatives, {len(candidates)} candidates",
+            f"{genus} - {len(current)} records, {len(old)} protected representatives, {len(candidates)} candidates",
             flush=True,
         )
-        scores = coverage(candidates, old, threads=threads)
-        uncovered = {a: r for a, r in candidates.items() if scores[a][0] < 0.91}
+        check(threads >= 1, "Expected a positive thread count")
         out.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(
             dir=out.parent, prefix=".representatives-"
@@ -300,6 +320,26 @@ def build_representatives(
             work = Path(tmp)
             stage = work / "export"
             stage.mkdir()
+            qc = screen(stage, current, old, excluded, candidates, threads)
+            save_json(stage / "precluster_summary.json", qc)
+            if qc_only:
+                check(
+                    source_fingerprint(repo.src) == fingerprint
+                    and digest(old_path) == prior_hash
+                    and repo.metadata_fingerprint() == metadata_hash,
+                    "Inputs changed during pre-cluster QC",
+                )
+                check(not os.path.lexists(out), "Output path appeared during QC")
+                stage.rename(out)
+                print(f"QC only. Results in {out}", flush=True)
+                return qc
+            if cached:
+                check(candidates.keys() == review.scores.keys(), "Review candidate set changed")
+                scores = review.scores
+                print("Verified coverage at 91%. Running all three CD-HIT passes.", flush=True)
+            else:
+                scores = coverage(candidates, old, threads=threads)
+            uncovered = {a: r for a, r in candidates.items() if scores[a][0] < 0.91}
             chosen, link91 = cluster(uncovered, 0.91, work, "new91", tools[0])
             novel, linkold = cluster(
                 chosen, 0.92, work, "old92", tools[1], protected=old
@@ -312,6 +352,17 @@ def build_representatives(
                 <= {fields(h)["SPECIES"] for h, _ in final.values()},
                 "Species without a representative",
             )
+            if review:
+                check(not (set(final) & excluded), "Excluded representative in export")
+                write_tsv(
+                    stage / "review_decisions.tsv",
+                    ["accession", "decision", "reason"],
+                    [(a, action, reason)
+                     for action in ("remove_previous", "flagged_all_only", "withdrawn_candidates")
+                     for a, reason in review.plan.get(action, {}).items()]
+                    + [(a, "protect_from_all", "curation") for a in review.plan["protect_from_all"]],
+                )
+                shutil.copyfile(review.path, stage / "review.json")
             if preview:
                 write_tsv(
                     stage / "missing_ictv.tsv",
@@ -339,9 +390,11 @@ def build_representatives(
             exported = annotated_records(
                 target, ictv=read_ictv(repo.src) if preview else None
             )
-            removed = set(old) - exported.keys()
+            removed = prior_ids - exported.keys()
+            added = exported.keys() - prior_ids
+            retained = len(prior_ids) - len(removed)
             check(
-                not removed
+                removed == (set(review.plan["remove_previous"]) if review else set())
                 and target.read_bytes().startswith(old_bytes)
                 and list(exported.items()) == list(final.items()),
                 "Previous representatives changed or export order differs",
@@ -373,13 +426,26 @@ def build_representatives(
                 genus=genus,
                 all_sequences=len(current),
                 screened_sequences=len(candidates),
-                previous_representatives=len(old),
+                precluster_records=qc["records"],
+                precluster_terminal_alerts=qc["terminal_alerts"],
+                flagged_representatives=selected_alerts(stage, exported, current),
+                precluster_alerts=qc["alerts"],
+                precluster_insufficient_peers=qc["counts"].get("insufficient_peers", 0),
+                previous_representatives=len(prior_ids),
                 uncovered_at_91=len(uncovered),
                 new_clusters_at_91=len(chosen),
                 final_representatives=len(final),
-                added_representatives=len(extra),
+                added_representatives=len(added),
                 removed_representatives=len(removed),
             )
+            if review:
+                summary.update(
+                    status="review_only",
+                    historical_retained=retained,
+                    protected_from_all=len(old) - retained,
+                    flagged_all_only=len(review.plan["flagged_all_only"]),
+                    coverage_reused=cached,
+                )
             if preview:
                 summary.update(
                     preview=True,
@@ -412,7 +478,8 @@ def build_representatives(
             write_tsv(
                 stage / "representative_changes.tsv",
                 ["accession", "action"],
-                [(a, "added") for a in extra],
+                [(a, "removed") for a in sorted(removed)]
+                + [(a, "added") for a in exported if a in added],
             )
             (stage / "clusters").mkdir()
             for path in work.glob("*.clstr"):
@@ -426,6 +493,8 @@ def build_representatives(
                     previous=str(old_path),
                     previous_sha256=prior_hash,
                     preview=preview,
+                    review_sha256=review.checksum if review else None,
+                    precluster_qc=qc,
                     repaired_legacy_headers=[] if preview else sorted(repaired),
                     baseline_sha256=digest(baseline) if baseline else None,
                     candidate_accessions=sorted(candidates),
@@ -433,19 +502,33 @@ def build_representatives(
                     metadata_sha256=metadata_hash,
                     summary=summary,
                     scope=scope,
-                    coverage="Biopython 1.85 global megablast; identical symbols / alignment columns >=91%",
+                    coverage=(
+                        "Verified reviewed coverage at 91%, global aligned columns"
+                        if cached else "Biopython 1.85 global megablast; identical symbols / alignment columns >=91%"
+                    ),
                     clustering="CD-HIT-EST 91%; CD-HIT-EST-2D 92% against fixed historical records; new-only 92%",
                     cd_hit_threads=1,
-                    coverage_threads=threads,
+                    coverage_threads=0 if cached else threads,
                     tools={Path(t).name: digest(Path(t)) for t in tools},
                 ),
             )
-            heading = "Test only - no publication\n\n" if preview else ""
-            (stage / ("PREVIEW.md" if preview else "prerelease.md")).write_text(
-                heading + f"{genus} {release}\n\n"
-                f"{len(final)} representatives, {len(extra)} added, 0 removed.\n"
-                f"All {len(old)} previous representatives retained.\n"
-                f"Source records - {len(current)}.\n",
+            if review:
+                review.verify(exported)
+                check(digest(stage / "review.json") == review.checksum, "Review copy changed")
+                if not preview:
+                    check(digest(stage / f"{genus}_ALL_{release}.fasta") == review.plan["all_sha256"],
+                          "ALL export differs from the reviewed snapshot")
+                heading, filename = "Review only - no publication", "REVIEW.md"
+            elif preview:
+                heading, filename = "Test only - no publication", "PREVIEW.md"
+            else:
+                heading, filename = "", "prerelease.md"
+            (stage / filename).write_text(
+                (heading + "\n\n" if heading else "") + f"{genus} {release}\n\n"
+                f"{len(final)} representatives, {len(added)} added, {len(removed)} removed.\n"
+                f"{retained} of {len(prior_ids)} previous representatives retained.\n"
+                f"Source records - {len(current)}.\n"
+                f"Pre-cluster QC flagged {qc['alerts']} records. See precluster_review.tsv.\n",
                 encoding="utf-8",
             )
             check(
@@ -459,4 +542,5 @@ def build_representatives(
                 "Output directory appeared during processing",
             )
             stage.rename(out)
+    print(f"{genus} - {len(final)} representatives, {retained} retained. Results in {out}", flush=True)
     return summary

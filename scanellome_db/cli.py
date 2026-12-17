@@ -74,6 +74,10 @@ def parser():
     p.add_argument("--cdhit", default="cd-hit-est")
     p.add_argument("--cdhit2d", default="cd-hit-est-2d")
     p.add_argument(
+        "--qc-only", action="store_true",
+        help="Run pre-cluster ORF1 end screening and stop before clustering",
+    )
+    p.add_argument(
         "--preview",
         action="store_true",
         help="Test with archived labels and report exclusions without creating a release FASTA",
@@ -272,6 +276,7 @@ def execute(args):
                 cdhit=args.cdhit,
                 cdhit2d=args.cdhit2d,
                 preview=args.preview,
+                qc_only=args.qc_only,
             )
             for genus in genera
         ]

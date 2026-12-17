@@ -3,6 +3,7 @@
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
+import csv
 import json
 import os
 import re
@@ -17,6 +18,7 @@ from .core import (
     write_fasta,
     write_tsv,
 )
+from .genbank_orf1 import COLUMNS, DECISIONS, screen_annotation
 from .metadata import fields
 from .ncbi import NCBI, query_for
 from .policy import CurationPolicy, POLICY
@@ -87,7 +89,7 @@ def select_inputs(repo, info, policy):
     return work, ledger
 
 
-def fetch(client, ids):
+def fetch(client, ids, *, annotations=None):
     records, hosts = {}, {}
     for start in range(0, len(ids), 60):
         batch = ids[start : start + 60]
@@ -132,6 +134,8 @@ def fetch(client, ids):
             else:
                 hosts[key] = ""
             records[key] = seq
+            if annotations is not None:
+                annotations[key] = screen_annotation(rec)
     require(
         set(records) == set(ids),
         "Missing or superseded accession versions. Repeat collection.",
@@ -166,6 +170,9 @@ def collect(repo, genera, output, *, email="", client=None, check_only=False):
         info.update(searches=searches, files={}, source="ncbi", orf1=False)
         needed, ledger = select_inputs(repo, info, policy)
         output.mkdir(parents=True)
+        annotation_rows = []
+        if not check_only:
+            info["schema"] = "scanellome-input-v2"
         info["status"] = "running"
         save_json(output / "snapshot.json", info)
         for genus in selected:
@@ -175,14 +182,35 @@ def collect(repo, genera, output, *, email="", client=None, check_only=False):
                 flush=True,
             )
             if not check_only:
-                records, hosts = fetch(client, ids)
+                annotations = {}
+                records, hosts = fetch(client, ids, annotations=annotations)
+                active, held = [], []
+                for key in ids:
+                    status, reason, locations = annotations[key]
+                    annotation_rows.append((genus, key, status, reason, locations))
+                    if status == "eligible":
+                        active.append((key, records[key]))
+                    else:
+                        held.append((key, records[key]))
+                        ledger.append((genus, key, status, reason))
                 path = output / (genus + ".fasta")
-                write_fasta(path, [(key, records[key]) for key in ids])
-                info["files"][genus] = {
+                write_fasta(path, active)
+                entry = {
                     "sha256": digest(path),
-                    "count": len(ids),
-                    "hosts": hosts,
+                    "count": len(active),
+                    "hosts": {key: hosts[key] for key, _ in active},
+                    "quarantine_count": len(held),
                 }
+                if held:
+                    quarantine = output / (genus + ".quarantine.fasta")
+                    write_fasta(quarantine, held)
+                    entry["quarantine_sha256"] = digest(quarantine)
+                    print(f"{genus} - ORF1 annotations: {len(held)} held, {len(active)} eligible")
+                info["files"][genus] = entry
+        if not check_only:
+            report = output / "genbank_orf1.tsv"
+            write_tsv(report, COLUMNS, annotation_rows)
+            info["genbank_orf1_sha256"] = digest(report)
         require(
             source_fingerprint(repo.src) == info["source_sha256"]
             and repo.metadata_fingerprint() == info["metadata_sha256"],
@@ -227,11 +255,53 @@ def import_fasta(repo, genus, fasta, output, *, orf1=False, host=""):
     return info
 
 
+def _annotations(folder, raw):
+    report = folder / "genbank_orf1.tsv"
+    require(
+        raw.get("source") == "ncbi" and not report.is_symlink() and report.is_file()
+        and digest(report) == raw.get("genbank_orf1_sha256"),
+        "Missing or changed GenBank ORF1 annotations",
+    )
+    results = {genus: {} for genus in raw["genera"]}
+    with report.open(newline="") as handle:
+        rows = csv.reader(handle, delimiter="\t", strict=True)
+        require(tuple(next(rows, [])) == COLUMNS, "Invalid ORF1 report header")
+        for genus, key, status, reason, _ in rows:
+            require(
+                genus in results and key not in results[genus]
+                and DECISIONS.get(reason) == status,
+                "Invalid or duplicate ORF1 decision",
+            )
+            results[genus][key] = (status, reason)
+    return results
+
+
+def _check_quarantine(folder, genus, entry, records, annotations):
+    held = {key for key, (status, _) in annotations.items() if status != "eligible"}
+    require(
+        len(held) == entry.get("quarantine_count")
+        and set(records) == annotations.keys() - held,
+        "ORF1 decisions do not match the downloaded records",
+    )
+    path = folder / (genus + ".quarantine.fasta")
+    if held:
+        require(
+            not path.is_symlink() and path.is_file()
+            and digest(path) == entry.get("quarantine_sha256"),
+            "Missing or changed quarantine for " + genus,
+        )
+        rows = read_fasta(path)
+        require(len(rows) == len(held) and {k for k, _ in rows} == held,
+                "Incomplete quarantine for " + genus)
+    return held
+
+
 def load_snapshot(repo, folder, policy):
     folder = Path(folder).resolve()
     raw = json.loads((folder / "snapshot.json").read_text())
     require(
-        raw.get("schema") == "scanellome-input-v1" and raw.get("status") == "complete",
+        raw.get("schema") in {"scanellome-input-v1", "scanellome-input-v2"}
+        and raw.get("status") == "complete",
         "Missing, incompatible or incomplete snapshot",
     )
     require(
@@ -240,6 +310,8 @@ def load_snapshot(repo, folder, policy):
         "The genus lists do not match",
     )
     needed, ledger = select_inputs(repo, raw, policy)
+    screened = raw["schema"] == "scanellome-input-v2"
+    annotations = _annotations(folder, raw) if screened else {}
     work = {}
     for genus in raw["genera"]:
         path = folder / (genus + ".fasta")
@@ -250,11 +322,19 @@ def load_snapshot(repo, folder, policy):
         )
         pairs = read_fasta(path)
         records = dict(pairs)
+        held = set()
+        if screened:
+            held = _check_quarantine(folder, genus, entry, records, annotations[genus])
         require(
             len(records) == len(pairs) == entry["count"]
             and set(records) == set(entry["hosts"])
-            and set(needed[genus]) <= set(records),
+            and set(needed[genus]) <= (set(records) | held),
             "Incomplete snapshot. Repeat collection.",
         )
-        work[genus] = [(key, records[key]) for key in needed[genus]]
+        work[genus] = []
+        for key in needed[genus]:
+            if key in held:
+                ledger.append((genus, key, *annotations[genus][key]))
+            else:
+                work[genus].append((key, records[key]))
     return raw, work, ledger

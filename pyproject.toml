@@ -11,7 +11,7 @@ dependencies = []
 
 [project.optional-dependencies]
 classification = ["numpy>=1.24,<3", "parasail==1.3.4"]
-representatives = ["biopython==1.85"]
+representatives = ["biopython==1.85", "numpy>=1.24,<3", "parasail==1.3.4"]
 trees = ["biopython==1.85"]
 all = ["numpy>=1.24,<3", "parasail==1.3.4", "biopython==1.85"]
 test = ["pytest>=8,<10", "PyYAML>=6,<7"]
