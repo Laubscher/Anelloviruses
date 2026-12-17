@@ -1,0 +1,17 @@
+{
+  "base_commit": "16f6bc46bb29ae56d6b00649c285ad769f382f5f",
+  "counts": {
+    "eligible_sequences": 21,
+    "open_review": 0,
+    "representatives": 3
+  },
+  "generation": 1,
+  "genus": "Yodtorquevirus",
+  "members_sha256": "6e7d2cfca7306a4a0bc6be38abb5baa303b67abfaf94095ca0aa21e0f3ce9f08",
+  "parent_state_sha256": null,
+  "representatives_sha256": "73e6b1deebabd93292da7c6ca7d94472e03c38645105652b9d83870e29d9e964",
+  "review_sha256": "9756cd57547521bcc6a5ae19c4aae2076d6781d1f8eb1c2e6285aa2b2812859d",
+  "review_tsv_sha256": "3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644",
+  "schema": "scanellome-candidate-state-v1",
+  "target_version": "2026.2"
+}
