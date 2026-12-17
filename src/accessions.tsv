@@ -18501,7 +18501,7 @@ PP255595	excluded	ambiguous_bases|invalid_orf	0	0	AC_badORF.txt|curation.tsv
 PP255596	excluded	ambiguous_bases|invalid_orf	0	0	AC_badORF.txt|curation.tsv
 PP255597	integrated	record_present	1	1	acc.csv|database
 PP255598	excluded	ambiguous_bases|invalid_orf	0	0	AC_badORF.txt|curation.tsv
-PP255599	integrated	record_present	1	1	acc.csv|database
+PP255599	excluded	invalid_orf	0	1	acc.csv|config/representatives/Alphatorquevirus/2026.1/review.json
 PP255600	excluded	ambiguous_bases|invalid_orf	0	0	AC_badORF.txt|curation.tsv
 PP255601	integrated	record_present	1	1	acc.csv|database
 PP255604	integrated	record_present	1	1	acc.csv|database
@@ -18609,7 +18609,7 @@ PP255722	integrated	record_present	1	1	acc.csv|database
 PP255723	history_only	unknown	0	1	acc.csv
 PP255724	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
 PP255726	history_only	unknown	0	1	acc.csv
-PP255728	integrated	record_present	1	1	acc.csv|database
+PP255728	excluded	invalid_orf	0	1	acc.csv|config/representatives/Alphatorquevirus/2026.1/review.json
 PP255729	deferred	invalid_orf|manual_review|suspected_recombinant	0	0	AC_badORF.txt|AC_recombinant_suspect.txt|curation.tsv
 PP255730	integrated	record_present	1	1	acc.csv|database
 PP255731	integrated	record_present	1	1	acc.csv|database
@@ -20544,7 +20544,7 @@ PV858053	history_only	unknown	0	1	acc.csv
 PV858054	history_only	unknown	0	1	acc.csv
 PV858055	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
 PV858056	integrated	record_present	1	1	acc.csv|database
-PV858057	integrated	record_present	1	1	acc.csv|database
+PV858057	excluded	invalid_orf	0	1	acc.csv|config/representatives/Alphatorquevirus/2026.1/review.json
 PV858058	integrated	record_present	1	1	acc.csv|database
 PV858059	integrated	record_present	1	1	acc.csv|database
 PV858060	history_only	unknown	0	1	acc.csv
@@ -20589,7 +20589,7 @@ PV858136	history_only	unknown	0	1	acc.csv
 PV858137	integrated	record_present	1	1	acc.csv|database
 PV858139	integrated	record_present	1	1	acc.csv|database
 PV858140	integrated	record_present	1	1	acc.csv|database
-PV858141	integrated	record_present	1	1	acc.csv|database
+PV858141	excluded	invalid_orf	0	1	acc.csv|config/representatives/Alphatorquevirus/2026.1/review.json
 PV858144	history_only	unknown	0	1	acc.csv
 PV858145	integrated	record_present	1	1	acc.csv|database
 PV858147	history_only	unknown	0	1	acc.csv
@@ -20603,7 +20603,7 @@ PV858158	integrated	record_present	1	1	acc.csv|database
 PV858160	history_only	unknown	0	1	acc.csv
 PV858164	integrated	record_present	1	1	acc.csv|database
 PV858165	history_only	unknown	0	1	acc.csv
-PV858166	integrated	record_present	1	1	acc.csv|database
+PV858166	excluded	partial_orf1_5prime	0	1	acc.csv|config/representatives/Alphatorquevirus/2026.1/partial_orf1.tsv
 PV858167	integrated	record_present	1	1	acc.csv|database
 PV858170	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
 PV858171	integrated	record_present	1	1	acc.csv|database
@@ -20757,7 +20757,7 @@ PV858475	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
 PV858480	integrated	record_present	1	1	acc.csv|database
 PV858483	integrated	record_present	1	1	acc.csv|database
 PV858485	history_only	unknown	0	1	acc.csv
-PV858486	integrated	record_present	1	1	acc.csv|database
+PV858486	excluded	invalid_orf	0	1	acc.csv|config/representatives/Alphatorquevirus/2026.1/review.json
 PV858487	history_only	unknown	0	1	acc.csv
 PV858488	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
 PV858489	history_only	unknown	0	1	acc.csv
@@ -20831,7 +20831,7 @@ PV858646	history_only	unknown	0	1	acc.csv
 PV858648	history_only	unknown	0	1	acc.csv
 PV858649	integrated	record_present	1	1	acc.csv|database
 PV858650	integrated	record_present	1	1	acc.csv|database
-PV858652	integrated	record_present	1	1	acc.csv|database
+PV858652	excluded	partial_orf1_5prime	0	1	acc.csv|config/representatives/Alphatorquevirus/2026.1/partial_orf1.tsv
 PV858654	integrated	record_present	1	1	acc.csv|database
 PV858655	history_only	unknown	0	1	acc.csv
 PV858657	integrated	record_present	1	1	acc.csv|database
@@ -21432,7 +21432,7 @@ PV859851	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
 PV859852	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
 PV859853	integrated	record_present	1	1	acc.csv|database
 PV859854	integrated	record_present	1	1	acc.csv|database
-PV859855	integrated	record_present	1	1	acc.csv|database
+PV859855	excluded	partial_orf1_5prime	0	1	acc.csv|config/representatives/Alphatorquevirus/2026.1/partial_orf1.tsv
 PV859856	integrated	record_present	1	1	acc.csv|database
 PV859859	integrated	record_present	1	1	acc.csv|database
 PV859861	history_only	unknown	0	1	acc.csv
@@ -21590,7 +21590,7 @@ PV860169	integrated	record_present	1	1	acc.csv|database
 PV860170	history_only	unknown	0	1	acc.csv
 PV860171	integrated	record_present	1	1	acc.csv|database
 PV860174	integrated	record_present	1	1	acc.csv|database
-PV860180	integrated	record_present	1	1	acc.csv|database
+PV860180	excluded	partial_orf1_5prime	0	1	acc.csv|config/representatives/Alphatorquevirus/2026.1/partial_orf1.tsv
 PV860182	integrated	record_present	1	1	acc.csv|database
 PV860188	integrated	record_present	1	1	acc.csv|database
 PV860191	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
@@ -21972,7 +21972,7 @@ PV860898	integrated	record_present	1	1	acc.csv|database
 PV860900	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
 PV860901	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
 PV860902	integrated	record_present	1	1	acc.csv|database
-PV860903	integrated	record_present	1	1	acc.csv|database
+PV860903	excluded	partial_orf1_5prime	0	1	acc.csv|config/representatives/Alphatorquevirus/2026.1/partial_orf1.tsv
 PV860904	integrated	record_present	1	1	acc.csv|database
 PV860906	integrated	record_present	1	1	acc.csv|database
 PV860907	history_only	unknown	0	1	acc.csv
@@ -22039,7 +22039,7 @@ PV861030	integrated	record_present	1	1	acc.csv|database
 PV861032	integrated	record_present	1	1	acc.csv|database
 PV861035	integrated	record_present	1	1	acc.csv|database
 PV861036	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
-PV861037	integrated	record_present	1	1	acc.csv|database
+PV861037	excluded	partial_orf1_5prime	0	1	acc.csv|config/representatives/Alphatorquevirus/2026.1/partial_orf1.tsv
 PV861038	integrated	record_present	1	1	acc.csv|database
 PV861042	integrated	record_present	1	1	acc.csv|database
 PV861043	history_only	unknown	0	1	acc.csv

@@ -4,6 +4,7 @@ import os
 import pkgutil
 import subprocess
 import sys
+import pytest
 import yaml
 import scanellome_db
 from scanellome_db.config import GENERA, PRERELEASE_GENERA, select_genera
@@ -93,6 +94,25 @@ def test_changing_visualizer_requests_refresh(repo):
         ref.encode() if path.startswith("scanellome_db/") else None
     )
     assert service.assets_changed("before", "after")
+
+
+@pytest.mark.parametrize(
+    "previous, updated, refresh",
+    [
+        (None, b"new workflow", True),
+        (b"old workflow", b"new workflow", True),
+        (b"same workflow", b"same workflow", False),
+        (b"old workflow", None, False),
+        (None, None, False),
+    ],
+)
+def test_workflow_changes_request_refresh_when_present(repo, previous, updated, refresh):
+    service = Publisher(repo.root)
+    revisions = {"before": previous, "after": updated}
+    service.blob = lambda ref, path: (
+        revisions[ref] if path == ".github/workflows/prerelease-genus.yml" else None
+    )
+    assert service.assets_changed("before", "after") is refresh
 
 
 def test_shell_preserves_relative_user_paths(repo, tmp_path):
