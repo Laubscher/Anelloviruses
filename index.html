@@ -3,7 +3,7 @@
 <head>
 <!-- SCANellome genus trees v1 -->
 <meta charset="utf-8">
-<meta name="generator" content="SCANellome Database UI-5">
+<meta name="generator" content="SCANellome Database UI-7">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' data: blob: about:; script-src 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src data: blob:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta http-equiv="x-dns-prefetch-control" content="off">
@@ -158,8 +158,9 @@ a.tile:focus-visible{transform:scale(1.1)}
 <div id="genusMethods"></div>
 <h3>Inferred ORF1 substitutions</h3>
 <p><b>Branch mutations</b> compare the selected tip or node with its immediate parent. <b>Changes from root</b> compare it with the midpoint root of the full tree. Reversions can cancel earlier changes. Zooming and filtering leave the comparisons unchanged.</p>
-<p>We used equal-cost maximum parsimony on the existing tree, separately for amino acids (AA) and nucleotides (NT). Positions are one-based columns in the respective ORF1 alignments. Each column with a gap or ambiguous character anywhere in the genus was excluded. <span id="comparison-size"></span></p>
-<p>A position is comparable only if both states agree across all equally parsimonious assignments. The two comparisons can therefore cover different sites. Zero means no resolved substitutions over the comparable sites. Uncertain changes and indels are omitted.</p>
+<p><b>Alignment</b> counts every column, including gaps. <b>ORF1 sequence</b> counts residues or nucleotides in the selected accession, skipping its gaps. Both start at 1. Sequence positions refer to the ORF1 stored in SCANellome and may differ from GenBank genome coordinates. Internal nodes have alignment positions only.</p>
+<p>We use equal-cost maximum parsimony on the existing tree, separately for amino acids (AA) and nucleotides (NT). A gap or ambiguous character counts as missing data only for that sequence at that position. <span id="comparison-size"></span></p>
+<p>At each site, an internal node must lie on a path between two tips with observed states. We compare a site only when each endpoint has a unique state across all equally parsimonious assignments. The number of comparable sites can vary by branch and comparison. Zero means no resolved substitutions at the sites compared. We omit uncertain changes and indels.</p>
 <p>These estimates depend on the alignment, topology and root placement. The midpoint root is a display choice. Inferred direction is uncertain, particularly across divergent lineages. The AA and NT counts describe separate comparisons and should not be added together.</p>
 <h3>Downloads</h3>
 <p class="hint">This page includes the tree and both alignments. Downloads include all accessions, even when the view is filtered.</p>
@@ -255,7 +256,7 @@ async function display(id){
   const info=JSON.parse(comparisons);
   if(info.columns){
    const [[aa,aaLen],[nt,ntLen]]=info.columns;
-   el('comparison-size').textContent=aa+' of '+aaLen+' amino acid columns and '+nt+' of '+ntLen+' nucleotide columns passed this filter for '+view.name+'.';
+   el('comparison-size').textContent='In '+view.name+', at least two sequences have a known state in '+aa+' of '+aaLen+' AA columns and '+nt+' of '+ntLen+' NT columns.';
   }
   reader.hidden=false;reader.srcdoc=markup;
  }catch(e){
