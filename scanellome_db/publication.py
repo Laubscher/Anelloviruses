@@ -1,0 +1,667 @@
+"""Publish individual prereleases for the configured genera."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from .config import PRERELEASE_GENERA
+
+BRANCH = "db_Anellovirus"
+PAGES_BRANCH = "gh-pages"
+NAME = re.compile("FASTA/([A-Z][A-Za-z]+)_(20\\d{2}\\.\\d+)\\.fasta\\Z")
+FIELDS = {"GENUS", "GROUP", "SPECIES", "GENOTYPE", "HOST", "ICTV"}
+
+
+def run(*args, cwd=None):
+    result = subprocess.run(args, cwd=cwd, capture_output=True, check=False)
+    if result.returncode:
+        raise RuntimeError(result.stderr.decode(errors="replace").strip())
+    return result.stdout
+
+
+def version(value):
+    return tuple(map(int, value.split(".")))
+
+
+def read_fasta(data, genus, strict=True):
+    records = {}
+    accession = None
+    sequence = []
+    metadata = {}
+
+    def finish():
+        if accession is None:
+            return
+        seq = "".join(sequence).upper()
+        if not seq or not re.fullmatch("[ACGTRYSWKMBDHVN]+", seq):
+            raise ValueError(f"Empty sequence or invalid alphabet for {accession}")
+        records[accession] = (seq, metadata.copy())
+
+    for line in data.decode("utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith(">"):
+            finish()
+            parts = line[1:].split(",")
+            accession = parts[0]
+            if not re.fullmatch("[A-Za-z0-9_]+(?:\\.\\d+)?", accession):
+                raise ValueError(f"Invalid accession - {accession}")
+            if accession in records:
+                raise ValueError(f"Duplicate accession - {accession}")
+            metadata = {}
+            for field in parts[1:]:
+                key, separator, value = field.partition("=")
+                if not separator or not value or key in metadata:
+                    raise ValueError(f"Invalid header for {accession}")
+                metadata[key] = value
+            if metadata.get("GENUS") != genus:
+                raise ValueError(f"GENUS does not match the filename for {accession}")
+            if strict and (
+                set(metadata) != FIELDS or metadata["ICTV"] not in {"True", "False"}
+            ):
+                raise ValueError(
+                    f"Incomplete or invalid SCANellome fields for {accession}"
+                )
+            sequence = []
+        else:
+            if accession is None:
+                raise ValueError("Sequence data before the first FASTA header")
+            sequence.append(line)
+    finish()
+    if not records:
+        raise ValueError("Empty FASTA file")
+    return records
+
+
+class GitHub:
+    def __init__(self, repository, token):
+        self.repository = repository
+        self.token = token
+        self.base = f"https://api.github.com/repos/{repository}"
+
+    def request(self, path, method="GET", payload=None, missing=False):
+        headers = {
+            "Authorization": f"Bearer {self.token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2026-03-10",
+            "User-Agent": "SCANellome-prereleases",
+        }
+        data = None
+        if payload is not None:
+            data = json.dumps(payload).encode()
+            headers["Content-Type"] = "application/json"
+        request = urllib.request.Request(
+            self.base + path, data=data, headers=headers, method=method
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=90) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            if missing and error.code == 404:
+                return None
+            raise RuntimeError(f"GitHub API returned HTTP {error.code} for {path}") from error
+
+    def get_release(self, tag):
+        release = self.request(
+            "/releases/tags/" + urllib.parse.quote(tag, safe=""), missing=True
+        )
+        if release:
+            return release
+        page = 1
+        while True:
+            releases = self.request(f"/releases?per_page=100&page={page}")
+            for release in releases:
+                if release["tag_name"] == tag:
+                    return release
+            if len(releases) < 100:
+                return None
+            page += 1
+
+    def create_release(self, item, notes):
+        return self.request(
+            "/releases",
+            "POST",
+            {
+                "tag_name": item["tag"],
+                "target_commitish": BRANCH,
+                "name": item["tag"],
+                "body": notes,
+                "draft": True,
+                "prerelease": True,
+                "make_latest": "false",
+            },
+        )
+
+    def upload(self, release, item):
+        with tempfile.TemporaryDirectory(prefix="scanellome-asset-") as temporary:
+            path = Path(temporary) / Path(item["path"]).name
+            path.write_bytes(item["data"])
+            run(
+                "gh",
+                "release",
+                "upload",
+                item["tag"],
+                str(path),
+                "--repo",
+                self.repository,
+            )
+
+    def verify_asset(self, release, item):
+        name = Path(item["path"]).name
+        assets = [asset for asset in release["assets"] if asset["name"] == name]
+        if not assets:
+            return False
+        if len(assets) != 1 or assets[0]["state"] != "uploaded":
+            raise ValueError(f"Incomplete or duplicate release asset - {name}")
+        asset = assets[0]
+        expected = "sha256:" + hashlib.sha256(item["data"]).hexdigest()
+        if asset.get("digest"):
+            matches = asset["digest"] == expected
+        else:
+            with tempfile.TemporaryDirectory(prefix="scanellome-verify-") as temporary:
+                run(
+                    "gh",
+                    "release",
+                    "download",
+                    item["tag"],
+                    "--repo",
+                    self.repository,
+                    "--pattern",
+                    name,
+                    "--dir",
+                    temporary,
+                )
+                matches = (Path(temporary) / name).read_bytes() == item["data"]
+        if not matches or asset["size"] != len(item["data"]):
+            raise ValueError(f"Release asset differs from the source FASTA - {name}")
+        return True
+
+    def publish(self, release):
+        return self.request(
+            f"/releases/{release['id']}",
+            "PATCH",
+            {"draft": False, "prerelease": True, "make_latest": "false"},
+        )
+
+
+def update_index(content, items):
+    for item in items:
+        genus = re.escape(item["genus"])
+        pattern = re.compile(
+            f"""(?P<start><a\\b[^>]*?\\bhref=["\\'])https://github\\.com/Laubscher/Anelloviruses/releases/tag/(?P<old>{genus}(?:_20\\d{{2}}\\.\\d+)?)(?P<end>["\\'][^>]*>)(?P<label>[^<]*)(?P<close></a>)""",
+            re.IGNORECASE,
+        )
+        matches = list(pattern.finditer(content))
+        if not matches:
+            print(
+                f"::warning::No existing link for {item['genus']} in gh-pages/index.html."
+            )
+            continue
+        if len(matches) != 1:
+            raise ValueError(
+                f"Multiple download links for {item['genus']} in index.html"
+            )
+        match = matches[0]
+        old = match["old"]
+        old_version = old.removeprefix(item["genus"] + "_")
+        if old_version != old and version(old_version) > version(item["version"]):
+            continue
+        if match["label"].count(old) != 1:
+            raise ValueError(
+                f"Unexpected link text for {item['genus']} in index.html"
+            )
+        replacement = (
+            match["start"]
+            + "https://github.com/Laubscher/Anelloviruses/releases/tag/"
+            + item["tag"]
+            + match["end"]
+            + match["label"].replace(old, item["tag"])
+            + match["close"]
+        )
+        content = content[: match.start()] + replacement + content[match.end() :]
+    return content
+
+
+def confirm_pages(expected, api, settings):
+    build = api.request("/pages/builds/latest", missing=True)
+    if build and build.get("commit") == expected and (build.get("status") == "built"):
+        print("GitHub Pages is up to date.")
+        return
+    api.request("/pages/builds", "POST")
+    for _ in range(60):
+        build = api.request("/pages/builds/latest", missing=True)
+        if build and build.get("commit") == expected:
+            if build.get("status") == "built":
+                print("Index published on GitHub Pages at " + settings.get("html_url", ""))
+                return
+            if build.get("status") == "errored":
+                raise RuntimeError(
+                    "GitHub Pages deployment failed - " + str(build.get("error"))
+                )
+        time.sleep(10)
+    raise RuntimeError(
+        "GitHub Pages deployment unconfirmed after 10 minutes. Check the Pages workflow in Actions."
+    )
+
+
+class Publisher:
+    def __init__(self, repo):
+        self.repo = Path(repo).resolve()
+
+    def assets_changed(self, before, after):
+        # Moving identical files should not trigger a Pages deployment.
+        for name in ("initial.json", "shell.html"):
+            path = "scanellome_db/visualization/" + name
+            old = self.blob(before, path)
+            if old is None:
+                old = self.blob(before, ".github/scripts/scanellome/" + name)
+            new = self.blob(after, path)
+            if new is not None and old != new:
+                return True
+        return False
+
+    def git(self, *args, cwd=None):
+        return run("git", *args, cwd=self.repo if cwd is None else cwd)
+
+    def blob(self, ref, path):
+        entry = self.git("ls-tree", ref, "--", path).decode().strip()
+        if not entry:
+            return None
+        if not entry.startswith(("100644 blob ", "100755 blob ")):
+            raise ValueError(f"Expected a regular file - {path}")
+        return self.git("show", f"{ref}:{path}")
+
+    def candidates(self, before, after):
+        for sha in (before, after):
+            if not re.fullmatch("[0-9a-f]{40}", sha) or sha == "0" * 40:
+                raise ValueError(
+                    "Two existing commits are required. Branch creation is unsupported."
+                )
+            self.git("cat-file", "-e", f"{sha}^{{commit}}")
+        paths = self.git(
+            "diff",
+            "--name-only",
+            "--diff-filter=A",
+            "--no-renames",
+            "-z",
+            before,
+            after,
+            "--",
+            "FASTA/",
+        )
+        found = []
+        for raw in paths.split(b"\x00"):
+            if not raw:
+                continue
+            path = raw.decode("utf-8")
+            match = NAME.fullmatch(path)
+            if not match or match[1] not in PRERELEASE_GENERA:
+                continue
+            genus, number = match.groups()
+            data = self.blob(after, path)
+            records = read_fasta(data, genus)
+            found.append(
+                dict(
+                    path=path,
+                    genus=genus,
+                    version=number,
+                    tag=Path(path).stem,
+                    data=data,
+                    records=records,
+                )
+            )
+        return sorted(found, key=lambda item: (item["genus"], version(item["version"])))
+
+    def release_notes(self, item, target):
+        older = []
+        for path in (
+            self.git("ls-tree", "-r", "--name-only", target, "--", "FASTA/")
+            .decode()
+            .splitlines()
+        ):
+            match = NAME.fullmatch(path)
+            if (
+                match
+                and match[1] == item["genus"]
+                and (version(match[2]) < version(item["version"]))
+            ):
+                older.append((version(match[2]), path))
+        current = item["records"]
+        lines = ["Changelog:", "", f"[{item['version']}]:", ""]
+        if not older:
+            lines.append(
+                f"- {len(current)} representative sequences (first published version for this genus)."
+            )
+        else:
+            _, previous_path = max(older)
+            old = read_fasta(
+                self.blob(target, previous_path), item["genus"], strict=False
+            )
+            added, removed = (current.keys() - old.keys(), old.keys() - current.keys())
+            shared = current.keys() & old.keys()
+            lines.append(
+                f"- +{len(added)} representative sequences ({len(current)} total)."
+            )
+            if removed:
+                lines.append(f"- Removed {len(removed)} previous representatives.")
+            changed = sum((current[acc][0] != old[acc][0] for acc in shared))
+            reassigned = sum(
+                (
+                    current[acc][1].get("SPECIES") != old[acc][1].get("SPECIES")
+                    for acc in shared
+                )
+            )
+            annotations = sum((current[acc][1] != old[acc][1] for acc in shared))
+            if changed:
+                lines.append(
+                    f"- Updated nucleotide sequences for {changed} existing representatives."
+                )
+            if reassigned:
+                lines.append(
+                    f"- Updated species assignments for {reassigned} existing representatives."
+                )
+            ictv_only = annotations and all(
+                ({**old[acc][1], "ICTV": "True"} == current[acc][1] for acc in shared)
+            )
+            if ictv_only:
+                lines.append("- Added `ICTV=True` annotations to FASTA headers.")
+            elif annotations:
+                lines.append(
+                    f"- Updated FASTA annotations for {annotations} existing representatives."
+                )
+            lines.extend(["", f"Previous FASTA: `{Path(previous_path).name}`."])
+        return "\n".join(lines) + "\n"
+
+    def tag_commit(self, tag):
+        result = subprocess.run(
+            ["git", "show-ref", "--verify", "--quiet", f"refs/tags/{tag}"]
+        )
+        if result.returncode == 1:
+            return None
+        if result.returncode:
+            raise RuntimeError(f"Cannot read tag {tag}")
+        return self.git("rev-parse", f"refs/tags/{tag}^{{commit}}").decode().strip()
+
+    def check_version(self, item, target):
+        versions = []
+        for path in (
+            self.git("ls-tree", "-r", "--name-only", target, "--", "FASTA/")
+            .decode()
+            .splitlines()
+        ):
+            match = NAME.fullmatch(path)
+            if match and match[1] == item["genus"] and (path != item["path"]):
+                versions.append((version(match[2]), match[2]))
+        for tag in (
+            self.git("tag", "--list", item["genus"] + "_20*").decode().splitlines()
+        ):
+            match = NAME.fullmatch("FASTA/" + tag + ".fasta")
+            if match:
+                versions.append((version(match[2]), match[2]))
+        if versions:
+            latest, label = max(versions)
+            if version(item["version"]) <= latest:
+                raise ValueError(
+                    f"{item['tag']} must be newer than {label}."
+                )
+
+    def check_existing(self, item, target):
+        present = self.blob(target, item["path"])
+        if present is not None and present != item["data"]:
+            raise ValueError(
+                f"{item['path']} already exists with different content. Choose a new version."
+            )
+        commit = self.tag_commit(item["tag"])
+        if commit:
+            if self.blob(commit, item["path"]) != item["data"]:
+                raise ValueError(f"Incompatible existing tag - {item['tag']}")
+            self.git("merge-base", "--is-ancestor", commit, target)
+        else:
+            self.check_version(item, target)
+        return commit
+
+    def publish_items(self, items, after, api, dry_run=False, published=None):
+        self.git(
+            "fetch",
+            "origin",
+            f"+refs/heads/{BRANCH}:refs/remotes/origin/{BRANCH}",
+            "--tags",
+        )
+        target = f"refs/remotes/origin/{BRANCH}"
+        for item in items:
+            self.check_existing(item, target)
+            self.release_notes(item, target)
+        if dry_run:
+            for item in items:
+                print(f"Ready to publish - {item['tag']}\n{self.release_notes(item, target)}")
+            return
+        with tempfile.TemporaryDirectory(prefix="scanellome-publication-") as temporary:
+            checkout = Path(temporary) / "publication"
+            self.git("worktree", "add", "--detach", str(checkout), target)
+            try:
+                for item in items:
+                    current = (
+                        self.git("rev-parse", "HEAD", cwd=checkout).decode().strip()
+                    )
+                    commit = self.check_existing(item, current)
+                    notes = self.release_notes(
+                        item, f"{commit}^" if commit else current
+                    )
+                    release = api.get_release(item["tag"])
+                    if release and (not commit):
+                        raise ValueError(
+                            f"Existing prerelease has no compatible tag - {item['tag']}"
+                        )
+                    if not commit:
+                        path = checkout / item["path"]
+                        if self.blob(current, item["path"]) is None:
+                            path.parent.mkdir(parents=True, exist_ok=True)
+                            path.write_bytes(item["data"])
+                            self.git("add", "--", item["path"], cwd=checkout)
+                        for old_path in (
+                            self.git(
+                                "ls-tree", "-r", "--name-only", current, "--", "FASTA/"
+                            )
+                            .decode()
+                            .splitlines()
+                        ):
+                            match = NAME.fullmatch(old_path)
+                            if (
+                                match
+                                and match[1] == item["genus"]
+                                and (old_path != item["path"])
+                            ):
+                                self.git("rm", "--", old_path, cwd=checkout)
+                        if self.git("diff", "--cached", "--name-only", cwd=checkout):
+                            message = f"Add {item['genus']} {item['version']}: {len(item['records'])} representatives\n\nSource-dev: {after}"
+                            self.git(
+                                "-c",
+                                "user.name=github-actions[bot]",
+                                "-c",
+                                "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+                                "commit",
+                                "-m",
+                                message,
+                                cwd=checkout,
+                            )
+                        commit = (
+                            self.git("rev-parse", "HEAD", cwd=checkout).decode().strip()
+                        )
+                        self.git(
+                            "push",
+                            "--atomic",
+                            "origin",
+                            f"{commit}:refs/heads/{BRANCH}",
+                            f"{commit}:refs/tags/{item['tag']}",
+                        )
+                    if release is None:
+                        release = api.create_release(item, notes)
+                    if not api.verify_asset(release, item):
+                        if not release["draft"]:
+                            raise ValueError(
+                                f"Published release is missing the expected FASTA - {item['tag']}"
+                            )
+                        api.upload(release, item)
+                        release = api.request(f"/releases/{release['id']}")
+                        if not api.verify_asset(release, item):
+                            raise ValueError(
+                                f"Missing release asset after upload - {item['tag']}"
+                            )
+                    if release["draft"]:
+                        release = api.publish(release)
+                    if published is not None:
+                        published.append(item)
+                    status = (
+                        "prerelease"
+                        if release["prerelease"]
+                        else "approved release"
+                    )
+                    print(
+                        f"{item['tag']} - {status}, {len(item['records'])} representatives. {release['html_url']}"
+                    )
+                    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+                    if summary:
+                        with open(summary, "a", encoding="utf-8") as handle:
+                            handle.write(
+                                f"- [{item['tag']}]({release['html_url']}) - {len(item['records'])} representatives, {status}.\n"
+                            )
+            finally:
+                self.git("worktree", "remove", "--force", str(checkout))
+
+    def update_pages(self, items, api, revision, bootstrap=False):
+        failures = []
+        settings = api.request("/pages")
+        source = settings.get("source", {})
+        if (
+            settings.get("build_type", "legacy") != "legacy"
+            or source.get("branch") != PAGES_BRANCH
+            or source.get("path") != "/"
+        ):
+            raise ValueError(
+                "Set GitHub Pages to publish from the root of gh-pages. Prereleases have been retained."
+            )
+        self.git(
+            "fetch",
+            "origin",
+            f"+refs/heads/{PAGES_BRANCH}:refs/remotes/origin/{PAGES_BRANCH}",
+        )
+        with tempfile.TemporaryDirectory(prefix="scanellome-pages-") as temporary:
+            checkout = Path(temporary) / "pages"
+            self.git(
+                "worktree", "add", "--detach", str(checkout), f"origin/{PAGES_BRANCH}"
+            )
+            try:
+                path = checkout / "index.html"
+                original = path.read_text(encoding="utf-8")
+                updated = update_index(original, items)
+                try:
+                    from .visualization.publish import plan
+
+                    updated, additions, failures = plan(
+                        checkout, updated, items, revision, bootstrap, self.repo
+                    )
+                except Exception as exc:
+                    additions = {}
+                    failures = [f"Previous trees retained. {exc}"]
+                for failure in failures:
+                    print("::warning::" + failure.replace("\n", " "))
+                for relative, content in additions.items():
+                    target = checkout / relative
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(content)
+                if original != updated:
+                    path.write_text(updated, encoding="utf-8")
+                self.git("add", "--", "index.html", *additions, cwd=checkout)
+                if self.git("diff", "--cached", "--name-only", cwd=checkout):
+                    label = (
+                        ", ".join((item["tag"] for item in items))
+                        or "initial six trees"
+                    )
+                    self.git(
+                        "-c",
+                        "user.name=github-actions[bot]",
+                        "-c",
+                        "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+                        "commit",
+                        "-m",
+                        "Update SCANellome Database - " + label,
+                        cwd=checkout,
+                    )
+                    commit = (
+                        self.git("rev-parse", "HEAD", cwd=checkout).decode().strip()
+                    )
+                    self.git("push", "origin", f"{commit}:refs/heads/{PAGES_BRANCH}")
+                expected = self.git("rev-parse", "HEAD", cwd=checkout).decode().strip()
+            finally:
+                self.git("worktree", "remove", "--force", str(checkout))
+        confirm_pages(expected, api, settings)
+        if failures:
+            raise RuntimeError("Tree publication incomplete. " + " | ".join(failures))
+
+
+def main(argv=None):
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--repo", type=Path, default=Path.cwd())
+    cli.add_argument("--before", required=True)
+    cli.add_argument("--after", required=True)
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Prepare release notes without publishing (default)",
+    )
+    mode.add_argument(
+        "--publish",
+        action="store_true",
+        help="Publish branches, tags, prereleases and GitHub Pages",
+    )
+    cli.add_argument("--github-repository", default="Laubscher/Anelloviruses")
+    args = cli.parse_args(argv)
+    args.dry_run = not args.publish
+    try:
+        service = Publisher(args.repo)
+        items = service.candidates(args.before, args.after)
+        bootstrap = service.assets_changed(args.before, args.after)
+        if not items and not bootstrap:
+            print("No new genus FASTA files to publish.")
+            return 0
+        api = None
+        if not args.dry_run:
+            if service.git("rev-parse", "HEAD").decode().strip() != args.after:
+                raise ValueError(
+                    "Check out the commit to publish first"
+                )
+            token = os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")
+            if not token:
+                raise ValueError("Set GH_TOKEN before publishing")
+            api = GitHub(args.github_repository, token)
+        published = []
+        try:
+            if items:
+                service.publish_items(items, args.after, api, args.dry_run, published)
+            if bootstrap and args.dry_run:
+                from .visualization.publish import initial
+
+                print(f"Verified {len(initial())} initial trees")
+        finally:
+            if not args.dry_run and (published or bootstrap):
+                service.update_pages(published, api, args.after, bootstrap)
+    except (ValueError, RuntimeError, OSError) as exc:
+        print(f"Error - {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

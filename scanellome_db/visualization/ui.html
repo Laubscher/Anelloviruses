@@ -1,0 +1,246 @@
+<style>
+path.star-rep{stroke:#000!important;stroke-width:.88px!important;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#tipLabels a.genbank,#tipLabels a.genbank .tipLabel{cursor:pointer;fill:#000;color:#000;text-decoration:none}
+#tipLabels a.genbank .tipLabel{pointer-events:visible!important}
+#tipLabels a.genbank:is(:hover,:focus-visible),#tipLabels a.genbank:is(:hover,:focus-visible) .tipLabel{text-decoration:underline}
+#dataset-select{display:none!important}
+body:has(.panel a[href^="https://www.ncbi.nlm.nih.gov/nuccore/"]) .tooltip{display:none!important}
+.tooltip>div:first-child[data-scan]::after{content:attr(data-scan);white-space:pre-line;display:block;font-weight:400;font-size:13px;line-height:1.4;margin-top:5px}
+@media(max-width:550px){
+#undefinedCard div[width][style*="letter-spacing"]{font-size:18px!important;padding-right:58px;min-height:24px;line-height:1.15!important}
+#undefinedCard div[width]:not([style*="letter-spacing"]){max-width:calc(100vw - 105px)!important;font-size:13px!important}
+#PhylogenyCard #CardTitle{color:transparent!important}
+}
+body:has(.panel .scan-diff) .tooltip{display:none!important}
+.panel:has(.scan-diff){box-sizing:border-box;width:min(490px,94%)!important;max-width:calc(100% - 18px)!important;max-height:min(86%,80vh)!important;padding:23px 25px 17px!important;background:#22323dfc!important;color:#fff!important;box-shadow:0 10px 42px #0d263442;border-radius:12px!important;scrollbar-width:thin;scrollbar-color:#718996 #263741;overscroll-behavior:contain;line-height:1.2!important}
+.panel:has(.scan-diff) table{font-size:15px;line-height:1.3;width:100%;margin:12px 0 0;border-collapse:collapse}
+.panel:has(.scan-diff) td,.panel:has(.scan-diff) th{padding:3px 1px!important;text-align:left;font-size:15px!important}
+.panel:has(.scan-diff) th{width:54%}
+.panel:has(.scan-diff) td{font-weight:400;color:#ecf2f5}
+.panel:has(.scan-diff) tr:last-child:has(th:empty){display:none}
+.panel:has(.scan-diff) td a{color:#85d8fc}
+.panel:has(.scan-diff) p:last-child{font-size:12px!important;margin-bottom:0!important;line-height:1.3;color:#d6e3e8}
+.scan-diff{font:400 14px/1.45 system-ui,sans-serif;color:white;margin-top:17px;font-variant-numeric:tabular-nums;overflow-wrap:normal;word-break:normal}
+.scan-diff *{box-sizing:border-box}
+.scan-diff .scope{font-size:12px;color:#c0d6dc;margin:0 0 8px}
+.scan-diff details{border:1px solid #50616c;border-radius:8px;background:#2b3e49}
+.scan-diff details+details{margin-top:8px}
+.scan-diff summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:11px 12px;border-radius:7px}
+.scan-diff summary::-webkit-details-marker{display:none}
+.scan-diff summary:hover,.scan-diff summary:focus-visible,.scan-diff details[open] summary{background:#354e5b}
+.scan-diff summary:focus-visible,.scan-diff .calls:focus-visible,.scan-diff button:focus-visible{outline:2px solid #87e4d5;outline-offset:2px}
+.scan-diff summary:before{content:"";width:7px;height:7px;border:solid #bcd4da;border-width:0 1.8px 1.8px 0;transform:rotate(-45deg);margin:0 4px 0 0;flex-shrink:0}
+.scan-diff details[open] summary:before{transform:rotate(45deg);margin-top:-3px}
+.scan-diff summary strong{font-size:14px;font-weight:600;line-height:1.25;margin-right:auto}
+.scan-diff .count{font-size:12px;white-space:nowrap;font-weight:650;padding:3px 7px;min-width:56px;text-align:center;border-radius:5px}
+.scan-diff .aa{color:#adf1de;background:#164f4c}
+.scan-diff .nt{color:#c2e1ff;background:#1e4666}
+.scan-diff .subbody{padding:10px 12px 13px;border-top:1px solid #49616e;background:#1c2b34;border-radius:0 0 7px 7px}
+.scan-diff .subnote{color:#c0d5de;font-size:12px;line-height:1.45}
+.scan-diff .subrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.25;font-size:13px;margin:13px 0 6px}
+.scan-diff .subrow strong{font-size:13px;font-weight:600}
+.scan-diff .subrow span{font-size:12px;color:#c7dae4}
+.scan-diff button{background:none;color:#9cdbef;border:0;font:inherit;font-size:12px;cursor:pointer;padding:3px 4px;margin-left:auto}
+.scan-diff button:hover{text-decoration:underline}
+.scan-diff .calls{background:#13232c;border-radius:5px;max-height:118px;overflow-y:auto;scrollbar-width:thin;padding:8px 9px;color:#f1f8fa;font:13px/1.65 ui-monospace,Consolas,monospace;word-spacing:4px;user-select:text;-webkit-user-select:text}
+.scan-hover{font-size:13px;font-weight:400;padding:0 0 9px;color:#c6efe9}
+@media(max-width:570px){
+.panel:has(.scan-diff){padding:17px 13px 14px!important;width:calc(100% - 10px)!important;max-width:calc(100% - 10px)!important;max-height:80%!important}
+.panel:has(.scan-diff) td,.panel:has(.scan-diff) th{font-size:14px!important}
+.scan-diff{margin-top:14px}.scan-diff summary{padding:12px 8px;gap:5px}.scan-diff .count{font-size:11px;min-width:0;padding:3px 5px}
+.scan-diff summary strong{font-size:13px}.scan-diff .subbody{padding:10px 8px}.scan-diff .subrow{gap:4px}.scan-diff .subrow span{font-size:11px}
+.scan-diff .calls{font-size:12px;max-height:106px}
+}
+body:has(.panel .scan-diff) div:has(>.tooltip){display:none!important}
+.panel .scan-diff strong{background:transparent!important;color:inherit!important}
+.panel:has(.scan-diff)>p:first-child{margin:0 35px 14px 0;line-height:1.25}
+.panel:has(.scan-diff)>p:last-child{font-weight:400!important;font-family:system-ui,sans-serif!important;font-style:normal!important}
+.scan-diff button.scan-close{position:absolute;top:14px;right:14px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#def0f7;background:#304652;font:23px/1 system-ui,sans-serif;border-radius:50%;padding:0 0 3px}
+.scan-diff button.scan-close:hover{background:#426074;text-decoration:none}
+@media(max-width:570px){
+.scan-diff button.scan-close{top:10px;right:10px}
+.panel:has(.scan-diff)>p:first-child{margin-bottom:8px;font-size:21px!important}
+.scan-diff .calls{max-height:88px}
+}
+@media(max-width:570px){
+div:has(> .panel .scan-diff){position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:10000!important}
+.panel:has(.scan-diff){width:calc(100% - 30px)!important;max-height:86vh!important}
+.panel:has(.scan-diff) :is(td,th){min-width:0!important}
+.panel:has(.scan-diff) th{padding-right:8px!important}
+}
+@media(max-width:570px){
+body:has(.panel .scan-diff) div[style*="z-index: 9000"]{display:none!important}
+}
+.scan-diff .calls.coordinates{padding:0;max-height:144px;word-spacing:normal;overscroll-behavior:contain}
+.panel .scan-diff .coordinates table{margin:0;table-layout:fixed;width:100%;border-spacing:0;border-collapse:separate}
+.panel .scan-diff .coordinates :is(th,td){width:50%;padding:4px 10px!important;font-size:13px!important;line-height:1.25;white-space:nowrap}
+.panel .scan-diff .coordinates th{position:sticky;top:0;background:#324957;color:#dbe8ee;font:600 12px/1.4 system-ui,sans-serif;font-size:12px!important;padding:5px 10px!important}
+.panel .scan-diff .coordinates td{font-family:ui-monospace,Consolas,monospace}
+.panel .scan-diff .coordinates tbody tr:nth-child(even){background:#1a303c}
+.panel .scan-diff .coordinates tbody tr:hover{background:#304857}
+.panel .scan-diff .coordinates td:last-child{color:#abf1de}
+.panel .scan-diff .coordinates.nucleotide td:last-child{color:#b9dcff}
+@media(max-width:570px){
+ .panel .scan-diff .calls.coordinates{max-height:122px}
+ .panel .scan-diff .coordinates :is(td,th){padding:4px 6px!important;font-size:12px!important}
+ .panel .scan-diff .coordinates th{font-size:11px!important}
+}
+</style>
+<script type="application/json" id="scan-comparisons">{}</script>
+<script>
+window.__scanLocation.searchParams.set('lang','en');
+const scanTips=new Map();
+function scanRead(n){
+ if(n.children)return n.children.forEach(scanRead);
+ const attrs=n.node_attrs;
+ scanTips.set(n.name,attrs);
+ if(typeof attrs.accession==='string'&&/^[A-Z][A-Z0-9_]*\d(?:\.\d+)?$/i.test(attrs.accession)){
+  attrs.url='https://www.ncbi.nlm.nih.gov/nuccore/'+encodeURIComponent(attrs.accession);
+ }
+}
+scanRead(window.SCAN_DATA.tree);
+window.scanTips=scanTips;
+const scanDiffs=JSON.parse(document.getElementById('scan-comparisons').textContent);
+function sequenceCalls(changes,runs){
+ let index=0,offset=0;
+ return changes.map(call=>{
+  const pos=Number(call.slice(1,-1));
+  while(index<runs.length && runs[index][1]<pos){
+   const [start,end]=runs[index++];
+   offset+=end-start+1;
+  }
+  return [call,call[0]+(pos-offset)+call.slice(-1)];
+ });
+}
+function scanCount(pair){
+ return pair[0]?pair[1].length:'N/A';
+}
+window.scanHover=function(React,node){
+ const pair=scanDiffs.nodes?.[node.name]?.[0];
+ if(!pair)return null;
+ return React.createElement('div',{className:'scan-hover'},'Inferred on branch - '+scanCount(pair[0])+' AA, '+scanCount(pair[1])+' NT');
+};
+window.scanChanges=function(React,node){
+ const h=React.createElement;
+ const row=scanDiffs.nodes?.[node.name];
+ if(!row||!row[0])return h('div',{className:'scan-diff'},node.name===scanDiffs.root?'This is the root of the displayed tree.':'Mutation data unavailable.');
+ const gaps=scanDiffs.gaps?.[node.name];
+ const headers=['Alignment','ORF1 sequence'];
+ function group(title,data,unit){
+  const [sites,changes]=data;
+  const pairs=gaps&&changes.length?sequenceCalls(changes,gaps[unit]):null;
+  const text=pairs?[headers,...pairs].map(cells=>cells.join('\t')).join('\n'):changes.join(' ');
+  const calls=pairs?h('table',{'aria-label':title+' substitutions for '+node.name},
+   h('thead',null,h('tr',null,headers.map(label=>h('th',{key:label,scope:'col'},label)))),
+   h('tbody',null,pairs.map(([aligned,sequence])=>h('tr',{key:aligned},
+    h('td',null,aligned),h('td',null,sequence))))):text;
+  async function copy(e){
+   const button=e.currentTarget;
+   try{
+    await navigator.clipboard.writeText(text);
+    button.textContent='Copied';
+   }catch{
+    const field=document.createElement('textarea');
+    field.value=text;
+    field.style.cssText='position:fixed;left:0;top:0;opacity:0';
+    document.body.appendChild(field);
+    field.select();
+    let copied=false;
+    try{copied=document.execCommand('copy')}catch{}
+    field.remove();
+    button.focus({preventScroll:true});
+    if(!copied){
+     const range=document.createRange();
+     range.selectNodeContents(button.parentElement.nextElementSibling);
+     const selection=window.getSelection();
+     selection.removeAllRanges();selection.addRange(range);
+    }
+    if(copied)selection.removeAllRanges();
+    button.textContent=copied?'Copied':'Selected';
+   }
+   setTimeout(()=>{if(button.isConnected)button.textContent='Copy'},1600);
+  }
+  return h(React.Fragment,null,
+   h('div',{className:'subrow'},h('strong',null,title),
+    h('span',null,sites+' comparable sites'),
+    text?h('button',{type:'button',onClick:copy,'aria-label':'Copy '+title.toLowerCase()+' changes'},'Copy'):null),
+   text?h('div',{className:pairs?'calls coordinates '+(unit?'nucleotide':'protein'):'calls',tabIndex:0,'aria-label':title+' substitutions'},calls):
+    h('div',{className:'subnote'},sites?'No resolved substitutions at these sites.':'No comparable sites.'));
+ }
+ function section(title,data,description){
+  const [aa,nt]=data;
+  return h('details',null,
+   h('summary',null,h('strong',null,title),
+     h('span',{className:'count aa'},scanCount(aa)+' AA'),
+     h('span',{className:'count nt'},scanCount(nt)+' NT')),
+   h('div',{className:'subbody'},
+    h('div',{className:'subnote'},description+(gaps?' The sequence column skips gaps in '+node.name+'.':' Positions refer to the ORF1 alignment, starting at 1.')),
+    group('Amino acids',aa,0),group('Nucleotides',nt,1)));
+ }
+ return h('div',{key:node.name,className:'scan-diff'},
+  h('button',{type:'button',className:'scan-close','aria-label':'Close details',onClick:e=>e.currentTarget.closest('.panel').parentElement.click()},'×'),
+  h('div',{className:'scope'},'ORF1 - inferred substitutions at resolved sites'),
+  section('Branch mutations',row[0],'Compared with the immediate parent.'),
+  section('Changes from root',row[1],'Net differences from the original tree root.'));
+};
+
+
+window.scanTipLink=function(d){
+ const attrs=scanTips.get(d.n.name);
+ if(!attrs?.url||this.textContent!==attrs.accession)return;
+ const link=document.createElementNS('http://www.w3.org/2000/svg','a');
+ link.setAttribute('class','genbank');
+ link.setAttribute('href',attrs.url);
+ link.setAttribute('target','_blank');
+ link.setAttribute('rel','noopener noreferrer');
+ link.setAttribute('aria-label','Open '+attrs.accession+' in GenBank (new tab)');
+ this.replaceWith(link);
+ link.appendChild(this);
+};
+
+const scanIsStar=d=>d.n.node_attrs?.representative?.value==='Representative';
+window.scanTipOrder=function(nodes){
+ const circles=[],stars=[];
+ for(const node of nodes)(scanIsStar(node)?stars:circles).push(node);
+ return circles.concat(stars);
+};
+window.scanTipElement=function(d){
+ const star=scanIsStar(d);
+ const tip=document.createElementNS('http://www.w3.org/2000/svg',star?'path':'circle');
+ if(star){
+  tip.setAttribute('d','M0 -5.45 L1.53 -2.08 L5.19 -1.68 L2.46 .79 L3.21 4.4 L0 2.59 L-3.21 4.4 L-2.46 .79 L-5.19 -1.68 L-1.53 -2.08 Z');
+  tip.setAttribute('data-accession',d.n.name);
+  tip.setAttribute('stroke','#000');tip.setAttribute('stroke-width','.88');
+  tip.setAttribute('stroke-linejoin','round');
+ }
+ return tip;
+};
+function placeStars(){
+ for(const mark of document.querySelectorAll('#MainTree #tips .star-rep')){
+  const x=Number(mark.getAttribute('cx')),y=Number(mark.getAttribute('cy'));
+  const size=1.3*Math.max(0,Math.min(1.85,Number(mark.getAttribute('r'))/4));
+  const tf='translate('+x+' '+y+') scale('+size+')';
+  if(mark.getAttribute('transform')!==tf)mark.setAttribute('transform',tf);
+  if(mark.style.stroke!=='black'||mark.style.getPropertyPriority('stroke')!=='important')mark.style.setProperty('stroke','black','important');
+  if(mark.style.strokeWidth!=='0.88px'||mark.style.getPropertyPriority('stroke-width')!=='important')mark.style.setProperty('stroke-width','0.88px','important');
+ }
+}
+let scheduled=false;
+function queue(){
+ if(scheduled)return;
+ scheduled=true;
+ requestAnimationFrame(()=>{scheduled=false;placeStars();
+ const el=document.querySelector('.tooltip>div:first-child');
+ if(el){
+  const a=scanTips.get(el.textContent.trim());
+  if(!a)el.removeAttribute('data-scan');
+  else{const msg=a.species.value+(a.representative.value==='Representative'?' - ★ Representative':'');
+  if(msg!==el.getAttribute('data-scan'))el.setAttribute('data-scan',msg)}
+ }
+ });
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ new MutationObserver(changes=>{if(changes.some(c=>(!c.target.classList?.contains('star-rep')||c.attributeName!=='transform')))queue()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['cx','cy','transform','visibility','r','style','fill']});
+ addEventListener('resize',queue);document.addEventListener('scroll',queue,true);queue()
+})
+</script>

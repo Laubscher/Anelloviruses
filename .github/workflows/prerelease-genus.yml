@@ -4,9 +4,17 @@ on:
   push:
     branches: [dev]
     paths:
-      - 'FASTA/*_20*.fasta'
-      - '.github/scripts/scanellome/initial.json'
-      - '.github/scripts/scanellome/shell.html'
+      - 'FASTA/Alphatorquevirus_20*.fasta'
+      - 'FASTA/Betatorquevirus_20*.fasta'
+      - 'FASTA/Gammatorquevirus_20*.fasta'
+      - 'FASTA/Hetorquevirus_20*.fasta'
+      - 'FASTA/Sadetorquevirus_20*.fasta'
+      - 'FASTA/Yodtorquevirus_20*.fasta'
+      - 'FASTA/Lamedtorquevirus_20*.fasta'
+      - 'FASTA/Memtorquevirus_20*.fasta'
+      - 'FASTA/Samektorquevirus_20*.fasta'
+      - 'scanellome_db/visualization/initial.json'
+      - 'scanellome_db/visualization/shell.html'
 
 permissions:
   contents: write
@@ -32,6 +40,11 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.sha }}
 
+      - name: Install the shared package
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install ".[trees]"
+
       - name: Check for newly added representative FASTAs
         id: detect
         run: |
@@ -45,10 +58,10 @@ jobs:
         continue-on-error: true
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends mafft fasttree python3-biopython
+          sudo apt-get install -y --no-install-recommends mafft fasttree
 
       - name: Publish FASTAs and update the Pages catalog and trees
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          /usr/bin/python3 -B .github/scripts/publish_genus.py --before "$BEFORE_SHA" --after "$AFTER_SHA"
+          .venv/bin/python -B -m scanellome_db.publication --before "$BEFORE_SHA" --after "$AFTER_SHA" --publish

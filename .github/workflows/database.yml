@@ -1,0 +1,66 @@
+name: SCANellome - database
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [check, download, update, representatives, global, tree]
+        default: check
+        required: true
+      genera:
+        description: "Space-separated genera or aliases, small or primates"
+        default: gamma
+        required: true
+      version:
+        description: "Output version for representatives, global or tree"
+        required: false
+      previous:
+        description: "Previous version (optional, detected per genus)"
+        required: false
+      threads:
+        default: "4"
+        required: true
+  push:
+    branches: [dev]
+    paths: ['.github/requests/beta-gamma.txt']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scanellome-database-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install the shared package
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[all]'
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cd-hit mafft fasttree
+      - name: Run the requested command
+        env:
+          REQUEST_MODE: ${{ inputs.mode }}
+          REQUEST_GENERA: ${{ inputs.genera }}
+          REQUEST_VERSION: ${{ inputs.version }}
+          REQUEST_PREVIOUS: ${{ inputs.previous }}
+          REQUEST_THREADS: ${{ inputs.threads }}
+          NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+        run: .venv/bin/python .github/scripts/run_database.py
+      - name: Upload available results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scanellome-database-${{ github.run_id }}
+          path: ${{ runner.temp }}/scanellome/
+          if-no-files-found: ignore
+          retention-days: 30

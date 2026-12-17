@@ -1,0 +1,34 @@
+name: SCANellome - tests
+on:
+  push:
+    paths: ['scanellome_db/**', 'tests/**', 'pyproject.toml', '.github/workflows/**', '.github/scripts/**', 'src/accessions.*']
+  pull_request:
+    paths: ['scanellome_db/**', 'tests/**', 'pyproject.toml', '.github/workflows/**', '.github/scripts/**', 'src/accessions.*']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[all,test]'
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cd-hit mafft fasttree
+      - run: .venv/bin/python -m pytest -q
+      - name: Verify migration
+        if: github.event_name == 'push' && github.ref == 'refs/heads/refactor/universal-pipeline'
+        run: .venv/bin/python -m scanellome_db.trial --out "$RUNNER_TEMP/trial"
+      - name: Save test reports
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/refactor/universal-pipeline'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scanellome-migration-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/trial/**/*.tsv
+            ${{ runner.temp }}/trial/**/*.json
+          if-no-files-found: warn
+          retention-days: 30
