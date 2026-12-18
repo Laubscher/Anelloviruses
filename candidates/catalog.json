@@ -1,5 +1,109 @@
 {
   "genera": {
+    "Alphatorquevirus": {
+      "all_sequences_sha256": "6aed0e20ffe838d8926917405a9957bc66164b08d04c73a3af9590e9fe79c87f",
+      "generation": 1,
+      "groups": {
+        "A": {
+          "group": "A",
+          "href": "alphatorquevirus-a.html",
+          "representatives": 100,
+          "sequences": 1286,
+          "status": "current",
+          "tree_generation": 1
+        },
+        "B": {
+          "group": "B",
+          "href": "alphatorquevirus-b.html",
+          "representatives": 53,
+          "sequences": 404,
+          "status": "current",
+          "tree_generation": 1
+        },
+        "C": {
+          "group": "C",
+          "href": "alphatorquevirus-c.html",
+          "representatives": 51,
+          "sequences": 424,
+          "status": "current",
+          "tree_generation": 1
+        },
+        "D": {
+          "group": "D",
+          "href": "alphatorquevirus-d.html",
+          "representatives": 99,
+          "sequences": 1026,
+          "status": "current",
+          "tree_generation": 1
+        },
+        "E": {
+          "group": "E",
+          "href": "alphatorquevirus-e.html",
+          "representatives": 109,
+          "sequences": 1075,
+          "status": "current",
+          "tree_generation": 1
+        },
+        "F": {
+          "group": "F",
+          "href": "alphatorquevirus-f.html",
+          "representatives": 82,
+          "sequences": 1232,
+          "status": "current",
+          "tree_generation": 1
+        },
+        "G": {
+          "group": "G",
+          "href": "alphatorquevirus-g.html",
+          "representatives": 58,
+          "sequences": 736,
+          "status": "current",
+          "tree_generation": 1
+        },
+        "H": {
+          "group": "H",
+          "href": "alphatorquevirus-h.html",
+          "representatives": 109,
+          "sequences": 737,
+          "status": "current",
+          "tree_generation": 1
+        },
+        "J": {
+          "group": "J",
+          "href": "alphatorquevirus-j.html",
+          "representatives": 7,
+          "sequences": 36,
+          "status": "current",
+          "tree_generation": 1
+        },
+        "K": {
+          "group": "K",
+          "href": "alphatorquevirus-k.html",
+          "representatives": 12,
+          "sequences": 113,
+          "status": "current",
+          "tree_generation": 1
+        },
+        "NA": {
+          "group": "NA",
+          "href": "alphatorquevirus-na.html",
+          "representatives": 7,
+          "sequences": 7,
+          "status": "current",
+          "tree_generation": 1
+        }
+      },
+      "open_review": 7,
+      "producer_commit": "05283431247f8e47ac34463cf8324e969f97882e",
+      "representatives": 688,
+      "representatives_sha256": "1c6e4367459ee95ea2d5b9b97e7edfd0fd2f0ef4c3250756b2ff9d1f3f0a2e42",
+      "sequences": 7076,
+      "state_sha256": "7beab07efc48be326309416fcf9c7d110ca70ba3d39785e8a1cb8491453308e6",
+      "target_version": "2026.2",
+      "tree_generation": 1,
+      "tree_snapshot_sha256": "fd74b8f0e38cdc88e219be73c8b6c4f3cea0bf722037f361a48efaa4c1f8b3b3",
+      "tree_status": "current"
+    },
     "Gammatorquevirus": {
       "all_sequences_sha256": "aad7bb2b7278fe8f75663e06c5e27fa67a02e8a9b8c227547d9afd8680d50f4b",
       "generation": 2,
