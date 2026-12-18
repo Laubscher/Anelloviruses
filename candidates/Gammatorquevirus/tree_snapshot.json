@@ -1,7 +1,7 @@
 {
   "fasta": "candidate_sequences.fasta",
   "groups": {
-    "A": 2831,
+    "A": 2830,
     "B": 2333,
     "C": 856,
     "D": 242,
@@ -3509,12 +3509,11 @@
     "PX206750",
     "PX206759",
     "PX206779",
-    "PX206780",
     "PX693157",
     "PZ934739",
     "PZ934743",
     "PZ934794"
   ],
   "schema": "scanellome-candidate-tree-snapshot-v1",
-  "sha256": "f82a78266d69bdfbc941e1d8fc4bc7b2170ce6d71de39f7b606da60c338a16d4"
+  "sha256": "7e99307fb66d5e4be2bc4ced059086f7f1ed660b674050da5d4c1c3230624e01"
 }

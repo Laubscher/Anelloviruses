@@ -37254,8 +37254,9 @@
     "status": "eligible"
   },
   "PV860144": {
+    "pending_representative": "PX206780",
     "record_sha256": "1a39b5a8baf53d2bcc3cc5db6fda6c110cf960de44da76168af55817ad04d45f",
-    "representative": "PX206780",
+    "representative": null,
     "sequence_sha256": "b883f755f7e50f43353c243c820122856909c5e5fae92fd0eda2518660cfec84",
     "status": "eligible"
   },
@@ -38175,7 +38176,7 @@
     "record_sha256": "0f3b36e1636f88f23ceb092d9f05aa7b0345f94acd47f847ec3e2fb6e247ab97",
     "representative": "PX206780",
     "sequence_sha256": "3f1d3acddc78d17eb097b384296712b3ef6c0710394e6b72333fed6afe0f6129",
-    "status": "eligible"
+    "status": "excluded"
   },
   "PX206781": {
     "record_sha256": "4489f7ebba3d0015f2980b4ca46bc38690a9fab7c5ac0978336927e093796b3c",

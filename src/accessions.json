@@ -23925,7 +23925,7 @@
   "PX206771": {"status":"excluded","reasons":["invalid_orf"],"in_database":false,"in_history":true,"sources":["acc.csv","config/alpha_2026_1/retraits.tsv"]},
   "PX206776": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},
   "PX206779": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},
-  "PX206780": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},
+  "PX206780": {"status":"excluded","reasons":["start_revision_pending"],"in_database":true,"in_history":true,"sources":["apply","candidate_review"]},
   "PX206781": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},
   "PX206782": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
   "PX206783": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},

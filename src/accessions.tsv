@@ -23925,7 +23925,7 @@ PX206770	integrated	record_present	1	1	acc.csv|database
 PX206771	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
 PX206776	integrated	record_present	1	1	apply
 PX206779	integrated	record_present	1	1	apply
-PX206780	integrated	record_present	1	1	apply
+PX206780	excluded	start_revision_pending	1	1	apply|candidate_review
 PX206781	integrated	record_present	1	1	apply
 PX206782	integrated	record_present	1	1	acc.csv|database
 PX206783	integrated	record_present	1	1	apply
