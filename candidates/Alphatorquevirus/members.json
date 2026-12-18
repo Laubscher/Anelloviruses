@@ -33225,7 +33225,7 @@
     "record_sha256": "418a5a919e6cfd6df5f5fdf312760d1676068e2fbc461665798ea27079fd3c99",
     "representative": "FJ392105",
     "sequence_sha256": "4cf1f6783687db150a055880ee0cf49c90e2ca1992acdf24748050c1abec05e4",
-    "status": "eligible"
+    "status": "excluded"
   },
   "PV113282": {
     "record_sha256": "1114eb6f1965b670018b07e6784cce3b49c378c1efe0309e27aa246841b43a8e",

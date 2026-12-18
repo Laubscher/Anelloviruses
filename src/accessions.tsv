@@ -20338,7 +20338,7 @@ PV113277	integrated	record_present	1	1	acc.csv|database
 PV113278	integrated	record_present	1	1	acc.csv|database
 PV113279	integrated	record_present	1	1	acc.csv|database
 PV113280	integrated	record_present	1	1	acc.csv|database
-PV113281	integrated	record_present	1	1	acc.csv|database
+PV113281	excluded	manual_withdrawal	1	1	acc.csv|database|candidate_review
 PV113282	integrated	record_present	1	1	acc.csv|database
 PV113283	integrated	record_present	1	1	acc.csv|database
 PV113284	integrated	record_present	1	1	acc.csv|database
