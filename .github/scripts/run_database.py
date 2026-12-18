@@ -70,7 +70,74 @@ def pushed_request(env):
     return action, genus, request
 
 
+def checkpoint_summary(root, env, status, selected, base):
+    path = env.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    try:
+        if status == "screened":
+            info = json.loads((root / "screened/screen.json").read_bytes())
+            details = f"Records to classify — {len(info['passing'])}."
+        else:
+            plan = json.loads((root / "cycle-plan.json").read_bytes())
+            info = json.loads((root / plan.get("review_directory", "review") / "run.json").read_bytes())
+            details = f"Proposed additions — {int(info['candidates'])}. Awaiting the candidate commit."
+        with open(path, "a", encoding="utf-8") as stream:
+            stream.write(f"### Checkpoint ready / {status} / {', '.join(selected)} / {base[:12]}\n\n{details}\n")
+    except (OSError, KeyError, ValueError, TypeError, AttributeError):
+        print("Unable to summarize the checkpoint", file=sys.stderr)
+
+
+def failure_summary(error):
+    env = os.environ
+    path = env.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    job = {"prepare": "database", "classify": "classification", "assemble": "representatives"}.get(
+        env.get("UPDATE_STAGE"), "database")
+    message = str(error)
+    reason = {
+        "Mismatch between multiple assignments and held records":
+            "The current classification report and the multiple-species review list disagree.",
+        "Checkpoint files are incomplete or have changed":
+            "Some files in the saved checkpoint changed or are missing.",
+        "Checkpoint belongs to a different request or revision":
+            "The checkpoint does not belong to this request and revision.",
+        "Missing or changed checkpoint manifest":
+            "The checkpoint manifest is missing or has changed.",
+        "No requested candidate could be finalized. Review cycle.json before retrying.":
+            "No candidate was finalized. See cycle.json in the diagnostics.",
+        "Processing baseline changed":
+            "The dev branch changed after the checkpoint was created. Start a new update.",
+    }.get(message, "Check the failed step in the job log.")
+    lines = [f"### {job.capitalize()} failed", "", reason, ""]
+    if env.get("REQUEST_MODE") == "update" or job != "database":
+        if job != "database" and "checkpoint" not in message.lower() and message not in {
+            "Processing baseline changed", "Mismatch between multiple assignments and held records",
+        }:
+            stage = "screened" if job == "classification" else "classified"
+            lines.append(f"For a temporary failure on unchanged dev, use **Re-run failed jobs** to reuse the {stage} checkpoint if available.")
+        lines.append("After a code or data change, use **Run workflow** on dev for a new update.")
+    run_id, attempt = env.get("GITHUB_RUN_ID", ""), env.get("GITHUB_RUN_ATTEMPT", "")
+    if run_id.isdecimal() and attempt.isdecimal():
+        lines.extend(["", f"Diagnostics artifact (if uploaded) — `scanellome-diagnostics-{job}-{run_id}-{attempt}`."])
+    with open(path, "a", encoding="utf-8") as stream:
+        stream.write("\n".join(lines) + "\n")
+
+
 def run():
+    try:
+        return _run()
+    except (Exception, SystemExit) as exc:
+        if not isinstance(exc, SystemExit) or exc.code:
+            try:
+                failure_summary(exc)
+            except OSError:
+                print("Unable to write the job summary", file=sys.stderr)
+        raise
+
+
+def _run():
     env = os.environ
     mode, genera = env.get("REQUEST_MODE"), env.get("REQUEST_GENERA", "")
     resolution = None
@@ -125,6 +192,16 @@ def run():
         base = git(Path.cwd(), "rev-parse", "HEAD").decode().strip()
         if stage in {"classify", "assemble"}:
             from scanellome_db.job_checkpoint import restore
+            from scanellome_db.candidate_actions import require_request_changes
+
+            if env.get("GITHUB_ACTIONS") == "true":
+                tip = git(Path.cwd(), "for-each-ref", "--format=%(objectname)",
+                          "refs/remotes/origin/dev").decode().strip()
+                try:
+                    if tip:
+                        require_request_changes(Path.cwd(), base, tip)
+                except (ValueError, RuntimeError) as exc:
+                    raise ValueError("Processing baseline changed") from exc
             restore(root, env, base, "screened" if stage == "classify" else "classified",
                     selected, version, threads)
         result = candidate_cycle(
@@ -143,8 +220,7 @@ def run():
             checksum = save(root, env, base, status, selected, version, threads)
             with open(env["GITHUB_OUTPUT"], "a") as stream:
                 stream.write(f"base_sha={base}\ncheckpoint={status}\ncheckpoint_sha256={checksum}\n")
-            with open(env["GITHUB_STEP_SUMMARY"], "a") as stream:
-                stream.write(f"Checkpoint ready - {status} - {', '.join(selected)} - {base[:12]}\n")
+            checkpoint_summary(root, env, status, selected, base)
             return
         if result["status"] == "incomplete" and not any(
             r.get("status") == "ready" for r in result["exports"]

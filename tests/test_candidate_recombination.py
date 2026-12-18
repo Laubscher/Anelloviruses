@@ -170,3 +170,41 @@ def test_manual_withdrawal_and_restore_preserve_published_and_individual_files(r
     assert parse(repo.history.read_bytes())[target] == original
     assert target.encode() in load_candidate(repo, GENUS)["files"]["representatives.fasta"]
     assert all(p.read_bytes() == value for p, value in saved.items())
+
+
+@pytest.mark.parametrize("new_hold", [False, True])
+def test_historical_multiple_species_is_not_a_new_case(registered, tmp_path, monkeypatch, new_hold):
+    from scanellome_db.pipeline import prepare_inputs, review
+
+    fake_screen(monkeypatch)
+    before = process(registered, tmp_path)
+    ledger = json.loads(before["review.json"])
+    assert ledger["records"][KEY]["status"] == "open"
+    previous = registered.history.read_bytes()
+    other = "XY123458"
+    incoming = tmp_path / "next.fasta"
+    write_fasta(incoming, [(ACC, QUERY), (other, QUERY if new_hold else "ATG" + "CAA" * 598 + "TAA")])
+    snapshot, prepared, output = (tmp_path / name for name in ("snapshot", "screened", "review"))
+    import_fasta(registered, GENUS, incoming, snapshot, orf1=True, host="Homo_sapiens")
+    prepare_inputs(registered, snapshot, prepared, 1)
+    screened = []
+
+    def check(cases, sequences, baseline, comparator, folder):
+        assert set(cases) == set(sequences) == {other}
+        screened.extend(cases)
+        return {other: dict(status="no_signal", species=cases[other])}
+
+    monkeypatch.setattr("scanellome_db.candidate_review.run_screen", check)
+    review(registered, snapshot, output, threads=1, candidate_mode=True, prepared_inputs=prepared)
+    assert screened == ([other] if new_hold else [])
+    assert (GENUS + "\t" + ACC + "\treview\tmultiple_species") in (output / "reports/decisions.tsv").read_text()
+    assert registered.history.read_bytes() == previous
+    assert load_candidate(registered, GENUS)["files"]["review.json"] == before["review.json"]
+
+
+def test_current_hold_still_requires_matching_report(tmp_path):
+    from scanellome_db.candidate_review import screen_new
+
+    decisions = [(GENUS, ACC, "review", "multiple_species")]
+    with pytest.raises(ValueError, match="Mismatch between multiple assignments"):
+        screen_new(tmp_path, [(ACC, QUERY, GENUS, ACC)], {}, (), None, decisions)

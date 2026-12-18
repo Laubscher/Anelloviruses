@@ -310,3 +310,18 @@ def test_verified_state_with_zero_tree_exports_can_still_publish_review_counts(t
     assert calls[0][0][1] == bundle / "trees"
     assert calls[0][1]["genera"] == ["Hetorquevirus"]
     assert calls[0][1]["dry_run"] is False
+
+
+def test_manual_updates_use_the_workflow_queue_after_identity_check(monkeypatch):
+    monkeypatch.setenv("REQUEST_MODE", "update")
+    api = Runs(previous=[prior()])
+    assert actions.processing_guard(api, 20, 1)["ready"]
+    api.current["head_branch"] = "test"
+    with pytest.raises(ValueError, match="trusted dev"):
+        actions.processing_guard(api, 20, 1)
+    root = Path(__file__).parents[1] / ".github/workflows"
+    db = yaml.load((root / "database.yml").read_text(), Loader=yaml.BaseLoader)
+    assert db["concurrency"] == {"group": "scanellome-processing", "queue": "max",
+                                 "cancel-in-progress": "false"}
+    assert db["jobs"]["database"]["steps"][0]["with"]["ref"] == "dev"
+    assert "inputs.genera" in db["run-name"]

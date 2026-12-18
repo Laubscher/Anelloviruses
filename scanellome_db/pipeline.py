@@ -406,6 +406,7 @@ def review(
                 baseline = reference_snapshot(refs)
             compare = comparator_factory(threads=threads)
             try:
+                batch_decisions = []
                 accepted = classify_batch(
                     repo,
                     passing,
@@ -416,13 +417,14 @@ def review(
                     raw,
                     stage,
                     reports,
-                    ledger,
+                    batch_decisions,
                     quality_gate=quality_gate,
                     previous_by_genus=previous_by_genus,
                 )
+                ledger.extend(batch_decisions)
                 if candidate_mode:
                     from .candidate_review import screen_new
-                    screen_info = screen_new(output, passing, raw, baseline, compare, ledger)
+                    screen_info = screen_new(output, passing, raw, baseline, compare, batch_decisions)
             finally:
                 compare.close()
             require(

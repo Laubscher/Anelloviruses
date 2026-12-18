@@ -52,6 +52,8 @@ def processing_guard(api, run_id, attempt):
             and current.get("event") in {"push", "workflow_dispatch"}
             and current.get("path", "").split("@", 1)[0] == WORKFLOW,
             "Processing is restricted to the trusted dev workflow")
+    if current["event"] == "workflow_dispatch" and os.environ.get("REQUEST_MODE") == "update":
+        return dict(ready=True, status="ready", source_run_id=run_id, run_attempt=attempt)
     if os.environ.get("REQUEST_MODE") in {"withdraw", "restore", "release", "rescreen", "exclude"} or (
         current["event"] == "push" and os.getenv("GITHUB_EVENT_PATH") and
         any(str(p).startswith(".github/requests/curation/") for c in

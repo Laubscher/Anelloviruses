@@ -1,4 +1,8 @@
 name: SCANellome - database
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch' &&
+      format('{0} / {1} / {2}', inputs.mode, inputs.genera, inputs.version || 'auto') ||
+      github.event.head_commit.message }}
 
 on:
   workflow_dispatch:
@@ -67,7 +71,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
           ref: dev
-      - name: Skip overlapping processing requests
+      - name: Verify the queued request and processing permissions
         id: guard
         env:
           GH_TOKEN: ${{ github.token }}
@@ -309,6 +313,11 @@ jobs:
         run: |
           python3 -m scanellome_db.candidate_actions finalize \
             --repo "$GITHUB_WORKSPACE/source" --input "$RUNNER_TEMP/scanellome" --restore --push
+      - name: Explain how to recover a failed commit
+        if: failure()
+        run: |
+          echo "### Candidate commit failed" >> "$GITHUB_STEP_SUMMARY"
+          echo "Check the commit log and the current dev branch before retrying. If dev changed outside annotation requests, start a fresh workflow on dev." >> "$GITHUB_STEP_SUMMARY"
       - name: Upload committed candidate exports and reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -88,6 +88,7 @@ def test_update_on_fresh_checkouts_with_retry(jobs, repo, tmp_path, monkeypatch,
     monkeypatch.setattr(candidate_cycle, "collect", offline)
     first = jobs("prepare")
     assert first[1]["checkpoint"] == "screened"
+    assert "Records to classify" in (tmp_path / "prepare/summary").read_text()
     monkeypatch.setattr(candidate_cycle, "collect", forbidden)
     monkeypatch.setattr(pipeline, "screen", forbidden)
     with pytest.raises(ValueError, match="incomplete or have changed"):
@@ -96,6 +97,7 @@ def test_update_on_fresh_checkouts_with_retry(jobs, repo, tmp_path, monkeypatch,
         jobs("classify", first, tag="-drift", mutate=lambda _, w: (w / "src/accessions.tsv").write_text("bad"))
     second = jobs("classify", first, attempt=2)
     assert second[1]["checkpoint"] == "classified"
+    assert "Proposed additions" in (tmp_path / "classify/summary").read_text()
     assert not (second[0] / "screened").exists()
     monkeypatch.setattr(candidate_cycle, "prepare_review", forbidden)
     with pytest.raises(ValueError, match="incomplete or have changed"):
@@ -171,3 +173,56 @@ def test_job_limits_and_permissions():
     assert "!cancelled()" in jobs["persist"]["if"]
     trees = yaml.safe_load((ROOT / ".github/workflows/candidate-trees.yml").read_text())["jobs"]
     assert trees["preview"]["timeout-minutes"] == 360 and trees["publish"]["timeout-minutes"] == 20
+
+
+def test_stale_resume_stops_before_classification(jobs, monkeypatch, tmp_path):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr(candidate_cycle, "collect", lambda source, genera, output, **kw:
+                        acquisition.collect(source, genera, output, client=Client({})))
+    first = jobs("prepare")
+    monkeypatch.setattr(candidate_cycle, "prepare_review", forbidden)
+
+    def advance(_, work):
+        (work / "updated-code").write_text("new code")
+        actions.git(work, "add", "updated-code")
+        actions.git(work, "-c", "user.name=Local", "-c", "user.email=test@example.invalid",
+                    "commit", "-qm", "advance")
+        actions.git(work, "update-ref", "refs/remotes/origin/dev", "HEAD")
+        actions.git(work, "checkout", "-q", "--detach", "HEAD^")
+
+    with pytest.raises(ValueError, match="Processing baseline changed"):
+        jobs("classify", first, mutate=advance)
+    report = (tmp_path / "classify/summary").read_text()
+    assert "new update" in report and "Re-run failed jobs" not in report
+
+
+def test_failure_summary_points_to_checkpoint_without_echoing_raw_secrets(tmp_path, monkeypatch):
+    path = tmp_path / "summary"
+    for k, v in dict(GITHUB_STEP_SUMMARY=str(path), GITHUB_RUN_ID="125", GITHUB_RUN_ATTEMPT="2",
+                     UPDATE_STAGE="classify", REQUEST_MODE="update").items():
+        monkeypatch.setenv(k, v)
+    runner.failure_summary(RuntimeError("transient failure with private-content"))
+    summary = path.read_text()
+    assert "private-content" not in summary
+    assert "Re-run failed jobs" in summary and "screened checkpoint" in summary
+    assert "scanellome-diagnostics-classification-125-2" in summary
+
+
+def test_queued_update_uses_the_new_base_and_preserves_dispatch_identity(jobs, repo, monkeypatch, tmp_path):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr(candidate_cycle, "collect", lambda source, genera, output, **kw:
+                        acquisition.collect(source, genera, output, client=Client({})))
+    origin = repo.revision()
+    actions.git(repo.root, "-c", "user.name=Local", "-c", "user.email=test@example.invalid",
+                "commit", "--allow-empty", "-qm", "previous update")
+    base = repo.revision()
+    assert base != origin
+    first = jobs("prepare")
+    assert first[1]["base_sha"] == base
+    second = jobs("classify", first)
+    last, result = jobs("assemble", second)
+    assert result["persist_ready"] == "true"
+    work = tmp_path / "persist"
+    subprocess.run(["git", "clone", "-q", "--local", str(repo.root), str(work)], check=True)
+    info = actions.finalize_candidates(work, last, restore=True)
+    assert info["base_sha"] == base and info["origin_sha"] == origin
