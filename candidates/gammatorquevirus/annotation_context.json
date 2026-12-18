@@ -41964,26 +41964,6 @@
         "PX206779": "n/a"
       }
     },
-    "PX206780": {
-      "cluster_sha256": "3d75a6a7b160b4b9fb0052ceec604a8e33de866e9434a207b69bb961c9353423",
-      "count": 2,
-      "genotype": "n/a",
-      "genotypes": [
-        "n/a"
-      ],
-      "group": "A",
-      "members": [
-        "PV860144",
-        "PX206780"
-      ],
-      "representative": "PX206780",
-      "sequence_sha256": "3f1d3acddc78d17eb097b384296712b3ef6c0710394e6b72333fed6afe0f6129",
-      "species": "Gammatorquevirus_homidi4",
-      "values": {
-        "PV860144": "n/a",
-        "PX206780": "n/a"
-      }
-    },
     "PX693157": {
       "cluster_sha256": "2c471cc4e0c4263efa1dada07b57da96de741cc6c0bba3842aa595317177eff4",
       "count": 2,
@@ -42060,7 +42040,7 @@
     }
   },
   "conflicts": {},
-  "generation": 4,
+  "generation": 5,
   "genus": "Gammatorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -48424,7 +48404,6 @@
     "PX206759": "Homo_sapiens",
     "PX206764": "Homo_sapiens",
     "PX206779": "Homo_sapiens",
-    "PX206780": "Homo_sapiens",
     "PX206781": "Homo_sapiens",
     "PX206783": "Homo_sapiens",
     "PX693157": "Homo_sapiens",
@@ -48457,6 +48436,6 @@
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Gammatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "d8e4bc633db92401f7b9d27384e87898cb745d1b6c889dd69fee98a31ad19101",
+  "state_sha256": "2c3c775487a221dbfd9555b6464aa21b0d9a71060a2309e76237fc901bdd4aad",
   "target_version": "2026.1"
 }

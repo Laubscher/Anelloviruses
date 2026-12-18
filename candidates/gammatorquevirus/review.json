@@ -9,6 +9,21 @@
       "actor": "local-curation",
       "expected_state_sha256": "62122d1121e979d0debe999aa0c06f1635029a2a12b0a1298257f0fccc29d2f0",
       "reason": "manual_withdrawal"
+    },
+    {
+      "accessions": [
+        "PX206780"
+      ],
+      "action": "revise_start",
+      "actor": "Laubscher",
+      "expected_state_sha256": "d8e4bc633db92401f7b9d27384e87898cb745d1b6c889dd69fee98a31ad19101",
+      "genus": "Gammatorquevirus",
+      "origin": "515e6c0c03fa4ca5fb09225566b2b0c9dbcc0bfc",
+      "request_id": "79f82e62-8e78-47ab-9287-dc5444f99df5",
+      "run_id": "50349791636",
+      "schema": "scanellome-candidate-curation-request-v1",
+      "sequence_sha256": "3f1d3acddc78d17eb097b384296712b3ef6c0710394e6b72333fed6afe0f6129",
+      "start_nt": 58
     }
   ],
   "genus": "Gammatorquevirus",
@@ -4149,6 +4164,25 @@
       "sequence_file": "sequences/8afcf6945d4f297219cb845d35532aeb7a7cfaaf6e0be3cc376a278047974402.fasta",
       "sequence_sha256": "8afcf6945d4f297219cb845d35532aeb7a7cfaaf6e0be3cc376a278047974402",
       "status": "open"
+    },
+    "63fadd71fb7c148be30dca8415c3e68d8bd687492c23c3d89d4d10799d56d84a": {
+      "accession": "PX206780",
+      "file_sha256": "dada124e32930e90b79986b4823a43e01ea9dbd38fd5b2dee7c3866e9345f5ba",
+      "headers": [
+        "PX206780,GENUS=Gammatorquevirus,GROUP=A,SPECIES=Gammatorquevirus_homidi4,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "79f82e62-8e78-47ab-9287-dc5444f99df5"
+      ],
+      "reasons": [
+        "start_revision_original"
+      ],
+      "sequence_file": "sequences/3f1d3acddc78d17eb097b384296712b3ef6c0710394e6b72333fed6afe0f6129.fasta",
+      "sequence_sha256": "3f1d3acddc78d17eb097b384296712b3ef6c0710394e6b72333fed6afe0f6129",
+      "status": "superseded"
     },
     "6408582cfaf468030bdc59fa5e2a2486765581a1dd386c5210bc4ac4df905bbc": {
       "accession": "PV861598",
@@ -10772,6 +10806,31 @@
     }
   },
   "schema": "scanellome-candidate-review-v1",
+  "start_revisions": {
+    "PX206780": [
+      {
+        "actor": "Laubscher",
+        "cluster_members": {
+          "PV860144": "b883f755f7e50f43353c243c820122856909c5e5fae92fd0eda2518660cfec84"
+        },
+        "header": "PX206780,GENUS=Gammatorquevirus,GROUP=A,SPECIES=Gammatorquevirus_homidi4,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True",
+        "original_sha256": "3f1d3acddc78d17eb097b384296712b3ef6c0710394e6b72333fed6afe0f6129",
+        "path": "src/db_Gammatorquevirus-A/Gammatorquevirus-homidi4/PX206780.fasta",
+        "previous": {
+          "in_database": true,
+          "in_history": true,
+          "reason": "record_present",
+          "source": "apply",
+          "status": "integrated"
+        },
+        "request_id": "79f82e62-8e78-47ab-9287-dc5444f99df5",
+        "revised_sha256": "1424f80d4300734ba3a11e28ba5ab5afc8cce5e17ce75883999835ece6845582",
+        "start_nt": 58,
+        "status": "pending",
+        "was_representative": true
+      }
+    ]
+  },
   "withdrawn": {
     "BK069032": {
       "actor": "local-curation",
