@@ -1,0 +1,10 @@
+{
+  "schema": "scanellome-candidate-curation-request-v1",
+  "genus": "Alphatorquevirus",
+  "request_id": "2170fcdf-b62e-4f7e-89ea-f20e68987332",
+  "expected_state_sha256": "7beab07efc48be326309416fcf9c7d110ca70ba3d39785e8a1cb8491453308e6",
+  "action": "withdraw",
+  "accessions": [
+    "PV113281"
+  ]
+}
