@@ -1,4 +1,39 @@
 {
+  "decisions": [
+    {
+      "accessions": [
+        "PV857984"
+      ],
+      "action": "revise_start",
+      "actor": "local-curation",
+      "expected_state_sha256": "20b2e451c4fea4c2e002a29ada4583071db315401a8e18a4ba1cda250892a795",
+      "request_id": "659d1299-6d8f-57e9-98c7-131af60a14ad",
+      "sequence_sha256": "231f1b13a193eee963da755ee0f7bcb1868f3c1db15c97b3f3c834271516c85a",
+      "start_nt": 16
+    },
+    {
+      "accessions": [
+        "PV858645"
+      ],
+      "action": "revise_start",
+      "actor": "local-curation",
+      "expected_state_sha256": "20b2e451c4fea4c2e002a29ada4583071db315401a8e18a4ba1cda250892a795",
+      "request_id": "84083dc7-1dcd-5819-afa9-e47c87b387c9",
+      "sequence_sha256": "fc39ef99059a7fcaae3a1c48ae70404550a09535513980325c4ccc1327d99e3d",
+      "start_nt": 94
+    },
+    {
+      "accessions": [
+        "PX206752"
+      ],
+      "action": "revise_start",
+      "actor": "local-curation",
+      "expected_state_sha256": "20b2e451c4fea4c2e002a29ada4583071db315401a8e18a4ba1cda250892a795",
+      "request_id": "bb0b34e1-707d-5e16-a162-31fcbc40c97b",
+      "sequence_sha256": "9d55ebe76766807ae6021d8fce5b97dd5bb85c71afafe0b63187952dd0175624",
+      "start_nt": 46
+    }
+  ],
   "genus": "Betatorquevirus",
   "records": {
     "00aaeb32df21185318007b45c727ad542fe8dda1900ce8eb3e1ada99dfee5081": {
@@ -14433,6 +14468,36 @@
       "sequence_sha256": "4ec66f3f50027a8da2fbb91e191c958e92d1c5396b8fd125b1b71dea07fd7837",
       "status": "rejected"
     },
+    "9320e0b513e417f62953da0b7f93c88504d9e30b7976cc2df3748c378560da10": {
+      "accession": "PV857984",
+      "file_sha256": "bc62df75a2fce354e182003129e516a16ac977d9cabf99c7fd28097d0a2791f8",
+      "headers": [
+        "PV857984,GENUS=Betatorquevirus,GROUP=A,SPECIES=Betatorquevirus_homini1,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "659d1299-6d8f-57e9-98c7-131af60a14ad"
+      ],
+      "reasons": [
+        "start_revision_original"
+      ],
+      "resolution": {
+        "accessions": [
+          "PV857984"
+        ],
+        "action": "revise_start",
+        "actor": "local-curation",
+        "expected_state_sha256": "20b2e451c4fea4c2e002a29ada4583071db315401a8e18a4ba1cda250892a795",
+        "request_id": "659d1299-6d8f-57e9-98c7-131af60a14ad",
+        "sequence_sha256": "231f1b13a193eee963da755ee0f7bcb1868f3c1db15c97b3f3c834271516c85a",
+        "start_nt": 16
+      },
+      "sequence_file": "sequences/231f1b13a193eee963da755ee0f7bcb1868f3c1db15c97b3f3c834271516c85a.fasta",
+      "sequence_sha256": "231f1b13a193eee963da755ee0f7bcb1868f3c1db15c97b3f3c834271516c85a",
+      "status": "superseded"
+    },
     "93f12236c9fd2e3895bde76d3ddea0fc0f58f4e30d34ff850cf034a2641caae2": {
       "accession": "PV858661",
       "file_sha256": "0c2a905c5911935ab335c92e369efcee06f4f8b67146474e9e9f62a4000c23ba",
@@ -24911,6 +24976,36 @@
       "sequence_sha256": "c36dd75e4870904d5aa47e5b71331af79c3ad89516ec049c844e0540c82e332c",
       "status": "rejected"
     },
+    "fd84d0d10ab4895c0e871c54035a8720fc82645a0a497d4f6d17c5e8a8258997": {
+      "accession": "PV858645",
+      "file_sha256": "bb45c3b7fc88607377b13e54ce3982e4957b10f2996f7b508645cd89257cdc4d",
+      "headers": [
+        "PV858645,GENUS=Betatorquevirus,GROUP=F,SPECIES=Betatorquevirus_homini36,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "84083dc7-1dcd-5819-afa9-e47c87b387c9"
+      ],
+      "reasons": [
+        "start_revision_original"
+      ],
+      "resolution": {
+        "accessions": [
+          "PV858645"
+        ],
+        "action": "revise_start",
+        "actor": "local-curation",
+        "expected_state_sha256": "20b2e451c4fea4c2e002a29ada4583071db315401a8e18a4ba1cda250892a795",
+        "request_id": "84083dc7-1dcd-5819-afa9-e47c87b387c9",
+        "sequence_sha256": "fc39ef99059a7fcaae3a1c48ae70404550a09535513980325c4ccc1327d99e3d",
+        "start_nt": 94
+      },
+      "sequence_file": "sequences/fc39ef99059a7fcaae3a1c48ae70404550a09535513980325c4ccc1327d99e3d.fasta",
+      "sequence_sha256": "fc39ef99059a7fcaae3a1c48ae70404550a09535513980325c4ccc1327d99e3d",
+      "status": "superseded"
+    },
     "fd887dc96faaa661e5056779bdd58baab08d6e5e9809255fca20fbaba40201d5": {
       "accession": "PV860876",
       "file_sha256": "97c024c2b01a65bca7fce748ca9fb34107d389271b194c0826b4f9978647b6a4",
@@ -25068,6 +25163,36 @@
       "sequence_file": "sequences/2b6f4ce356a16e308cb6aeb1c774b9e47affdcddca0c6c18c61fbda3592d8b3f.fasta",
       "sequence_sha256": "2b6f4ce356a16e308cb6aeb1c774b9e47affdcddca0c6c18c61fbda3592d8b3f",
       "status": "open"
+    },
+    "fe60a4c00254194f0896116509fa25bc70dc02bd519b41acc3a1e0d2de48ebd6": {
+      "accession": "PX206752",
+      "file_sha256": "a66cc772140daeba346c7194108c5d6feba5d9f2e1be48743ca0435ec18c0bb9",
+      "headers": [
+        "PX206752,GENUS=Betatorquevirus,GROUP=A,SPECIES=Betatorquevirus_homini1,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "bb0b34e1-707d-5e16-a162-31fcbc40c97b"
+      ],
+      "reasons": [
+        "start_revision_original"
+      ],
+      "resolution": {
+        "accessions": [
+          "PX206752"
+        ],
+        "action": "revise_start",
+        "actor": "local-curation",
+        "expected_state_sha256": "20b2e451c4fea4c2e002a29ada4583071db315401a8e18a4ba1cda250892a795",
+        "request_id": "bb0b34e1-707d-5e16-a162-31fcbc40c97b",
+        "sequence_sha256": "9d55ebe76766807ae6021d8fce5b97dd5bb85c71afafe0b63187952dd0175624",
+        "start_nt": 46
+      },
+      "sequence_file": "sequences/9d55ebe76766807ae6021d8fce5b97dd5bb85c71afafe0b63187952dd0175624.fasta",
+      "sequence_sha256": "9d55ebe76766807ae6021d8fce5b97dd5bb85c71afafe0b63187952dd0175624",
+      "status": "superseded"
     },
     "fe705ac1fbb20b97cd9387db4138b9e6d734cc904b37b0cd0749d4c3a93a8600": {
       "accession": "PV859127",
@@ -25238,5 +25363,77 @@
       "status": "open"
     }
   },
-  "schema": "scanellome-candidate-review-v1"
+  "schema": "scanellome-candidate-review-v1",
+  "start_revisions": {
+    "PV857984": [
+      {
+        "actor": "local-curation",
+        "cluster_members": {},
+        "header": "PV857984,GENUS=Betatorquevirus,GROUP=A,SPECIES=Betatorquevirus_homini1,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True",
+        "original_sha256": "231f1b13a193eee963da755ee0f7bcb1868f3c1db15c97b3f3c834271516c85a",
+        "path": "src/db_Betatorquevirus-A/Betatorquevirus-homini1/PV857984.fasta",
+        "previous": {
+          "in_database": true,
+          "in_history": true,
+          "reason": "record_present",
+          "source": "apply",
+          "status": "integrated"
+        },
+        "request_id": "659d1299-6d8f-57e9-98c7-131af60a14ad",
+        "revised_sha256": "1e87b476af8e72d05051e21c3cc3634e590d60704260fba71a0ff75f27f8df0f",
+        "start_nt": 16,
+        "status": "pending",
+        "was_representative": true
+      }
+    ],
+    "PV858645": [
+      {
+        "actor": "local-curation",
+        "cluster_members": {},
+        "header": "PV858645,GENUS=Betatorquevirus,GROUP=F,SPECIES=Betatorquevirus_homini36,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True",
+        "original_sha256": "fc39ef99059a7fcaae3a1c48ae70404550a09535513980325c4ccc1327d99e3d",
+        "path": "src/db_Betatorquevirus-F/Betatorquevirus-homini36/PV858645.fasta",
+        "previous": {
+          "in_database": true,
+          "in_history": true,
+          "reason": "record_present",
+          "source": "apply",
+          "status": "integrated"
+        },
+        "request_id": "84083dc7-1dcd-5819-afa9-e47c87b387c9",
+        "revised_sha256": "0f754b9b1cf9403b56538125ddefae878f9fac7af786021633c12a880102786d",
+        "start_nt": 94,
+        "status": "pending",
+        "was_representative": true
+      }
+    ],
+    "PX206752": [
+      {
+        "actor": "local-curation",
+        "cluster_members": {
+          "PV858024": "631aeed58ea49620435e6edc0a1b50b57b9b670ce181f233c71c30f773fdd30a",
+          "PV858282": "9a68d3034db7277f94a0138a3e925114aebf1abd3e2e0d3becbe1a8c3693553c",
+          "PV858653": "247378426ba54eb9047c69769d4a200215b699631b47ca5a57a6fc2384575b1e",
+          "PV859997": "7813c7e193abccb428f515f90705a0146947345e1ef67311e4015af0f4cf3a4c",
+          "PX206691": "882d5520da39e00940d1401f26c346713aa4c8b699b23592b6b1fd707adbaac5"
+        },
+        "header": "PX206752,GENUS=Betatorquevirus,GROUP=A,SPECIES=Betatorquevirus_homini1,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True",
+        "original_sha256": "9d55ebe76766807ae6021d8fce5b97dd5bb85c71afafe0b63187952dd0175624",
+        "path": "src/db_Betatorquevirus-A/Betatorquevirus-homini1/PX206752.fasta",
+        "previous": {
+          "in_database": true,
+          "in_history": true,
+          "reason": "record_present",
+          "source": "apply",
+          "status": "integrated"
+        },
+        "request_id": "bb0b34e1-707d-5e16-a162-31fcbc40c97b",
+        "revised_sha256": "b7a76324c3bf70924f8dad3e09671ce5324965f157e55418648047c20001728c",
+        "start_nt": 46,
+        "status": "pending",
+        "was_representative": true
+      }
+    ]
+  },
+  "withdrawn": {}
 }

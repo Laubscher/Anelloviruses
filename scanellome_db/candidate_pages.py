@@ -15,9 +15,12 @@ import re
 from .config import GENERA, GROUPS
 from . import group_check
 from .metadata import ALPHA_GROUPS
+from .no_hit import review_sequences
+from .species_numbering import committed_names, proposals, reserved_names
+from .candidate_state import review_key
 from .publication import Publisher, read_fasta
 from .visualization.comparisons import comparisons
-from .visualization.render_pages import render_preview
+from .visualization.render_pages import candidate_fasta_links, render_preview
 from .visualization.sample_info import enrich_tree
 from .visualization.tip_history import mark_new_accessions, published_accessions
 from .sample_metadata import validate_samples
@@ -265,29 +268,77 @@ def _page(title, body, *, nested=False):
     )
 
 
-def downloads(genus, *, all_sequences=False):
+def downloads(genus, *, representatives, sequences=None):
     prefix = genus.lower() + "/"
-    return (('<a download href="' + prefix + 'all_sequences.fasta">All candidate sequences</a> - '
-             '<a download href="' + prefix + 'tree_snapshot.json">Tree snapshot</a> - ' if all_sequences else '') +
-            '<a download href="' + prefix + 'representatives.fasta">Candidate FASTA</a> - '
+    links = candidate_fasta_links(genus, representatives=representatives, sequences=sequences,
+                                  include_all=sequences is not None)
+    snapshot = (f'<a download href="{prefix}tree_snapshot.json">Tree snapshot</a> - '
+                if sequences is not None else '')
+    return (links + '<br>' + snapshot +
             '<a href="' + prefix + 'review.html">Review</a> - '
             '<a download href="' + prefix + 'review.tsv">Review TSV</a> - '
             '<a href="' + prefix + 'state.json">State</a>')
 
 
-def render_review(genus, bundle):
+def review_fasta_link(entry, raw):
+    """Label the stored FASTA without changing its URL or sequence."""
+    kinds = entry.get("kinds") or entry.get("kind") or []
+    if isinstance(kinds, str):
+        kinds = [kinds]
+    label, suffix = "Sequence", "sequence"
+    if "download" in kinds and "orf1" in kinds:
+        label, suffix = "Downloaded sequence = extracted ORF1", "download_ORF1"
+    elif "download" in kinds:
+        label, suffix = "Downloaded sequence", "download"
+    elif "orf1" in kinds:
+        label, suffix = "Extracted ORF1", "ORF1"
+    if raw:
+        lines = raw.splitlines()
+        if lines and lines[0].startswith(b">") and not any(line.startswith(b">") for line in lines[1:]):
+            length = sum(len(b"".join(line.split())) for line in lines[1:])
+            if length:
+                label += f" ({length:,} nt)"
+    accession = re.sub(r"[^A-Za-z0-9_.-]", "_", entry["accession"])
+    href = escape(entry["sequence_file"], quote=True)
+    return f'<a download="{accession}_{suffix}.fasta" href="{href}">{label}</a>'
+
+
+def render_review(genus, bundle, no_hits=()):
     review = json.loads(bundle["files"]["review.json"])
-    rows = []
+    groups, open_ids = {}, set()
     for key, entry in sorted(review["records"].items()):
-        result = entry.get("recombination", {})
-        label = result.get("status", "").replace("_", " ")
-        rows.append('<tr><td>' + escape(entry["accession"]) + '</td><td>' + escape(entry["status"]) +
-                    '</td><td>' + escape("; ".join(entry["reasons"])) + '</td><td>' + escape(label) + '</td><td>' +
-                    escape(", ".join(result.get("species", []))) + '</td><td><a download href="' +
-                    escape(entry["sequence_file"], quote=True) + '">Sequence FASTA</a></td></tr>')
+        if entry["status"] == "open":
+            open_ids.add(entry["accession"])
+        identity = (entry["accession"], entry["status"], tuple(entry["reasons"]),
+                    json.dumps(entry.get("resolution"), sort_keys=True))
+        groups.setdefault(identity, []).append(entry)
+    rows = []
+    for identity in sorted(groups):
+        records = groups[identity]
+        # Only pair an unambiguous source and its extraction. Preserve
+        # separate rows for competing ORFs, revisions or distinct decisions.
+        by_kind = {tuple(r.get("kinds", [])): r for r in records}
+        if (len(records) == 2 and set(by_kind) == {("download",), ("orf1",)}
+                and not by_kind[("download",)].get("recombination")):
+            pairs = [[by_kind[("orf1",)], by_kind[("download",)]]]
+        else:
+            pairs = [[r] for r in records]
+        for pair in pairs:
+            entry = pair[0]
+            result = entry.get("recombination", {})
+            label = result.get("status", "").replace("_", " ")
+            name = escape(entry["accession"])
+            if (entry["accession"] in no_hits and entry["status"] == "open"
+                    and entry["reasons"] == ["no_hit"] and "orf1" in entry.get("kinds", [])):
+                name = f'<a href="../{genus.lower()}-whole.html?no_hit={name}">{name}</a>'
+            link = "<br>".join(review_fasta_link(r, bundle["files"].get(r["sequence_file"])) for r in pair)
+            rows.append('<tr><td>' + name + '</td><td>' + escape(entry["status"]) +
+                        '</td><td>' + escape("; ".join(entry["reasons"])) + '</td><td>' + escape(label) + '</td><td>' +
+                        escape(", ".join(result.get("species", []))) + '</td><td>' + link + '</td></tr>')
     return _page(genus + " review", '<p class="notice">Candidate generation ' + str(bundle["state"]["generation"]) +
-                 '. Review observations do not automatically remove historical representatives.</p><p><a download href="review.tsv">Download TSV</a> - '
-                 '<a download href="review.json">Download JSON</a></p><table><thead><tr><th>Accession</th><th>Status</th><th>Reasons</th><th>3SEQ</th><th>Matching species</th><th>Sequence</th></tr></thead><tbody>' +
+                 f'. {len(open_ids):,} distinct accessions in open review. Each paired row links the extracted ORF1 and its downloaded source. '
+                 'Review observations do not automatically remove historical representatives.</p><p><a download href="review.tsv">Download TSV</a> - '
+                 '<a download href="review.json">Download JSON</a></p><table><thead><tr><th>Accession</th><th>Status</th><th>Reasons</th><th>3SEQ</th><th>Matching species</th><th>FASTA</th></tr></thead><tbody>' +
                  "".join(rows) + '</tbody></table>', nested=True)
 
 
@@ -298,9 +349,11 @@ def render_catalog(entries):
             "Previous tree: generation " + str(entry["tree_generation"])
             if entry["tree_status"] == "previous" else "Some group trees unavailable" if entry["tree_status"] == "partial" else "Tree unavailable"
         )
+        links = downloads(genus, representatives=entry["representatives"],
+                          sequences=entry.get("sequences") if "all_sequences_sha256" in entry else None)
         rows.append('<tr><td>' + escape(genus) + '</td><td>' + str(entry["generation"]) +
                     '</td><td>' + str(entry.get("sequences", entry["representatives"])) + '</td><td>' + str(entry["representatives"]) + '</td><td>' + str(entry["open_review"]) +
-                    '</td><td><a href="' + genus.lower() + '.html">' + tree + '</a><br>' + downloads(genus, all_sequences="all_sequences_sha256" in entry) + '</td></tr>')
+                    '</td><td><a href="' + genus.lower() + '.html">' + tree + '</a><br>' + links + '</td></tr>')
     return _page("Candidates", '<p class="notice"><strong>Provisional - review required.</strong> One current candidate and review per genus. These files are separate from published releases.</p>'
                  '<table><thead><tr><th>Genus</th><th>Generation</th><th>Sequences</th><th>Representatives</th><th>Open review</th><th>Files</th></tr></thead><tbody>' +
                  "".join(rows) + '</tbody></table>')
@@ -351,6 +404,23 @@ def _curation_context(genus, bundle, records):
                 starts={acc: [members[acc]["sequence_sha256"], len(records[acc][0]), records[acc][0][-3:]]
                         for acc in eligible},
                 withdrawn=sorted(review.get("withdrawn", {})), cases=cases)
+
+
+def _no_hit_context(genus, bundle, records, extras):
+    lookup = bundle.get("review_lookup", {})
+    hosts = {"Homo_sapiens"}
+    hosts.update(row[1] for row in lookup.get("HOST", []) if len(row) == 2
+                 and re.fullmatch(r"[A-Za-z0-9_-]+", row[0]) and re.fullmatch(r"[A-Za-z0-9_.-]+", row[1]))
+    existing = {tags["SPECIES"].replace(genus + "_", genus + "-", 1) for _, tags in records.values()}
+    existing.update(row[0] for row in lookup.get("ICTV", []) if row and row[0].startswith(genus + "-"))
+    existing.update(lookup.get("reserved", []))
+    existing = reserved_names(genus, existing)
+    groups = {group_of(genus, tags) for _, tags in records.values()} | {"NA"}
+    choices = {g: ALPHA_GROUPS[g] if genus == GENERA["alpha"] else ("n/a" if g == "NA" else g)
+               for g in sorted(groups)}
+    return dict(no_hits={key: review_key(key, seq) for key, seq in extras.items()}, no_hit_groups=choices,
+                no_hit_species=sorted(existing), no_hit_hosts=sorted(hosts),
+                no_hit_next=proposals(genus, choices, existing))
 
 
 def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=None, baseline=None):
@@ -419,7 +489,8 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
     check = None
     if grouped:
         raw = supplied.get("group_review") if isinstance(supplied, dict) else None
-        check = group_check.assess(genus, records, descriptor, raw or {})
+        extras = review_sequences(genus, bundle, records)
+        check = group_check.assess(genus, records, descriptor, raw or {}, extras)
         check.update(generation=state["generation"], version=state["target_version"],
                      state_sha256=bundle["state_sha256"], producer_commit=producer_commit)
         prefix = "candidates/" + genus.lower() + "/group_review."
@@ -431,6 +502,8 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
         tree.pop("annotation_context", None)
         tree.pop("annotation_error", None)
         tree["curation_context"] = curation
+        if grouped and extras and group is None and tree["preview"].get("whole_tree"):
+            tree["curation_context"] = {**curation, **_no_hit_context(genus, bundle, records, extras)}
         if context is not None:
             tree["annotation_context"] = deepcopy(context)
             tree["annotation_context"]["hosts"] = {
@@ -476,6 +549,7 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
                 '<p class="notice">Full tree unavailable for candidate generation ' + str(state["generation"]) +
                 '.</p><p><a href="' + genus.lower() + '.html">Current candidate groups</a></p>',
             ).encode()
+    links = downloads(genus, representatives=state["counts"]["representatives"], sequences=len(records))
     for group, result in results.items():
         tree = ready[group]
         if tree:
@@ -484,8 +558,8 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
             title = genus + (" group " + group if group else "") + " candidate"
             back = '<p><a href="' + genus.lower() + '.html">All groups</a></p>' if grouped else ''
             page = _page(title, '<p class="notice"><strong>Provisional candidate - generation ' + str(state["generation"]) +
-                         '.</strong> No compatible tree is available. The current FASTA and review remain accessible.</p>' + back +
-                         '<p>' + downloads(genus, all_sequences=True) + '</p><p>' + escape(result["error"]) + '</p>')
+                         '.</strong> No compatible tree is available. The current downloads and review remain available.</p>' + back +
+                         '<p>' + links + '</p><p>' + escape(result["error"]) + '</p>')
         files["candidates/" + result["href"]] = page.encode()
     count = sum(result["status"] == "current" for result in results.values())
     status = "current" if results and count == len(results) else "partial" if count else "unavailable"
@@ -500,6 +574,8 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
         "tree_generation": min(generations) if generations else None,
     }
     if grouped:
+        if whole_available and extras:
+            entry["no_hit_accessions"] = sorted(extras)
         entry["groups"] = {group: results[group] for group in sorted(results)}
         rows = []
         for item in groups:
@@ -509,7 +585,7 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
         body = ('<p class="notice"><strong>Provisional - review required.</strong> Candidate generation ' + str(state["generation"]) +
                 '. Each group tree includes all retained candidate sequences. New representatives and new accessions have outlined symbols.</p>')
         body += group_check.notice(check, whole_tree=whole_available)
-        body += '<p>' + downloads(genus, all_sequences=True) + '</p><table><thead><tr><th>Group</th><th>Sequences</th><th>Representatives</th><th>Tree</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table>'
+        body += '<p>' + links + '</p><table><thead><tr><th>Group</th><th>Sequences</th><th>Representatives</th><th>Tree</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table>'
         if not groups:
             body += '<p>No retained sequences are available for a group tree.</p>'
         files["candidates/" + genus.lower() + ".html"] = _page(genus + " candidate groups", body).encode()
@@ -581,7 +657,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
             for item in json.loads(bundle["files"]["review.json"])["records"].values():
                 name = item["sequence_file"]
                 files["candidates/" + key + "/" + name] = bundle["files"][name]
-            files["candidates/" + key + "/review.html"] = render_review(genus, bundle).encode()
+            files["candidates/" + key + "/review.html"] = render_review(genus, bundle, entry.get("no_hit_accessions", [])).encode()
             catalog["genera"][genus] = entry
             continue
         hashes = record_hashes(records)
@@ -622,7 +698,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
             page = render_preview(tree, public=True)
         else:
             page = _page(genus + " candidate", '<p class="notice"><strong>Provisional candidate - generation ' + str(state["generation"]) +
-                         '.</strong> No compatible tree is available. The current FASTA and review remain accessible.</p><p>' + downloads(genus) + '</p><p>' + escape(error) + '</p>')
+                         '.</strong> No compatible tree is available. The current downloads and review remain available.</p><p>' + downloads(genus, representatives=len(records)) + '</p><p>' + escape(error) + '</p>')
         key = genus.lower()
         files["candidates/" + key + ".html"] = page.encode()
         for name in ("state.json", "representatives.fasta", "review.json", "review.tsv"):
@@ -720,6 +796,14 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
         raise ValueError("Producer commit does not contain the candidate state")
     for genus, bundle_state in states.items():
         if genus in GROUPS and "all_sequences_sha256" in bundle_state["state"]:
+            if any(row.get("status") == "open" and row.get("reasons") == ["no_hit"]
+                   for row in json.loads(bundle_state["files"]["review.json"])["records"].values()):
+                bundle_state["review_lookup"] = {
+                    key: list(csv.reader(io.StringIO((service.blob(producer_commit, "src/lookUpTable/" + key + ".csv")
+                                                      or b"").decode("utf-8-sig"))))
+                    for key in ("HOST", "ICTV")
+                }
+                bundle_state["review_lookup"]["reserved"] = sorted(committed_names(genus, producer_commit, service.git))
             version = bundle_state["state"]["target_version"]
             if isinstance(version, str) and re.fullmatch(r"20\d{2}\.[1-9]\d*(?:\.rc[1-9]\d*)?", version):
                 path = bundle / (genus + "_" + version) / "group_review.json"

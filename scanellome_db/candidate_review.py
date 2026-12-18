@@ -1,5 +1,6 @@
 """Manual curation for individually identified candidate sequences."""
 
+from contextlib import ExitStack
 import csv
 from dataclasses import asdict
 import json
@@ -144,8 +145,8 @@ def _case(repo, genus, request, bundle, review, entries, output, threads):
         item.update(status="validated" if action == "release" else "rejected", resolution=request)
 
 
-def decide(repo, genus, request, output, threads):
-    with locked(repo.src):
+def decide(repo, genus, request, output, threads, *, changes=None):
+    with ExitStack() as local, locked(repo.src):
         bundle = load_candidate(repo, genus)
         if bundle is None:
             require(request["action"] == "withdraw" and "expected_state_sha256" not in request,
@@ -164,6 +165,9 @@ def decide(repo, genus, request, output, threads):
             queue_start(repo, genus, request, bundle, review, entries)
         elif action in {"withdraw", "restore"}:
             _withdraw(repo, genus, request, bundle, review, entries)
+        elif review["records"].get(request.get("review_id"), {}).get("reasons") == ["no_hit"]:
+            from .no_hit_review import resolve
+            resolve(repo, genus, request, bundle, review, entries, changes if changes is not None else local)
         else:
             _case(repo, genus, request, bundle, review, entries, output, threads)
         if action != "rescreen":
@@ -180,6 +184,9 @@ def verify_decision(repo, genus, request):
     action = request["action"]
     keys = request.get("accessions") or [review["records"][request["review_id"]]["accession"]]
     eligible = action in {"release", "restore"}
+    if action == "release" and review["records"][request["review_id"]]["reasons"] == ["no_hit"]:
+        from .no_hit_review import verify_assignment
+        verify_assignment(genus, bundle, request, review["records"][request["review_id"]])
     for acc in keys:
         require((members.get(acc, {}).get("status") == "eligible") == eligible, "Unexpected candidate status for " + acc)
         for name in ("all_sequences.fasta", "representatives.fasta"):

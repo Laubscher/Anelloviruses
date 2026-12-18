@@ -96,8 +96,9 @@ def test_host_dialog_checks_source_and_tip_and_keeps_distinct_pending_changes():
  el('annotationPending').children[2].children[1].onclick();
  el('annotationClose').onclick();open('AC2');
  assert.equal(el('annotationValue').value,'Homo_sapiens');
- el('annotationToken').value=token;await el('annotationConnect').onclick();
- assert.equal(el('annotationToken').value,'');
+ await editor.sharedClient().connect(token);
+ assert.ok(editor.sharedClient().account());
+ assert.equal(elements.annotationToken,undefined);
  await el('annotationSave').onclick();
  assert.deepEqual(JSON.parse(existing).edits,[
    {field:'GENOTYPE',representative:'AC1',value:'A2',cluster_sha256:'a'.repeat(64)},

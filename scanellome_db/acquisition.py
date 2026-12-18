@@ -52,8 +52,11 @@ def select_inputs(repo, info, policy):
     seen = set()
     routes = selected_routes(info, policy.genus_queue)
     require(info.get("genus_queue", {}) == routes, "The genus queue changed. Repeat collection.")
+    retries = selected_routes(info, policy.retry_no_hit)
+    require(info.get("retry_no_hit", {}) == retries, "The no_hit queue changed. Repeat collection.")
+    queued = {**policy.genus_queue, **policy.retry_no_hit}
     flagged = {}
-    if routes:
+    if routes or retries:
         for search in info["searches"].values():
             for label in ("patent", "synthetic"):
                 for item in search[label]["ids"]:
@@ -74,9 +77,9 @@ def select_inputs(repo, info, policy):
         for reason, values in groups.items():
             for key in values:
                 acc = accession(key)
-                if acc in policy.genus_queue and info.get("source") == "ncbi":
-                    if routes.get(acc) != genus:
-                        ledger.append((genus, key, "skipped", "queued_for_" + policy.genus_queue[acc]))
+                if acc in queued and info.get("source") == "ncbi":
+                    if queued[acc] != genus:
+                        ledger.append((genus, key, "skipped", "queued_for_" + queued[acc]))
                     elif acc in flagged:
                         ledger.append((genus, key, "excluded", "+".join(sorted(flagged[acc]))))
                     else:
@@ -187,10 +190,11 @@ def collect(repo, genera, output, *, email="", client=None, check_only=False):
                         "Could not verify the NCBI division",
                     )
                 found[label] = {"ids": sorted(ids), "query": details}
-            supplement(client, genus, found, policy.genus_queue, DIVISIONS)
+            supplement(client, genus, found, {**policy.genus_queue, **policy.retry_no_hit}, DIVISIONS)
             searches[genus] = found
         info.update(searches=searches, files={}, source="ncbi", orf1=False)
         info["genus_queue"] = selected_routes(info, policy.genus_queue)
+        info["retry_no_hit"] = selected_routes(info, policy.retry_no_hit)
         needed, ledger = select_inputs(repo, info, policy)
         output.mkdir(parents=True)
         annotation_rows = []
@@ -335,6 +339,8 @@ def load_snapshot(repo, folder, policy):
     )
     needed, ledger = select_inputs(repo, raw, policy)
     screened = raw["schema"] == "scanellome-input-v2"
+    require(not raw.get("retry_no_hit") or (screened and raw.get("orf1") is False),
+            "A no_hit retry requires a screened NCBI download")
     annotations = _annotations(folder, raw) if screened else {}
     work = {}
     for genus in raw["genera"]:

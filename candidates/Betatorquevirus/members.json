@@ -43245,7 +43245,7 @@
     "record_sha256": "288757d430716fd2166552deba1b5faa337539a6e12892bc236875aef2320367",
     "representative": "PV857984",
     "sequence_sha256": "231f1b13a193eee963da755ee0f7bcb1868f3c1db15c97b3f3c834271516c85a",
-    "status": "eligible"
+    "status": "excluded"
   },
   "PV857988": {
     "record_sha256": "94dc50cda7f1ffb485144c8308c1fdcb5b98add51254ddaae8cda4bcabb26f01",
@@ -43260,8 +43260,9 @@
     "status": "eligible"
   },
   "PV858024": {
+    "pending_representative": "PX206752",
     "record_sha256": "aa419c3382fc0453c05d50c6841c806d064b26ea57d0860ea5c08279473e074f",
-    "representative": "PX206752",
+    "representative": null,
     "sequence_sha256": "631aeed58ea49620435e6edc0a1b50b57b9b670ce181f233c71c30f773fdd30a",
     "status": "eligible"
   },
@@ -43488,8 +43489,9 @@
     "status": "eligible"
   },
   "PV858282": {
+    "pending_representative": "PX206752",
     "record_sha256": "8df6508d119b0e5f964a7b5e93c63f53849269a24fe4b9b3e346044758e9a22a",
-    "representative": "PX206752",
+    "representative": null,
     "sequence_sha256": "9a68d3034db7277f94a0138a3e925114aebf1abd3e2e0d3becbe1a8c3693553c",
     "status": "eligible"
   },
@@ -43905,7 +43907,7 @@
     "record_sha256": "dc97d2cfba8c56219666ec0ce66653eac1886e3b815a7bccdcd6b389dda3bd88",
     "representative": "PV858645",
     "sequence_sha256": "fc39ef99059a7fcaae3a1c48ae70404550a09535513980325c4ccc1327d99e3d",
-    "status": "eligible"
+    "status": "excluded"
   },
   "PV858651": {
     "record_sha256": "7537ba1d985ddee2f47dd8ebd7810e48a5cdf8d0ab915fc822a8994f9f0770b8",
@@ -43914,8 +43916,9 @@
     "status": "eligible"
   },
   "PV858653": {
+    "pending_representative": "PX206752",
     "record_sha256": "816f777cc7529d1706c367a348fd0925fbccea01a6d2a1d995a876419f3f395b",
-    "representative": "PX206752",
+    "representative": null,
     "sequence_sha256": "247378426ba54eb9047c69769d4a200215b699631b47ca5a57a6fc2384575b1e",
     "status": "eligible"
   },
@@ -44892,8 +44895,9 @@
     "status": "eligible"
   },
   "PV859997": {
+    "pending_representative": "PX206752",
     "record_sha256": "ec779c3b79503dda7aaa0384fe86c1c535ae362c45a7ca8d7bdc659d5e5094bc",
-    "representative": "PX206752",
+    "representative": null,
     "sequence_sha256": "7813c7e193abccb428f515f90705a0146947345e1ef67311e4015af0f4cf3a4c",
     "status": "eligible"
   },
@@ -46182,8 +46186,9 @@
     "status": "eligible"
   },
   "PX206691": {
+    "pending_representative": "PX206752",
     "record_sha256": "c3077192a6607515e501b26beeefc2ec0ef60be5c78c174b40e7c1ad381cbd3e",
-    "representative": "PX206752",
+    "representative": null,
     "sequence_sha256": "882d5520da39e00940d1401f26c346713aa4c8b699b23592b6b1fd707adbaac5",
     "status": "eligible"
   },
@@ -46227,7 +46232,7 @@
     "record_sha256": "f81b887dc2a1b17cab7c935a6a9e1f3624cc01fa8d503bc05ce7082ef04f0873",
     "representative": "PX206752",
     "sequence_sha256": "9d55ebe76766807ae6021d8fce5b97dd5bb85c71afafe0b63187952dd0175624",
-    "status": "eligible"
+    "status": "excluded"
   },
   "PX206753": {
     "record_sha256": "f5a5da7434f24a464ef4c9ef4ffa468cd4c434a4249099108d277f89d8ec3513",

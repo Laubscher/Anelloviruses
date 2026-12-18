@@ -20621,7 +20621,7 @@ PV857980	integrated	record_present	1	1	acc.csv|database
 PV857981	history_only	unknown	0	1	acc.csv
 PV857982	integrated	record_present	1	1	acc.csv|database
 PV857983	excluded	partial_orf1_5prime	0	0	apply
-PV857984	integrated	record_present	1	1	apply
+PV857984	excluded	start_revision_pending	1	1	apply|candidate_review
 PV857985	integrated	record_present	1	1	acc.csv|database
 PV857986	excluded	partial_orf1_3prime	0	0	apply
 PV857987	integrated	record_present	1	1	apply
@@ -20680,7 +20680,7 @@ PV858047	excluded	partial_orf1_3prime	0	0	apply
 PV858048	integrated	record_present	1	1	apply
 PV858050	integrated	record_present	1	1	acc.csv|database
 PV858051	integrated	record_present	1	1	acc.csv|database
-PV858052	review	no_hit	0	0	apply
+PV858052	excluded	manual_exclusion	0	0	candidate_review
 PV858053	history_only	unknown	0	1	acc.csv
 PV858054	history_only	unknown	0	1	acc.csv
 PV858055	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
@@ -21210,7 +21210,7 @@ PV858641	history_only	unknown	0	1	acc.csv
 PV858642	integrated	record_present	1	1	acc.csv|database
 PV858643	integrated	record_present	1	1	acc.csv|database
 PV858644	integrated	record_present	1	1	acc.csv|database
-PV858645	integrated	record_present	1	1	apply
+PV858645	excluded	start_revision_pending	1	1	apply|candidate_review
 PV858646	history_only	unknown	0	1	acc.csv
 PV858647	excluded	partial_orf1_3prime	0	0	apply
 PV858648	history_only	unknown	0	1	acc.csv
@@ -23908,7 +23908,7 @@ PX206747	integrated	record_present	1	1	apply
 PX206748	integrated	record_present	1	1	apply
 PX206749	integrated	record_present	1	1	apply
 PX206750	integrated	record_present	1	1	apply
-PX206752	integrated	record_present	1	1	apply
+PX206752	excluded	start_revision_pending	1	1	apply|candidate_review
 PX206753	integrated	record_present	1	1	apply
 PX206754	integrated	record_present	1	1	apply
 PX206755	integrated	record_present	1	1	apply

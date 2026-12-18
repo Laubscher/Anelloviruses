@@ -14,7 +14,14 @@ function createCandidateAnnotationClient(context, options={}){
  if(genotype&&context.request_path!==path)throw new Error('Unexpected annotation request path.');
  if(curation&&(curation.schema!=='scanellome-candidate-curation-context-v1'||curation.state_sha256!==context.state_sha256||
     curation.genus!==context.genus))throw new Error('Unexpected curation context.');
+ const auth=options.auth;
  let token='',login='',attempt=null,session=0,curating=null;
+ function syncAuth(){
+  if(!auth)return;
+  const next=auth.credential(),account=auth.account();
+  if(next!==token||account!==login){token=next;login=account;session++}
+ }
+ if(auth)auth.subscribe(syncAuth);
  const digest=async bytes=>Array.from(new Uint8Array(await crypt.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
  const bytes=text=>new TextEncoder().encode(text);
  const base64=text=>{
@@ -35,6 +42,8 @@ function createCandidateAnnotationClient(context, options={}){
   return value;
  }
  async function call(url, init={}, optional=false){
+  syncAuth();
+  if(auth&&(!token||!login))throw new Error('Connect GitHub before saving.');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
   try{
    const response=await request(url,{...init,headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10',
@@ -42,7 +51,7 @@ function createCandidateAnnotationClient(context, options={}){
     redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal});
    if(optional&&response.status===404)return null;
    if(!response.ok){
-    if(response.status===401)throw new Error('GitHub authentication failed. Connect again with a valid token.');
+    if(response.status===401){auth?.disconnect();token='';login='';session++;throw new Error('GitHub authentication expired. Connect again.');}
     if(response.status===403)throw new Error('GitHub refused this operation. Check repository Contents write access and branch rules.');
     if(response.status===409||response.status===422)throw new Error('GitHub changed during this save. Your unsaved changes are kept; check the current request before trying again.');
     throw new Error('GitHub request failed (HTTP '+response.status+'). Your changes are kept.');
@@ -91,9 +100,10 @@ function createCandidateAnnotationClient(context, options={}){
  }
  return {
   normalize:normalized,
-  account:()=>login,
-  disconnect(){token='';login='';session++},
+  account:()=>{syncAuth();return login},
+  disconnect(){auth?.disconnect();token='';login='';session++},
   async connect(value){
+   if(auth)throw new Error('Use Connect GitHub in the page header.');
    token='';login='';const epoch=++session;
    if(typeof value!=='string'||!/^[!-~]{20,512}$/.test(value.trim()))throw new Error('Enter a GitHub token with Contents write access to Laubscher/Anelloviruses.');
    token=value.trim();
@@ -107,6 +117,7 @@ function createCandidateAnnotationClient(context, options={}){
    }catch(error){if(epoch===session)token='';throw error}
   },
   async submitCuration(selection){
+   syncAuth();
    if(!curation||!token||!login)throw new Error('Connect to GitHub before saving.');
    if(attempt)throw new Error('An annotation request is pending. Reload the candidate after processing.');
    const change=curationSelection(curation,selection),signature=JSON.stringify(change),epoch=session;
@@ -132,6 +143,7 @@ function createCandidateAnnotationClient(context, options={}){
    return {request_id:id,url:'https://github.com/Laubscher/Anelloviruses/commit/'+saved.commit.sha};
   },
   async submit(edits){
+   syncAuth();
    if(!genotype||curating)throw new Error('Check the curation request and reload the candidate before annotating.');
    if(!token||!login)throw new Error('Connect to GitHub before saving.');
    const epoch=session,selected=batch(edits),signature=JSON.stringify(selected);
@@ -169,21 +181,24 @@ function mountCandidateAnnotations(options){
  let client=null,context=null,selected=null,locked=false,busy=false;
  const status=message=>{el('annotationStatus').textContent=message};
  function controls(){
-  el('annotationSave').disabled=busy||locked||!pending.size||!online;
+  el('annotationSave').disabled=busy||locked||!pending.size||!online||!client?.account();
   el('annotationAdd').disabled=busy||locked||!selected||!online;
-  el('annotationConnect').disabled=busy||locked||!online;
   el('annotationValue').disabled=busy||locked||!online;
-  el('annotationToken').disabled=busy||locked||!online;
   for(const button of el('annotationPending').querySelectorAll('button'))button.disabled=busy||locked;
  }
  function sharedClient(){
   if(!context&&getRecord()?.annotation_context){
    context=getRecord().annotation_context;
-   client=createCandidateAnnotationClient(context,{curation:getRecord().curation_context});
+   client=createCandidateAnnotationClient(context,{curation:getRecord().curation_context,auth:options.auth});
   }
   return client;
  }
- function disconnect(){client?.disconnect();el('annotationToken').value='';el('annotationAccount').textContent='Not connected'}
+ function account(){
+  const login=client?.account()||options.auth?.account();
+  el('annotationAccount').textContent=login?'Connected as '+login:'Close this dialog and use Connect GitHub in the page header before saving.';
+ }
+ function disconnect(){client?.disconnect();account();controls()}
+ options.auth?.subscribe(()=>{account();controls()});
  function pendingRows(){
   const list=el('annotationPending');list.replaceChildren();
   for(const [key,edit] of pending){
@@ -200,7 +215,7 @@ function mountCandidateAnnotations(options){
   if(!online||!next||record.candidate_publication?.status!=='current'||record.candidate_publication.state_sha256!==next.state_sha256)return;
   if(context&&context.state_sha256!==next.state_sha256){status('The candidate changed. Reload this page before editing.');return}
   sharedClient();
-  el('annotationAccount').textContent=client.account()?'Connected as '+client.account():'Not connected';
+  account();
   const cluster=context.clusters[key];
   if(host){
    if(!Object.hasOwn(context.hosts||{},key)||typeof context.hosts[key]!=='string')return;
@@ -230,12 +245,6 @@ function mountCandidateAnnotations(options){
   pendingRows();dialog.showModal();
  }
  el('annotationClose').onclick=()=>dialog.close();
- el('annotationDisconnect').onclick=disconnect;
- el('annotationConnect').onclick=async()=>{
-  const value=el('annotationToken').value;el('annotationToken').value='';busy=true;controls();status('Connecting to GitHub...');
-  try{const login=await client.connect(value);el('annotationAccount').textContent='Connected as '+login;status('GitHub connected. Add your changes, then save them.')}
-  catch(error){disconnect();status(error.message)}finally{busy=false;controls()}
- };
  el('annotationAdd').onclick=()=>{
   try{
    const value=client.normalize(el('annotationValue').value,selected.field);
@@ -259,7 +268,7 @@ function mountCandidateAnnotations(options){
   if(event.source!==reader.contentWindow||(!host&&event.data?.type!=='scanellome-annotate')||event.data.name!==getName()||event.data.ticket!==getTicket()||typeof event.data.accession!=='string')return;
   select(event.data.accession,host);
  });
- addEventListener('pagehide',disconnect);
+ addEventListener('pagehide',()=>{if(options.auth)options.auth.suspend();else disconnect()});
  addEventListener('beforeunload',event=>{if(pending.size){event.preventDefault();event.returnValue=''}});
  if(!online)status('Open the current Candidates page on the SCANellome website to save annotations.');
  return {sharedClient,disconnect,available:()=>online&&getRecord()?.candidate_publication?.status==='current'&&!!getRecord()?.annotation_context&&getRecord().candidate_publication.state_sha256===getRecord().annotation_context.state_sha256};

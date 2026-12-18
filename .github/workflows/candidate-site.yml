@@ -1,0 +1,47 @@
+name: SCANellome - candidate interface
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/candidate-site.yml'
+      - 'scanellome_db/github_auth.py'
+      - 'scanellome_db/visualization/github_auth.js'
+      - 'scanellome_db/visualization/annotation_client.js'
+      - 'scanellome_db/visualization/curation_client.js'
+      - 'scanellome_db/visualization/curation.html'
+      - 'scanellome_db/visualization/client.js'
+      - 'scanellome_db/visualization/shell.html'
+      - 'scanellome_db/visualization/render_pages.py'
+      - 'scanellome_db/visualization/viewer-source.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publication-db-anellovirus
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out trusted interface code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install the shared package
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[trees]'
+      - name: Refresh candidate pages without rebuilding trees
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .venv/bin/python -m scanellome_db.github_auth --repo . --publish-pages

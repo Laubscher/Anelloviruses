@@ -121,8 +121,10 @@ def apply_additions(
     expected_additions=None,
     registry_decisions=(),
     genus_queue=None,
+    retry_no_hit=None,
 ):
     genus_queue = genus_queue or {}
+    retry_no_hit = retry_no_hit or {}
     journal = output / "application.json"
     marker = src / APPLICATION_MARKER
     history = history_path(src)
@@ -145,6 +147,7 @@ def apply_additions(
             or plan.get("history", "acc.csv") != history.name
             or plan.get("registry_decisions", []) != decisions
             or plan.get("genus_queue", {}) != genus_queue
+            or plan.get("retry_no_hit", {}) != retry_no_hit
             or plan.get("src") != str(src)
             or plan.get("files") != entries
             or plan.get("acc_before_sha256") != expected_acc_hash
@@ -184,10 +187,11 @@ def apply_additions(
         accepted = {e["accession"] for e in entries}
         if accepted & existing:
             raise ValueError("A staged accession already exists in the database")
-        if genus_queue and not registry:
-            raise ValueError("A genus transfer requires the accession registry")
-        base = replaceable(before, genus_queue, existing, entries, decisions)
-        if registry and (accepted & known) - genus_queue.keys():
+        if (genus_queue or retry_no_hit) and not registry:
+            raise ValueError("A queued accession requires the accession registry")
+        base = replaceable(before, genus_queue, existing, entries, decisions,
+                           retry_no_hit=retry_no_hit, root=src.parent)
+        if registry and (accepted & known) - genus_queue.keys() - retry_no_hit.keys():
             raise ValueError("A staged accession already exists in the registry")
         missing = sorted((existing | accepted | set(no_complete_orfs)) - known)
         if registry:
@@ -220,6 +224,7 @@ def apply_additions(
             plan["acc_after_sha256"] = checksum(after)
             plan["registry_decisions"] = decisions
             plan["genus_queue"] = genus_queue
+            plan["retry_no_hit"] = retry_no_hit
             atomic_bytes(pending, after)
         save_json(journal, plan)
     if checksum(before) != plan["acc_before_sha256"]:
@@ -314,6 +319,7 @@ def apply_run(repo, output):
             info["additions_sha256"],
             info.get("registry_decisions", []),
             info.get("genus_queue", {}),
+            info.get("retry_no_hit", {}),
         )
         info.update(
             status="applied",

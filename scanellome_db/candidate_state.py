@@ -186,7 +186,7 @@ def review_key(accession, sequence):
 
 
 def observe_review(review, sequences, *, accession, sequence, reasons, origin, header="", kind="orf1"):
-    """Merge a repeated observation without reopening a resolved identical record."""
+    """Merge an observation without reopening manual decisions or duplicating FASTAs."""
     digest = sha(sequence.encode("ascii"))
     key = review_key(accession, sequence)
     filename = "sequences/" + digest + ".fasta"
@@ -197,12 +197,40 @@ def observe_review(review, sequences, *, accession, sequence, reasons, origin, h
         accession=accession, sequence_sha256=digest, sequence_file=filename,
         file_sha256=sha(raw), status="open", reasons=[], origins=[], headers=[], kinds=[],
     ))
+    if entry["status"] == "superseded" and entry.get("resolution", {}).get("action") == "retry_no_hit":
+        # An identical sequence may now have a different hold (including terminal QC).
+        prior = {field: entry.pop(field) for field in
+                 ("resolution", "reasons", "origins", "headers", "kinds", "registry_status_at_hold") if field in entry}
+        entry.setdefault("prior_holds", []).append(prior)
+        entry.update(status="open", reasons=[], origins=[], headers=[], kinds=[])
     meaningful = fresh or not set(reasons) <= set(entry["reasons"]) or (header and header not in entry["headers"]) or kind not in entry["kinds"]
     for field, values in (("reasons", reasons), ("headers", [header] if header else []), ("kinds", [kind])):
         entry[field] = sorted(set(entry[field]) | set(values))
     if meaningful:
         entry["origins"] = sorted(set(entry["origins"]) | {origin})
     return key
+
+
+def supersede_no_hits(review, accessions, observations, entries):
+    """Retire stale no-hit records while preserving an identical, still-open result."""
+    if not accessions:
+        return
+    observed = {}
+    for item in observations:
+        if item["accession"] in accessions:
+            key = review_key(item["accession"], item["sequence"])
+            observed.setdefault(key, set()).add(item["kind"])
+    for key, row in review["records"].items():
+        acc = row["accession"]
+        if acc not in accessions or row["status"] != "open" or row["reasons"] != ["no_hit"]:
+            continue
+        result = entries[acc]
+        if result.status == "review" and result.reason == "no_hit" and observed.get(key) == set(row["kinds"]):
+            continue
+        # Reclassification is not manual approval. Keep normal pre-cluster checks enabled.
+        status = "rejected" if result.status == "excluded" and key not in observed else "superseded"
+        row.update(status=status, resolution=dict(action="retry_no_hit", registry_status=result.status,
+                                                registry_reason=result.reason))
 
 
 def review_table(review):

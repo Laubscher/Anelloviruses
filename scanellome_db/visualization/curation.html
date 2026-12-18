@@ -5,6 +5,8 @@
 #curationDialog.start-mode .curationChoice{display:flex;align-items:center;gap:12px}
 #curationDialog.start-mode .curationChoice label{margin:0}
 #curationDialog.start-mode select{min-height:34px;font:14px Arial,sans-serif;padding:5px 6px}
+#curationDialog #noHitSpecies:disabled{appearance:none;opacity:1;background:#e9f4f1;color:#145958}
+#curationDialog #noHitUnavailable{color:#774500;background:#fff2d7;padding:7px 10px;border-radius:5px}
 #startPosition{font-variant-numeric:tabular-nums}
 #startEditor .startBar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:12px 0 8px}
 #startEditor .startBar :is(label,select){width:auto;max-width:100%;min-width:0;margin:0}
@@ -31,7 +33,6 @@
 #startPreview b{display:block;color:#145958}
 #startPreview code{display:block;font-size:14px;letter-spacing:1px;word-spacing:-1px}
 #startEditor #startWarning{background:#fff2d7;color:#774500;border-radius:5px;padding:7px 10px}
-#curationAuth summary{cursor:pointer;font-weight:600;color:#116860}
 #curationDialog.start-mode #curationStatus{font-size:13px;padding:0;background:none;min-height:0}
 #curationDialog.start-mode .actions{margin-top:8px}
 @media(max-width:520px){#startEditor .startControls{margin-left:0}#startGrid{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));padding:5px}#curationDialog.start-mode .top{padding-block:8px}}
@@ -41,6 +42,25 @@
  <div class="content">
   <p id="curationTarget"></p>
   <p id="startOffline" class="hint" hidden>Offline preview. Open the current candidate on GitHub Pages to save a request.</p>
+  <section id="curationNoHit" hidden>
+   <p class="hint">This ORF1 has no matching species. It stays open until you save a decision.</p>
+   <label for="noHitAction">Action</label>
+   <select id="noHitAction">
+    <option value="">Choose an action</option>
+    <option value="exclude">Exclude</option>
+    <option value="release" id="noHitRelease">Assign new species</option>
+   </select>
+   <p id="noHitUnavailable" class="hint" role="status" hidden></p>
+   <div id="noHitAssign" hidden>
+    <label for="noHitGroup">Group</label>
+    <select id="noHitGroup"></select>
+    <label for="noHitSpecies">New species</label>
+    <select id="noHitSpecies" aria-describedby="noHitHint" disabled></select>
+    <p class="hint" id="noHitHint" aria-live="polite"></p>
+    <label for="noHitHost">Host</label>
+    <select id="noHitHost"></select>
+   </div>
+  </section>
   <div class="curationChoice"><label for="curationAction">Action</label>
   <select id="curationAction">
    <option value="revise_start">Edit ORF1 start</option>
@@ -89,13 +109,7 @@
    <p class="hint">3SEQ screens for mosaic patterns. No result confirms or rules out recombination. A repeat analysis keeps the ORF1 on hold.</p>
   </div>
   <div id="curationRemote">
-  <details id="curationAuth"><summary>GitHub connection</summary>
-   <p id="curationAccount">Not connected</p>
-   <label for="curationToken">Fine-grained GitHub token</label>
-   <input id="curationToken" type="password" autocomplete="off" spellcheck="false">
-   <p class="hint"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">Create a fine-grained token</a> for Laubscher/Anelloviruses with Contents read and write access. Disconnect to clear the token from memory.</p>
-   <div class="actions"><button id="curationConnect" type="button">Connect GitHub</button><button id="curationDisconnect" type="button">Disconnect</button></div>
-  </details>
+  <p id="curationAccount" class="hint">Use Connect GitHub in the page header to save changes.</p>
   <label><input type="checkbox" id="curationConfirm"><span id="curationApproval"></span></label>
   <p id="curationStatus" role="status" aria-live="polite"></p>
   <div class="actions"><button type="button" id="curationSave" disabled>Save request to GitHub</button><a id="curationCommit" target="_blank" rel="noreferrer" hidden>View request on GitHub</a></div>

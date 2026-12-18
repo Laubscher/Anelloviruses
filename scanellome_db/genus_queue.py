@@ -1,8 +1,10 @@
-"""Route isolated, deferred genus mismatches through normal acquisition checks."""
+"""Route deferred genus transfers and active no-hit reviews through acquisition."""
 
+import json
 import re
 from pathlib import Path
 
+from .candidate_state import sha
 from .config import GENERA, UNCLASSIFIED
 from .core import accession
 from .registry import encode, parse
@@ -19,6 +21,49 @@ def destinations(entries):
         and not row.in_history and not row.in_database
         and re.fullmatch(r"[A-Z][A-Z0-9_]*[0-9]", key)
     }
+
+
+def retry_destinations(root, entries):
+    """Find the unique original queue for each automatic, still-open no_hit.
+
+    Keep these distinct from other_genus transfers. A new assignment in a
+    different genus must still pass the normal transfer procedure.
+    """
+    pending = {
+        key for key, row in entries.items()
+        if row.status == "review" and row.reason == "no_hit" and row.source == "apply"
+        and not row.in_history and not row.in_database
+        and re.fullmatch(r"[A-Z][A-Z0-9_]*[0-9]", key)
+    }
+    if not pending:
+        return {}
+    routes, blocked = {}, set()
+    for genus in (*GENERA.values(), UNCLASSIFIED):
+        folder = Path(root) / "candidates" / genus
+        path, state = folder / "review.json", folder / "state.json"
+        if path.is_symlink() or folder.is_symlink() or state.is_symlink():
+            raise ValueError("Invalid candidate review path: " + genus)
+        if not path.is_file():
+            continue
+        raw = path.read_bytes()
+        if state.is_file() and json.loads(state.read_bytes()).get("review_sha256") != sha(raw):
+            raise ValueError("Candidate review checksum mismatch: " + genus)
+        review = json.loads(raw)
+        if review.get("genus") != genus or review.get("schema") != "scanellome-candidate-review-v1":
+            raise ValueError("Invalid candidate review ledger: " + genus)
+        blocked.update(review.get("withdrawn", {}))
+        blocked.update(review.get("start_revisions", {}))
+        for row in review["records"].values():
+            key = row["accession"]
+            if key not in pending or row["status"] == "superseded":
+                continue
+            if (row["status"] != "open" or row.get("reasons") != ["no_hit"]
+                    or row.get("registry_status_at_hold") not in (None, "review")
+                    or "recombination" in row or routes.get(key, genus) != genus):
+                blocked.add(key)
+            else:
+                routes[key] = genus
+    return {key: genus for key, genus in routes.items() if key not in blocked}
 
 
 def supplement(client, genus, found, queued, divisions):
@@ -48,12 +93,18 @@ def selected_routes(info, queued):
     }
 
 
-def replaceable(before, routes, existing, files, decisions):
+def replaceable(before, routes, existing, files, decisions, *, retry_no_hit=None, root=None):
     """Retire a queue entry only inside the transaction writing its new decision."""
-    if not routes:
+    if not routes and not retry_no_hit:
         return before
     entries = parse(before)
     allowed = destinations(entries)
+    if retry_no_hit:
+        pending = retry_destinations(root, entries)
+        if routes.keys() & retry_no_hit.keys() or not retry_no_hit.items() <= pending.items():
+            raise ValueError("Unverified no_hit retry")
+        routes = {**routes, **retry_no_hit}
+        allowed.update(retry_no_hit)
     resolved = {item["accession"]: Path(item["target"]).parts[0][3:].split("-")[0]
                 for item in files}
     held = {key for key, _, _ in decisions}

@@ -12,7 +12,8 @@ from .application import apply_run
 from .candidate_annotations import apply_rules, finalize_export_metadata, ledger_for, published_compatible, source_metadata
 from .candidate_state import (
     candidate_lease, empty_review, filtered_tree_files, install_candidate, json_bytes, load_candidate,
-    observe_review, open_holds, recover_candidates, repository, review_table, sample_file, sha, snapshot_files, tree_groups,
+    observe_review, open_holds, recover_candidates, repository, review_table, sample_file, sha, snapshot_files,
+    supersede_no_hits, tree_groups,
 )
 from .config import GENERA, UNCLASSIFIED, select_genera, source_fingerprint
 from .core import accession, atomic_bytes, read_fasta, read_ictv, records
@@ -36,7 +37,7 @@ def _save(path, value):
 
 def _tracked_inputs(repo):
     paths = list(repo.src.glob("db_*/*/*.fasta"))
-    paths += [repo.src / "accessions.tsv", repo.src / "accessions.json"]
+    paths += [repo.src / "accessions.tsv", repo.src / "accessions.json", repo.src / "lookUpTable/ICTV.csv"]
     paths += [p for p in (repo.root / "candidates").glob("*/*") if p.is_file()]
     paths += [p for p in (repo.root / "candidates").glob("*/sequences/*.fasta") if p.is_file()]
     return {p.relative_to(repo.root).as_posix(): sha(p.read_bytes()) for p in paths if p.is_file()}
@@ -93,15 +94,22 @@ def _sample_batches(samples, accepted, observations):
     return batches
 
 
-def _persist_unclassified(repo, observations, samples=None):
+def _persist_unclassified(repo, observations, samples=None, *, retries=()):
     folder = repo.root / "candidates" / UNCLASSIFIED
     if any(p.is_symlink() for p in (folder, *folder.parents)):
         raise ValueError("Review queue cannot have symbolic link ancestors")
     path = folder / "review.json"
     ledger = _read(path) if path.exists() else empty_review(UNCLASSIFIED)
+    registry = parse(repo.history.read_bytes()) if retries else {}
+    supersede_no_hits(ledger, retries, observations, registry)
     sequences = {}
     for observation in observations:
-        _observe(ledger, sequences, observation)
+        key = _observe(ledger, sequences, observation)
+        if observation["accession"] in retries:
+            entry = registry[observation["accession"]]
+            row = ledger["records"][key]
+            if row["status"] == "open" and entry.status == "excluded":
+                row.update(status="rejected", resolution=dict(registry_reason=entry.reason, registry_source=entry.source))
     for name, data in sequences.items():
         target = folder / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -201,7 +209,7 @@ def _tree_snapshot(current, final, members, published_path, review, sequences, p
     return {"all_sequences.fasta": data, "tree_snapshot.json": json_bytes(descriptor)}, len(selected)
 
 
-def _build_genus(repo, genus, output, *, requested_version, threads, observations, review_edit=None, samples=None):
+def _build_genus(repo, genus, output, *, requested_version, threads, observations, review_edit=None, samples=None, retries=()):
     bundle = load_candidate(repo, genus)
     published_path = previous(repo, genus)
     published = published_path.stem[len(genus) + 1:]
@@ -231,6 +239,7 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         review = review_edit
         archive_starts(repo, genus, review, sequences)
     registry = parse(repo.history.read_bytes())
+    supersede_no_hits(review, retries, observations, registry)
     for observation in observations:
         key = _observe(review, sequences, observation)
         review["records"][key].setdefault("registry_status_at_hold", registry.get(observation["accession"]).status if observation["accession"] in registry else None)
@@ -477,7 +486,7 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                     bootstrap_errors[genus] = str(exc)
         run = None
         snapshot = input
-        samples, accepted = {}, {}
+        samples, accepted, retries = {}, {}, {}
         if not refresh_only:
             snapshot = snapshot or output / "input"
             if not (snapshot / "snapshot.json").exists():
@@ -523,20 +532,24 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                 return dict(status="classified")
             samples = read_samples(snapshot)
             apply_run(repo, run)
+            for acc, source in snapshot_info.get("retry_no_hit", {}).items():
+                retries.setdefault(source, set()).add(acc)
             accepted = {p.name.split(".")[0]: p.parents[1].name.removeprefix("db_").split("-")[0]
                         for p in (run / "staging/src").glob("db_*/*/*.fasta")}
             selected = list(dict.fromkeys([*selected, *sorted(set(accepted.values()) & set(GENERA.values()))]))
             _close_transfers(repo, snapshot_info.get("genus_queue", {}), accepted)
         observations = _observations(snapshot, run)
         batches = _sample_batches(samples, accepted, observations)
-        if observations.get(UNCLASSIFIED):
-            _persist_unclassified(repo, observations[UNCLASSIFIED], batches.get(UNCLASSIFIED))
+        if observations.get(UNCLASSIFIED) or retries.get(UNCLASSIFIED):
+            _persist_unclassified(repo, observations.get(UNCLASSIFIED, []), batches.get(UNCLASSIFIED),
+                                  retries=retries.get(UNCLASSIFIED, ()))
         review_args = {}
         if resolution is not None:
             from .candidate_review import decide
             if resolution["action"] == "revise_start":
                 changes.enter_context(guard_revisions(repo, selected, []))
-            review_args[selected[0]] = decide(repo, selected[0], resolution, output, threads)
+            options = {"changes": changes} if resolution["action"] in {"release", "exclude"} else {}
+            review_args[selected[0]] = decide(repo, selected[0], resolution, output, threads, **options)
         elif not refresh_only:
             review_args = apply_pending(repo, selected, observations, output, threads, changes)
         metadata_before = repo.metadata_fingerprint(include_annotations=False)
@@ -549,7 +562,8 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                     raise ValueError("Frozen representative review could not be verified: " + bootstrap_errors[genus])
                 requested_version = version if genus in requested else None
                 item = _build_genus(repo, genus, destination, requested_version=requested_version, threads=threads,
-                                    observations=observations.get(genus, []), samples=batches.get(genus), review_edit=review_args.get(genus))
+                                    observations=observations.get(genus, []), samples=batches.get(genus),
+                                    review_edit=review_args.get(genus), retries=retries.get(genus, ()))
             except (ValueError, RuntimeError, OSError) as exc:
                 if genus in review_args and (resolution is None or resolution["action"] == "revise_start"):
                     raise ValueError("Start revision could not be finalized: " + str(exc)) from exc

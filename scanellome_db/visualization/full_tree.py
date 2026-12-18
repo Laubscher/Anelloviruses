@@ -56,10 +56,23 @@ def whole_record(check, records, descriptor, version, producer_commit):
     info = {key: dict(representative=key in reps, group=group_of(genus, tags),
                       species=tags["SPECIES"])
             for key, (_, tags) in records.items()}
-    counts = dict(n=len(records), r=len(reps), groups=check["groups"],
+    held = set(check.get("no_hit_accessions", []))
+    if not held.isdisjoint(records):
+        raise ValueError("Duplicate review tip")
+    groups = dict(check["groups"])
+    if held:
+        info.update({k: dict(representative=False, group="Unassigned", species="Unassigned") for k in held})
+        groups["Unassigned"] = len(held)
+    counts = dict(n=len(info), r=len(reps), groups=groups,
                   sp=len({row["species"] for row in info.values()}))
     root, species = tree_record(Phylo.read(io.StringIO(check["newick"]), "newick"), info, counts, genus)
+    if held:
+        del species["Unassigned"]
     scales = trait_scales(species, check["groups"])
+    if held:
+        for scale in scales:
+            if scale["key"] in {"group", "species"}:
+                scale["scale"].append(["Unassigned", "#d60078"])
     scales.append(dict(key="genotype", title="Genotype", type="categorical"))
     pending = [root]
     while pending:
@@ -68,6 +81,10 @@ def whole_record(check, records, descriptor, version, producer_commit):
             pending.extend(node["children"])
             continue
         key, attrs = node["name"], node["node_attrs"]
+        if key in held:
+            attrs["review_status"] = {"value": "no_hit"}
+            attrs["candidate_status"] = {"value": "No hit · pending review"}
+            continue
         for field in ("HOST", "ICTV", "GENOTYPE"):
             attrs[field.lower()] = {"value": records[key][1].get(field, "n/a")}
         status = "Other accession"
@@ -84,10 +101,14 @@ def whole_record(check, records, descriptor, version, producer_commit):
     preview = dict(input_kind="candidate_sequences", label="Full candidate tree", source_label="group_review.json",
                    candidates=len(records), references=0,
                    whole_tree=True, new_representatives=sorted(reps - published))
+    if held:
+        preview["no_hit_accessions"] = sorted(held)
+        meta["description"] += (" Pink diamonds mark unassigned ORF1s awaiting review. "
+                                "They participate in tree inference and are omitted from the group check.")
     dataset = {"version": "v2", "meta": meta, "tree": root}
     review_coloring(dataset, check)
     return dict(name=genus, version=version, revision=producer_commit, species=dict(species),
-                n=len(records), r=len(reps), groups=check["groups"], preview=preview,
+                n=len(info), r=len(reps), groups=check["groups"], preview=preview,
                 json=dataset, newick=check["newick"],
                 proposed_metadata={k: tags for k, (_, tags) in records.items()},
                 provenance={"candidate_tree": {"omitted_records": descriptor.get("omitted_records", [])}})

@@ -137,6 +137,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 #summary{display:contents}
 #groupNavigation{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:8px 19px;background:#f4f8f9;border-bottom:1px solid #d8e4e8}
 #groupNavigation label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+#noHitPickerLabel::before{content:"";width:10px;height:10px;transform:rotate(45deg);background:#d60078;border:1px solid white;box-shadow:0 0 2px #64033a}
 #groupNavigation select{max-width:270px;height:32px;min-height:32px;border:1px solid #bfd1d7;border-radius:6px;background:white;color:#17364d;padding:0 23px 0 8px;font:13px/1.25 system-ui;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#466375 50%),linear-gradient(135deg,#466375 50%,transparent 50%);background-position:calc(100% - 12px) 50%,calc(100% - 8px) 50%;background-size:4px 4px;background-repeat:no-repeat}
 #groupNavigation button{border:1px solid #bfd1d7;border-radius:6px;padding:6px 10px;background:white;font-size:13px}
 #groupNavigation :is(select,button):focus-visible{outline:2px solid teal;outline-offset:2px}
@@ -164,6 +165,16 @@ a.tile:focus-visible{transform:scale(1.1)}
 #previewNotice ul{margin:5px 0 2px;padding-left:20px}
 #notices pre{font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:670px){#license{font-size:11px;margin-left:auto}}
+#githubConnectionDialog{width:min(520px,92vw);border:1px solid #d3dedb;border-radius:12px;padding:0}
+#githubConnectionDialog .top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #d3dedb}
+#githubConnectionDialog .top h2{font-size:18px;margin:0}
+#githubConnectionDialog .content{padding:16px 18px}
+#githubConnectionDialog input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:9px}
+#githubConnectionDialog p{line-height:1.45}
+#githubAuth{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+#githubAuth p{margin:0}
+#githubStatus{max-width:28em;font-size:11px}
+@media(max-width:670px){#githubAuth{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -174,6 +185,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <select id="picker" aria-label="Choose a tree" hidden><option value="">Choose a tree</option>@@OPTIONS@@</select>
 @@CANDIDATENAV@@
 </nav>
+@@GITHUBAUTH@@
 <div class="tools">
 <button id="about" hidden>Methods</button>
 <button id="reset" hidden title="Reset tree and filters" aria-label="Reset tree and filters"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button>
@@ -188,6 +200,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <section id="groupNavigation" aria-label="Group and species selection" hidden>
 <label id="groupPickerLabel" for="groupPicker">Group <select id="groupPicker"><option value="">All groups</option></select></label>
 <label for="speciesPicker">Species <select id="speciesPicker"><option value="">All species</option></select></label>
+<label id="noHitPickerLabel" for="noHitPicker" hidden><span id="noHitCount">No hit</span><select id="noHitPicker" title="Locate an unassigned accession and open its details"><option value="">Locate…</option></select></label>
 <button type="button" id="fullGenus">@@FULLTREE@@</button>
 <p class="hint">@@FILTERHINT@@</p>
 </section>
@@ -241,6 +254,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <script type="application/json" id="comparison-data">@@COMPARISONS@@</script>
 @@READER@@
 <script>
+@@GITHUBAUTHCLIENT@@
 @@ANNOTATIONCLIENT@@
 @@CURATIONCLIENT@@
 @@CLIENT@@

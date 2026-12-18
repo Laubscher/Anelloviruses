@@ -34,8 +34,34 @@ def fingerprint(genus, fasta):
     return hashlib.sha256(METHOD.encode() + b"\0" + genus.encode() + b"\0" + fasta).hexdigest()
 
 
-def interpret(raw, digest, labels):
+def _labelled_tree(root, held):
+    """Suppress unassigned leaves only in the diagnostic copy used by review_groups."""
+    pending = [(root, False)]
+    while pending:
+        item, closing = pending.pop()
+        if not item.get("children"):
+            if item["name"] in held:
+                item.clear()
+        elif closing:
+            kept = [child for child in item["children"] if child]
+            if len(kept) == 1:
+                item.clear()
+                item.update(kept[0])
+            elif kept:
+                item["children"] = kept
+            else:
+                item.clear()
+        else:
+            pending.append((item, True))
+            pending.extend((child, False) for child in item["children"])
+    return root
+
+
+def interpret(raw, digest, labels, held=()):
     from Bio import Phylo
+    held = set(held)
+    if not held.isdisjoint(labels):
+        raise ValueError("Review accession already assigned")
     if raw.get("input_sha256") != digest:
         raise ValueError("Different candidate input")
     text = raw["newick"]
@@ -60,16 +86,17 @@ def interpret(raw, digest, labels):
                     raise ValueError("Invalid support")
                 item["node_attrs"] = {"support": node.confidence}
         else:
-            if node.name in seen or node.name not in labels:
+            if node.name in seen or (node.name not in labels and node.name not in held):
                 raise ValueError("Unknown or duplicate tip")
             seen.add(node.name)
-            item.update(name=node.name, node_attrs=labels[node.name])
-    if seen != set(labels):
+            item.update(name=node.name, node_attrs=labels.get(node.name, {}))
+    if seen != set(labels) | held:
         raise ValueError("Incomplete tree")
-    return review_groups(root)
+    return review_groups(_labelled_tree(root, held) if held else root)
 
 
-def assess(genus, records, descriptor, raw):
+def assess(genus, records, descriptor, raw, extras=None):
+    extras = extras or {}
     from .candidate_pages import group_of
     representatives = set(descriptor["representatives"])
     labels = {key: dict(group=group_of(genus, tags), species=tags["SPECIES"],
@@ -78,13 +105,15 @@ def assess(genus, records, descriptor, raw):
     counts = Counter(v["group"] for v in labels.values())
     result = dict(method=METHOD, genus=genus, sequences=len(records),
                   groups=dict(counts), status="unavailable", flags=[])
-    if len(set(counts) - {"NA", None}) < 3:
+    if not extras and len(set(counts) - {"NA", None}) < 3:
         result["status"] = "insufficient_groups"
         return result
-    fasta = canonical_fasta({k: value[0] for k, value in records.items()})
+    if extras:
+        result["no_hit_accessions"] = sorted(extras)
+    fasta = canonical_fasta({k: value[0] for k, value in records.items()} | extras)
     digest = fingerprint(genus, fasta)
     try:
-        flags = interpret(raw, digest, labels)
+        flags = interpret(raw, digest, labels, extras)
     except Exception:
         return result
     result.update(status="assessed", input_sha256=digest, tree_sha256=raw["tree_sha256"],
@@ -121,7 +150,11 @@ def notice(report, *, whole_tree=False):
         parts.append('<strong><a href="' + escape(report["genus"].lower()) + '-whole.html">Open full tree</a></strong> - ')
     else:
         parts.append('Interactive full tree unavailable. ')
-    parts.append(str(report["sequences"]) + ' tips - ')
+    held = len(report.get("no_hit_accessions", []))
+    if held:
+        parts.append(f'{report["sequences"]} candidates + {held} pending no-hit review - ')
+    else:
+        parts.append(str(report["sequences"]) + ' tips - ')
     parts.append('<a download href="' + prefix + 'tsv">Review TSV</a> - <a download href="' +
                  prefix + 'json">Report with Newick tree</a></section>')
     return "".join(parts)
@@ -133,23 +166,34 @@ def compute(repo, folder, genus, previous, threads):
     report, (fasta, labels, _, _) = _inspect(repo, folder, alignment="protein-x")
     if not report["ready"] or report["scope"] != "candidate_sequences":
         raise ValueError("No validated whole-genus input")
-    if len(set(report["groups"]) - {"NA"}) < 3:
+    from .candidate_state import load_candidate
+    from .core import records
+    from .no_hit import review_sequences
+
+    bundle = load_candidate(repo, genus) if repo is not None else None
+    extras = review_sequences(genus, bundle, labels)
+    if extras:
+        snapshot = report["provenance"]["candidate_tree"]
+        if snapshot["sha256"] != bundle["state"]["all_sequences_sha256"]:
+            raise ValueError("Review ledger and candidate input refer to different snapshots")
+        fasta = canonical_fasta(dict(records(fasta.decode("ascii"))) | extras)
+    if not extras and len(set(report["groups"]) - {"NA"}) < 3:
         return None
     digest = fingerprint(genus, fasta)
     try:
-        interpret(previous, digest, labels)
+        interpret(previous, digest, labels, extras)
         print(genus + " - reusing matching whole-genus tree", flush=True)
         return {key: previous[key] for key in ("input_sha256", "tree_sha256", "newick")}
     except Exception:
         pass
-    print(genus + " - checking groups across " + str(len(labels)) + " tips", flush=True)
+    print(genus + " - checking groups across " + str(len(labels) + len(extras)) + " tips", flush=True)
     with tempfile.TemporaryDirectory(prefix="candidate-group-check-") as name:
         work = Path(name)
         (work / "input.fa").write_bytes(fasta)
         run_tree(work, threads, translation="protein-x")
         tree = (work / "tree.nwk").read_text().strip()
     raw = dict(input_sha256=digest, tree_sha256=hashlib.sha256(tree.encode()).hexdigest(), newick=tree)
-    flags = interpret(raw, digest, labels)
+    flags = interpret(raw, digest, labels, extras)
     print(genus + " - " + str(len(flags)) + " whole-species conflict(s)", flush=True)
     return raw
 

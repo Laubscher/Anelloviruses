@@ -156,7 +156,7 @@ def test_editor_and_api_network_access_only_for_current_public_candidates(candid
     record["annotation_context"]["state_sha256"] = "b" * 64
     stale = render_preview(record, public=True)
     assert 'id="annotationDialog"' not in stale
-    assert "connect-src data: blob:;" in stale
+    assert "connect-src data: blob: https://api.github.com;" in stale
 
 
 def test_missing_cluster_context_leaves_tree_readonly_and_explains_reason(candidate):
@@ -171,7 +171,7 @@ def test_missing_cluster_context_leaves_tree_readonly_and_explains_reason(candid
 def test_credentials_do_not_use_storage_or_enter_viewer_payloads():
     source = (HERE / "annotation_client.js").read_text()
     assert "localStorage" not in source and "sessionStorage" not in source
-    assert "pagehide" in source and "annotationToken').value=''" in source
+    assert "pagehide" in source and "annotationToken" not in source
     hook = (HERE / "ui.html").read_text()
     assert "scanEditGenotype" in hook and "type:'scanellome-annotate'" in hook
     assert "annotationToken" not in hook and "Authorization" not in hook

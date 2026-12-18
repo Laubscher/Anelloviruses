@@ -24,6 +24,14 @@
       "schema": "scanellome-candidate-curation-request-v1",
       "sequence_sha256": "3f1d3acddc78d17eb097b384296712b3ef6c0710394e6b72333fed6afe0f6129",
       "start_nt": 58
+    },
+    {
+      "action": "exclude",
+      "actor": "local-curation",
+      "expected_state_sha256": "2c3c775487a221dbfd9555b6464aa21b0d9a71060a2309e76237fc901bdd4aad",
+      "reason": "curator_reported_frameshift",
+      "review_id": "08cc9bbd9052c9476d8ad38c7fc1b6d91e28cd5a8435594bca544d65c0562b41",
+      "species": ""
     }
   ],
   "genus": "Gammatorquevirus",
@@ -428,9 +436,17 @@
         "no_hit"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "local-curation",
+        "expected_state_sha256": "2c3c775487a221dbfd9555b6464aa21b0d9a71060a2309e76237fc901bdd4aad",
+        "reason": "curator_reported_frameshift",
+        "review_id": "08cc9bbd9052c9476d8ad38c7fc1b6d91e28cd5a8435594bca544d65c0562b41",
+        "species": ""
+      },
       "sequence_file": "sequences/c2f00a792e21deec2f0e40958336bc00494e7bf46493ce11e069cf42e30c6069.fasta",
       "sequence_sha256": "c2f00a792e21deec2f0e40958336bc00494e7bf46493ce11e069cf42e30c6069",
-      "status": "open"
+      "status": "rejected"
     },
     "0998a7687d9128c4bb364a5bd6d1d842ab440389f707351653c15291327f13fe": {
       "accession": "PV858832",
@@ -9884,9 +9900,17 @@
         "no_hit"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "local-curation",
+        "expected_state_sha256": "2c3c775487a221dbfd9555b6464aa21b0d9a71060a2309e76237fc901bdd4aad",
+        "reason": "curator_reported_frameshift",
+        "review_id": "08cc9bbd9052c9476d8ad38c7fc1b6d91e28cd5a8435594bca544d65c0562b41",
+        "species": ""
+      },
       "sequence_file": "sequences/4baa3b8383ab81bb159257a961e290b1721d3307fcb0c1a494d0d8552a6002b1.fasta",
       "sequence_sha256": "4baa3b8383ab81bb159257a961e290b1721d3307fcb0c1a494d0d8552a6002b1",
-      "status": "open"
+      "status": "rejected"
     },
     "eaf9bd66dd37b3fd7e6eeba8790a6ec22fab1e1269802668bd930cc34cf697f2": {
       "accession": "PV860151",

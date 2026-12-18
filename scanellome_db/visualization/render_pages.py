@@ -107,6 +107,23 @@ def cards(sets, local, *, pending=False):
     return "".join(result)
 
 
+def candidate_fasta_link(genus, filename, count):
+    label = {"all_sequences.fasta": "All retained sequences",
+             "representatives.fasta": "Cluster representatives only"}[filename]
+    prefix = html.escape(genus.lower(), quote=True) + "/"
+    total = f" ({count:,})" if type(count) is int and count >= 0 else ""
+    return f'<a download href="{prefix}{filename}">FASTA – {label}{total}</a>'
+
+
+def candidate_fasta_links(genus, *, representatives, sequences=None, include_all=False):
+    """Use genus totals even when the current view is a filtered group."""
+    links = []
+    if include_all:
+        links.append(candidate_fasta_link(genus, "all_sequences.fasta", sequences))
+    links.append(candidate_fasta_link(genus, "representatives.fasta", representatives))
+    return " - ".join(links)
+
+
 def preview_notes(record, *, public=False):
     translation = record.get("translation", {})
     counts = translation.get("counts", {})
@@ -229,6 +246,8 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         title = active[slug] + (" - group " + group if group else "") + " - Provisional tree - SCANellome Database"
         scope = ("All retained sequences" + (" in group " + group if group else "")
                  if all_sequences else "Candidate representatives only")
+        if review.get("no_hit_accessions"):
+            scope = f'{review["candidates"]} retained sequences + {len(review["no_hit_accessions"])} awaiting no-hit review'
         button = ""
         notice = (
             '<section id="previewNotice" aria-label="Review status"><strong>'
@@ -278,8 +297,11 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
                 notice = notice.replace("</section>", '<p>Genotype editing unavailable: ' + html.escape(str(allsets[slug]["annotation_error"])) + '</p></section>', 1)
             notice = notice.replace(
                 "</section>", '<p><strong>' + status + '</strong></p><p>'
-                + f"Current candidate: {published['representatives']} representatives; {published['open_review']} open review records. "
-                + f'<a download href="{key}/representatives.fasta">Candidate FASTA</a> - '
+                + f"{published['open_review']} open review records.</p><p>"
+                + ("<strong>Whole genus</strong> " if group else "")
+                + candidate_fasta_links(key, representatives=published["representatives"],
+                                        sequences=published.get("sequences"), include_all=all_sequences)
+                + '</p><p>'
                 + f'<a href="{key}/review.html">Review</a> - '
                 + f'<a download href="{key}/review.tsv">Review TSV</a> - '
                 + (f'<a href="{key}/tree_snapshot.json">Tree snapshot</a> - ' if all_sequences else '')
@@ -320,7 +342,15 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         target = ("../" if separate else "") + "candidates/index.html"
         navigation = '<a id="candidatesNav" href="' + target + '">Candidates</a>'
     values = {
-        "CONNECT": " https://api.github.com" if annotation or curation else "",
+        "CONNECT": " https://api.github.com" if preview and public else "",
+        "GITHUBAUTH": (
+            '<div id="githubAuth" aria-label="GitHub account">'
+            '<span id="githubAccount">Not connected</span> '
+            '<button id="githubSignIn" type="button">Connect GitHub</button> '
+            '<button id="githubSignOut" type="button" hidden>Disconnect</button>'
+            '<span id="githubStatus" role="status" aria-live="polite"></span></div>'
+        ) if preview and public else "",
+        "GITHUBAUTHCLIENT": (HERE / "github_auth.js").read_text(encoding="utf-8") if preview and public else "",
         "CURATIONDIALOG": (HERE / "curation.html").read_text(encoding="utf-8") if curation else "",
         "CURATIONCLIENT": (HERE / "curation_client.js").read_text(encoding="utf-8") if curation else "",
         "ANNOTATIONCLIENT": (HERE / "annotation_client.js").read_text(encoding="utf-8") if annotation or curation else "",
@@ -332,11 +362,8 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
             '<label id="annotationLabel" for="annotationValue">Genotype</label><input id="annotationValue" maxlength="64" autocomplete="off" spellcheck="false">'
             '<p class="hint" id="annotationHint">Use letters, digits, dots, underscores or hyphens. Leave empty for n/a.</p>'
             '<div class="actions"><button id="annotationAdd" type="button">Add to changes</button></div><ul id="annotationPending"></ul>'
-            '<details><summary>GitHub connection</summary><p id="annotationAccount">Not connected</p>'
-            '<label for="annotationToken">Fine-grained GitHub token</label><input id="annotationToken" type="password" autocomplete="off" spellcheck="false">'
-            '<p class="hint"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">Create a fine-grained token</a>. Select Laubscher/Anelloviruses with Contents: Read and write. The token stays in memory for this page and is cleared on disconnect or page exit.</p>'
-            '<div class="actions"><button id="annotationConnect" type="button">Connect GitHub</button><button id="annotationDisconnect" type="button">Disconnect</button></div></details>'
-            '<p id="annotationStatus" role="status" aria-live="polite">Add genotype changes, connect to GitHub, then save the batch.</p>'
+            '<p id="annotationAccount" class="hint">Use Connect GitHub in the page header to save changes.</p>'
+            '<p id="annotationStatus" role="status" aria-live="polite">Add changes, connect GitHub, then save the batch.</p>'
             '<div class="actions"><button id="annotationSave" type="button" disabled>Save to GitHub</button>'
             '<a id="annotationCommit" href="#" target="_blank" rel="noreferrer" hidden>View saved request on GitHub</a></div>'
             '<p class="hint">Saving creates a request on dev. Candidate processing applies validated changes and refreshes the tree. Published releases are separate.</p></div></dialog>'
@@ -399,6 +426,8 @@ def render_preview(record, *, public=False, source_href=None):
     if any(not isinstance(review.get(key), str) or not review[key] for key in ("label", "source_label")):
         raise ValueError("Expected a preview label and source label")
     counts = [review.get("candidates"), review.get("references")]
+    if review.get("whole_tree"):
+        counts.append(len(review.get("no_hit_accessions", [])))
     if any(type(count) is not int or count < 0 for count in counts) or sum(counts) != record["n"]:
         raise ValueError("Preview input counts do not match the tree")
     if type(record.get("r")) is not int or not 0 <= record["r"] <= record["n"]:

@@ -480,13 +480,15 @@ def review(
                 candidate_mode=candidate_mode,
                 candidates=len(accepted),
                 genus_queue=raw.get("genus_queue", {}),
+                retry_no_hit=raw.get("retry_no_hit", {}),
                 recombination_screen=screen_info,
                 registry_decisions=sorted(
                     [accession(k), status, reason]
                     for origin, k, status, reason in ledger
                     if status in {"excluded", "deferred", "review", "processed"}
                     and (accession(k) not in policy.rules
-                         or raw.get("genus_queue", {}).get(accession(k)) == origin)
+                         or raw.get("genus_queue", {}).get(accession(k)) == origin
+                         or raw.get("retry_no_hit", {}).get(accession(k)) == origin)
                 )
                 if repo.history.name == "accessions.tsv"
                 else [],

@@ -18,6 +18,7 @@ from .config import GENERA
 PRODUCER = "candidate-producer.json"
 SCHEMA = "scanellome-candidate-producer-v1"
 SHA = re.compile(r"[0-9a-f]{40}")
+ICTV_TABLE = "src/lookUpTable/ICTV.csv"
 
 
 def git_environment(token="", index=None):
@@ -124,12 +125,19 @@ def require_finalized(repo):
     require(not any(os.path.lexists(path) for path in pending), "An application, merge or candidate journal is unfinished")
 
 
+def check_delta(repo, base, names, payload, run_context=None):
+    require(isinstance(names, list) and len(names) == len(set(names))
+            and all(allowed_path(p) or p == ICTV_TABLE for p in names), "Unauthorized candidate commit path")
+    if ICTV_TABLE in names:
+        from .candidate_assignment import verify_addition
+        verify_addition(Path(repo), base, names, Path(payload), run_context)
+
+
 def prepare_producer(repo, output, summary, *, base_sha, origin_sha, run_id, run_attempt):
     require_finalized(repo)
     require(SHA.fullmatch(base_sha) and SHA.fullmatch(origin_sha), "Invalid producer revision")
     names = summary.get("changed_files", [])
-    require(isinstance(names, list) and len(names) == len(set(names)) and all(allowed_path(p) for p in names),
-            "Candidate cycle proposed an unauthorized path")
+    check_delta(repo, base_sha, names, repo)
     info = dict(schema=SCHEMA, status="prepared", cycle_status=summary["status"],
                 run_id=run_id, run_attempt=run_attempt, origin_sha=origin_sha, base_sha=base_sha,
                 source_sha=None, changes=[dict(path=name, sha256=file_digest(repo, name)) for name in names])
@@ -149,12 +157,16 @@ def prepare_producer(repo, output, summary, *, base_sha, origin_sha, run_id, run
     return info
 
 
-def restore_changes(repo, output, info):
+def restore_changes(repo, output, info, *, run_context=None):
     """Restore a verified payload onto its exact pristine baseline paths only."""
+    names = [row["path"] for row in info["changes"]]
+    if ICTV_TABLE in names:
+        require(all(row["sha256"] is not None for row in info["changes"]),
+                "A new species cannot delete any candidate data")
+    check_delta(repo, info["base_sha"], names, Path(output) / "commit-files", run_context)
     planned = []
     for row in info["changes"]:
         name = row["path"]
-        require(allowed_path(name), "Unauthorized candidate restore path")
         entry = git(repo, "ls-tree", info["base_sha"], "--", name)
         before = hashlib.sha256(git(repo, "show", info["base_sha"] + ":" + name)).hexdigest() if entry else None
         require(file_digest(repo, name) == before, "Candidate destination differs from its baseline")
@@ -264,7 +276,8 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False, ru
     changes = info["changes"]
     require(isinstance(changes, list), "Invalid changed-file manifest")
     names = [row["path"] for row in changes]
-    require(len(names) == len(set(names)) and all(allowed_path(name) for name in names), "Unauthorized candidate commit path")
+    if not restore:
+        check_delta(repo, base, names, repo, run_context)
     recovered = None
     if push:
         require(token, "Set GH_TOKEN to persist candidates")
@@ -275,7 +288,7 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False, ru
     else:
         parent = base
     if restore:
-        restore_changes(repo, output, info)
+        restore_changes(repo, output, info, run_context=run_context)
     for row in changes:
         require(file_digest(repo, row["path"]) == row["sha256"], "Candidate data changed after preparation")
         if row["path"].startswith("src/db_"):

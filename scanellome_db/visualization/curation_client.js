@@ -1,4 +1,22 @@
 'use strict';
+// The candidate supplies the next number for each series.
+function noHitProposals(context,group){
+ const values=context.no_hit_next?.[group],prefix=context.genus+'-';
+ if(!Object.hasOwn(context.no_hit_groups||{},group)||!Array.isArray(values)||!Array.isArray(context.no_hit_species))return [];
+ return values.filter(name=>typeof name==='string'&&name.startsWith(prefix)&&
+  /^[a-z][a-z0-9]{0,61}[0-9]$/.test(name.slice(prefix.length))&&
+  !context.no_hit_species.some(taken=>taken.toLowerCase()===name.toLowerCase()));
+}
+
+function validateNewSpecies(context,target){
+ const [group,species,host,...extra]=typeof target==='string'?target.split('/'):[];
+ if(!group||!Object.hasOwn(context.no_hit_groups||{},group))throw new Error('Choose a group.');
+ const proposed=noHitProposals(context,group);
+ if(!proposed.length)throw new Error('No species number is available for this group. Reload the current candidate.');
+ if(!proposed.includes(species))throw new Error('Choose one of the proposed species for this group.');
+ if(extra.length||!host||!Array.isArray(context.no_hit_hosts)||!context.no_hit_hosts.includes(host))throw new Error('Choose a host.');
+}
+
 function curationSelection(context,selection){
  const {action}=selection;
  if(action==='revise_start'){
@@ -28,7 +46,13 @@ function curationSelection(context,selection){
  }
  const {review_id,species=''}=selection;
  if(!['rescreen','release','exclude'].includes(action)||typeof review_id!=='string'||
-    !/^[a-f0-9]{64}$/.test(review_id)||!Object.hasOwn(context.cases,review_id))throw new Error('Select a held ORF1.');
+    !/^[a-f0-9]{64}$/.test(review_id))throw new Error('Select a held ORF1.');
+ if(Object.values(context.no_hits||{}).includes(review_id)){
+  if(action==='release')validateNewSpecies(context,species);
+  else if(action!=='exclude'||species!=='')throw new Error('Choose exclusion or assign a new species.');
+  return {action,review_id,species};
+ }
+ if(!Object.hasOwn(context.cases,review_id))throw new Error('Select a held ORF1.');
  const item=context.cases[review_id];
  if(action==='release'){
   if(!['signal','no_signal'].includes(item.status))throw new Error('The analysis is incomplete. Run 3SEQ again before release.');
@@ -72,12 +96,20 @@ async function startSource(record,key){
  return {key,hash,nt,aa};
 }
 
+function startInGroup(record){
+ return record?.preview?.whole_tree===true&&!(record.fasta?.aa&&record.fasta?.codons);
+}
+
 function mountStartEditor({el,getRecord},changed){
  const accession=el('startAccession'),position=el('startPosition'),grid=el('startGrid');
  const reset=el('startUndo'),body=el('startBody'),loading=el('startLoading');
  const switches=el('startEditor').querySelectorAll('button[data-mode]');
  let source=null,serial=0,blocked=false,requested=null;
  function init(keys){
+  if(startInGroup(getRecord())){
+   el('startEditor').querySelector('.startControls').hidden=true;
+   el('startEffect').hidden=true;
+  }
   const fragment=document.createDocumentFragment();
   fragment.append(new Option('Choose a tip',''));
   for(const key of keys)fragment.append(new Option(key,key));
@@ -173,6 +205,19 @@ function mountStartEditor({el,getRecord},changed){
   el('startSpecies').textContent=key?label+(group&&group!=='NA'?' · Group '+group:''):'';
   changed();
   if(!key)return;
+  if(startInGroup(record)){
+   const page=record.candidate_publication.groups?.find(item=>item.group===group);
+   if(page?.status!=='current'||!/^[A-Z]+$/.test(group)||!/^[A-Za-z]+$/.test(record.name)){
+    loading.textContent='The group tree for '+key+' is currently unavailable. Start editing requires its alignment.';
+    return;
+   }
+   const link=document.createElement('a');
+   link.href=record.name.toLowerCase()+'-'+group.toLowerCase()+'.html';
+   link.target='_blank';link.rel='noopener noreferrer';
+   link.textContent='open Group '+group;
+   loading.replaceChildren('To edit the ORF1 start, ',link,' and select '+key+' there.');
+   return;
+  }
   try{
    const result=await startSource(record,key);
    if(serial!==ticket||getRecord()!==record)return;
@@ -204,37 +249,49 @@ function mountCandidateCuration(options,annotations){
   launch.textContent='Preview ORF1 start';
  }
  const action=el('curationAction'),ids=el('curationAccessions'),cases=el('curationCase'),species=el('curationSpecies');
- const confirm=el('curationConfirm'),save=el('curationSave'),token=el('curationToken');
+ const decision=el('noHitAction'),group=el('noHitGroup'),proposedSpecies=el('noHitSpecies'),host=el('noHitHost');
+ const confirm=el('curationConfirm'),save=el('curationSave');
+ let noHit=null;
  let client,context,busy=false,locked=false,selection=null;
  const starts=mountStartEditor(options,()=>{if(action.value==='revise_start')showSelection()});
  const status=message=>{el('curationStatus').textContent=message};
  const values=()=>ids.value.split(/[\s,;]+/).filter(Boolean);
  function account(){
-  el('curationAccount').textContent=client.account()?'Connected as '+client.account():'Not connected';
+  const login=client?.account()||options.auth?.account();
+  el('curationAccount').textContent=login?'Connected as '+login:'Close this dialog and use Connect GitHub in the page header before saving.';
  }
  function controls(){
   starts.disabled(locked||busy);
   if(!online)return;
-  for(const target of [action,ids,cases,species,confirm,token,el('curationConnect')])target.disabled=locked||busy;
+  for(const target of [action,ids,cases,species,decision,group,host,confirm])target.disabled=locked||busy;
+  proposedSpecies.disabled=locked||busy||proposedSpecies.options.length<=1;
   confirm.disabled||=!selection;
-  save.disabled=busy||locked||!client.account()||!selection||!confirm.checked;
+  save.disabled=busy||locked||!client?.account()||!selection||!confirm.checked;
  }
  function showSelection(){
   if(locked||busy)return;
   if(online)confirm.checked=false;
-  const name=action.value,bulk=['withdraw','restore'].includes(name),item=context.cases[cases.value];
+  const name=noHit?decision.value:action.value,bulk=['withdraw','restore'].includes(name),item=context.cases[cases.value];
   const editing=name==='revise_start';
   dialog.classList.toggle('start-mode',editing);
-  el('curationTitle').textContent=editing?'Edit ORF1 start':'Curate accessions';
+  el('curationTitle').textContent=noHit?'Review no hit · '+noHit:editing?'Edit ORF1 start':'Curate accessions';
+  dialog.querySelector('.curationChoice').hidden=!online||!!noHit;
+  el('curationNoHit').hidden=!noHit;
+  el('noHitAssign').hidden=name!=='release';
   el('startEditor').hidden=!editing;
   el('curationBatch').hidden=!bulk;
-  el('curationHold').hidden=bulk||editing;
+  el('curationHold').hidden=!!noHit||bulk||editing;
   el('curationAssign').hidden=name!=='release';
   if(editing){
    if(!online){
     controls();return;
    }
    selection=null;
+   if(startInGroup(getRecord())){
+    el('curationApproval').textContent='Start edits are saved in the group tree.';
+    status('To withdraw an accession here, choose “Withdraw from the next candidate”.');
+    controls();return;
+   }
    const proposal=starts.selection();
    el('curationApproval').textContent='Confirm the proposed start';
    try{
@@ -266,17 +323,26 @@ function mountCandidateCuration(options,annotations){
      row.textContent=key+' - '+label+(group!=='NA'?' - Group '+group:'');list.append(row);
     }
    }
-  }else if(item){
+  }else if(!noHit&&item){
    const summary={signal:'Mosaic signal',no_signal:'No signal detected',incomplete:'Incomplete analysis'};
    el('curationNote').textContent='3SEQ - '+(summary[item.status]||'Unknown result')+
     (item.p!==''&&item.p!=null?' (adjusted p = '+item.p+')':'')+'\nMatches - '+item.species.join(', ');
   }
   selection=null;
   try{
-   selection=curationSelection(context,bulk?{action:name,accessions:values()}:
-     {action:name,review_id:cases.value,species:name==='release'?species.value:''});
-   const verb={withdraw:'withdraw',restore:'restore',rescreen:'repeat 3SEQ for',exclude:'exclude',release:'release'};
-   el('curationApproval').textContent='Confirm '+verb[name]+' '+(bulk?selection.accessions.join(', '):item.accession)+(name==='release'?' into '+selection.species:'')+'.';
+   if(noHit){
+    if(!name)throw new Error('Choose an action for '+noHit+'.');
+    const label=proposedSpecies.value;
+    const target=name==='release'?[group.value,label,host.value].join('/'):'';
+    selection=curationSelection(context,{action:name,review_id:context.no_hits[noHit],species:target});
+    el('curationApproval').textContent=name==='exclude'?'Confirm exclusion of '+noHit+'.':
+     'Assign '+noHit+' to '+label+' (new species, group '+context.no_hit_groups[group.value]+', host '+host.value+', ICTV=False).';
+   }else{
+    selection=curationSelection(context,bulk?{action:name,accessions:values()}:
+      {action:name,review_id:cases.value,species:name==='release'?species.value:''});
+    const verb={withdraw:'withdraw',restore:'restore',rescreen:'repeat 3SEQ for',exclude:'exclude',release:'release'};
+    el('curationApproval').textContent='Confirm '+verb[name]+' '+(bulk?selection.accessions.join(', '):item.accession)+(name==='release'?' into '+selection.species:'')+'.';
+   }
    status(client.account()?'Confirm this selection before saving.':'Connect to GitHub to save this request.');
   }catch(error){el('curationApproval').textContent='Confirm selection';status(error.message)}
   controls();
@@ -288,6 +354,41 @@ function mountCandidateCuration(options,annotations){
   }
   showSelection();
  }
+ function refreshProposals(){
+  const labels=noHitProposals(context,group.value);
+  proposedSpecies.replaceChildren();
+  if(!labels.length)proposedSpecies.add(new Option(group.value?'No number available':'Choose a group first',''));
+  else if(labels.length>1)proposedSpecies.add(new Option('Choose a species series',''));
+  for(const label of labels)proposedSpecies.add(new Option(label,label));
+  proposedSpecies.value=labels.length===1?labels[0]:'';
+  const hint=!labels.length?'Select a group with an available species number.':
+   labels.length===1?'The next species number is assigned automatically.':
+   'Choose a series. Each option shows the next number in that series.';
+  el('noHitHint').textContent=hint+' The new species will be marked ICTV=False.';
+ }
+ function initNoHit(){
+  decision.value='';
+  group.replaceChildren(new Option('Choose a group',''));
+  let supported=false;
+  for(const [folder,label] of Object.entries(context.no_hit_groups||{})){
+   const available=noHitProposals(context,folder).length>0;
+   const option=new Option(available?label:label+' (no number available)',folder);
+   option.disabled=!available;
+   group.add(option);
+   supported||=available;
+  }
+  const hosts=Array.isArray(context.no_hit_hosts)?context.no_hit_hosts:[];
+  host.replaceChildren(new Option('Choose a host',''));
+  for(const label of hosts)host.add(new Option(label.replaceAll('_',' '),label));
+  const warning=el('noHitUnavailable');
+  warning.textContent=!context.no_hit_next||!Array.isArray(context.no_hit_species)?
+   'Species numbering is missing from this page. Reload the current candidate to assign a species.':
+   !supported?'No species number is available for this candidate.':
+   !hosts.length?'A verified host is required to assign a new species.':'';
+  warning.hidden=!warning.textContent;
+  el('noHitRelease').disabled=!warning.hidden;
+  refreshProposals();
+ }
  function open(key){
   if(!available()||busy)return;
   if(locked){dialog.showModal();return}
@@ -295,7 +396,7 @@ function mountCandidateCuration(options,annotations){
   if(context&&context.state_sha256!==next.state_sha256)return;
   if(!context){
    context=next;
-   if(online)client=annotations?.sharedClient()||createCandidateAnnotationClient(context,{curation:context});
+   if(online)client=annotations?.sharedClient()||createCandidateAnnotationClient(context,{curation:context,auth:options.auth});
    const keys=[],pending=[record.json.tree];
    while(pending.length){
     const node=pending.pop();
@@ -315,7 +416,10 @@ function mountCandidateCuration(options,annotations){
    if(!online)action.value='revise_start';
    else if(cases.options.length)action.value='rescreen';
   }
-  if(key&&Object.hasOwn(context.starts||{},key)&&!(action.value==='withdraw'&&values().length)){
+  noHit=online&&key&&Object.hasOwn(context.no_hits||{},key)?key:null;
+  if(noHit){
+   initNoHit();
+  }else if(key&&Object.hasOwn(context.starts||{},key)&&!(action.value==='withdraw'&&values().length)){
    action.value='revise_start';
    starts.load(key);
   }else if(key&&online){
@@ -325,13 +429,11 @@ function mountCandidateCuration(options,annotations){
   }
   if(online){
    account();
-   el('curationAuth').open=!client.account()&&action.value!=='revise_start';
   }
   refreshCase();dialog.showModal();dialog.scrollTop=0;
  }
  function disconnect(){
   if(annotations)annotations.disconnect();else client?.disconnect();
-  token.value='';
   if(client){account();controls()}
  }
  function available(){
@@ -350,17 +452,12 @@ function mountCandidateCuration(options,annotations){
   refreshCase();
  };
  cases.onchange=refreshCase;
+ group.onchange=()=>{refreshProposals();showSelection()};
+ decision.onchange=host.onchange=proposedSpecies.onchange=showSelection;
  ids.oninput=species.onchange=showSelection;
  if(online){
   confirm.onchange=controls;
-  dialog.addEventListener('close',()=>{token.value=''});
-  el('curationDisconnect').onclick=disconnect;
-  el('curationConnect').onclick=async()=>{
-   const value=token.value;token.value='';busy=true;controls();status('Connecting to GitHub...');
-   try{await client.connect(value);account();status('Connected. Confirm the selection before saving.')}
-   catch(error){disconnect();status(error.message)}
-   finally{busy=false;controls()}
-  };
+  options.auth?.subscribe(()=>{account();controls()});
   save.onclick=async()=>{
    if(locked||busy||!selection||!confirm.checked)return;
    busy=true;controls();status('Checking the candidate on GitHub...');
@@ -370,13 +467,14 @@ function mountCandidateCuration(options,annotations){
     status('Request saved. Reload the candidate after GitHub Actions finishes.');
    }catch(error){status(error.message)}finally{busy=false;controls()}
   };
-  addEventListener('pagehide',disconnect);
+  addEventListener('pagehide',()=>{if(options.auth)options.auth.suspend();else disconnect()});
  }
  addEventListener('message',event=>{
   if(!reader||event.source!==reader.contentWindow||event.data?.type!=='scanellome-curate'||event.data.name!==getName()||
      event.data.ticket!==getTicket()||typeof event.data.accession!=='string'||dialog.open)return;
   const key=event.data.accession,record=getRecord();
-  if(!available()||!Object.hasOwn(record.curation_context.eligible,key))return;
+  if(!available()||!(Object.hasOwn(record.curation_context.eligible,key)||
+     online&&Object.hasOwn(record.curation_context.no_hits||{},key)))return;
   const stack=[record.json.tree];
   while(stack.length){
    const node=stack.pop();

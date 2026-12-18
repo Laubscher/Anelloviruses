@@ -5,12 +5,16 @@ const changes=JSON.parse(el('comparison-data').textContent);
 const reader=el('reader'),local=mode==='local',catalog=mode==='catalog',preview=mode==='preview';
 let current=null,view=null,raw=null,serial=0,markup='',source='';
 let traits=null,lastGroupFilter='';
-const editorOptions={el,reader,getRecord:()=>view,getTicket:()=>serial,getName:()=>current,publicPage};
+const githubSession=typeof mountGitHubAuth==='function'?mountGitHubAuth({el,publicPage}):null;
+const editorOptions={auth:githubSession,el,reader,getRecord:()=>view,getTicket:()=>serial,getName:()=>current,publicPage};
 const annotationEditor=typeof mountCandidateAnnotations==='function'?mountCandidateAnnotations(editorOptions):null;
 const curator=typeof mountCandidateCuration==='function'?mountCandidateCuration(editorOptions,annotationEditor):null;
 const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 function displayDataset(record){
  const dataset=JSON.parse(JSON.stringify(record.json));
+ // Auspice treats the literal "Unassigned" as missing and drops it from filters.
+ const showNoHits=record.preview?.whole_tree&&record.preview.no_hit_accessions?.length;
+ const displayLabel=value=>showNoHits&&value==='Unassigned'?'Unassigned (no hit)':value;
  const short=value=>{
   const prefix=record.name;
   return typeof value==='string'&&prefix&&value.startsWith(prefix)&&['_','-',' '].includes(value[prefix.length])?value.slice(prefix.length+1):value;
@@ -19,7 +23,8 @@ function displayDataset(record){
  let hasStatus=false;
  while(stack.length){
   const node=stack.pop(),attrs=node.node_attrs||{};
-  if(attrs.species)attrs.species.value=short(attrs.species.value);
+  if(attrs.species)attrs.species.value=displayLabel(short(attrs.species.value));
+  if(showNoHits&&attrs.group)attrs.group.value=displayLabel(attrs.group.value);
   if(node.children?.length){stack.push(...node.children);continue}
   if(!attrs.ictv)continue;
   const status=ictvLabels[String(attrs.ictv?.value).toLowerCase()]||'Unknown';
@@ -30,9 +35,12 @@ function displayDataset(record){
  for(const row of colors){
   if(row.key==='species'){
    row.title='Species';
-   if(row.scale)row.scale=row.scale.map(([name,color])=>[short(name),color]);
+   if(row.scale)row.scale=row.scale.map(([name,color])=>[displayLabel(short(name)),color]);
   }
-  if(row.key==='group')row.title='Group';
+  if(row.key==='group'){
+   row.title='Group';
+   if(showNoHits&&row.scale)row.scale=row.scale.map(([name,color])=>[displayLabel(name),color]);
+  }
  }
  if(hasStatus){
   meta.colorings=colors.filter(row=>row.key!=='ictv');
@@ -111,8 +119,18 @@ el('home').onclick=()=>gotoTree('');
 el('picker').onchange=()=>gotoTree(el('picker').value);
 el('license').onclick=()=>el('notices').showModal();
 el('about').onclick=()=>el('method').showModal();
+function noHitAccessions(v){
+ const p=v?.preview;
+ return preview&&p?.whole_tree&&Array.isArray(p.no_hit_accessions)?p.no_hit_accessions:[];
+}
 function setPreviewInfo(v){
- const p=v.preview,title=escapeHTML(v.name),species=Object.keys(v.species).length;
+ const noHits=noHitAccessions(v);
+ const p=v.preview,title=escapeHTML(v.name),species=Object.keys(v.species).filter(key=>!noHits.length||key!=='Unassigned').length;
+ el('noHitPickerLabel').hidden=!noHits.length;
+ if(noHits.length){
+  el('noHitCount').textContent='No hit ('+noHits.length+')';
+  el('noHitPicker').replaceChildren(new Option('Locate…',''),...noHits.map(name=>new Option(name,name)));
+ }
  el('detailInfo').hidden=false;
  const snapshot=v.candidate_snapshot;
  const allSequences=p.input_kind==='candidate_sequences',group=p.group?' - group '+escapeHTML(p.group):'';
@@ -121,6 +139,7 @@ function setPreviewInfo(v){
  if(p.whole_tree){
   el('mt').textContent=v.name+' - Full candidate tree '+v.version;
   el('genusMethods').innerHTML='<h3>Full candidate tree</h3><p>This view uses the whole-genus tree from the candidate report. The midpoint root is for display. Filters keep the original branches and group labels.</p><p>Stars identify the '+Number(v.r)+' representatives in this tree. Group review highlights tips reported by the whole-genus check. The check covers whole species nested in a different group. The placement alone does not establish misclassification or recombination.</p><h3>Downloads</h3><p>The Newick is the original tree from the report. The Auspice JSON includes the display root and metadata. Both contain all '+Number(v.n)+' tips. Alignment and mutation details are available in the separate group views.</p>';
+  if(noHits.length)el('genusMethods').innerHTML+='<h3>No hit</h3><p>Pink diamonds mark unassigned accessions awaiting review. Choose an accession in the No hit menu to locate it and open its details. If a filter hides it, the full tree reopens.</p>';
   return;
  }
  const aligner=v.aligner?' '+escapeHTML(v.aligner):'',strategy=v.method?' ('+escapeHTML(v.method)+')':'';
@@ -199,7 +218,7 @@ async function unpack(){
  return raw;
 }
 function controls(loading){
- for(const id of ['reset','about','json','nwk','source','aa','codons','license','groupPicker','speciesPicker','fullGenus'])el(id).disabled=loading;
+ for(const id of ['reset','about','json','nwk','source','aa','codons','license','groupPicker','speciesPicker','noHitPicker','fullGenus'])el(id).disabled=loading;
 }
 function showCatalog(){
  ++serial;current=null;view=null;reader.hidden=true;el('catalogue').hidden=false;
@@ -210,6 +229,8 @@ async function display(id,navigation={}){
  if(!Object.hasOwn(sets,id))return showCatalog();
  const ticket=++serial;
  current=id;view=sets[id];
+ const locate=noHitAccessions(view).includes(navigation.no_hit)?navigation.no_hit:undefined;
+ const reviewable=location.protocol==='file:'?[]:noHitAccessions(view).filter(key=>Object.hasOwn(view.curation_context?.no_hits||{},key));
  const dataset=displayDataset(view);
  traits=treeTraits({json:dataset});
  setGroupControls(navigation.group||'',navigation.species||'');
@@ -226,7 +247,7 @@ async function display(id,navigation={}){
   const tree=JSON.stringify(dataset).replaceAll('<','\\u003c');
   markup=base.replace(/(id="auspice-dataset">)[^<]*/,(_,start)=>start+tree)
     .replace(/(id="scan-comparisons">)[^<]*/,(_,start)=>start+comparisons.replaceAll('<','\\u003c'))
-    .replace(/(id="scan-navigation">)[^<]*/,(_,start)=>start+JSON.stringify({query:navigationQuery(navigation.group||(preview?view.preview.group:'')||'',navigation.species||'',traits.groups.size>0),ticket,annotations:annotationEditor?.available()===true,editHost:annotationEditor?.available()===true&&!!view.annotation_context?.hosts,curation:curator?.available()===true}).replaceAll('<','\\u003c'))
+    .replace(/(id="scan-navigation">)[^<]*/,(_,start)=>start+JSON.stringify({query:navigationQuery(navigation.group||(preview?view.preview.group:'')||'',navigation.species||'',traits.groups.size>0),ticket,locate,reviewable:reviewable.length?reviewable:undefined,annotations:annotationEditor?.available()===true,editHost:annotationEditor?.available()===true&&!!view.annotation_context?.hosts,curation:curator?.available()===true}).replaceAll('<','\\u003c'))
     .replace('window.SCAN_NAME="scanellome";',()=> 'window.SCAN_NAME='+JSON.stringify(id)+';')
     .replace('<title>SCANellome Database</title>',()=>'<title>'+escapeHTML(view.json.meta.title)+'</title>');
   const info=JSON.parse(comparisons);
@@ -248,6 +269,12 @@ reader.addEventListener('load',()=>{
 });
 el('reset').onclick=()=>display(current);
 el('fullGenus').onclick=()=>display(current);
+el('noHitPicker').onchange=()=>{
+ const accession=el('noHitPicker').value;
+ el('noHitPicker').value='';
+ if(!noHitAccessions(view).includes(accession))return;
+ if(!reader.contentWindow.scanLocateNoHit?.(accession))display(current,{no_hit:accession});
+};
 el('groupPicker').onchange=()=>display(current,{group:el('groupPicker').value});
 el('speciesPicker').onchange=()=>display(current,{group:lastGroupFilter,species:el('speciesPicker').value});
 addEventListener('message',event=>{
@@ -266,7 +293,7 @@ el('source').onclick=()=>save('SCANellome-viewer-source.json',JSON.stringify({..
 function route(){
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
  if(local){const key=location.hash.slice(1).toLowerCase();if(Object.hasOwn(sets,key))display(key);else showCatalog()}
- else if(catalog)showCatalog();else display(initial)
+ else if(catalog)showCatalog();else display(initial,{no_hit:new URLSearchParams(location.search).get('no_hit')})
 }
 if(local)addEventListener('hashchange',route);
 route();
