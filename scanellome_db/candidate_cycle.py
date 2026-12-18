@@ -128,6 +128,37 @@ def _observe(ledger, sequences, observation):
     return key
 
 
+def _close_transfers(repo, routes, accepted):
+    """Close the originating observations only after a confirmed integration."""
+    moved = {a: accepted[a] for a in routes if a in accepted}
+    if not moved:
+        return
+    entries = parse(repo.history.read_bytes())
+    for key in moved:
+        if key not in entries or entries[key].status != "integrated" or not entries[key].in_database:
+            raise ValueError("Unconfirmed genus transfer: " + key)
+    for genus in GENERA.values():
+        if not (repo.root / "candidates" / genus / "state.json").is_file():
+            continue
+        bundle = load_candidate(repo, genus)
+        review, sequences = _reviews(repo, genus, bundle)
+        changed = False
+        for row in review["records"].values():
+            key = row["accession"]
+            if (key in moved and row["status"] == "open" and row.get("registry_status_at_hold") == "deferred"
+                    and len(row["reasons"]) == 1 and row["reasons"][0].split("=")[0] == "other_genus"):
+                row.update(status="superseded", resolution=dict(action="genus_transfer",
+                           target_genus=moved[key], via=routes[key]))
+                changed = True
+        if changed:
+            state, files = bundle["state"], bundle["files"]
+            counts = dict(state["counts"], open_review=sum(r["status"] == "open" for r in review["records"].values()))
+            updated, _ = snapshot_files(repo, genus, files["representatives.fasta"],
+                json.loads(files["members.json"]), review, sequences, version=state["target_version"],
+                counts=counts, previous=bundle)
+            install_candidate(repo, genus, updated, expected_state_hash=bundle["state_sha256"])
+
+
 def _default_version(repo, genus):
     label = previous(repo, genus).stem[len(genus) + 1:]
     pending = []
@@ -213,10 +244,11 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
     ledger = ledger_for(genus, bundle)
     metadata_history = source_metadata(protected, ledger)
     if bundle:
-        published_records = annotated_records(published_path, ictv=read_ictv(repo.src))
+        ictv = read_ictv(repo.src)
+        published_records = annotated_records(published_path, ictv=ictv)
         conflicts = [
             a for a, record in published_records.items()
-            if not published_compatible(a, record, protected.get(a), ledger)
+            if not published_compatible(a, record, protected.get(a), ledger, ictv=ictv)
             and (a not in registry or registry[a].status != "excluded")
             and not compatible_revision(review, a, record, protected.get(a), registry.get(a))
         ]
@@ -494,6 +526,7 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             accepted = {p.name.split(".")[0]: p.parents[1].name.removeprefix("db_").split("-")[0]
                         for p in (run / "staging/src").glob("db_*/*/*.fasta")}
             selected = list(dict.fromkeys([*selected, *sorted(set(accepted.values()) & set(GENERA.values()))]))
+            _close_transfers(repo, snapshot_info.get("genus_queue", {}), accepted)
         observations = _observations(snapshot, run)
         batches = _sample_batches(samples, accepted, observations)
         if observations.get(UNCLASSIFIED):
@@ -514,7 +547,8 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             try:
                 if genus in bootstrap_errors:
                     raise ValueError("Frozen representative review could not be verified: " + bootstrap_errors[genus])
-                item = _build_genus(repo, genus, destination, requested_version=version, threads=threads,
+                requested_version = version if genus in requested else None
+                item = _build_genus(repo, genus, destination, requested_version=requested_version, threads=threads,
                                     observations=observations.get(genus, []), samples=batches.get(genus), review_edit=review_args.get(genus))
             except (ValueError, RuntimeError, OSError) as exc:
                 if genus in review_args and (resolution is None or resolution["action"] == "revise_start"):

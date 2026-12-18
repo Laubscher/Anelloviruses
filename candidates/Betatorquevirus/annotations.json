@@ -1,0 +1,17 @@
+{
+  "applied": {},
+  "conflicts": {},
+  "genus": "Betatorquevirus",
+  "ictv_corrections": {
+    "MN769560": {
+      "group": "K",
+      "previous_ictv": "False",
+      "sequence_sha256": "ca4a699aee04b57e1488b9f9eabd8665129122b0c1ef67744723bd1a74a9b7f0",
+      "species": "Betatorquevirus_homini5/22",
+      "value": "True"
+    }
+  },
+  "requests": {},
+  "rules": {},
+  "schema": "scanellome-candidate-annotations-v1"
+}

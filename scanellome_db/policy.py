@@ -14,6 +14,7 @@ POLICY = "scanellome-curation-v1"
 class CurationPolicy:
     rules: dict = field(default_factory=dict)
     ambiguity_limit: Fraction = Fraction(1, 200)
+    genus_queue: dict = field(default_factory=dict)
 
     @classmethod
     def load(cls, path):
@@ -23,13 +24,12 @@ class CurationPolicy:
             raise ValueError("Missing curation table: " + str(path))
         if path.name == "accessions.tsv":
             from .registry import BLOCKED, parse
+            from .genus_queue import destinations
 
+            entries = parse(path.read_bytes())
             return cls(
-                {
-                    k: (e.status, e.reason)
-                    for k, e in parse(path.read_bytes()).items()
-                    if e.status in BLOCKED
-                }
+                {k: (e.status, e.reason) for k, e in entries.items() if e.status in BLOCKED},
+                genus_queue=destinations(entries),
             )
         if path.exists():
             with path.open(encoding="utf-8-sig", newline="") as stream:

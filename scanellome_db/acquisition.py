@@ -20,6 +20,7 @@ from .core import (
 )
 from .genbank_orf1 import COLUMNS, DECISIONS, screen_annotation
 from .metadata import fields
+from .genus_queue import selected_routes, supplement
 from .ncbi import NCBI, query_for
 from .policy import CurationPolicy, POLICY
 from .sample_metadata import parse_sample, validate_samples
@@ -49,6 +50,14 @@ def select_inputs(repo, info, policy):
     by_genus, anywhere, history, excluded = inventory(repo.src)
     work, ledger = {}, []
     seen = set()
+    routes = selected_routes(info, policy.genus_queue)
+    require(info.get("genus_queue", {}) == routes, "The genus queue changed. Repeat collection.")
+    flagged = {}
+    if routes:
+        for search in info["searches"].values():
+            for label in ("patent", "synthetic"):
+                for item in search[label]["ids"]:
+                    flagged.setdefault(accession(item), set()).add(label)
     for genus in info["genera"]:
         found = info["searches"][genus]
         ids = found["all"]["ids"]
@@ -65,7 +74,16 @@ def select_inputs(repo, info, policy):
         for reason, values in groups.items():
             for key in values:
                 acc = accession(key)
-                if repo.history.name == "accessions.tsv" and acc in policy.rules:
+                if acc in policy.genus_queue and info.get("source") == "ncbi":
+                    if routes.get(acc) != genus:
+                        ledger.append((genus, key, "skipped", "queued_for_" + policy.genus_queue[acc]))
+                    elif acc in flagged:
+                        ledger.append((genus, key, "excluded", "+".join(sorted(flagged[acc]))))
+                    else:
+                        require(acc not in anywhere and acc not in seen, "Queued accession already present")
+                        seen.add(acc)
+                        work[genus].append(key)
+                elif repo.history.name == "accessions.tsv" and acc in policy.rules:
                     ledger.append((genus, key, *policy.rules[acc]))
                 elif reason != "new":
                     ledger.append(
@@ -169,8 +187,10 @@ def collect(repo, genera, output, *, email="", client=None, check_only=False):
                         "Could not verify the NCBI division",
                     )
                 found[label] = {"ids": sorted(ids), "query": details}
+            supplement(client, genus, found, policy.genus_queue, DIVISIONS)
             searches[genus] = found
         info.update(searches=searches, files={}, source="ncbi", orf1=False)
+        info["genus_queue"] = selected_routes(info, policy.genus_queue)
         needed, ledger = select_inputs(repo, info, policy)
         output.mkdir(parents=True)
         annotation_rows = []

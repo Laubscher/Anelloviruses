@@ -229,7 +229,10 @@ def classify_batch(
                     refs.species_path[sp] / filename != revision_paths[acc]):
                 reasons.append("start_revision_assignment_changed")
             if dest != g and g != UNCLASSIFIED:
-                reasons.append("other_genus")
+                # Record a single known destination for the next collection.
+                # A second disagreement goes back to the cross-genus queue.
+                reasons.append("other_genus" if acc in raw.get("genus_queue", {})
+                               else "other_genus=" + dest)
             if ref in flags:
                 reasons.append("reference_review=" + ref)
             if group_refs & flags.keys():
@@ -476,12 +479,14 @@ def review(
                 threads=threads,
                 candidate_mode=candidate_mode,
                 candidates=len(accepted),
+                genus_queue=raw.get("genus_queue", {}),
                 recombination_screen=screen_info,
                 registry_decisions=sorted(
                     [accession(k), status, reason]
-                    for _, k, status, reason in ledger
+                    for origin, k, status, reason in ledger
                     if status in {"excluded", "deferred", "review", "processed"}
-                    and accession(k) not in policy.rules
+                    and (accession(k) not in policy.rules
+                         or raw.get("genus_queue", {}).get(accession(k)) == origin)
                 )
                 if repo.history.name == "accessions.tsv"
                 else [],

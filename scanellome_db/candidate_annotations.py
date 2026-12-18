@@ -1,4 +1,4 @@
-"""Apply cluster genotypes and accession-specific host corrections."""
+"""Apply reviewed annotations without changing published releases."""
 
 from copy import deepcopy
 import csv
@@ -54,10 +54,18 @@ def validate_annotations(genus, ledger):
     require(isinstance(ledger, dict) and ledger.get("schema") == SCHEMA
             and ledger.get("genus") == genus and genus in GENERA.values(), "Invalid candidate annotation ledger")
     required = {"schema", "genus", "rules", "requests", "applied", "conflicts"}
-    require(set(ledger) in (required, required | {"hosts", "host_conflicts"}),
+    require(set(ledger) - {"ictv_corrections"} in (required, required | {"hosts", "host_conflicts"}),
             "Unexpected candidate annotation ledger fields")
     for key in set(ledger) - {"schema", "genus"}:
         require(isinstance(ledger[key], dict), "Invalid candidate annotation " + key)
+    for key, row in ledger.get("ictv_corrections", {}).items():
+        require(isinstance(key, str) and KEY.fullmatch(key) and isinstance(row, dict)
+                and set(row) == {"sequence_sha256", "group", "species", "previous_ictv", "value"}
+                and isinstance(row["sequence_sha256"], str) and HASH.fullmatch(row["sequence_sha256"])
+                and isinstance(row["group"], str) and row["group"]
+                and isinstance(row["species"], str) and row["species"].startswith(genus + "_")
+                and (row["previous_ictv"], row["value"]) in (("False", "True"), ("True", "False")),
+                "Invalid reviewed ICTV correction")
     for key, row in ledger.get("hosts", {}).items():
         require(isinstance(key, str) and KEY.fullmatch(key) and isinstance(row, dict)
                 and set(row) == {"sequence_sha256", "group", "species", "previous_host", "value"},
@@ -220,12 +228,21 @@ def apply_rules(genus, current, representatives, members, ledger, *, stable_only
     return current, representatives, ledger
 
 
-def published_compatible(rep, published, candidate, ledger):
+def published_compatible(rep, published, candidate, ledger, *, ictv=None):
     if published == candidate:
         return True
     if candidate is None:
         return False
     tags, original = fields(candidate[0]), fields(published[0])
+    if tags["ICTV"] != original["ICTV"]:
+        rule = ledger.get("ictv_corrections", {}).get(rep)
+        folder = tags["SPECIES"].replace("_", "-", 1).replace("/", "%")
+        if (not rule or not _same_context(candidate, rule)
+                or accession(candidate[0]) != rep or tags["GENUS"] != ledger["genus"]
+                or original["ICTV"] != rule["previous_ictv"] or tags["ICTV"] != rule["value"]
+                or ictv is None or str(ictv.get(folder)) != rule["value"]):
+            return False
+        candidate = _with_tag(candidate, "ICTV", original["ICTV"])
     for field, rule in (("GENOTYPE", ledger["rules"].get(rep)), ("HOST", ledger.get("hosts", {}).get(rep))):
         if tags[field] != original[field]:
             if not rule or not _same_context(candidate, rule) or tags[field] != rule["value"]:

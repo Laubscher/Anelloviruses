@@ -23,6 +23,7 @@ from .core import (
     write_lines,
 )
 from .registry import history_path, parse, refresh_json, update_bytes
+from .genus_queue import replaceable
 
 
 def checksum(data):
@@ -119,7 +120,9 @@ def apply_additions(
     expected_source_hash=None,
     expected_additions=None,
     registry_decisions=(),
+    genus_queue=None,
 ):
+    genus_queue = genus_queue or {}
     journal = output / "application.json"
     marker = src / APPLICATION_MARKER
     history = history_path(src)
@@ -141,6 +144,7 @@ def apply_additions(
             plan.get("schema") != schema
             or plan.get("history", "acc.csv") != history.name
             or plan.get("registry_decisions", []) != decisions
+            or plan.get("genus_queue", {}) != genus_queue
             or plan.get("src") != str(src)
             or plan.get("files") != entries
             or plan.get("acc_before_sha256") != expected_acc_hash
@@ -180,12 +184,15 @@ def apply_additions(
         accepted = {e["accession"] for e in entries}
         if accepted & existing:
             raise ValueError("A staged accession already exists in the database")
-        if registry and accepted & known:
+        if genus_queue and not registry:
+            raise ValueError("A genus transfer requires the accession registry")
+        base = replaceable(before, genus_queue, existing, entries, decisions)
+        if registry and (accepted & known) - genus_queue.keys():
             raise ValueError("A staged accession already exists in the registry")
         missing = sorted((existing | accepted | set(no_complete_orfs)) - known)
         if registry:
             after = update_bytes(
-                before, existing, accepted, set(no_complete_orfs), decisions
+                base, existing, accepted, set(no_complete_orfs), decisions
             )
             if not entries and after == before:
                 refresh_json(src)
@@ -212,6 +219,7 @@ def apply_additions(
         if registry:
             plan["acc_after_sha256"] = checksum(after)
             plan["registry_decisions"] = decisions
+            plan["genus_queue"] = genus_queue
             atomic_bytes(pending, after)
         save_json(journal, plan)
     if checksum(before) != plan["acc_before_sha256"]:
@@ -305,6 +313,7 @@ def apply_run(repo, output):
             info["source_sha256"],
             info["additions_sha256"],
             info.get("registry_decisions", []),
+            info.get("genus_queue", {}),
         )
         info.update(
             status="applied",
