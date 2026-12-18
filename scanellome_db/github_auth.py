@@ -1,7 +1,6 @@
 """Refresh the interface and metadata of existing candidate trees."""
 
 import argparse
-from copy import deepcopy
 import hashlib
 import json
 import os
@@ -46,11 +45,12 @@ def _refresh_review(directory, genus, catalog_entry):
     return render_review(genus, bundle, no_hits).encode()
 
 
-def refresh_pages(pages, *, current_states, history=None):
+def refresh_pages(pages, *, current_states, history=None, web=False):
     """Replace candidate UI without changing trees, sequences or releases."""
     from .config import GENERA
     from .sample_metadata import validate_samples
     from .visualization.sample_info import add_isolates
+    from .visualization.tree_assets import cached_comparison, restore_alignments
     from .visualization.render_pages import candidate_fasta_link, render_preview
 
     pages = Path(pages)
@@ -96,7 +96,7 @@ def refresh_pages(pages, *, current_states, history=None):
         if (payload.get("mode") != "preview" or payload.get("public") is not True
                 or payload.get("initial") != slug or set(payload.get("sets", {})) != {slug}):
             raise ValueError("Unexpected candidate page payload")
-        record = deepcopy(payload["sets"][slug])
+        record = restore_alignments(path, payload["sets"][slug])
         if record.get("name") != genus:
             raise ValueError("Candidate page genus differs from its filename")
         review = record.get("preview", {})
@@ -122,11 +122,10 @@ def refresh_pages(pages, *, current_states, history=None):
                             and hashlib.sha256(raw_samples).hexdigest() == json.loads(raw_state).get("samples_sha256")):
                         samples[slug] = validate_samples(json.loads(raw_samples))
             add_isolates(record, samples[slug], history)
-        previous = re.search(r'<script type="application/json" id="comparison-data">([^<]+)</script>', document)
-        cached = json.loads(previous[1]).get(slug) if previous else None
-        if not isinstance(cached, str) or not re.fullmatch(r"H4sI[A-Za-z0-9+/]+={0,2}", cached):
-            cached = None
-        files["candidates/" + path.name] = render_preview(record, public=True, cached_comparison=cached).encode()
+        cached = cached_comparison(path, document, slug, web=web)
+        files["candidates/" + path.name] = render_preview(
+            record, public=True, cached_comparison=cached, assets=files if web else None
+        ).encode()
     return files
 
 
@@ -149,7 +148,7 @@ def publish_pages(repo, *, token):
                       for genus in GENERA.values()}
             planned_states.clear()
             planned_states.update(states)
-            return refresh_pages(pages, current_states=states, history=read_table(repo))
+            return refresh_pages(pages, current_states=states, history=read_table(repo), web=True)
 
         def before_push(_pages):
             service.git("fetch", "origin", "+refs/heads/dev:refs/remotes/origin/dev")

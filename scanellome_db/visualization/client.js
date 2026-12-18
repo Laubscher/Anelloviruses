@@ -3,7 +3,7 @@ const el=id=>document.getElementById(id);
 const {mode,initial,sets,public:publicPage}=JSON.parse(el('payload').textContent);
 const changes=JSON.parse(el('comparison-data').textContent);
 const reader=el('reader'),local=mode==='local',catalog=mode==='catalog',preview=mode==='preview';
-let current=null,view=null,raw=null,serial=0,markup='',source='';
+let current=null,view=null,raw=null,serial=0;
 let traits=null,lastGroupFilter='';
 const githubSession=typeof mountGitHubAuth==='function'?mountGitHubAuth({el,publicPage}):null;
 const editorOptions={auth:githubSession,el,reader,getRecord:()=>view,getTicket:()=>serial,getName:()=>current,publicPage};
@@ -205,9 +205,56 @@ function setInfo(v){
  (v.alternatives?'<p>FastTree found better local alternatives for ' +Number(v.alternatives)+' of ' +Number(v.splits)+' tested splits.</p>':'')
 }
 async function decompress(encoded){
- const packed=Uint8Array.from(atob(encoded),s=>s.charCodeAt(0));
- return new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ const packed=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):Uint8Array.from(atob(encoded),s=>s.charCodeAt(0));
+ return inflate(new Blob([packed])).text();
 }
+function inflate(blob){
+ return new Response(blob.stream().pipeThrough(new DecompressionStream('gzip')));
+}
+const assetCache=new Map();
+async function treeAsset(ref,name){
+ const page=location.pathname.split('/').pop().replace(/\.html$/,'');
+ if(!/^https?:$/.test(location.protocol)||!/^[a-z]+(?:-[a-z]+)?$/.test(page)||
+    !/^[0-9a-f]{64}$/.test(ref?.sha256)||ref.url!=='data/'+page+'/'+name+'.bin?v='+ref.sha256.slice(0,16)){
+  throw new Error('Invalid tree data link. Open the current tree on the website.');
+ }
+ if(!globalThis.crypto?.subtle)throw new Error('Open this tree over HTTPS to verify the download.');
+ const key=ref.url;
+ if(assetCache.has(key))return assetCache.get(key);
+ const pending=(async()=>{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
+  try{
+   const response=await fetch(new URL(key,location.href),{mode:'same-origin',credentials:'omit',redirect:'error',signal:controller.signal});
+   if(!response.ok)throw new Error();
+   const bytes=await response.arrayBuffer();
+   const digest=await crypto.subtle.digest('SHA-256',bytes);
+   const hex=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+   if(hex!==ref.sha256)throw new Error();
+   const packed=new Blob([bytes]);
+   return name.startsWith('changes-')?await inflate(packed).json():packed;
+  }catch{
+   throw new Error('Could not load or verify the tree data. Check your connection or refresh this page.');
+  }finally{clearTimeout(timer)}
+ })();
+ if(assetCache.size>=4)assetCache.delete(assetCache.keys().next().value);
+ assetCache.set(key,pending);
+ try{return await pending}
+ catch(error){if(assetCache.get(key)===pending)assetCache.delete(key);throw error}
+}
+async function readAlignment(record,label){
+ const source=record.fasta[label];
+ if(typeof source==='string')return new Response(await decompress(source));
+ return inflate(await treeAsset(source,label));
+}
+window.scanLoadChanges=async function(ticket,name){
+ const data=changes[current],part=data?.summary?.[name]?.[0];
+ if(ticket!==serial||typeof name!=='string'||!Number.isInteger(part)||part<0||!data.parts?.[part]){
+  throw new Error('Mutation details are unavailable for this selection.');
+ }
+ const chunk=await treeAsset(data.parts[part],'changes-'+part);
+ if(ticket!==serial||!Array.isArray(chunk.nodes?.[name]))throw new Error('Reopen this branch in the current tree.');
+ return {row:chunk.nodes[name],gaps:chunk.gaps?.[name]};
+};
 async function unpack(){
  if(!raw)raw=(async()=>{
   if(!window.SCAN_READER)throw new Error('Reader file not found');
@@ -239,16 +286,19 @@ async function display(id,navigation={}){
  if(preview)el('picker').hidden=true;
  document.title=view.json.meta.title+(preview?' - Provisional tree':'')+' - SCANellome Database';reader.title=view.json.meta.title+' in Auspice';
  setInfo(view);
+ el('alignmentStatus').hidden=true;
  try{
-  const [base,comparisons]=await Promise.all([unpack(),changes[id]?decompress(changes[id]):'{}']);
+  const data=changes[id];
+  const [base,comparisons]=await Promise.all([unpack(),typeof data==='string'?decompress(data):
+   data?JSON.stringify({columns:data.columns,root:data.root,summary:data.summary}):'{}']);
   if(ticket!==serial)return;
   const tree=JSON.stringify(dataset).replaceAll('<','\\u003c');
-  markup=base.replace(/(id="auspice-dataset">)[^<]*/,(_,start)=>start+tree)
-    .replace(/(id="scan-comparisons">)[^<]*/,(_,start)=>start+comparisons.replaceAll('<','\\u003c'))
+  const markup=base.replace(/(id="auspice-dataset">)[^<]*/,(_,start)=>start+tree)
     .replace(/(id="scan-navigation">)[^<]*/,(_,start)=>start+JSON.stringify({query:navigationQuery(navigation.group||(preview?view.preview.group:'')||'',navigation.species||'',traits.groups.size>0),ticket,locate,reviewable:reviewable.length?reviewable:undefined,annotations:annotationEditor?.available()===true,editHost:annotationEditor?.available()===true&&!!view.annotation_context?.hosts,curation:curator?.available()===true}).replaceAll('<','\\u003c'))
     .replace('window.SCAN_NAME="scanellome";',()=> 'window.SCAN_NAME='+JSON.stringify(id)+';')
-    .replace('<title>SCANellome Database</title>',()=>'<title>'+escapeHTML(view.json.meta.title)+'</title>');
-  const info=JSON.parse(comparisons);
+    .replace('<title>SCANellome Database</title>',()=>'<title>'+escapeHTML(view.json.meta.title)+'</title>')
+    .replace(/(id="scan-comparisons">)[^<]*/,(_,start)=>start+comparisons.replaceAll('<','\\u003c'));
+  const info=typeof data==='string'?JSON.parse(comparisons):data||{};
   if(info.columns){
    const [[aa,aaLen],[nt,ntLen]]=info.columns;
    el('comparison-size').textContent='In '+view.name+', at least two sequences have a known state in '+aa+' of '+aaLen+' AA columns and '+nt+' of '+ntLen+' NT columns.';
@@ -261,7 +311,6 @@ async function display(id,navigation={}){
 reader.addEventListener('load',()=>{
  const doc=reader.contentDocument;
  if(!current||!doc?.getElementById('auspice-dataset')||reader.contentWindow.SCAN_NAME!==current)return;
- source=doc.getElementById('offline-source').textContent;
  el('terms').textContent=doc.getElementById('auspice-licenses').textContent;
  controls(false);el('opening').hidden=true;
 });
@@ -284,10 +333,25 @@ const filename=()=>'SCANellome-'+view.name+(preview&&view.preview.group?'-group-
 el('json').onclick=()=>save(filename()+'.json',JSON.stringify(view.json),'application/json');
 el('nwk').onclick=()=>save(filename()+'.nwk',view.newick);
 for(const k of ['aa','codons'])el(k).onclick=async()=>{
- const name=filename()+'-ORF1-'+k+'.aligned.fasta';
- save(name,await decompress(view.fasta[k]));
+ const ticket=serial,name=filename()+'-ORF1-'+k+'.aligned.fasta',status=el('alignmentStatus');
+ status.textContent='Preparing alignment…';status.hidden=false;
+ el('aa').disabled=el('codons').disabled=true;
+ try{
+  const response=await readAlignment(view,k);
+  const data=await response.blob();
+  if(ticket!==serial)return;
+  save(name,data);
+  status.hidden=true;
+ }catch(error){
+  if(ticket===serial)status.textContent='Alignment unavailable. '+error.message+' Try the download again.';
+ }finally{
+  if(ticket===serial)el('aa').disabled=el('codons').disabled=false;
+ }
 };
-el('source').onclick=()=>save('SCANellome-viewer-source.json',JSON.stringify({...JSON.parse(source),outer_html:original,licenses:reader.contentDocument.getElementById('auspice-licenses').textContent},null,2),'application/json');
+el('source').onclick=()=>{
+ const doc=reader.contentDocument,source=JSON.parse(doc.getElementById('offline-source').textContent);
+ save('SCANellome-viewer-source.json',JSON.stringify({...source,outer_html:original,licenses:doc.getElementById('auspice-licenses').textContent},null,2),'application/json');
+};
 function route(){
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
  if(local){const key=location.hash.slice(1).toLowerCase();if(Object.hasOwn(sets,key))display(key);else showCatalog()}

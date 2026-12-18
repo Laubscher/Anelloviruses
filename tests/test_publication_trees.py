@@ -93,7 +93,7 @@ def pages(tmp_path, monkeypatch):
     for name in ("reader.js", "viewer-source.zip"):
         (folder / "phylogeny" / name).write_bytes(b"existing viewer")
 
-    def render(folder, mode, sets, slug="", index=""):
+    def render(folder, mode, sets, slug="", index="", *, assets=None, cached_comparison=None):
         if mode == "tree":
             return tree_html(sets[slug])
         assert mode == "catalog"
@@ -263,10 +263,10 @@ def test_render_failure_does_not_replace_old_tree_or_discard_other_successes(pag
     previous = (pages / "phylogeny/alphatorquevirus.html").read_bytes()
     standard_render = publication.render
 
-    def render(folder, mode, sets, slug="", index=""):
+    def render(folder, mode, sets, slug="", index="", *, assets=None, cached_comparison=None):
         if mode == "tree" and slug == alpha.lower() and sets[slug]["version"] == "2026.2":
             raise ValueError("Invalid comparison data")
-        return standard_render(folder, mode, sets, slug, index)
+        return standard_render(folder, mode, sets, slug, index, assets=assets, cached_comparison=cached_comparison)
 
     monkeypatch.setattr(publication, "render", render)
     monkeypatch.setattr(publication, "build", lambda value, revision, repo: tree_record(value["genus"], value["version"]))

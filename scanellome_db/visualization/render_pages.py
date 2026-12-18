@@ -167,7 +167,7 @@ def preview_notes(record, *, public=False):
     return content
 
 
-def render(folder, mode, allsets, slug="", index="", *, public=False, source_href=None, cached_comparison=None):
+def render(folder, mode, allsets, slug="", index="", *, public=False, source_href=None, cached_comparison=None, assets=None):
     if mode not in ("local", "catalog", "tree", "preview"):
         raise ValueError(f"Unsupported page mode {mode}")
     preview = mode == "preview"
@@ -236,7 +236,14 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         return ("../" if separate else "") + rel
 
     reader = ""
-    if local or preview:
+    online = assets is not None
+    if online:
+        if not separate or (preview and not public):
+            raise ValueError("Only published trees have external assets")
+        assets["phylogeny/reader.js"] = (HERE / "reader.js").read_bytes()
+        prefix = "../phylogeny/" if preview else ""
+        reader = f'<script src="{prefix}{asset_url("reader.js")}"></script>'
+    elif local or preview:
         reader = (
             "<script>" + (HERE / "reader.js").read_text(encoding="utf-8") + "</script>"
         )
@@ -348,8 +355,20 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
     elif not local and not preview and (Path(folder) / "candidates/index.html").is_file():
         target = ("../" if separate else "") + "candidates/index.html"
         navigation = '<a id="candidatesNav" href="' + target + '">Candidates</a>'
+    tables = {}
+    if not whole:
+        for key, record in sets.items():
+            table = cached_comparison if separate and cached_comparison else comparisons(record)
+            if online:
+                from .tree_assets import prepare_assets
+                stem = key + ("-" + group.lower() if group else "")
+                brief, table = prepare_assets(assets, "candidates" if preview else "phylogeny", stem, record, table)
+                data["sets"] = {key: brief}
+            tables[key] = table
     values = {
-        "CONNECT": " https://api.github.com" if preview and public else "",
+        "CONNECT": (" https://api.github.com" if preview and public else "") + (" 'self'" if online else ""),
+        "DATALOADING": ("Mutation details and alignments load on demand." if online and not whole else
+                        "External links require a connection."),
         "GITHUBAUTH": (
             '<div id="githubAuth" aria-label="GitHub account">'
             '<span id="githubAccount">Not connected</span> '
@@ -408,7 +427,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         "DL": "" if separate else links(index),
         "CARDS": "" if separate else cards(allsets, local, pending=True),
         "ASSETS": "" if local or preview else "'self' ",
-        "POLICY": "'self' " if separate and not preview else "",
+        "POLICY": "'self' " if online or (separate and not preview) else "",
         "OPTIONS": options,
         "READER": reader,
         "OFL": (Path(folder) / "assets/fonts/Advent_Pro/OFL.txt").read_text(
@@ -418,15 +437,12 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         else "",
         "CLIENT": (HERE / "client.js").read_text(encoding="utf-8"),
         "PAYLOAD": encode(data),
-        "COMPARISONS": encode(
-            {} if whole else {slug: cached_comparison} if preview and cached_comparison else
-            {key: comparisons(record) for key, record in sets.items()}
-        ),
+        "COMPARISONS": encode(tables),
     }
     return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], page)
 
 
-def render_preview(record, *, public=False, source_href=None, cached_comparison=None):
+def render_preview(record, *, public=False, source_href=None, cached_comparison=None, assets=None):
     """Return a standalone candidate tree without reading or writing Pages assets."""
     review = record.get("preview")
     if not isinstance(review, dict) or review.get("input_kind") not in {"candidate_representatives", "candidate_sequences"}:
@@ -442,4 +458,4 @@ def render_preview(record, *, public=False, source_href=None, cached_comparison=
         raise ValueError("Preview representative count does not match the tree")
     key = record["name"].lower()
     return render(None, "preview", {key: record}, key, public=public, source_href=source_href,
-                  cached_comparison=cached_comparison)
+                  cached_comparison=cached_comparison, assets=assets)

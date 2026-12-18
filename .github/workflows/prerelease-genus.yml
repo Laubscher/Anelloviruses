@@ -24,6 +24,7 @@ on:
       - 'scanellome_db/visualization/reader.js'
       - 'scanellome_db/visualization/viewer-source.zip'
       - 'scanellome_db/visualization/render_pages.py'
+      - 'scanellome_db/visualization/tree_assets.py'
       - 'scanellome_db/visualization/comparisons.py'
 
 permissions:

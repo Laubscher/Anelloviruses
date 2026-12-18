@@ -59,6 +59,7 @@ body:has(.panel .scan-diff) .tooltip{display:none!important}
 .scan-diff .subrow strong{font-size:13px;font-weight:600}
 .scan-diff .subrow span{font-size:12px;color:#c7dae4}
 .scan-diff button{background:none;color:#9cdbef;border:0;font:inherit;font-size:12px;cursor:pointer;padding:3px 4px;margin-left:auto}
+.scan-diff button.retry{padding:8px 12px;margin-left:6px;border:1px solid currentColor;border-radius:6px;font-size:14px}
 .scan-diff button:hover{text-decoration:underline}
 .scan-diff .calls{background:#13232c;border-radius:5px;max-height:118px;overflow-y:auto;scrollbar-width:thin;padding:8px 9px;color:#f1f8fa;font:13px/1.65 ui-monospace,Consolas,monospace;word-spacing:4px;user-select:text;-webkit-user-select:text}
 .scan-hover{font-size:13px;font-weight:400;padding:0 0 9px;color:#c6efe9}
@@ -167,10 +168,16 @@ function sequenceCalls(changes,runs){
 function scanCount(pair){
  return pair[0]?pair[1].length:'N/A';
 }
+function scanCounts(key){
+ const summary=scanDiffs.summary?.[key];
+ if(Array.isArray(summary))return summary.slice(1).map(n=>n??'N/A');
+ const row=scanDiffs.nodes?.[key];
+ return row?.[0]?row.flatMap(pair=>pair.map(scanCount)):null;
+}
 window.scanHover=function(React,node){
- const pair=scanDiffs.nodes?.[node.name]?.[0];
- if(!pair)return null;
- return React.createElement('div',{className:'scan-hover'},'Inferred on branch - '+scanCount(pair[0])+' AA, '+scanCount(pair[1])+' NT');
+ const counts=scanCounts(node.name);
+ if(!counts)return null;
+ return React.createElement('div',{className:'scan-hover'},'Inferred on branch - '+counts[0]+' AA, '+counts[1]+' NT');
 };
 function scanCurate(React,node){
  if(scanNavigation.curation!==true||window.SCAN_DATA.meta?.scanellome?.lifecycle!=='candidate'||node.children?.length)return null;
@@ -215,9 +222,37 @@ function scanSample(React,node){
 }
 window.scanChanges=function(React,node){
  const h=React.createElement;
- const row=scanDiffs.nodes?.[node.name];
-
- const gaps=scanDiffs.gaps?.[node.name];
+ const counts=scanCounts(node.name);
+ return h('div',{key:node.name,className:'scan-diff'},
+  h('button',{type:'button',className:'scan-close','aria-label':'Close details',onClick:e=>e.currentTarget.closest('.panel').parentElement.click()},'×'),
+  scanIsNoHit(node)?h('div',{className:'no-hit'},'◆ No hit - pending review'):
+  window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&node.node_attrs?.candidate_status?.value?
+   h('div',{className:'scope'},node.node_attrs.representative?.value!=='Representative'&&scanNewAccessions.has(node.name)?'New accession':node.node_attrs.candidate_status.value):null,
+  scanSample(React,node),scanEditGenotype(React,node),scanCurate(React,node),
+  counts?h(scanMutations,{key:node.name,React,node,counts}):
+   h('div',{className:'scope'},node.name===scanDiffs.root?'This is the root of the displayed tree.':'Mutation data unavailable.'));
+};
+function scanMutations({React,node,counts}){
+ const h=React.createElement;
+ const [open,setOpen]=React.useState([false,false]);
+ const [data,setData]=React.useState(()=>scanDiffs.nodes?
+  {row:scanDiffs.nodes[node.name],gaps:scanDiffs.gaps?.[node.name]}:null);
+ const visible=open.some(Boolean);
+ React.useEffect(()=>{
+  if(!visible||data!==null)return;
+  let active=true;
+  async function load(){
+   try{
+    const result=await window.parent.scanLoadChanges(scanNavigation.ticket,node.name);
+    if(active)setData(result);
+   }catch{
+    if(active)setData(false);
+   }
+  }
+  load();
+  return ()=>{active=false};
+ },[visible,data,node.name]);
+ const gaps=data?.gaps;
  const headers=['Alignment','ORF1 sequence'];
  function group(title,data,unit){
   const [sites,changes]=data;
@@ -260,27 +295,30 @@ window.scanChanges=function(React,node){
    text?h('div',{className:pairs?'calls coordinates '+(unit?'nucleotide':'protein'):'calls',tabIndex:0,'aria-label':title+' substitutions'},calls):
     h('div',{className:'subnote'},sites?'No resolved substitutions at these sites.':'No comparable sites.'));
  }
- function section(title,data,description){
-  const [aa,nt]=data;
-  return h('details',null,
-   h('summary',null,h('strong',null,title),
-     h('span',{className:'count aa'},scanCount(aa)+' AA'),
-     h('span',{className:'count nt'},scanCount(nt)+' NT')),
-   h('div',{className:'subbody'},
-    h('div',{className:'subnote'},description+(gaps?' The sequence column skips gaps in '+node.name+'.':' Positions refer to the ORF1 alignment, starting at 1.')),
-    group('Amino acids',aa,0),group('Nucleotides',nt,1)));
+ function body(index,description){
+  if(data===null)return h('div',{role:'status'},'Loading mutations…');
+  if(!data)return h('div',{role:'alert'},'Could not load mutations.',
+    h('button',{type:'button',className:'retry',onClick:()=>setData(null)},'Retry'));
+  const [aa,nt]=data.row[index];
+  return h(React.Fragment,null,
+   h('div',{className:'subnote'},description+(gaps?' The sequence column skips gaps in '+node.name+'.':' Positions refer to the ORF1 alignment, starting at 1.')),
+   group('Amino acids',aa,0),group('Nucleotides',nt,1));
  }
- return h('div',{key:node.name,className:'scan-diff'},
-  h('button',{type:'button',className:'scan-close','aria-label':'Close details',onClick:e=>e.currentTarget.closest('.panel').parentElement.click()},'×'),
-  scanIsNoHit(node)?h('div',{className:'no-hit'},'◆ No hit - pending review'):
-  window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&node.node_attrs?.candidate_status?.value?
-   h('div',{className:'scope'},node.node_attrs.representative?.value!=='Representative'&&scanNewAccessions.has(node.name)?'New accession':node.node_attrs.candidate_status.value):null,
-  scanSample(React,node),scanEditGenotype(React,node),scanCurate(React,node),
-  !row||!row[0]?h('div',{className:'scope'},node.name===scanDiffs.root?'This is the root of the displayed tree.':'Mutation data unavailable.'):
-  h('div',null,h('div',{className:'scope'},'ORF1 - inferred substitutions at resolved sites'),
-  section('Branch mutations',row[0],'Compared with the immediate parent.'),
-  section('Changes from root',row[1],'Net differences from the original tree root.')));
-};
+ function section(index,title,description){
+  function onToggle(event){
+   const expanded=event.currentTarget.open;
+   setOpen(previous=>previous.map((value,i)=>i===index?expanded:value));
+  }
+  return h('details',{onToggle},
+   h('summary',null,h('strong',null,title),
+     h('span',{className:'count aa'},counts[2*index]+' AA'),
+     h('span',{className:'count nt'},counts[2*index+1]+' NT')),
+   open[index]?h('div',{className:'subbody'},body(index,description)):null);
+ }
+ return h('div',null,h('div',{className:'scope'},'ORF1 - inferred substitutions at resolved sites'),
+  section(0,'Branch mutations','Compared with the immediate parent.'),
+  section(1,'Changes from root','Net differences from the original tree root.'));
+}
 
 
 window.scanTipLink=function(d){

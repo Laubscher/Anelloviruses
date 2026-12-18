@@ -161,7 +161,7 @@ def test_release_wrapper_keeps_tree_failures_and_release_links(monkeypatch, tmp_
     transactions = []
     monkeypatch.setattr(publication, "update_index", lambda content, items: content + " release links")
 
-    def plan(*args):
+    def plan(*args, **kwargs):
         raise ValueError("Tree validation failed")
 
     monkeypatch.setattr(publish, "plan", plan)

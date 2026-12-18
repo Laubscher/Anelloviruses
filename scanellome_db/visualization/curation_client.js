@@ -79,7 +79,10 @@ function startAlignmentRow(fasta,key){
 
 async function startSource(record,key){
  const [hash,size,last]=record.curation_context.starts[key];
- const read=async label=>startAlignmentRow(await decompress(record.fasta[label]),key);
+ const read=async label=>{
+  const response=await readAlignment(record,label);
+  return startAlignmentRow(await response.text(),key);
+ };
  let [nt,aa]=await Promise.all([read('codons'),read('aa')]);
  if(nt.length!==aa.length*3||!/^[ACGTRYSWKMBDHVN]+$/.test(nt)||!/^[A-Z]+$/.test(aa)){
   throw new Error('The nucleotide and amino acid alignments do not match.');
@@ -225,8 +228,11 @@ function mountStartEditor({el,getRecord},changed){
    loading.hidden=true;
    render();
   }catch(error){
-   if(serial!==ticket)return;
-   loading.hidden=false;loading.textContent=error.message;
+   if(serial!==ticket||getRecord()!==record)return;
+   const retry=document.createElement('button');
+   retry.type='button';retry.textContent='Retry';
+   retry.onclick=()=>load(key);
+   loading.hidden=false;loading.replaceChildren(error.message+' ',retry);
   }
  }
  switches.forEach(b=>b.onclick=()=>setMode(b.dataset.mode));

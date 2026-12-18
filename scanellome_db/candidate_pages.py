@@ -21,6 +21,7 @@ from .candidate_state import review_key
 from .publication import Publisher, read_fasta
 from .visualization.comparisons import comparisons
 from .visualization.render_pages import candidate_fasta_links, render_preview
+from .visualization.tree_assets import restore_alignments
 from .visualization.sample_info import enrich_tree
 from .visualization.tip_history import mark_new_accessions, published_accessions
 from .sample_metadata import validate_samples
@@ -252,7 +253,7 @@ def validate_tree(record, genus, state, records, *, snapshot=None, group=None):
             expected_group = group_of(genus, tags)
             if tips[name]["node_attrs"].get("group", {}).get("value") != expected_group:
                 raise ValueError("Candidate tree group differs from the accepted FASTA")
-    comparisons(record)
+    return comparisons(record)
 
 
 def _page(title, body, *, nested=False):
@@ -368,7 +369,8 @@ def _existing_record(pages, genus, group=None):
     if not match:
         return None
     payload = json.loads(match[1])
-    return payload.get("sets", {}).get(genus.lower())
+    record = payload.get("sets", {}).get(genus.lower())
+    return restore_alignments(path, record) if record else None
 
 
 def _annotation_context(genus, bundle):
@@ -423,7 +425,7 @@ def _no_hit_context(genus, bundle, records, extras):
                 no_hit_next=proposals(genus, choices, existing))
 
 
-def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=None, baseline=None):
+def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=None, baseline=None, *, web=False):
     samples = json.loads(bundle["files"].get("samples.json", b"{}"))
     state = bundle["state"]
     records, descriptor = tree_inputs(genus, bundle)
@@ -455,12 +457,12 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
             "records": record_hashes(subset),
         }
 
-    results, ready = {}, {}
+    results, ready, tables = {}, {}, {}
     for group, subset in sorted(expected.items(), key=lambda item: item[0] or ""):
         tree = sources.get(group)
         error = "Tree construction has not completed for this candidate generation."
         if isinstance(tree, dict) and "json" in tree:
-            validate_tree(tree, genus, state, subset, snapshot=descriptor, group=group)
+            tables[group] = validate_tree(tree, genus, state, subset, snapshot=descriptor, group=group)
             tree = deepcopy(tree)
             tree["candidate_snapshot"] = snapshot(group, subset)
         else:
@@ -474,7 +476,7 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
                     tree.get("repVersion") != state["target_version"]):
                 tree = None
             else:
-                validate_tree(tree, genus, state, subset, snapshot=descriptor, group=group)
+                tables[group] = validate_tree(tree, genus, state, subset, snapshot=descriptor, group=group)
         filename = genus.lower() + ("-" + group.lower() if group is not None else "") + ".html"
         result = {"group": group, "href": filename, "sequences": len(subset),
                   "representatives": len(set(subset) & set(descriptor["representatives"])),
@@ -529,7 +531,7 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
             review_coloring(tree["json"], check)
         tree["candidate_publication"] = publication
         mark_new_accessions(tree, baseline)
-        return render_preview(tree, public=True)
+        return render_preview(tree, public=True, cached_comparison=tables.get(group), assets=files if web else None)
 
     whole_available = False
     if grouped:
@@ -592,7 +594,7 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
     return files, entry
 
 
-def plan(pages, states, trees, *, latest_states, producer_commit, history=None, baselines=None):
+def plan(pages, states, trees, *, latest_states, producer_commit, history=None, baselines=None, web=False):
     """Prepare one atomic Pages update from verified, current candidate states."""
     pages = Path(pages)
     if not COMMIT.fullmatch(producer_commit):
@@ -636,7 +638,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
             raise ValueError("Candidate parent state differs from the published state")
         if "all_sequences_sha256" in state:
             new_files, entry = _snapshot_pages(
-                pages, genus, bundle, trees.get(genus), producer_commit, history, (baselines or {}).get(genus)
+                pages, genus, bundle, trees.get(genus), producer_commit, history, (baselines or {}).get(genus), web=web
             )
             files.update(new_files)
             key = genus.lower()
@@ -664,7 +666,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
         tree = trees.get(genus)
         error = "Tree construction has not completed for this candidate generation."
         if isinstance(tree, dict) and "json" in tree:
-            validate_tree(tree, genus, state, records)
+            table = validate_tree(tree, genus, state, records)
             tree = deepcopy(tree)
             tree["candidate_snapshot"] = {
                 "state_sha256": bundle["state_sha256"], "generation": state["generation"],
@@ -680,7 +682,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
             if not prior or any(hashes.get(key) != value for key, value in prior.items()):
                 tree = None
             else:
-                validate_tree(tree, genus, {"representatives_sha256": snapshot["representatives_sha256"]}, {key: records[key] for key in prior})
+                table = validate_tree(tree, genus, {"representatives_sha256": snapshot["representatives_sha256"]}, {key: records[key] for key in prior})
         status = "unavailable"
         generation = None
         if tree:
@@ -696,7 +698,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
             }
             samples = json.loads(bundle["files"].get("samples.json", b"{}"))
             enrich_tree(tree, samples, history, {k: v[1].get("HOST", "NA") for k, v in records.items()})
-            page = render_preview(tree, public=True)
+            page = render_preview(tree, public=True, cached_comparison=table, assets=files if web else None)
         else:
             page = _page(genus + " candidate", '<p class="notice"><strong>Provisional candidate - generation ' + str(state["generation"]) +
                          '.</strong> No compatible tree is available. The current downloads and review remain available.</p><p>' + downloads(genus, representatives=len(records)) + '</p><p>' + escape(error) + '</p>')
@@ -835,7 +837,7 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
                     service.git("merge-base", "--is-ancestor", prior["producer_commit"], producer_commit)
         from .backfill_samples import read_table
         return plan(pages, states, trees, latest_states=authoritative(), producer_commit=producer_commit,
-                    history=read_table(repo), baselines=baselines)
+                    history=read_table(repo), baselines=baselines, web=True)
 
     if dry_run:
         return {"genera": genera, "states": {genus: item["state_sha256"] for genus, item in latest.items()}, "producer_commit": producer_commit}

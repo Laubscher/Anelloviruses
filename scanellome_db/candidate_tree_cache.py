@@ -13,6 +13,7 @@ from .config import locked, save_json
 from .core import atomic_bytes, records
 from .repository import Repository
 from .visualization.candidate import LABEL, _inspect
+from .visualization.tree_assets import restore_alignments
 
 
 def _cached_record(pages, genus, group):
@@ -26,7 +27,7 @@ def _cached_record(pages, genus, group):
     match = re.search(r'id="payload">([^<]+)</script>', path.read_text(encoding="utf-8"))
     if not match:
         raise ValueError("Missing candidate tree payload")
-    return json.loads(match[1])["sets"][genus.lower()]
+    return restore_alignments(path, json.loads(match[1])["sets"][genus.lower()])
 
 
 def _updated_record(old, report, fasta, stats, annotations):

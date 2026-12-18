@@ -14,6 +14,7 @@ from pathlib import Path
 
 from .render_pages import SMALL, Releases, cards, render
 from .release_hosts import enrich_public
+from .tree_assets import cached_comparison, restore_alignments
 from ..backfill_samples import read_table
 from ..config import GROUPS, PRERELEASE_GENERA, genus_directories
 
@@ -234,7 +235,7 @@ def show_card(index, key, record):
     return index
 
 
-def plan(pages, index, items, revision, bootstrap, repo):
+def plan(pages, index, items, revision, bootstrap, repo, *, web=False):
     requested = {}
     for item in items:
         name = item["genus"]
@@ -261,6 +262,7 @@ def plan(pages, index, items, revision, bootstrap, repo):
             "Run the installation commit first to publish the six approved trees"
         )
     current = initial() if first else {}
+    tables = {}
     for genus in TREE_GENERA:
         key = genus.lower()
         existing = folder / (key + ".html")
@@ -268,14 +270,18 @@ def plan(pages, index, items, revision, bootstrap, repo):
             if first or genus not in SMALL:
                 continue
             raise ValueError("Missing published tree - " + genus)
-        data = payload(existing.read_text())
+        document = existing.read_text()
+        data = payload(document)
         if set(data) != {key}:
             raise ValueError("Unexpected existing tree in " + existing.name)
+        restore_alignments(existing, data[key])
         validate(data[key], genus)
         if key not in current or not first or version(data[key]["version"]) > version(
             current[key]["version"]
         ):
             current[key] = data[key]
+            if bootstrap or first:
+                tables[key] = cached_comparison(existing, document, key, web=web)
     files, errors = {}, []
     refresh = first or bootstrap
     catalog_refresh = refresh
@@ -316,14 +322,16 @@ def plan(pages, index, items, revision, bootstrap, repo):
                 candidate = future.result()
                 validate(candidate, name)
                 enrich_public(repo, candidate, history, item)
-                html = render(pages, "tree", {key: candidate}, key)
-                if payload(html) != {key: candidate}:
+                pending = {}
+                html = render(pages, "tree", {key: candidate}, key, assets=pending if web else None)
+                if restore_alignments(folder / (key + ".html"), payload(html)[key], pending) != candidate:
                     raise ValueError("Tree export failed for " + key)
                 if key not in current:
                     catalog_refresh = True
                 elif not catalog_refresh:
                     index = show_card(index, key, candidate)
                 current[key] = candidate
+                files.update(pending)
                 prepared[key] = html
                 changed.add(key)
                 print(
@@ -345,8 +353,9 @@ def plan(pages, index, items, revision, bootstrap, repo):
     for key in sorted(changed):
         if key not in prepared:
             enrich_public(repo, current[key], history)
-        html = prepared.get(key) or render(pages, "tree", current, key)
-        if payload(html) != {key: current[key]}:
+        html = prepared.get(key) or render(pages, "tree", current, key, cached_comparison=tables.get(key),
+                                            assets=files if web else None)
+        if restore_alignments(folder / (key + ".html"), payload(html)[key], files) != current[key]:
             raise ValueError("Tree export failed for " + key)
         files[f"phylogeny/{key}.html"] = html.encode("utf-8")
     if release_tags(index) != tags or any(

@@ -271,6 +271,7 @@ class Publisher:
         for name in (
             "initial.json", "shell.html", "client.js", "ui.html", "reader.js",
             "viewer-source.zip", "render_pages.py", "comparisons.py", "sample_info.py", "release_hosts.py",
+            "tree_assets.py",
         ):
             path = "scanellome_db/visualization/" + name
             old = self.blob(before, path)
@@ -603,17 +604,22 @@ class Publisher:
                 try:
                     files = planner(checkout)
                     validate_files(checkout, files)
+                    from .visualization.tree_assets import obsolete_assets
+
+                    removed = obsolete_assets(checkout, files)
+                    for relative in removed:
+                        (checkout / relative).unlink()
                     for relative, content in files.items():
                         target = checkout / relative
                         target.parent.mkdir(parents=True, exist_ok=True)
                         target.write_bytes(content)
                     if files:
-                        self.git("--literal-pathspecs", "add", "--", *files, cwd=checkout)
+                        self.git("--literal-pathspecs", "add", "--", *files, *sorted(removed), cwd=checkout)
                     staged = self.git(
                         "diff", "--cached", "--name-only", "--no-renames", "-z", cwd=checkout
                     ).decode().split("\x00")
                     changed = {path for path in staged if path}
-                    if not changed <= files.keys():
+                    if not changed <= files.keys() | removed:
                         raise ValueError("Pages planner staged an unexpected file")
                     if changed:
                         self.git(
@@ -659,7 +665,7 @@ class Publisher:
                 from .visualization.publish import plan
 
                 updated, additions, failures = plan(
-                    checkout, updated, items, revision, bootstrap, self.repo
+                    checkout, updated, items, revision, bootstrap, self.repo, web=True
                 )
             except Exception as exc:
                 additions = {}

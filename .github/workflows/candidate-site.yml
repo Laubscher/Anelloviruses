@@ -16,6 +16,7 @@ on:
       - 'scanellome_db/visualization/client.js'
       - 'scanellome_db/visualization/shell.html'
       - 'scanellome_db/visualization/render_pages.py'
+      - 'scanellome_db/visualization/tree_assets.py'
       - 'scanellome_db/visualization/viewer-source.zip'
   workflow_dispatch:
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="generator" content="SCANellome Database UI-10">
+<meta name="generator" content="SCANellome Database">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' data: blob: about:; script-src @@POLICY@@'unsafe-inline' data: blob:; style-src 'unsafe-inline'; font-src @@ASSETS@@data: blob:; img-src @@ASSETS@@data: blob:; connect-src data: blob:@@CONNECT@@; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta http-equiv="x-dns-prefetch-control" content="off">
@@ -233,7 +233,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <div class="top"><h2 id="mt">Methods</h2><button aria-label="Close" onclick="this.closest('dialog').close()">×</button></div>
 <div class="content">
 <p>Tip labels show the isolate name when available. Missing names use the accession. Repeated names include the accession. Choose Accession under Tip Labels to switch back. Hover over a circle or star for the genotype and host. Click for the collection date, country and GenBank link. NA indicates missing information. ICTV status follows the database annotation for that species. Unknown indicates missing or conflicting status. Click an accession in the tree or its details to open GenBank in a new tab. Click a branch to zoom.@@ALIGNEDSTART@@ Hold Shift and click a branch to inspect its mutations.@@ALIGNEDEND@@</p>
-<p>For Alpha, Beta and Gamma, the group selector follows the database group folders. A selected group may occupy several branches. Group and species filters retain all matching tips in the original tree. The Auspice controls allow additional filters and color choices.</p>
+<p>When available, the group selector follows the database group folders. A selected group may occupy several branches. Group and species filters retain all matching tips in the original tree. The Auspice controls allow additional filters and color choices.</p>
 <div id="genusMethods"></div>
 @@ALIGNEDSTART@@<h3>Inferred ORF1 substitutions</h3>
 <p><b>Branch mutations</b> compare the selected tip or node with its immediate parent. <b>Changes from root</b> compare it with the midpoint root of the full tree. Reversions can cancel earlier changes. Zooming and filtering leave the comparisons unchanged.</p>
@@ -245,7 +245,8 @@ a.tile:focus-visible{transform:scale(1.1)}
 <p class="hint">Downloads include every tip in this tree and both alignments cover the same accessions. Filters only change the view.</p>
 <p class="hint">The JSON contains the original tree and metadata. You can copy inferred substitutions from the details panel. The viewer uses the representative field to draw stars on top of overlapping circles. The Newick preserves the original FastTree topology before midpoint rooting, with SH-like local support values.</p>
 @@ALIGNEDEND@@<div class="actions"><button id="json">Auspice JSON</button><button id="nwk">Newick</button><button id="aa"@@ALIGNHIDDEN@@>AA alignment (.fasta)</button><button id="codons"@@ALIGNHIDDEN@@>Codon alignment (.fasta)</button></div>
-<p class="hint">Powered by <a href="https://nextstrain.org/" rel="noreferrer" target="_blank">Nextstrain</a> - Auspice 3.2.0, AGPL-3.0. The viewer uses local data. External links require a connection.</p>
+<p id="alignmentStatus" role="status" class="hint" hidden></p>
+<p class="hint">Powered by <a href="https://nextstrain.org/" rel="noreferrer" target="_blank">Nextstrain</a> - Auspice 3.2.0, AGPL-3.0. @@DATALOADING@@</p>
 </div></dialog>
 @@ANNOTATIONDIALOG@@
 @@CURATIONDIALOG@@
