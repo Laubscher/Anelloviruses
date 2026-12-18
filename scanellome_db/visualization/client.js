@@ -1,10 +1,11 @@
 'use strict';
 const el=id=>document.getElementById(id);
-const {mode,initial,sets}=JSON.parse(el('payload').textContent);
+const {mode,initial,sets,public:publicPage}=JSON.parse(el('payload').textContent);
 const changes=JSON.parse(el('comparison-data').textContent);
 const reader=el('reader'),local=mode==='local',catalog=mode==='catalog',preview=mode==='preview';
 let current=null,view=null,raw=null,serial=0,markup='',source='';
 let traits=null,lastGroupFilter='';
+const annotationEditor=typeof mountCandidateAnnotations==='function'?mountCandidateAnnotations({el,reader,getRecord:()=>view,getTicket:()=>serial,getName:()=>current,publicPage}):null;
 const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 function treeTraits(record){
  const groups=new Map(),species=new Map(),pending=[record.json.tree];
@@ -53,6 +54,7 @@ function setGroupControls(group='',species=''){
  const available=traits?.groups.size>0;
  el('groupNavigation').hidden=!available;
  if(!available)return;
+ el('groupPickerLabel').hidden=!!(preview&&sets[current]?.preview?.group);
  lastGroupFilter=group;
  fillOptions(el('groupPicker'),new Map([...traits.groups].map(([name,info])=>[name,info.count])),'All groups',group);
  fillOptions(el('speciesPicker'),groupSpecies(traits,group),'All species',species);
@@ -79,8 +81,9 @@ function setPreviewInfo(v){
  const p=v.preview,title=escapeHTML(v.name),species=Object.keys(v.species).length;
  el('detailInfo').hidden=false;
  const snapshot=v.candidate_snapshot;
- el('mt').textContent=v.name+' - Provisional tree'+(snapshot?' - generation '+snapshot.generation:'');
- el('summary').innerHTML='<b>'+Number(p.candidates)+' candidate representatives</b><span class="speciesCount">'+Number(v.n)+' sequences - '+species+' species labels</span><span class="revision">'+title+' - '+escapeHTML(v.version)+'</span>';
+ const allSequences=p.input_kind==='candidate_sequences',group=p.group?' - group '+escapeHTML(p.group):'';
+ el('mt').textContent=v.name+(p.group?' - group '+p.group:'')+' - Provisional tree'+(snapshot?' - generation '+snapshot.generation:'');
+ el('summary').innerHTML='<b>'+Number(v.r)+' candidate representatives</b><span class="speciesCount">'+Number(v.n)+' sequences - '+species+' species labels</span><span class="revision">'+title+group+' - '+escapeHTML(v.version)+'</span>';
  const aligner=v.aligner?' '+escapeHTML(v.aligner):'',strategy=v.method?' ('+escapeHTML(v.method)+')':'';
  const fasttree=v.fasttree?' '+escapeHTML(v.fasttree):'';
  const translation=v.translation||{},counts=translation.counts||{};
@@ -88,11 +91,12 @@ function setPreviewInfo(v){
  const translationMethod=proteinX?
   '<p>Unresolved codons and certain internal stops use X in the protein alignment only. Their original nucleotides are retained in the codon alignment. Noncanonical start codons are translated as observed. Only guaranteed terminal stop codons are omitted; missing or unresolved terminal boundaries remain for review. Sequences must keep a complete codon frame.</p><p>X contributes no observed amino-acid state to mutation inference and is excluded from comparable AA sites for that sequence. Resolved nucleotides at the same codon may still contribute to NT comparisons.</p>':
   '<p>Strict ORF1 translation was used. Terminal stop codons were omitted.</p>';
+ const diagnosticsLink=v.candidate_publication?'See the Review and Tree snapshot links above for the complete input report.':'See inputs.json in the tree output folder for the complete input report.';
  const review=translation.policy?
-  '<h3>Translation review</h3><p>X codons: '+Number(counts.x_codons||0)+'; ambiguous codons: '+Number(counts.ambiguous_codons||0)+'; certain internal stops: '+Number(counts.internal_stops||0)+'; noncanonical starts: '+Number(counts.noncanonical_starts||0)+'; missing or unresolved terminal stops: '+Number(counts.missing_terminal_stops||0)+'; terminal stops removed: '+Number(counts.terminal_stops_removed||0)+'.</p><p>Codon diagnostics use positions in the original input sequence, starting at 1. See inputs.json in the tree output folder for the complete input report.</p>':'';
- el('genusMethods').innerHTML='<h3>Candidate representative tree</h3><p>'+escapeHTML(p.label)+'. This tree contains the '+Number(v.n)+' sequences supplied in <code>'+escapeHTML(p.source_label)+'</code>, including '+Number(p.candidates)+' candidates and '+Number(p.references)+' reference sequences. It is not the complete genus database or a published release.</p>'+
- '<p>Species and group labels are copied from the candidate FASTA metadata. Stars mark the supplied candidate representatives; they do not indicate approval. Filtering keeps the original tree, root and alignment coordinates.</p>'+
- '<h3>Tree construction</h3><p>MAFFT'+aligner+strategy+' aligned the translated ORF1 proteins. Each aligned amino acid was replaced by its original codon, with three gaps for each protein gap.</p>'+translationMethod+'<p>FastTree'+fasttree+' inferred the tree from this nucleotide alignment under GTR + CAT. The tree is midpoint-rooted for display. Divergence is measured in substitutions per nucleotide site.</p>'+review+
+  '<h3>Translation review</h3><p>X codons: '+Number(counts.x_codons||0)+'; ambiguous codons: '+Number(counts.ambiguous_codons||0)+'; certain internal stops: '+Number(counts.internal_stops||0)+'; noncanonical starts: '+Number(counts.noncanonical_starts||0)+'; missing or unresolved terminal stops: '+Number(counts.missing_terminal_stops||0)+'; terminal stops removed: '+Number(counts.terminal_stops_removed||0)+'.</p><p>Codon diagnostics use positions in the original input sequence, starting at 1. '+diagnosticsLink+'</p>':'';
+ el('genusMethods').innerHTML='<h3>Candidate '+(allSequences?'sequence':'representative')+' tree</h3><p>'+escapeHTML(p.label)+'. This tree contains '+Number(v.n)+' retained sequences'+(p.group?' from group '+escapeHTML(p.group):'')+' supplied in <code>'+escapeHTML(p.source_label)+'</code>, including '+Number(v.r)+' representatives. '+(allSequences?'Sequences held for review are listed separately.':'This is a representative-only export, not the complete genus database.')+' It is not a published release.</p>'+
+ '<p>Species and group labels are copied from the candidate FASTA metadata. Stars mark representatives; circles mark other accessions. '+(allSequences?'A thick magenta border marks representatives absent from the latest published genus FASTA. Published representatives keep their black border. The fill color follows the selected trait. ':'')+'A star does not indicate approval. Filtering keeps the original tree, root and alignment coordinates.</p>'+
+ (p.reused_tree===true?'<p>The genotype annotations were updated while retaining the existing alignment, tree and inferred mutations.</p>':'')+'<h3>Tree construction</h3><p>MAFFT'+aligner+strategy+' aligned the translated ORF1 proteins. Each aligned amino acid was replaced by its original codon, with three gaps for each protein gap.</p>'+translationMethod+'<p>FastTree'+fasttree+' inferred the tree from this nucleotide alignment under GTR + CAT. The tree is midpoint-rooted for display. Divergence is measured in substitutions per nucleotide site.</p>'+review+
  '<p>Tree placement alone cannot confirm a species assignment or recombination.</p>'+
  (v.alternatives?'<p>FastTree found better local alternatives for '+Number(v.alternatives)+' of '+Number(v.splits)+' tested splits.</p>':'');
 }
@@ -182,7 +186,7 @@ async function display(id,navigation={}){
   const tree=JSON.stringify(view.json).replaceAll('<','\\u003c');
   markup=base.replace(/(id="auspice-dataset">)[^<]*/,(_,start)=>start+tree)
     .replace(/(id="scan-comparisons">)[^<]*/,(_,start)=>start+comparisons.replaceAll('<','\\u003c'))
-    .replace(/(id="scan-navigation">)[^<]*/,(_,start)=>start+JSON.stringify({query:navigationQuery(navigation.group||'',navigation.species||'',traits.groups.size>0),ticket}).replaceAll('<','\\u003c'))
+    .replace(/(id="scan-navigation">)[^<]*/,(_,start)=>start+JSON.stringify({query:navigationQuery(navigation.group||(preview?view.preview.group:'')||'',navigation.species||'',traits.groups.size>0),ticket,annotations:annotationEditor?.available()===true}).replaceAll('<','\\u003c'))
     .replace('window.SCAN_NAME="scanellome";',()=> 'window.SCAN_NAME='+JSON.stringify(id)+';')
     .replace('<title>SCANellome Database</title>',()=>'<title>'+escapeHTML(view.json.meta.title)+'</title>');
   const info=JSON.parse(comparisons);
@@ -211,7 +215,7 @@ addEventListener('message',event=>{
  const query=new URLSearchParams(event.data.query);
  setGroupControls(query.get('f_group')||'',query.get('f_species')||'');
 });
-const filename=()=>'SCANellome-'+view.name+'-'+view.version+(preview?'-preview':'');
+const filename=()=>'SCANellome-'+view.name+(preview&&view.preview.group?'-group-'+view.preview.group:'')+'-'+view.version+(preview?'-preview':'');
 el('json').onclick=()=>save(filename()+'.json',JSON.stringify(view.json),'application/json');
 el('nwk').onclick=()=>save(filename()+'.nwk',view.newick);
 for(const k of ['aa','codons'])el(k).onclick=async()=>{

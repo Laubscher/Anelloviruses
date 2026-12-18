@@ -107,7 +107,7 @@ def cards(sets, local, *, pending=False):
     return "".join(result)
 
 
-def preview_notes(record):
+def preview_notes(record, *, public=False):
     translation = record.get("translation", {})
     counts = translation.get("counts", {})
     content = ""
@@ -129,12 +129,21 @@ def preview_notes(record):
     warnings = record["preview"].get("warnings", [])
     if warnings:
         content += f"<details><summary>Review notes ({len(warnings)})</summary><ul>"
-        content += "".join("<li>" + html.escape(note) + "</li>" for note in warnings)
+        content += "".join("<li>" + html.escape(
+            note.replace("see inputs.json", "see Review and Tree snapshot below") if public else note
+        ) + "</li>" for note in warnings)
         content += "</ul></details>"
+    omitted = record.get("provenance", {}).get("candidate_tree", {}).get("omitted_records", [])
+    if omitted:
+        content += (f'<details class="treeOmissions"><summary>{len(omitted)} retained record(s) omitted from trees for this genus</summary>'
+                    '<p>These records remain in the candidate and its review queue. They could not be aligned; other sequences are shown.</p><ul>')
+        for row in omitted:
+            content += '<li>' + html.escape(str(row["accession"])) + ': ' + html.escape(str(row.get("detail") or row["reason"])) + '</li>'
+        content += '</ul></details>'
     return content
 
 
-def render(folder, mode, allsets, slug="", index="", *, public=False):
+def render(folder, mode, allsets, slug="", index="", *, public=False, source_href=None):
     if mode not in ("local", "catalog", "tree", "preview"):
         raise ValueError(f"Unsupported page mode {mode}")
     preview = mode == "preview"
@@ -158,6 +167,24 @@ def render(folder, mode, allsets, slug="", index="", *, public=False):
     data = {"mode": mode, "initial": slug if separate else "", "sets": sets}
     if public:
         data["public"] = True
+    group = allsets[slug].get("preview", {}).get("group") if preview else None
+    if group is not None and (not isinstance(group, str) or not re.fullmatch(r"[A-Z]+", group)):
+        raise ValueError("Invalid candidate tree group")
+    if source_href is None:
+        source_href = "viewer-source.zip" if public else "../../viewer-source.zip" if group else "../viewer-source.zip"
+    if source_href not in {"viewer-source.zip", "../viewer-source.zip", "../../viewer-source.zip"}:
+        raise ValueError("Invalid viewer source path")
+    annotation = None
+    if preview and public:
+        record = allsets[slug]
+        context = record.get("annotation_context")
+        publication = record.get("candidate_publication", {})
+        if (isinstance(context, dict) and publication.get("status") == "current"
+                and context.get("schema") == "scanellome-candidate-annotation-context-v1"
+                and context.get("genus") == record["name"]
+                and context.get("state_sha256") == publication.get("state_sha256")
+                and record["preview"]["input_kind"] == "candidate_sequences"):
+            annotation = context
     page = (HERE / "shell.html").read_text(encoding="utf-8")
     page = re.sub(
         r"@@CATALOGSTART@@(.*?)@@CATALOGEND@@",
@@ -195,15 +222,24 @@ def render(folder, mode, allsets, slug="", index="", *, public=False):
     notice = ""
     if preview:
         review = allsets[slug]["preview"]
-        title = active[slug] + " - Provisional tree - SCANellome Database"
+        all_sequences = review["input_kind"] == "candidate_sequences"
+        title = active[slug] + (" - group " + group if group else "") + " - Provisional tree - SCANellome Database"
+        scope = ("All retained sequences" + (" in group " + group if group else "")
+                 if all_sequences else "Candidate representatives only")
         notice = (
             '<section id="previewNotice" aria-label="Review status"><strong>'
             + html.escape(review["label"])
-            + "</strong><span>Candidate representatives only. This is not a published release.</span>"
-            + f"<span>{review['candidates']} candidates - {review['references']} reference sequences"
+            + "</strong><span>" + scope + ". This is not a published release.</span>"
+            + f"<span>{allsets[slug]['n']} sequences - {allsets[slug]['r']} representatives"
             + " - Source: " + html.escape(review["source_label"]) + "</span>"
-            + preview_notes(allsets[slug]) + "</section>"
+            + preview_notes(allsets[slug], public=public) + "</section>"
         )
+        if all_sequences:
+            star = '<svg aria-hidden="true" viewBox="-7 -7 14 14"><path d="M0 -5.45 L1.53 -2.08 L5.19 -1.68 L2.46 .79 L3.21 4.4 L0 2.59 L-3.21 4.4 L-2.46 .79 L-5.19 -1.68 L-1.53 -2.08 Z"/></svg>'
+            legend = ('<div class="candidateLegend" aria-label="Tree symbols"><span>' + star + 'Published representative</span><span>'
+                      + star.replace('<svg ', '<svg class="newCandidate" ') + 'New candidate representative</span><span>'
+                      + '<svg aria-hidden="true" viewBox="-7 -7 14 14"><circle r="3.5"/></svg>Other accession</span></div>')
+            notice = notice.replace("</section>", legend + "</section>", 1)
         if public:
             published = allsets[slug]["candidate_publication"]
             generation = published["generation"]
@@ -214,14 +250,37 @@ def render(folder, mode, allsets, slug="", index="", *, public=False):
                 f"Current candidate generation {generation}. Showing the previous compatible tree from generation {tree_generation}."
             )
             key = active[slug].lower()
+            if annotation:
+                notice = notice.replace("</section>", '<p>Click a representative star, then <strong>Edit genotype</strong> to annotate its full cluster.</p></section>', 1)
+                conflicts = annotation.get("conflicts", {})
+                if conflicts:
+                    details = '<details><summary>' + str(len(conflicts)) + ' genotype annotation(s) need review</summary><ul>'
+                    details += ''.join('<li>' + html.escape(str(key)) + ': ' + html.escape(str(value.get("reason", "Cluster metadata changed"))) + '</li>' for key, value in sorted(conflicts.items()))
+                    notice = notice.replace("</section>", details + '</ul></details></section>', 1)
+            elif allsets[slug].get("annotation_error"):
+                notice = notice.replace("</section>", '<p>Genotype editing unavailable: ' + html.escape(str(allsets[slug]["annotation_error"])) + '</p></section>', 1)
             notice = notice.replace(
                 "</section>", '<p><strong>' + status + '</strong></p><p>'
                 + f"Current candidate: {published['representatives']} representatives; {published['open_review']} open review records. "
                 + f'<a download href="{key}/representatives.fasta">Candidate FASTA</a> - '
                 + f'<a href="{key}/review.html">Review</a> - '
                 + f'<a download href="{key}/review.tsv">Review TSV</a> - '
+                + (f'<a href="{key}/tree_snapshot.json">Tree snapshot</a> - ' if all_sequences else '')
                 + f'<a href="{key}/state.json">State</a></p></section>', 1,
             )
+            if group:
+                group_links = []
+                for entry in published.get("groups", []):
+                    label = entry.get("group", "")
+                    href = entry.get("href", "")
+                    if not re.fullmatch(r"[A-Z]+", label) or href != key + "-" + label.lower() + ".html":
+                        raise ValueError("Invalid candidate group navigation")
+                    selected = ' aria-current="page"' if label == group else ''
+                    text = "Group " + label + (" (unavailable)" if entry.get("status") == "unavailable" else "")
+                    group_links.append('<a href="' + href + '"' + selected + '>' + text + '</a>')
+                group_nav = ('<nav aria-label="Candidate groups"><a href="' + key + '.html">All groups</a>'
+                             + "".join(group_links) + '</nav>')
+                notice = notice.replace("</section>", group_nav + "</section>", 1)
     navigation = ""
     if public:
         navigation = '<a href="../index.html">Published databases</a><a id="candidatesNav" aria-current="page" href="index.html">Candidates</a>'
@@ -229,9 +288,28 @@ def render(folder, mode, allsets, slug="", index="", *, public=False):
         target = ("../" if separate else "") + "candidates/index.html"
         navigation = '<a id="candidatesNav" href="' + target + '">Candidates</a>'
     values = {
+        "CONNECT": " https://api.github.com" if annotation else "",
+        "ANNOTATIONCLIENT": (HERE / "annotation_client.js").read_text(encoding="utf-8") if annotation else "",
+        "ANNOTATIONDIALOG": (
+            '<dialog id="annotationDialog" aria-labelledby="annotationTitle">'
+            '<div class="top"><h2 id="annotationTitle">Annotate genotype</h2><button id="annotationClose" type="button" aria-label="Close">×</button></div>'
+            '<div class="content"><p>Representative: <strong id="annotationRepresentative"></strong></p><p id="annotationScope"></p>'
+            '<p id="annotationCurrent"></p><p id="annotationConflict" role="status" hidden></p><details><summary>Cluster members</summary><ul id="annotationMembers" class="members"></ul></details>'
+            '<label for="annotationValue">Genotype</label><input id="annotationValue" maxlength="64" autocomplete="off" spellcheck="false">'
+            '<p class="hint">Use letters, digits, dots, underscores or hyphens. Leave empty for n/a.</p>'
+            '<div class="actions"><button id="annotationAdd" type="button">Add to changes</button></div><ul id="annotationPending"></ul>'
+            '<details><summary>GitHub connection</summary><p id="annotationAccount">Not connected</p>'
+            '<label for="annotationToken">Fine-grained GitHub token</label><input id="annotationToken" type="password" autocomplete="off" spellcheck="false">'
+            '<p class="hint"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">Create a fine-grained token</a>. Select Laubscher/Anelloviruses with Contents: Read and write. The token stays in memory for this page and is cleared on disconnect or page exit.</p>'
+            '<div class="actions"><button id="annotationConnect" type="button">Connect GitHub</button><button id="annotationDisconnect" type="button">Disconnect</button></div></details>'
+            '<p id="annotationStatus" role="status" aria-live="polite">Add genotype changes, connect to GitHub, then save the batch.</p>'
+            '<div class="actions"><button id="annotationSave" type="button" disabled>Save to GitHub</button>'
+            '<a id="annotationCommit" href="#" target="_blank" rel="noreferrer" hidden>View saved request on GitHub</a></div>'
+            '<p class="hint">Saving creates a request on dev. Candidate processing applies validated changes and refreshes the tree. Published releases are separate.</p></div></dialog>'
+        ) if annotation else "",
         "LOGO": asset("blue.png", "image/png"),
         "SOURCELINK": (
-            '<a href="' + ("viewer-source.zip" if public else "../viewer-source.zip") + '" download>Download the adapted viewer source and license (.zip)</a>'
+            '<a href="' + source_href + '" download>Download the adapted viewer source and license (.zip)</a>'
             if preview
             else '<a href="https://registry.npmjs.org/auspice/-/auspice-3.2.0.tgz">Original Auspice source (.tgz)</a>'
             if local
@@ -243,8 +321,10 @@ def render(folder, mode, allsets, slug="", index="", *, public=False):
         "PREVIEW": notice,
         "CANDIDATENAV": navigation,
         "HOMEHIDDEN": " hidden" if preview else "",
-        "FULLTREE": "Full input set" if preview else "Full genus",
+        "FULLTREE": "Full group" if group else "Full input set" if preview else "Full genus",
         "FILTERHINT": (
+            "Select a species within this group. Full group clears filters. The tree, root and mutation coordinates stay unchanged."
+            if group else
             "Select a group, then an optional species. Full input set clears filters. "
             "The tree, root and mutation coordinates stay unchanged."
             if preview else
@@ -274,15 +354,17 @@ def render(folder, mode, allsets, slug="", index="", *, public=False):
     return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], page)
 
 
-def render_preview(record, *, public=False):
+def render_preview(record, *, public=False, source_href=None):
     """Return a standalone candidate tree without reading or writing Pages assets."""
     review = record.get("preview")
-    if not isinstance(review, dict) or review.get("input_kind") != "candidate_representatives":
-        raise ValueError("Expected candidate representative preview metadata")
+    if not isinstance(review, dict) or review.get("input_kind") not in {"candidate_representatives", "candidate_sequences"}:
+        raise ValueError("Expected candidate tree preview metadata")
     if any(not isinstance(review.get(key), str) or not review[key] for key in ("label", "source_label")):
         raise ValueError("Expected a preview label and source label")
     counts = [review.get("candidates"), review.get("references")]
     if any(type(count) is not int or count < 0 for count in counts) or sum(counts) != record["n"]:
         raise ValueError("Preview input counts do not match the tree")
+    if type(record.get("r")) is not int or not 0 <= record["r"] <= record["n"]:
+        raise ValueError("Preview representative count does not match the tree")
     key = record["name"].lower()
-    return render(None, "preview", {key: record}, key, public=public)
+    return render(None, "preview", {key: record}, key, public=public, source_href=source_href)

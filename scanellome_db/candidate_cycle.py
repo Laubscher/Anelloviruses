@@ -8,17 +8,19 @@ import tempfile
 
 from .acquisition import collect
 from .application import apply_run
+from .candidate_annotations import apply_rules, finalize_export_metadata, ledger_for, published_compatible, restore_genotypes
 from .candidate_state import (
-    candidate_lease, empty_review, install_candidate, json_bytes, load_candidate,
-    observe_review, open_holds, recover_candidates, repository, review_table, sha, snapshot_files,
+    candidate_lease, empty_review, filtered_tree_files, install_candidate, json_bytes, load_candidate,
+    observe_review, open_holds, recover_candidates, repository, review_table, sha, snapshot_files, tree_groups,
 )
 from .config import GENERA, UNCLASSIFIED, select_genera, source_fingerprint
-from .core import accession, atomic_bytes, read_fasta, read_ictv
+from .core import accession, atomic_bytes, read_fasta, read_ictv, records
 from .metadata import annotated_records, database_records, previous, version as parse_version
 from .pipeline import review as prepare_review
-from .registry import parse
+from .registry import BLOCKED, parse
 from .representatives import build_representatives
 from .representative_review import fasta_bytes
+from .visualization.protein import ORF1Error, translate_preview
 
 
 def _read(path):
@@ -105,6 +107,33 @@ def _default_version(repo, genus):
     return f"{year}.{minor + 1}"
 
 
+def _tree_snapshot(current, final, members, published_path, review, sequences, previous_bundle=None):
+    """Freeze eligible source records and retained representative variants for trees."""
+    proposed = {a: record for a, record in current.items() if members[a]["status"] == "eligible"}
+    proposed.update(final)
+    previous_omissions = json.loads(previous_bundle["files"]["tree_snapshot.json"]).get("omitted_records", []) if previous_bundle and "tree_snapshot.json" in previous_bundle["files"] else []
+    selected, omitted = {}, [row for row in previous_omissions if row.get("reason") == "curation_hold" and row["accession"] not in proposed]
+    for key, record in sorted(proposed.items()):
+        try:
+            translate_preview(record[1], key)
+        except ORF1Error as exc:
+            omitted.append(dict(accession=key, reason=exc.code, detail=str(exc)))
+            observe_review(review, sequences, accession=key, sequence=record[1], reasons=["candidate_tree:" + exc.code],
+                           origin=_record_hash(record), header=record[0], kind="orf1")
+            if key not in final:
+                members[key]["status"] = "review"
+        else:
+            selected[key] = record
+    data = fasta_bytes(selected)
+    descriptor = dict(
+        schema="scanellome-candidate-tree-snapshot-v1", fasta="candidate_sequences.fasta",
+        sha256=sha(data), representatives=sorted(final),
+        published_representatives=sorted(accession(h) for h, _ in read_fasta(published_path)),
+        published_fasta_sha256=sha(published_path.read_bytes()), omitted_records=sorted(omitted, key=lambda row: row["accession"]), groups=tree_groups(selected.values()),
+    )
+    return {"all_sequences.fasta": data, "tree_snapshot.json": json_bytes(descriptor)}, len(selected)
+
+
 def _build_genus(repo, genus, output, *, requested_version, threads, observations):
     bundle = load_candidate(repo, genus)
     published_path = previous(repo, genus)
@@ -123,12 +152,16 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         review["records"][key].setdefault("registry_status_at_hold", registry.get(observation["accession"]).status if observation["accession"] in registry else None)
     protected_path = repo.root / "candidates" / genus / "representatives.fasta" if bundle else previous(repo, genus)
     protected = annotated_records(protected_path, ictv=read_ictv(repo.src))
+    ledger = ledger_for(genus, bundle)
+    metadata_history = restore_genotypes(protected, ledger)
     if bundle:
         published_records = annotated_records(published_path, ictv=read_ictv(repo.src))
-        conflicts = [a for a, record in published_records.items() if protected.get(a) != record and (a not in registry or registry[a].status != "excluded")]
+        conflicts = [a for a, record in published_records.items() if not published_compatible(a, record, protected.get(a), ledger) and (a not in registry or registry[a].status != "excluded")]
         if conflicts:
             raise ValueError("Published representatives differ from the current candidate baseline; review before continuing: " + ", ".join(conflicts[:12]))
-    current, _ = database_records(repo, genus, protected, preview_labels={})
+    current, _ = database_records(repo, genus, metadata_history, preview_labels={})
+    if ledger["rules"]:
+        current, _, _ = apply_rules(genus, current, protected, json.loads(bundle["files"]["members.json"]), ledger, stable_only=True)
     for row in review["records"].values():
         source = current.get(row["accession"])
         status = registry.get(row["accession"])
@@ -145,13 +178,24 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         elif row.get("registry_status_at_hold") in {"review", "deferred", "excluded"} and registry.get(row["accession"]) and registry[row["accession"]].status == "integrated":
             row["status"] = "validated"
     approved = {row["accession"] for row in review["records"].values() if row["status"] == "validated" and row["accession"] in current and sha(current[row["accession"]][1].encode()) == row["sequence_sha256"]}
-    # Persist review observations before optional clustering/tool work can fail.
+    # Persist curation changes before optional clustering/tool work can fail.
     old_review = bundle["files"]["review.json"] if bundle else json_bytes(empty_review(genus))
-    if json_bytes(review) != old_review and not bootstrap:
+    if not bootstrap and (bundle is not None or json_bytes(review) != old_review):
         keep = {a: row for a, row in protected.items() if not registry.get(a) or registry[a].status != "excluded"}
         prior_members = json.loads(bundle["files"]["members.json"]) if bundle else {}
-        counts = dict(representatives=len(keep), eligible_sequences=len(prior_members), open_review=sum(row["status"] == "open" for row in review["records"].values()))
-        files, changed = snapshot_files(repo, genus, fasta_bytes(keep), prior_members, review, sequences, version=target, counts=counts, previous=bundle)
+        blocked = {a for a, entry in registry.items() if entry.status == "excluded" or (entry.status in BLOCKED and a not in keep)}
+        blocked.update(a for a, digest in open_holds(review) if a not in keep and a in prior_members and prior_members[a].get("sequence_sha256") == digest)
+        for key in blocked & prior_members.keys():
+            prior_members[key]["status"] = "excluded" if key in registry and registry[key].status == "excluded" else "review"
+        tree_files = filtered_tree_files(bundle, blocked)
+        if tree_files:
+            descriptor = json.loads(tree_files["tree_snapshot.json"])
+            descriptor["representatives"] = sorted(keep)
+            tree_files["tree_snapshot.json"] = json_bytes(descriptor)
+        counts = dict(representatives=len(keep), eligible_sequences=sum(row.get("status") == "eligible" for row in prior_members.values()), open_review=sum(row["status"] == "open" for row in review["records"].values()))
+        if tree_files:
+            counts["tree_sequences"] = len(records(tree_files["all_sequences.fasta"].decode()))
+        files, changed = snapshot_files(repo, genus, fasta_bytes(keep), prior_members, review, sequences, version=existing_target or target, counts=counts, previous=bundle, tree_files=tree_files)
         if changed:
             bundle = install_candidate(repo, genus, files, expected_state_hash=bundle["state_sha256"] if bundle else None)
     held = {a for a, digest in open_holds(review) if a in current and sha(current[a][1].encode()) == digest and a not in protected}
@@ -166,7 +210,7 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         staged = Path(temporary) / "export"
         result = build_representatives(
             repo, genus, staged, release=target, previous_fasta=protected_path,
-            accessions=None if bootstrap else selected, threads=threads, candidate_mode=True, held_accessions=held, bootstrap_review=bootstrap, approved_accessions=approved,
+            accessions=None if bootstrap else selected, threads=threads, candidate_mode=True, held_accessions=held, bootstrap_review=bootstrap, approved_accessions=approved, metadata_history=metadata_history,
         )
         with (staged / "candidate_holds.tsv").open(newline="") as stream:
             for row in csv.DictReader(stream, delimiter="\t"):
@@ -176,6 +220,16 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
                 review["records"][key].setdefault("registry_status_at_hold", registry.get(acc).status if acc in registry else None)
         final_path = staged / f"{genus}_{target}.fasta"
         final = annotated_records(final_path)
+        with (staged / "precluster_review.tsv").open(newline="") as stream:
+            for row in csv.DictReader(stream, delimiter="\t"):
+                acc = row["accession"]
+                if acc in final or acc in approved or acc not in current or row["source"] == "previous":
+                    continue
+                header, sequence = current[acc]
+                key = observe_review(review, sequences, accession=acc, sequence=sequence,
+                                     reasons=["terminal_qc:" + row["status"]],
+                                     origin=sha((staged / "precluster_review.tsv").read_bytes()), header=header, kind="orf1")
+                review["records"][key].setdefault("registry_status_at_hold", registry.get(acc).status if acc in registry else None)
         holds = {a for a, digest in open_holds(review) if a in current and sha(current[a][1].encode()) == digest and a not in protected}
         decisions = {}
         with (staged / "decisions.tsv").open(newline="") as stream:
@@ -188,11 +242,24 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
             if acc not in final and acc in registry and registry[acc].status in {"excluded", "review", "deferred"}:
                 status = "excluded" if registry[acc].status == "excluded" else "review"
             next_members[acc] = dict(record_sha256=_record_hash(record), sequence_sha256=sha(record[1].encode()), representative=leader, status=status)
-        counts = dict(representatives=len(final), eligible_sequences=result.get("eligible_sequences", len(current)), open_review=sum(row["status"] == "open" for row in review["records"].values()))
-        files, changed = snapshot_files(repo, genus, final_path.read_bytes(), next_members, review, sequences, version=target, counts=counts, previous=bundle)
+        if ledger["rules"]:
+            current, final, ledger = apply_rules(genus, current, final, next_members, ledger)
+            for key, record in current.items():
+                next_members[key]["record_sha256"] = _record_hash(record)
+            atomic_bytes(final_path, fasta_bytes(final))
+            atomic_bytes(staged / f"{genus}_ALL_{target}.fasta", fasta_bytes(current))
+        tree_files, tree_count = _tree_snapshot(current, final, next_members, published_path, review, sequences, bundle)
+        counts = dict(representatives=len(final), eligible_sequences=sum(row["status"] == "eligible" for row in next_members.values()), tree_sequences=tree_count, open_review=sum(row["status"] == "open" for row in review["records"].values()))
+        files, changed = snapshot_files(repo, genus, final_path.read_bytes(), next_members, review, sequences, version=target, counts=counts, previous=bundle, tree_files=tree_files, annotations=ledger if ledger["rules"] or bundle and "annotations.json" in bundle["files"] else None)
+        atomic_bytes(staged / "candidate_sequences.fasta", tree_files["all_sequences.fasta"])
+        manifest = _read(staged / "run.json")
+        manifest["candidate_tree"] = json.loads(tree_files["tree_snapshot.json"])
+        _save(staged / "run.json", manifest)
         if changed:
             bundle = install_candidate(repo, genus, files, expected_state_hash=bundle["state_sha256"] if bundle else None)
         assert bundle is not None
+        manifest["metadata_sha256"] = repo.metadata_fingerprint()
+        _save(staged / "run.json", manifest)
         # Only temporary artifacts use the versioned filename expected by the tree consumer.
         if output.exists():
             if not (output / "run.json").is_file():
@@ -292,6 +359,8 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
         observations = _observations(snapshot, run)
         if observations.get(UNCLASSIFIED):
             _persist_unclassified(repo, observations[UNCLASSIFIED])
+        metadata_before = repo.metadata_fingerprint(include_annotations=False)
+        source_before = source_fingerprint(repo.src)
         result = dict(schema="scanellome-candidate-cycle-v1", status="ready", base_commit=plan["base_commit"], exports=[], changed_files=[])
         for genus in selected:
             destination = output / "representatives" / genus
@@ -303,6 +372,11 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                 item = dict(genus=genus, status="failed", error=str(exc))
                 result["status"] = "incomplete"
             result["exports"].append(item)
+        try:
+            finalize_export_metadata(repo, result["exports"], metadata_before=metadata_before, source_before=source_before)
+        except (ValueError, OSError) as exc:
+            result["status"] = "incomplete"
+            result["metadata_error"] = str(exc)
         after = _tracked_inputs(repo)
         result["changed_files"] = sorted(path for path in set(plan["before"]) | set(after) if plan["before"].get(path) != after.get(path))
         _save(output / "changed-files.json", result["changed_files"])

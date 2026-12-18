@@ -1,6 +1,7 @@
 """Publish persistent candidate snapshots separately from release pages."""
 
 from copy import deepcopy
+from collections import Counter
 import base64
 import csv
 import gzip
@@ -28,6 +29,17 @@ STATE_FILES = {
     "review.tsv": "review_tsv_sha256",
     "members.json": "members_sha256",
 }
+TREE_FILES = {"all_sequences.fasta": "all_sequences_sha256", "tree_snapshot.json": "tree_snapshot_sha256"}
+ANNOTATION_FILES = {"annotations.json": "annotations_sha256"}
+
+
+def state_files(state):
+    fields = dict(STATE_FILES)
+    if any(key in state for key in TREE_FILES.values()):
+        fields.update(TREE_FILES)
+    if "annotations_sha256" in state:
+        fields.update(ANNOTATION_FILES)
+    return fields
 
 
 def sha256(data):
@@ -68,17 +80,21 @@ def validate_state(genus, bundle):
             raise ValueError("Invalid candidate count: " + key)
     if not re.fullmatch(r"20\d{2}\.[1-9]\d*(?:\.rc[1-9]\d*)?", state.get("target_version", "")):
         raise ValueError("Invalid candidate target version")
+    required = state_files(state)
     for name, content in files.items():
-        if name not in {"state.json", *STATE_FILES} and not re.fullmatch(r"sequences/[a-f0-9]{64}\.fasta", name):
+        if name not in {"state.json", *required} and not re.fullmatch(r"sequences/[a-f0-9]{64}\.fasta", name):
             raise ValueError("Unexpected candidate file: " + name)
         if not isinstance(content, bytes):
             raise ValueError("Candidate file contents must be bytes")
     raw = files["state.json"]
     if json.loads(raw) != state or sha256(raw) != bundle["state_sha256"]:
         raise ValueError("Candidate state checksum mismatch")
-    for name, key in STATE_FILES.items():
-        if not HASH.fullmatch(state.get(key, "")) or sha256(files[name]) != state[key]:
+    for name, key in required.items():
+        if not HASH.fullmatch(state.get(key, "")) or name not in files or sha256(files[name]) != state[key]:
             raise ValueError("Candidate file checksum mismatch: " + name)
+    if "annotations.json" in required:
+        from .candidate_annotations import validate_annotations
+        validate_annotations(genus, json.loads(files["annotations.json"]))
     review = json.loads(files["review.json"])
     if not isinstance(review.get("records"), dict):
         raise ValueError("Expected canonical candidate review records")
@@ -99,20 +115,82 @@ def validate_state(genus, bundle):
     records = read_fasta(fasta, genus) if fasta.strip() else {}
     if state.get("counts", {}).get("representatives") != len(records):
         raise ValueError("Candidate representative count mismatch")
+    if "all_sequences.fasta" in required:
+        tree_records, descriptor = tree_inputs(genus, bundle)
+        if descriptor.get("schema") != "scanellome-candidate-tree-snapshot-v1" or descriptor.get("fasta") != "candidate_sequences.fasta":
+            raise ValueError("Invalid candidate tree snapshot")
+        if descriptor.get("sha256") != state["all_sequences_sha256"]:
+            raise ValueError("Candidate tree snapshot checksum mismatch")
+        for key in ("representatives", "published_representatives"):
+            values = descriptor.get(key)
+            if not isinstance(values, list) or any(not isinstance(value, str) for value in values) or values != sorted(set(values)):
+                raise ValueError("Invalid candidate tree membership: " + key)
+        if set(descriptor["representatives"]) != set(records):
+            raise ValueError("Candidate tree representatives differ from the state")
+        omissions = descriptor.get("omitted_records", [])
+        if not isinstance(omissions, list) or any(not isinstance(row, dict) or not isinstance(row.get("accession"), str) for row in omissions):
+            raise ValueError("Invalid candidate tree omissions")
+        omitted = {row["accession"] for row in omissions}
+        if set(records) - set(tree_records) - omitted:
+            raise ValueError("Missing candidate representative without an omission")
+        if not HASH.fullmatch(descriptor.get("published_fasta_sha256", "")):
+            raise ValueError("Missing published representative baseline checksum")
+        if state["counts"].get("tree_sequences") != len(tree_records):
+            raise ValueError("Candidate tree sequence count mismatch")
+        labels = [group_of(genus, tags) for _, tags in tree_records.values()] if genus in GROUPS else []
+        if any(not isinstance(label, str) or not re.fullmatch(r"[A-Z]+", label) for label in labels):
+            raise ValueError("Invalid group in candidate tree snapshot")
+        groups = dict(sorted(Counter(labels).items()))
+        if descriptor.get("groups") != groups:
+            raise ValueError("Candidate tree groups differ from the state")
+        for key in set(tree_records) & set(records):
+            if tree_records[key] != records[key]:
+                raise ValueError("Candidate tree sequence differs from its representative")
     return records
+
+
+def tree_inputs(genus, bundle):
+    if "all_sequences_sha256" not in bundle["state"]:
+        return validate_legacy_records(genus, bundle), None
+    data = bundle["files"]["all_sequences.fasta"]
+    return (read_fasta(data, genus) if data.strip() else {}), json.loads(bundle["files"]["tree_snapshot.json"])
+
+
+def validate_legacy_records(genus, bundle):
+    data = bundle["files"]["representatives.fasta"]
+    return read_fasta(data, genus) if data.strip() else {}
+
+
+def group_of(genus, tags):
+    if genus == GENERA["alpha"]:
+        return {value: key for key, value in ALPHA_GROUPS.items()}.get(tags["GROUP"])
+    return "NA" if tags["GROUP"] == "n/a" else tags["GROUP"]
 
 
 def record_hashes(records):
     return {key: sha256(encoded(value)) for key, value in records.items()}
 
 
-def validate_tree(record, genus, state, records):
-    if record.get("name") != genus or record.get("preview", {}).get("input_kind") != "candidate_representatives":
-        raise ValueError("Expected a candidate representative tree")
+def validate_tree(record, genus, state, records, *, snapshot=None, group=None):
+    kind = "candidate_sequences" if snapshot is not None else "candidate_representatives"
+    if record.get("name") != genus or record.get("preview", {}).get("input_kind") != kind:
+        raise ValueError("Expected a candidate tree with the current sequence scope")
+    if record.get("preview", {}).get("group") != group:
+        raise ValueError("Candidate tree group differs from the requested group")
     provenance = record.get("provenance", {})
-    if provenance.get("files", {}).get(provenance.get("fasta")) != state["representatives_sha256"]:
+    checksum = state["all_sequences_sha256"] if snapshot is not None else state["representatives_sha256"]
+    if provenance.get("files", {}).get(provenance.get("fasta")) != checksum:
         raise ValueError("Candidate tree input checksum differs from the state")
-    if record.get("n") != len(records) or record.get("r") != len(records):
+    representatives = set(snapshot["representatives"]) if snapshot is not None else set(records)
+    published = set(snapshot["published_representatives"]) if snapshot is not None else set(records)
+    if snapshot is not None and provenance.get("candidate_tree") != snapshot:
+        raise ValueError("Candidate tree membership baseline differs from the state")
+    if snapshot is not None and (record.get("version") != state["target_version"] or record.get("repVersion") != state["target_version"]):
+        raise ValueError("Candidate tree version differs from the state")
+    if snapshot is not None and (provenance.get("group") != group or
+                                record.get("json", {}).get("meta", {}).get("scanellome", {}).get("lifecycle") != "candidate"):
+        raise ValueError("Candidate tree scope metadata differs from the state")
+    if record.get("n") != len(records) or record.get("r") != len(set(records) & representatives):
         raise ValueError("Candidate tree counts differ from the state")
     tips, pending = {}, [record["json"]["tree"]]
     while pending:
@@ -125,6 +203,8 @@ def validate_tree(record, genus, state, records):
             tips[node["name"]] = node
     if set(tips) != set(records):
         raise ValueError("Candidate tree tips differ from the accepted FASTA")
+    if snapshot is not None and set(record.get("proposed_metadata", {})) != set(records):
+        raise ValueError("Candidate tree annotation set differs from the accepted FASTA")
     from .visualization.protein import translate_preview
 
     alignments = {}
@@ -146,9 +226,20 @@ def validate_tree(record, genus, state, records):
             raise ValueError("Candidate tree species differs from the accepted FASTA")
         if record.get("proposed_metadata", {}).get(name) != tags:
             raise ValueError("Candidate tree annotations differ from the accepted FASTA")
+        if snapshot is not None:
+            attrs = tips[name]["node_attrs"]
+            if attrs.get("genotype", {}).get("value") != tags["GENOTYPE"]:
+                raise ValueError("Candidate tree genotype differs from the accepted FASTA")
+            representative = name in representatives
+            if attrs.get("representative", {}).get("value") != ("Representative" if representative else "Other accession"):
+                raise ValueError("Candidate representative marker differs from the state")
+            expected_new = representative and name not in published
+            expected_status = ("New candidate representative" if expected_new else "Published representative") if representative else "Other accession"
+            if attrs.get("candidate_status", {}).get("value") != expected_status:
+                raise ValueError("Candidate status differs from the published baseline")
         if genus in GROUPS:
-            group = {value: key for key, value in ALPHA_GROUPS.items()}.get(tags["GROUP"]) if genus == GENERA["alpha"] else ("NA" if tags["GROUP"] == "n/a" else tags["GROUP"])
-            if tips[name]["node_attrs"].get("group", {}).get("value") != group:
+            expected_group = group_of(genus, tags)
+            if tips[name]["node_attrs"].get("group", {}).get("value") != expected_group:
                 raise ValueError("Candidate tree group differs from the accepted FASTA")
     comparisons(record)
 
@@ -166,9 +257,11 @@ def _page(title, body, *, nested=False):
     )
 
 
-def downloads(genus):
+def downloads(genus, *, all_sequences=False):
     prefix = genus.lower() + "/"
-    return ('<a download href="' + prefix + 'representatives.fasta">Candidate FASTA</a> - '
+    return (('<a download href="' + prefix + 'all_sequences.fasta">All candidate sequences</a> - '
+             '<a download href="' + prefix + 'tree_snapshot.json">Tree snapshot</a> - ' if all_sequences else '') +
+            '<a download href="' + prefix + 'representatives.fasta">Candidate FASTA</a> - '
             '<a href="' + prefix + 'review.html">Review</a> - '
             '<a download href="' + prefix + 'review.tsv">Review TSV</a> - '
             '<a href="' + prefix + 'state.json">State</a>')
@@ -190,20 +283,21 @@ def render_review(genus, bundle):
 def render_catalog(entries):
     rows = []
     for genus, entry in sorted(entries.items()):
-        tree = "Current tree" if entry["tree_status"] == "current" else (
+        tree = "Current trees" if entry["tree_status"] == "current" and entry.get("groups") else "Current tree" if entry["tree_status"] == "current" else (
             "Previous tree: generation " + str(entry["tree_generation"])
-            if entry["tree_status"] == "previous" else "Tree unavailable"
+            if entry["tree_status"] == "previous" else "Some group trees unavailable" if entry["tree_status"] == "partial" else "Tree unavailable"
         )
         rows.append('<tr><td>' + escape(genus) + '</td><td>' + str(entry["generation"]) +
-                    '</td><td>' + str(entry["representatives"]) + '</td><td>' + str(entry["open_review"]) +
-                    '</td><td><a href="' + genus.lower() + '.html">' + tree + '</a><br>' + downloads(genus) + '</td></tr>')
+                    '</td><td>' + str(entry.get("sequences", entry["representatives"])) + '</td><td>' + str(entry["representatives"]) + '</td><td>' + str(entry["open_review"]) +
+                    '</td><td><a href="' + genus.lower() + '.html">' + tree + '</a><br>' + downloads(genus, all_sequences="all_sequences_sha256" in entry) + '</td></tr>')
     return _page("Candidates", '<p class="notice"><strong>Provisional - review required.</strong> One current candidate and review per genus. These files are separate from published releases.</p>'
-                 '<table><thead><tr><th>Genus</th><th>Generation</th><th>Representatives</th><th>Open review</th><th>Files</th></tr></thead><tbody>' +
+                 '<table><thead><tr><th>Genus</th><th>Generation</th><th>Sequences</th><th>Representatives</th><th>Open review</th><th>Files</th></tr></thead><tbody>' +
                  "".join(rows) + '</tbody></table>')
 
 
-def _existing_record(pages, genus):
-    path = pages / "candidates" / (genus.lower() + ".html")
+def _existing_record(pages, genus, group=None):
+    suffix = "-" + group.lower() if group is not None else ""
+    path = pages / "candidates" / (genus.lower() + suffix + ".html")
     if not path.is_file() or path.is_symlink():
         return None
     match = re.search(r'id="payload">([^<]+)</script>', path.read_text())
@@ -211,6 +305,128 @@ def _existing_record(pages, genus):
         return None
     payload = json.loads(match[1])
     return payload.get("sets", {}).get(genus.lower())
+
+
+def _annotation_context(genus, bundle):
+    from .candidate_annotations import annotation_context
+
+    try:
+        return annotation_context(genus, bundle), None
+    except ValueError as exc:
+        return None, str(exc)
+
+
+def _snapshot_pages(pages, genus, bundle, supplied, producer_commit):
+    state = bundle["state"]
+    records, descriptor = tree_inputs(genus, bundle)
+    context, annotation_error = _annotation_context(genus, bundle)
+    grouped = genus in GROUPS
+    expected = {}
+    for key, value in records.items():
+        group = group_of(genus, value[1]) if grouped else None
+        if grouped and (not isinstance(group, str) or not re.fullmatch(r"[A-Z]+", group)):
+            raise ValueError("Invalid group in candidate snapshot")
+        expected.setdefault(group, {})[key] = value
+    if not grouped:
+        expected.setdefault(None, {})
+    if grouped:
+        sources = supplied.get("groups", {}) if isinstance(supplied, dict) else {}
+        if not isinstance(sources, dict) or set(sources) - set(expected):
+            raise ValueError("Unexpected candidate tree group")
+        if isinstance(supplied, dict) and "json" in supplied:
+            raise ValueError("Expected separate group trees for this candidate")
+    else:
+        sources = {None: supplied}
+    results, ready = {}, {}
+    for group, subset in sorted(expected.items(), key=lambda item: item[0] or ""):
+        tree = sources.get(group)
+        error = "Tree construction has not completed for this candidate generation."
+        if isinstance(tree, dict) and "json" in tree:
+            validate_tree(tree, genus, state, subset, snapshot=descriptor, group=group)
+            tree = deepcopy(tree)
+            tree["candidate_snapshot"] = {
+                "state_sha256": bundle["state_sha256"], "generation": state["generation"],
+                "producer_commit": producer_commit, "all_sequences_sha256": state["all_sequences_sha256"],
+                "tree_snapshot_sha256": state["tree_snapshot_sha256"], "group": group,
+                "records": record_hashes(subset),
+            }
+        else:
+            if isinstance(tree, dict) and tree.get("error"):
+                error = str(tree["error"])
+            tree = _existing_record(pages, genus, group)
+            prior = tree.get("candidate_snapshot", {}) if tree else {}
+            if (prior.get("all_sequences_sha256") != state["all_sequences_sha256"] or
+                    prior.get("tree_snapshot_sha256") != state["tree_snapshot_sha256"] or
+                    prior.get("group") != group or tree.get("version") != state["target_version"] or
+                    tree.get("repVersion") != state["target_version"]):
+                tree = None
+            else:
+                validate_tree(tree, genus, state, subset, snapshot=descriptor, group=group)
+        filename = genus.lower() + ("-" + group.lower() if group is not None else "") + ".html"
+        result = {"group": group, "href": filename, "sequences": len(subset),
+                  "representatives": len(set(subset) & set(descriptor["representatives"])),
+                  "status": "current" if tree else "unavailable",
+                  "tree_generation": tree["candidate_snapshot"]["generation"] if tree else None}
+        if not tree:
+            result["error"] = error if len(subset) >= 2 else "At least two sequences are required to build a tree."
+        results[group] = result
+        ready[group] = tree
+    groups = [value for key, value in sorted(results.items())] if grouped else []
+    files = {}
+    for group, result in results.items():
+        tree = ready[group]
+        if tree:
+            tree.pop("annotation_context", None)
+            tree.pop("annotation_error", None)
+            if context is not None:
+                tree["annotation_context"] = deepcopy(context)
+                tree["annotation_context"]["clusters"] = {
+                    key: value for key, value in context["clusters"].items()
+                    if key in tree["proposed_metadata"]
+                }
+            else:
+                tree["annotation_error"] = annotation_error
+            tree["candidate_publication"] = {
+                "generation": state["generation"], "tree_generation": result["tree_generation"],
+                "state_sha256": bundle["state_sha256"], "status": result["status"],
+                "representatives": state["counts"]["representatives"],
+                "sequences": len(records), "open_review": state["counts"].get("open_review", 0),
+                "groups": groups,
+            }
+            page = render_preview(tree, public=True)
+        else:
+            title = genus + (" group " + group if group else "") + " candidate"
+            back = '<p><a href="' + genus.lower() + '.html">All groups</a></p>' if grouped else ''
+            page = _page(title, '<p class="notice"><strong>Provisional candidate - generation ' + str(state["generation"]) +
+                         '.</strong> No compatible tree is available. The current FASTA and review remain accessible.</p>' + back +
+                         '<p>' + downloads(genus, all_sequences=True) + '</p><p>' + escape(result["error"]) + '</p>')
+        files["candidates/" + result["href"]] = page.encode()
+    count = sum(result["status"] == "current" for result in results.values())
+    status = "current" if results and count == len(results) else "partial" if count else "unavailable"
+    generations = [result["tree_generation"] for result in results.values() if result["tree_generation"] is not None]
+    entry = {
+        "generation": state["generation"], "target_version": state["target_version"],
+        "state_sha256": bundle["state_sha256"], "producer_commit": producer_commit,
+        "representatives_sha256": state["representatives_sha256"],
+        "all_sequences_sha256": state["all_sequences_sha256"], "tree_snapshot_sha256": state["tree_snapshot_sha256"],
+        "sequences": len(records), "representatives": state["counts"]["representatives"],
+        "open_review": state["counts"].get("open_review", 0), "tree_status": status,
+        "tree_generation": min(generations) if generations else None,
+    }
+    if grouped:
+        entry["groups"] = {group: results[group] for group in sorted(results)}
+        rows = []
+        for item in groups:
+            detail = "Current tree" if item["status"] == "current" else item["error"]
+            rows.append('<tr><td><a href="' + item["href"] + '">' + escape(item["group"]) + '</a></td><td>' +
+                        str(item["sequences"]) + '</td><td>' + str(item["representatives"]) + '</td><td>' + escape(detail) + '</td></tr>')
+        body = ('<p class="notice"><strong>Provisional - review required.</strong> Candidate generation ' + str(state["generation"]) +
+                '. Each group tree includes all retained candidate sequences. New representative stars have a distinct outline.</p>')
+        body += '<p>' + downloads(genus, all_sequences=True) + '</p><table><thead><tr><th>Group</th><th>Sequences</th><th>Representatives</th><th>Tree</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table>'
+        if not groups:
+            body += '<p>No retained sequences are available for a group tree.</p>'
+        files["candidates/" + genus.lower() + ".html"] = _page(genus + " candidate groups", body).encode()
+    return files, entry
 
 
 def plan(pages, states, trees, *, latest_states, producer_commit):
@@ -233,7 +449,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit):
             raise ValueError("Invalid candidate catalogue counts")
         if not HASH.fullmatch(entry.get("state_sha256", "")) or not COMMIT.fullmatch(entry.get("producer_commit", "")):
             raise ValueError("Invalid candidate catalogue provenance")
-        if entry.get("tree_status") not in {"current", "previous", "unavailable"} or (
+        if entry.get("tree_status") not in {"current", "previous", "partial", "unavailable"} or (
             entry.get("tree_generation") is not None and type(entry["tree_generation"]) is not int
         ):
             raise ValueError("Invalid candidate catalogue tree status")
@@ -255,6 +471,30 @@ def plan(pages, states, trees, *, latest_states, producer_commit):
             raise ValueError("An older or conflicting candidate cannot replace the published state")
         if old and state["generation"] == old["generation"] + 1 and state["parent_state_sha256"] != old["state_sha256"]:
             raise ValueError("Candidate parent state differs from the published state")
+        if "all_sequences_sha256" in state:
+            new_files, entry = _snapshot_pages(pages, genus, bundle, trees.get(genus), producer_commit)
+            files.update(new_files)
+            key = genus.lower()
+            for group in set((old or {}).get("groups", {})) - set(entry.get("groups", {})):
+                if not isinstance(group, str) or not re.fullmatch(r"[A-Z]+", group):
+                    raise ValueError("Invalid previous candidate group")
+                files["candidates/" + key + "-" + group.lower() + ".html"] = _page(
+                    genus + " group " + group,
+                    '<p class="notice">This group has no sequences in the current candidate snapshot.</p><p><a href="' +
+                    key + '.html">Current candidate groups</a></p>',
+                ).encode()
+            for name in ("state.json", *state_files(state)):
+                files["candidates/" + key + "/" + name] = bundle["files"][name]
+            context, annotation_error = _annotation_context(genus, bundle)
+            files["candidates/" + key + "/annotation_context.json"] = encoded(
+                context if context is not None else {"available": False, "reason": annotation_error}
+            )
+            for item in json.loads(bundle["files"]["review.json"])["records"].values():
+                name = item["sequence_file"]
+                files["candidates/" + key + "/" + name] = bundle["files"][name]
+            files["candidates/" + key + "/review.html"] = render_review(genus, bundle).encode()
+            catalog["genera"][genus] = entry
+            continue
         hashes = record_hashes(records)
         tree = trees.get(genus)
         error = "Tree construction has not completed for this candidate generation."
@@ -279,6 +519,8 @@ def plan(pages, states, trees, *, latest_states, producer_commit):
         status = "unavailable"
         generation = None
         if tree:
+            tree.pop("annotation_context", None)
+            tree.pop("annotation_error", None)
             generation = tree["candidate_snapshot"]["generation"]
             status = "current" if tree["candidate_snapshot"]["representatives_sha256"] == state["representatives_sha256"] else "previous"
             tree["candidate_publication"] = {
@@ -320,7 +562,7 @@ def _state_at(service, ref, genus):
         return None
     state = json.loads(raw)
     files = {"state.json": raw}
-    for name in STATE_FILES:
+    for name in state_files(state):
         content = service.blob(ref, prefix + name)
         if content is None:
             raise ValueError("Missing committed candidate file: " + prefix + name)
@@ -350,11 +592,34 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
             raise ValueError("Candidate tree cannot be a symlink")
         record = json.loads(path.read_bytes())
         name = record.get("name")
-        if name not in GENERA.values() or name in trees:
-            raise ValueError("Unexpected or duplicate candidate tree")
-        trees[name] = record
+        group = record.get("preview", {}).get("group")
+        if name not in GENERA.values():
+            raise ValueError("Unexpected candidate tree genus")
+        if group is not None:
+            if name not in GROUPS or not isinstance(group, str) or not re.fullmatch(r"[A-Z]+", group):
+                raise ValueError("Unexpected candidate tree group")
+            target = trees.setdefault(name, {"groups": {}})
+            if "groups" not in target or group in target["groups"]:
+                raise ValueError("Unexpected or duplicate candidate tree")
+            target["groups"][group] = record
+        else:
+            if name in trees:
+                raise ValueError("Unexpected or duplicate candidate tree")
+            trees[name] = record
+    summary = bundle / "summary.json"
+    if summary.is_file():
+        for item in json.loads(summary.read_bytes()).get("exports", []):
+            name, group = item.get("genus"), item.get("group")
+            if name not in GENERA.values() or item.get("status") == "ready":
+                continue
+            error = {"error": str(item.get("error", "Tree construction has not completed."))}
+            if group is None:
+                trees.setdefault(name, error)
+            elif name in GROUPS and isinstance(group, str) and re.fullmatch(r"[A-Z]+", group):
+                target = trees.setdefault(name, {"groups": {}})
+                if "groups" in target:
+                    target["groups"].setdefault(group, error)
     if genera is None:
-        summary = bundle / "summary.json"
         genera = [row["genus"] for row in json.loads(summary.read_bytes())["exports"]] if summary.is_file() else list(trees)
     genera = list(dict.fromkeys(genera))
     if not genera or any(genus not in GENERA.values() for genus in genera):

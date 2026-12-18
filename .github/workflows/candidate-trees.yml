@@ -2,13 +2,13 @@ name: SCANellome - candidate trees
 
 on:
   workflow_run:
-    workflows: [SCANellome - database]
+    workflows: [SCANellome - database, SCANellome - candidate annotations]
     types: [completed]
     branches: [dev]
   workflow_dispatch:
     inputs:
       run_id:
-        description: Successful database run on dev
+        description: Successful database or candidate annotation run on dev
         type: string
         required: true
 
@@ -77,6 +77,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends mafft fasttree
 
+      - name: Check out reusable candidate trees
+        if: steps.input.outputs.ready == 'true'
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: gh-pages
+          path: previous-pages
+          sparse-checkout: candidates
+          persist-credentials: false
+
       - name: Build candidate tree previews
         if: steps.input.outputs.ready == 'true'
         working-directory: consumer
@@ -84,13 +94,15 @@ jobs:
           "$RUNNER_TEMP/candidate-venv/bin/python" -m scanellome_db candidate-trees \
             --input "$RUNNER_TEMP/candidate-input" --repo "$GITHUB_WORKSPACE/source" \
             --out "$RUNNER_TEMP/candidate-results/trees" --threads 2 \
-            --provenance "$RUNNER_TEMP/candidate-results/provenance.json"
+            --provenance "$RUNNER_TEMP/candidate-results/provenance.json" \
+            --reuse-pages "$GITHUB_WORKSPACE/previous-pages"
 
       - name: Upload previews and validation reports
         id: upload
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          archive: true
           name: scanellome-candidate-trees-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/candidate-results/
           if-no-files-found: ignore

@@ -95,8 +95,11 @@ def parser():
         if not refresh_only:
             p.add_argument("--email", default=os.getenv("NCBI_EMAIL", ""))
             p.add_argument("--input", type=Path, help="Completed download or import snapshot to reuse")
+    p = common("candidate-annotate", "Apply saved genotype requests to current candidate clusters")
+    p.add_argument("genera", nargs="*", help="Genus names or aliases; omit to process all saved requests")
+    p.add_argument("--out", type=Path, required=True, help="New directory for annotation reports and tree inputs")
     p = common(
-        "candidate-trees", "Build provisional tree previews from representative exports"
+        "candidate-trees", "Build candidate sequence trees, with separate Alpha/Beta/Gamma groups"
     )
     p.add_argument("--input", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
@@ -106,6 +109,7 @@ def parser():
         help="Use X for unresolved candidate amino acids, or require strict protein translation",
     )
     p.add_argument("--provenance", type=Path, help="Producer run provenance JSON")
+    p.add_argument("--reuse-pages", type=Path, help="Reuse an identical candidate alignment and tree from a Pages checkout")
     p = common(
         "status", "List database contents and accessions missing from the history"
     )
@@ -182,12 +186,22 @@ def execute(args):
         if result["status"] != "skipped":
             print("Run reports: " + str(args.out.absolute()))
         return result
+    if args.command == "candidate-annotate":
+        from .candidate_annotations import apply_requests
+
+        result = apply_requests(repo, args.out, genera=args.genera or None)
+        print("Candidate annotations: " + result["status"])
+        for item in result.get("exports", []):
+            if item.get("error"):
+                print(item["genus"] + ": " + item["error"], file=sys.stderr)
+        return result
     if args.command == "candidate-trees":
         from .candidate_trees import build_previews
 
         return build_previews(
             repo, args.input, args.out, threads=args.threads,
             alignment=args.alignment, provenance=args.provenance,
+            **({"reuse_pages": args.reuse_pages} if args.reuse_pages else {}),
         )
     if args.command == "registry":
         from .registry import HEADER, parse, refresh_json, render_lookup

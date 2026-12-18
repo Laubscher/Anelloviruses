@@ -274,3 +274,110 @@ vm.runInNewContext(client+'\n'+String.raw`(async()=>{
         assert "inputs.json in the tree output folder" in result["methods"]
     else:
         assert "Strict ORF1 translation was used" in result["methods"]
+
+
+def sequence_candidate(candidate):
+    candidate["preview"].update(input_kind="candidate_sequences", group="A", new_representatives=1)
+    candidate["r"] = 2
+    candidate["json"]["meta"]["scanellome"] = {"lifecycle": "candidate"}
+    tips = candidate["json"]["tree"]["children"][0]["children"] + candidate["json"]["tree"]["children"][1:]
+    statuses = ["Published representative", "New candidate representative", "Other accession"]
+    for tip, status in zip(tips, statuses):
+        tip["node_attrs"]["group"]["value"] = "A"
+        tip["node_attrs"]["candidate_status"] = {"value": status}
+        tip["node_attrs"]["representative"]["value"] = "Other accession" if status == "Other accession" else "Representative"
+    return candidate
+
+
+def test_all_sequence_candidate_group_has_counts_legend_and_source(candidate):
+    sequence_candidate(candidate)
+    page = render_preview(candidate)
+    assert "All retained sequences in group A" in page
+    assert "3 sequences - 2 representatives" in page
+    assert 'aria-label="Tree symbols"' in page
+    assert "New candidate representative" in page
+    assert '<a href="../../viewer-source.zip" download>' in page
+    assert "Full group" in page
+    assert embedded(page, "payload")["sets"]["alphatorquevirus"] == candidate
+    candidate["candidate_publication"] = {
+        "generation": 3, "tree_generation": 3, "status": "current",
+        "representatives": 12, "open_review": 1,
+        "groups": [
+            {"group": "A", "href": "alphatorquevirus-a.html", "status": "current"},
+            {"group": "B", "href": "alphatorquevirus-b.html", "status": "unavailable"},
+        ],
+    }
+    candidate["preview"]["warnings"] = ["1 review diagnostic(s); see inputs.json."]
+    candidate["provenance"] = {"candidate_tree": {"omitted_records": [
+        {"accession": "BAD1", "reason": "invalid_frame", "detail": "ORF1 is not in a complete codon frame"},
+    ]}}
+    page = render_preview(candidate, public=True)
+    assert '<a href="alphatorquevirus.html">All groups</a>' in page
+    assert '<a href="alphatorquevirus-a.html" aria-current="page">Group A</a>' in page
+    assert '<a href="alphatorquevirus-b.html">Group B (unavailable)</a>' in page
+    assert '<a href="viewer-source.zip" download>' in page
+    assert 'href="alphatorquevirus/representatives.fasta"' in page
+    assert 'href="alphatorquevirus/tree_snapshot.json"' in page
+    assert "1 retained record(s) omitted from trees for this genus" in page
+    assert "BAD1: ORF1 is not in a complete codon frame" in page
+    assert "1 review diagnostic(s); see Review and Tree snapshot below." in page
+
+
+def test_candidate_star_border_is_local_and_preserves_nonrepresentatives():
+    if not shutil.which("node"):
+        pytest.skip("Node.js not installed")
+    hook = (HERE / "ui.html").read_text()
+    helper = hook[hook.index("const scanIsStar="):hook.index("let scheduled=false;")]
+    code = r"""
+const marks=[];
+function element(tag){
+ const attrs={},props={},priorities={};
+ return {tag,attrs,setAttribute(k,v){attrs[k]=String(v)},getAttribute(k){return attrs[k]??null},
+  style:{get strokeWidth(){return props['stroke-width']},getPropertyValue(k){return props[k]},
+   getPropertyPriority(k){return priorities[k]},setProperty(k,v,p){props[k]=v;priorities[k]=p}},props};
+}
+const document={createElementNS(ns,tag){return element(tag)},querySelectorAll(){return marks}};
+const window={SCAN_DATA:{meta:{scanellome:{lifecycle:'candidate'}}}};
+function tip(name,representative,status){return {n:{name,node_attrs:{representative:{value:representative},candidate_status:{value:status}}}}}
+const old=tip('OLD','Representative','Published representative');
+const fresh=tip('NEW','Representative','New candidate representative');
+const other=tip('OTHER','Other accession','New candidate representative');
+__HELPERS__
+const order=window.scanTipOrder([fresh,old,other]).map(d=>d.n.name);
+for(const d of [old,fresh,other]){const mark=window.scanTipElement(d);mark.setAttribute('cx',2);mark.setAttribute('cy',4);mark.setAttribute('r',4);if(mark.tag==='path')marks.push(mark)}
+placeStars();
+const candidate=marks.map(m=>({attrs:m.attrs,props:m.props}));
+window.SCAN_DATA.meta={};
+const published=window.scanTipElement(fresh);
+console.log(JSON.stringify({order,candidate,published:published.attrs,other:window.scanTipElement(other).tag}));
+"""
+    result = json.loads(subprocess.check_output(["node", "-e", code.replace("__HELPERS__", helper)], text=True))
+    assert result["order"] == ["OTHER", "OLD", "NEW"]
+    old, fresh = result["candidate"]
+    assert "data-candidate" not in old["attrs"]
+    assert old["props"]["stroke"] == "black"
+    assert old["props"]["stroke-width"] == "0.88px"
+    assert fresh["attrs"]["data-candidate"] == "new"
+    assert fresh["props"]["stroke"] == "rgb(188, 22, 129)"
+    assert fresh["props"]["stroke-width"] == "2px"
+    assert old["attrs"]["transform"] == fresh["attrs"]["transform"]
+    assert "data-candidate" not in result["published"]
+    assert result["other"] == "circle"
+
+
+def test_source_archive_rebuilds_group_sequence_preview(candidate, tmp_path):
+    sequence_candidate(candidate)
+    source = tmp_path / "viewer-source"
+    with ZipFile(HERE / "viewer-source.zip") as archive:
+        archive.extractall(source)
+    original = tmp_path / "preview.html"
+    original.write_text(render_preview(candidate))
+    rebuilt = tmp_path / "regenerated.html"
+    subprocess.run([sys.executable, "adapter/pack_reader.py", "auspice"], cwd=source, check=True, capture_output=True)
+    subprocess.run([sys.executable, "adapter/rebuild.py", str(original), str(rebuilt)], cwd=source, check=True, capture_output=True)
+    page = rebuilt.read_text()
+    assert embedded(page, "payload") == embedded(original.read_text(), "payload")
+    assert embedded(page, "comparison-data") == embedded(original.read_text(), "comparison-data")
+    assert '<a href="../../viewer-source.zip" download>' in page
+    assert "All retained sequences in group A" in page
+    assert "3 sequences - 2 representatives" in page

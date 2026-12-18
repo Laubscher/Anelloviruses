@@ -63,6 +63,7 @@ def test_guard_rejects_fork_or_wrong_attempt():
     "src/lookUpTable/ICTV.csv", "src/db_fake/fake/AC123.fasta", "../outside",
     "candidates/Alphatorquevirus/../evil", "candidates/Unclassified/state.json",
     "candidates/Unclassified/representatives.fasta", "candidates/Alphatorquevirus/file.py",
+    "candidates/Unclassified/all_sequences.fasta", "candidates/Unclassified/tree_snapshot.json",
 ])
 def test_commit_allowlist_refuses_unrelated_or_executable_paths(path):
     assert not actions.allowed_path(path)
@@ -72,6 +73,7 @@ def test_commit_allowlist_refuses_unrelated_or_executable_paths(path):
     "src/accessions.tsv", "src/accessions.json",
     "src/db_Alphatorquevirus-F/Alphatorquevirus-homin15/AC123.fasta",
     "candidates/Alphatorquevirus/state.json", "candidates/Alphatorquevirus/members.json",
+    "candidates/Alphatorquevirus/all_sequences.fasta", "candidates/Alphatorquevirus/tree_snapshot.json",
     "candidates/Unclassified/review.tsv", "candidates/Unclassified/review.json",
     "candidates/Unclassified/sequences/" + "a" * 64 + ".fasta",
 ])

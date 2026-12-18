@@ -12,7 +12,7 @@ import shutil
 import subprocess
 import tempfile
 
-from .candidate_artifacts import GitHub, REPOSITORY, WORKFLOW, require, timestamp
+from .candidate_artifacts import GitHub, REPOSITORY, WORKFLOW, annotation_request_path, require, timestamp
 from .config import GENERA
 
 PRODUCER = "candidate-producer.json"
@@ -88,7 +88,7 @@ def allowed_path(name):
                 or len(parts) == 4 and parts[2] == "sequences" and bool(re.fullmatch(r"[0-9a-f]{64}\.fasta", parts[3])))
     if len(parts) < 3 or parts[0] != "candidates" or parts[1] not in GENERA.values():
         return False
-    return (len(parts) == 3 and parts[2] in {"state.json", "representatives.fasta", "review.json", "review.tsv", "members.json"}
+    return (len(parts) == 3 and parts[2] in {"state.json", "representatives.fasta", "all_sequences.fasta", "tree_snapshot.json", "review.json", "review.tsv", "members.json", "annotations.json"}
             or len(parts) == 4 and parts[2] == "sequences" and bool(re.fullmatch(r"[0-9a-f]{64}\.fasta", parts[3])))
 
 
@@ -166,6 +166,42 @@ def restore_changes(repo, output, info):
             atomic_bytes(target, raw)
 
 
+def request_only_parent(repo, base, *, token):
+    git(repo, "fetch", "origin", "refs/heads/dev:refs/remotes/origin/dev", token=token)
+    parent = git(repo, "rev-parse", "origin/dev").decode().strip()
+    if parent == base:
+        return parent
+    git(repo, "merge-base", "--is-ancestor", base, parent)
+    changed = git(repo, "diff", "--name-status", "--no-renames", "-z", base, parent).split(b"\0")
+    require(changed[-1:] == [b""] and len(changed[:-1]) % 2 == 0,
+            "Cannot verify candidate persistence parent")
+    pairs = list(zip(changed[:-1:2], changed[1:-1:2]))
+    require(pairs and all(status in {b"A", b"M"} and annotation_request_path(name.decode())
+                          for status, name in pairs),
+            "Dev changed beyond annotation requests; retry against the latest candidate state")
+    for _, name in pairs:
+        entry = git(repo, "ls-tree", "-z", parent, "--", name.decode()).rstrip(b"\0")
+        parts = entry.partition(b"\t")
+        require(parts[1] and parts[2] == name and parts[0].split()[:2] in
+                ([b"100644", b"blob"], [b"100755", b"blob"]),
+                "Annotation request is not a regular committed file")
+    return parent
+
+
+def push_candidate(repo, source, *, token):
+    result = subprocess.run(
+        ["git", "-C", str(repo), "push", "--porcelain", "origin", f"{source}:refs/heads/dev"],
+        capture_output=True, env=git_environment(token),
+    )
+    if not result.returncode:
+        return True
+    if b"[rejected]" in result.stdout and any(
+        reason in result.stdout for reason in (b"(fetch first)", b"(non-fast-forward)")
+    ):
+        return False
+    raise RuntimeError("Candidate push failed; check repository write access and branch rules")
+
+
 def finalize_candidates(repo, output, *, push=False, token="", restore=False):
     repo, output = Path(repo).resolve(), Path(output).resolve()
     info = json.loads((output / PRODUCER).read_text())
@@ -185,9 +221,9 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False):
         remote = git(repo, "remote", "get-url", "origin").decode().strip()
         require(remote.rstrip("/").removesuffix(".git") == "https://github.com/" + REPOSITORY,
                 "Candidate persistence requires the expected GitHub repository")
-        git(repo, "fetch", "origin", "refs/heads/dev:refs/remotes/origin/dev", token=token)
-        require(git(repo, "rev-parse", "origin/dev").decode().strip() == base,
-                "Dev changed during processing; retry against the latest candidate state")
+        parent = request_only_parent(repo, base, token=token)
+    else:
+        parent = base
     if restore:
         restore_changes(repo, output, info)
     for row in changes:
@@ -196,12 +232,14 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False):
             require(row["sha256"] is not None and not git(repo, "ls-tree", base, "--", row["path"]),
                     "Existing database sequences cannot be replaced or deleted")
     source = base
-    if names:
+    for attempt in range(3):
+        if not names:
+            break
         with tempfile.TemporaryDirectory(prefix="candidate-index-") as tmp:
             index = Path(tmp) / "index"
-            git(repo, "read-tree", base, index=index)
+            git(repo, "read-tree", parent, index=index)
             git(repo, "--literal-pathspecs", "add", "-A", "--", *names, index=index)
-            staged = {p.decode() for p in git(repo, "diff", "--cached", "--name-only", "--no-renames", "-z", base, index=index).split(b"\0") if p}
+            staged = {p.decode() for p in git(repo, "diff", "--cached", "--name-only", "--no-renames", "-z", parent, index=index).split(b"\0") if p}
             require(staged <= set(names), "Unexpected path entered the candidate commit")
             if staged:
                 tree = git(repo, "write-tree", index=index).decode().strip()
@@ -209,13 +247,18 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False):
                            + f"Producer-Attempt: {info['run_attempt']}\nProducer-Origin: {origin}\n")
                 source = git(repo, "-c", "user.name=github-actions[bot]", "-c",
                              "user.email=41898282+github-actions[bot]@users.noreply.github.com",
-                             "commit-tree", tree, "-p", base, data=message.encode()).decode().strip()
-    for row in changes:
-        require(file_digest(repo, row["path"]) == row["sha256"], "Candidate data changed before persistence")
-    require_finalized(repo)
-    if push and source != base:
-        git(repo, "push", "origin", f"{source}:refs/heads/dev", token=token)
-    info.update(source_sha=source, status="committed" if source != base else "unchanged", persisted=push)
+                             "commit-tree", tree, "-p", parent, data=message.encode()).decode().strip()
+        for row in changes:
+            require(file_digest(repo, row["path"]) == row["sha256"], "Candidate data changed before persistence")
+        require_finalized(repo)
+        if not push or source == base or push_candidate(repo, source, token=token):
+            break
+        require(attempt < 2, "Annotation requests kept advancing dev; retry candidate persistence")
+        previous_parent = parent
+        parent = request_only_parent(repo, base, token=token)
+        require(parent != previous_parent, "Candidate push was rejected without a new annotation request")
+    info.update(source_sha=source, commit_parent_sha=parent if source != base else base,
+                status="committed" if source != base else "unchanged", persisted=push)
     write_json(output / PRODUCER, info)
     if push:
         shutil.rmtree(output / "commit-files", ignore_errors=True)

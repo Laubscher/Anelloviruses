@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from .config import GENERA, save_json
+from .config import GENERA, GROUPS, save_json
 from .core import atomic_bytes
 from .repository import Repository
 
@@ -55,7 +55,7 @@ def discover(input_dir):
 def _index(summary):
     rows = []
     for item in summary["exports"]:
-        label = escape(item["genus"] + " " + item["version"])
+        label = escape(item["genus"] + (" group " + item["group"] if item.get("group") else "") + " " + item["version"])
         status = escape(item["status"])
         if item["status"] == "ready":
             link = f'<a href="{escape(item["preview"], quote=True)}">Open tree preview</a>'
@@ -65,7 +65,7 @@ def _index(summary):
     message = (
         "No completed representative exports were found. Classification and download results alone do not define a candidate representative tree."
         if not rows else
-        "These trees describe candidate representative snapshots. They are not published releases. Proposed species labels require review."
+        "These trees describe candidate snapshots. Sequence trees include retained accessions; grouped genera have one tree per group. They are not published releases. Proposed species labels require review."
     )
     return (
         '<!doctype html><html lang="en"><meta charset="utf-8">'
@@ -81,9 +81,9 @@ def _index(summary):
     )
 
 
-def build_previews(repo, input_dir, output_dir, *, threads=2, alignment="protein-x", provenance=None):
+def build_previews(repo, input_dir, output_dir, *, threads=2, alignment="protein-x", provenance=None, reuse_pages=None):
     """Produce review HTML and diagnostics without changing any source or release."""
-    from .visualization.candidate import build_candidate
+    from .visualization.candidate import build_candidate, inspect_candidate
     from .visualization.render_pages import render_preview
 
     repository = repo if isinstance(repo, Repository) else Repository(repo)
@@ -99,7 +99,7 @@ def build_previews(repo, input_dir, output_dir, *, threads=2, alignment="protein
     exports = discover(Path(input_dir))
     summary = {
         "schema": "scanellome-candidate-trees-v1",
-        "scope": "candidate_representatives",
+        "scope": "candidate_snapshots",
         "alignment": alignment,
         "status": "skipped" if not exports else "ready",
         "source_revision": repository.revision(),
@@ -111,22 +111,47 @@ def build_previews(repo, input_dir, output_dir, *, threads=2, alignment="protein
         raise ValueError("Source checkout differs from the producer commit")
     output.mkdir(parents=True)
     for genus, version, folder in exports:
-        key = genus + "_" + version
-        destination = output / key
-        result = {"genus": genus, "version": version, "input": str(folder.relative_to(source))}
-        try:
-            record = build_candidate(repository.root, folder, destination, threads=threads, alignment=alignment)
-            record.setdefault("preview", {})["run_provenance"] = origin
-            page = render_preview(record)
-            atomic_bytes(destination / "preview.html", page.encode("utf-8"))
-            save_json(destination / "tree.json", record)
-            result.update(status="ready", preview=key + "/preview.html", sequences=record["n"])
-        except (ValueError, RuntimeError, OSError, KeyError, subprocess.SubprocessError) as exc:
-            destination.mkdir(parents=True, exist_ok=True)
-            result.update(status="blocked" if hasattr(exc, "report") else "failed", error=str(exc))
-            save_json(destination / "error.json", {"status": result["status"], "error": str(exc)})
-            summary["status"] = "incomplete"
-        summary["exports"].append(result)
+        base = genus + "_" + version
+        manifest = _read_json(folder / "run.json")
+        all_sequences = "candidate_tree" in manifest
+        groups = [None]
+        if all_sequences and genus in GROUPS:
+            report = inspect_candidate(repository.root, folder, alignment=alignment)
+            groups = sorted(report["groups"]) or [None]
+        for group in groups:
+            key = base + ("/group-" + group if group else "")
+            destination = output / key
+            result = {"genus": genus, "version": version, "input": str(folder.relative_to(source))}
+            if group is not None:
+                result["group"] = group
+            try:
+                if all_sequences and genus in GROUPS and group is None:
+                    raise ValueError("No retained candidate groups are available for tree construction")
+                options = dict(threads=threads, alignment=alignment)
+                if group is not None:
+                    options["group"] = group
+                record = None
+                if reuse_pages is not None and all_sequences:
+                    from .candidate_tree_cache import reuse_candidate
+                    record = reuse_candidate(repository.root, folder, destination, reuse_pages,
+                                             alignment=alignment, group=group)
+                if record is None:
+                    record = build_candidate(repository.root, folder, destination, **options)
+                record.setdefault("preview", {})["run_provenance"] = origin
+                page = render_preview(record, source_href="../../viewer-source.zip") if group else render_preview(record)
+                atomic_bytes(destination / "preview.html", page.encode("utf-8"))
+                save_json(destination / "tree.json", record)
+                result.update(status="ready", preview=key + "/preview.html", sequences=record["n"])
+                if record["preview"].get("reused_tree"):
+                    result["reused_tree"] = True
+            except (ValueError, RuntimeError, OSError, KeyError, subprocess.SubprocessError) as exc:
+                destination.mkdir(parents=True, exist_ok=True)
+                expected_empty = hasattr(exc, "report") and {row["code"] for row in exc.report["issues"]} == {"insufficient_sequences"}
+                result.update(status="unavailable" if expected_empty else ("blocked" if hasattr(exc, "report") else "failed"), error=str(exc))
+                save_json(destination / "error.json", {"status": result["status"], "error": str(exc)})
+                if not expected_empty:
+                    summary["status"] = "incomplete"
+            summary["exports"].append(result)
     if any(item["status"] == "ready" for item in summary["exports"]):
         viewer_source = Path(__file__).parent / "visualization" / "viewer-source.zip"
         atomic_bytes(output / "viewer-source.zip", viewer_source.read_bytes())

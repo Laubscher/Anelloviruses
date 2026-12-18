@@ -10,7 +10,7 @@ import re
 import pytest
 
 from scanellome_db.candidate_pages import (
-    candidate_navigation, encoded, plan, sha256, validate_state,
+    candidate_navigation, encoded, group_of, plan, sha256, validate_state, validate_tree,
 )
 from scanellome_db.publication import read_fasta
 from scanellome_db.visualization.protein import translate_preview
@@ -210,3 +210,161 @@ def test_navigation_is_idempotent_and_survives_release_catalog_render(pages):
     rendered = render(pages, "catalog", {}, index=index)
     assert rendered.count('id="candidatesNav"') == 1
     assert 'href="candidates/index.html"' in rendered
+
+
+def snapshot_bundle(*, generation=1, parent=None, published=(1,), ids=(1, 2, 3, 4), reps=(1, 3)):
+    bundle = state_bundle(reps, generation=generation, parent=parent)
+    all_data = state_bundle(ids)["files"]["representatives.fasta"]
+
+    def groups(data):
+        return b">".join(block.replace(b"GROUP=1", b"GROUP=2") if block.startswith((b"XY100003", b"XY100004")) else block
+                          for block in data.split(b">"))
+
+    bundle["files"]["representatives.fasta"] = groups(bundle["files"]["representatives.fasta"])
+    bundle["state"]["representatives_sha256"] = sha256(bundle["files"]["representatives.fasta"])
+    bundle["files"]["all_sequences.fasta"] = groups(all_data)
+    descriptor = {
+        "schema": "scanellome-candidate-tree-snapshot-v1", "fasta": "candidate_sequences.fasta",
+        "sha256": sha256(bundle["files"]["all_sequences.fasta"]),
+        "representatives": ["XY10000" + str(i) for i in reps],
+        "published_representatives": ["XY10000" + str(i) for i in published],
+        "published_fasta_sha256": sha256(str(published).encode()),
+        "groups": {group: sum(("A" if i < 3 else "B") == group for i in ids) for group in sorted({"A" if i < 3 else "B" for i in ids})},
+    }
+    bundle["files"]["tree_snapshot.json"] = encoded(descriptor)
+    bundle["state"]["all_sequences_sha256"] = descriptor["sha256"]
+    bundle["state"]["tree_snapshot_sha256"] = sha256(bundle["files"]["tree_snapshot.json"])
+    bundle["state"]["counts"]["tree_sequences"] = len(ids)
+    all_records = read_fasta(bundle["files"]["all_sequences.fasta"], GENUS)
+    bundle["files"]["members.json"] = encoded({
+        key: {"sequence_sha256": sha256(sequence.encode()), "representative": "XY100001" if key[-1] in "12" else "XY100003", "status": "eligible"}
+        for key, (sequence, _) in all_records.items()
+    })
+    bundle["state"]["members_sha256"] = sha256(bundle["files"]["members.json"])
+    bundle["files"]["state.json"] = encoded(bundle["state"])
+    bundle["state_sha256"] = sha256(bundle["files"]["state.json"])
+    return bundle
+
+
+def snapshot_tree(bundle, group):
+    all_records = read_fasta(bundle["files"]["all_sequences.fasta"], GENUS)
+    records = {key: row for key, row in all_records.items() if group_of(GENUS, row[1]) == group}
+    descriptor = json.loads(bundle["files"]["tree_snapshot.json"])
+    fake = deepcopy(bundle)
+    fake["files"]["representatives.fasta"] = "".join(
+        ">" + key + "," + ",".join(k + "=" + v for k, v in tags.items()) + "\n" + sequence + "\n"
+        for key, (sequence, tags) in records.items()
+    ).encode()
+    result = tree_record(fake)
+    result["r"] = len(set(records) & set(descriptor["representatives"]))
+    result["preview"].update(input_kind="candidate_sequences", group=group)
+    result["provenance"] = {
+        "fasta": descriptor["fasta"], "files": {descriptor["fasta"]: descriptor["sha256"]},
+        "candidate_tree": descriptor, "group": group,
+    }
+    result["json"]["meta"]["scanellome"] = {"lifecycle": "candidate"}
+    for node in result["json"]["tree"]["children"]:
+        name = node["name"]
+        rep = name in descriptor["representatives"]
+        is_new = rep and name not in descriptor["published_representatives"]
+        attrs = node["node_attrs"]
+        attrs["group"] = {"value": group}
+        attrs["representative"] = {"value": "Representative" if rep else "Other accession"}
+        attrs["candidate_status"] = {"value": ("New candidate representative" if is_new else "Published representative") if rep else "Other accession"}
+        attrs["genotype"] = {"value": records[name][1]["GENOTYPE"]}
+    return result
+
+
+def test_group_pages_include_nonrepresentatives_and_distinguish_new_stars(pages):
+    bundle = snapshot_bundle()
+    group_trees = {group: snapshot_tree(bundle, group) for group in ("A", "B")}
+    result = make_plan(pages, bundle, {"groups": group_trees})
+    assert b"candidate groups" in result["candidates/alphatorquevirus.html"]
+    assert b'href="alphatorquevirus-a.html"' in result["candidates/alphatorquevirus.html"]
+    assert result["candidates/alphatorquevirus/all_sequences.fasta"] == bundle["files"]["all_sequences.fasta"]
+    data = payload(result["candidates/alphatorquevirus-b.html"])["sets"][GENUS.lower()]
+    assert (data["n"], data["r"]) == (2, 1)
+    attrs = {node["name"]: node["node_attrs"] for node in data["json"]["tree"]["children"]}
+    assert attrs["XY100003"]["candidate_status"]["value"] == "New candidate representative"
+    assert attrs["XY100004"]["representative"]["value"] == "Other accession"
+    entry = json.loads(result["candidates/catalog.json"])["genera"][GENUS]
+    assert entry["tree_status"] == "current"
+    assert (entry["sequences"], entry["representatives"]) == (4, 2)
+    assert set(entry["groups"]) == {"A", "B"}
+
+
+def test_failed_group_keeps_other_group_public_and_catalogue_partial(pages):
+    bundle = snapshot_bundle()
+    result = make_plan(pages, bundle, {"groups": {"A": snapshot_tree(bundle, "A"), "B": {"error": "MAFFT failed"}}})
+    entry = json.loads(result["candidates/catalog.json"])["genera"][GENUS]
+    assert entry["tree_status"] == "partial"
+    assert entry["groups"]["A"]["status"] == "current"
+    assert entry["groups"]["B"]["status"] == "unavailable"
+    assert b'id="payload"' in result["candidates/alphatorquevirus-a.html"]
+    assert b'id="payload"' not in result["candidates/alphatorquevirus-b.html"]
+    assert b"MAFFT failed" in result["candidates/alphatorquevirus-b.html"]
+
+
+def test_published_baseline_change_invalidates_cached_new_star_status(pages):
+    first = snapshot_bundle()
+    apply_plan(pages, make_plan(pages, first, {"groups": {g: snapshot_tree(first, g) for g in ("A", "B")}}))
+    second = snapshot_bundle(generation=2, parent=first["state_sha256"], published=(1, 3))
+    assert first["state"]["all_sequences_sha256"] == second["state"]["all_sequences_sha256"]
+    result = make_plan(pages, second)
+    assert b'id="payload"' not in result["candidates/alphatorquevirus-b.html"]
+    assert json.loads(result["candidates/catalog.json"])["genera"][GENUS]["tree_status"] == "unavailable"
+    rebuilt = make_plan(pages, second, {"groups": {g: snapshot_tree(second, g) for g in ("A", "B")}})
+    data = payload(rebuilt["candidates/alphatorquevirus-b.html"])["sets"][GENUS.lower()]
+    assert data["json"]["tree"]["children"][0]["node_attrs"]["candidate_status"]["value"] == "Published representative"
+
+
+def test_same_snapshot_reuses_group_tree_but_scope_change_cannot(pages):
+    first = snapshot_bundle()
+    apply_plan(pages, make_plan(pages, first, {"groups": {g: snapshot_tree(first, g) for g in ("A", "B")}}))
+    second = snapshot_bundle(generation=2, parent=first["state_sha256"])
+    result = make_plan(pages, second)
+    assert json.loads(result["candidates/catalog.json"])["genera"][GENUS]["tree_status"] == "current"
+    assert b"Tree built from generation 1" in result["candidates/alphatorquevirus-a.html"]
+
+
+def test_group_membership_and_new_star_spoofing_are_rejected(pages):
+    bundle = snapshot_bundle()
+    tree = snapshot_tree(bundle, "A")
+    tree["json"]["tree"]["children"][0]["node_attrs"]["candidate_status"]["value"] = "New candidate representative"
+    with pytest.raises(ValueError, match="status differs"):
+        make_plan(pages, bundle, {"groups": {"A": tree}})
+    tree = snapshot_tree(bundle, "B")
+    with pytest.raises(ValueError, match="group differs"):
+        make_plan(pages, bundle, {"groups": {"A": tree}})
+    with pytest.raises(ValueError, match="Unexpected candidate tree group"):
+        make_plan(pages, bundle, {"groups": {"Z": tree}})
+
+
+def test_removed_group_page_is_retired(pages):
+    first = snapshot_bundle()
+    apply_plan(pages, make_plan(pages, first, {"groups": {g: snapshot_tree(first, g) for g in ("A", "B")}}))
+    second = snapshot_bundle(generation=2, parent=first["state_sha256"], ids=(1, 2), reps=(1,))
+    result = make_plan(pages, second, {"groups": {"A": snapshot_tree(second, "A")}})
+    assert b"no sequences in the current candidate" in result["candidates/alphatorquevirus-b.html"]
+    assert b'id="payload"' not in result["candidates/alphatorquevirus-b.html"]
+
+
+def test_target_version_change_invalidates_cached_tree_and_wrong_version(pages):
+    first = snapshot_bundle()
+    trees = {g: snapshot_tree(first, g) for g in ("A", "B")}
+    apply_plan(pages, make_plan(pages, first, {"groups": trees}))
+    second = snapshot_bundle(generation=2, parent=first["state_sha256"])
+    second["state"]["target_version"] = "2026.2"
+    second["files"]["state.json"] = encoded(second["state"])
+    second["state_sha256"] = sha256(second["files"]["state.json"])
+    result = make_plan(pages, second)
+    entry = json.loads(result["candidates/catalog.json"])["genera"][GENUS]
+    assert entry["tree_status"] == "unavailable"
+    assert entry["target_version"] == "2026.2"
+    assert b'id="payload"' not in result["candidates/alphatorquevirus-a.html"]
+    with pytest.raises(ValueError, match="version differs"):
+        make_plan(pages, second, {"groups": trees})
+    for tree in trees.values():
+        tree["version"] = "2026.2"
+    with pytest.raises(ValueError, match="version differs"):
+        make_plan(pages, second, {"groups": trees})

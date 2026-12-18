@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="generator" content="SCANellome Database UI-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' data: blob: about:; script-src @@POLICY@@'unsafe-inline' data: blob:; style-src 'unsafe-inline'; font-src @@ASSETS@@data: blob:; img-src @@ASSETS@@data: blob:; connect-src data: blob:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' data: blob: about:; script-src @@POLICY@@'unsafe-inline' data: blob:; style-src 'unsafe-inline'; font-src @@ASSETS@@data: blob:; img-src @@ASSETS@@data: blob:; connect-src data: blob:@@CONNECT@@; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta http-equiv="x-dns-prefetch-control" content="off">
 <title>@@TITLE@@</title>
 <link rel="icon" type="image/png" href="@@LOGO@@">
@@ -95,6 +95,16 @@ a.tile:focus-visible{transform:scale(1.1)}
 #detailInfo .speciesCount{font-variant-numeric:tabular-nums}
 #detailInfo .revision{font-size:12px;margin-left:auto}
 #detailInfo .starIcon{color:#2469a8;-webkit-text-stroke:.5px #000;filter:drop-shadow(0 0 1px #5276a4);font-size:18px}
+.candidateLegend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:8px 0;font-size:13px}
+.candidateLegend span{display:inline-flex;align-items:center;gap:6px}
+.candidateLegend svg{width:20px;height:20px;overflow:visible;fill:#b6c4ca;stroke:#000;stroke-width:.88;stroke-linejoin:round}
+.candidateLegend .newCandidate{stroke:#bc1681;stroke-width:2}
+#annotationDialog label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+#annotationDialog input{box-sizing:border-box;width:100%;font:16px system-ui;padding:8px;border:1px solid #9bb3bd;border-radius:5px}
+#annotationDialog .members{max-height:190px;overflow:auto}
+#annotationPending li{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:7px 0}
+#annotationStatus{min-height:1.5em;padding:10px;background:#e8f1f3;border-radius:5px}
+#annotationDialog button:disabled{opacity:.55;cursor:not-allowed}
 #opening{position:absolute;z-index:4;inset:0;background:white}
 #method p{font-size:14px}
 #home{cursor:pointer}
@@ -150,7 +160,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 @@PREVIEW@@
 <div id="detailInfo" hidden><div id="summary"></div><button type="button" id="license" disabled>Source &amp; license</button></div>
 <section id="groupNavigation" aria-label="Group and species selection" hidden>
-<label for="groupPicker">Group <select id="groupPicker"><option value="">All groups</option></select></label>
+<label id="groupPickerLabel" for="groupPicker">Group <select id="groupPicker"><option value="">All groups</option></select></label>
 <label for="speciesPicker">Species <select id="speciesPicker"><option value="">All species</option></select></label>
 <button type="button" id="fullGenus">@@FULLTREE@@</button>
 <p class="hint">@@FILTERHINT@@</p>
@@ -197,11 +207,13 @@ a.tile:focus-visible{transform:scale(1.1)}
 <div class="actions"><button id="json">Auspice JSON</button><button id="nwk">Newick</button><button id="aa">AA alignment (.fasta)</button><button id="codons">Codon alignment (.fasta)</button></div>
 <p class="hint">Powered by <a href="https://nextstrain.org/" rel="noreferrer" target="_blank">Nextstrain</a> - Auspice 3.2.0, AGPL-3.0. The viewer uses local data. External links require a connection.</p>
 </div></dialog>
+@@ANNOTATIONDIALOG@@
 <script type="text/plain" id="licenses">@@OFL@@</script>
 <script type="application/json" id="payload">@@PAYLOAD@@</script>
 <script type="application/json" id="comparison-data">@@COMPARISONS@@</script>
 @@READER@@
 <script>
+@@ANNOTATIONCLIENT@@
 @@CLIENT@@
 </script>
 </body></html>

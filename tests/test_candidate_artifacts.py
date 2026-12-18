@@ -203,6 +203,26 @@ def test_manifest_without_exported_fasta_is_not_a_ready_candidate(tmp_path):
     assert not (tmp_path / "input").exists()
 
 
+@pytest.mark.parametrize("change", ["valid", "missing", "changed", "traversal"])
+def test_candidate_sequence_snapshot_is_verified_before_use(tmp_path, change):
+    fasta = b">AC12345\nATGAAATAA\n"
+    snapshot = dict(schema="scanellome-candidate-tree-snapshot-v1",
+                    fasta="candidate_sequences.fasta", sha256=hashlib.sha256(fasta).hexdigest())
+    if change == "traversal":
+        snapshot["fasta"] = "../candidate_sequences.fasta"
+    manifest = dict(schema="scanellome-representatives-v1", genus="Yodtorquevirus",
+                    version="2026.1.rc1", summary=dict(final_representatives=1), candidate_tree=snapshot)
+    entries = [("run.json", json.dumps(manifest)), ("Yodtorquevirus_2026.1.rc1.fasta", fasta)]
+    if change != "missing":
+        entries.append(("candidate_sequences.fasta", fasta if change != "changed" else fasta + b"\n"))
+    if change == "valid":
+        assert prepare(tmp_path, API(archive_bytes(entries)))["ready"]
+    else:
+        with pytest.raises(ValueError, match="[Cc]andidate"):
+            prepare(tmp_path, API(archive_bytes(entries)))
+        assert not (tmp_path / "input").exists()
+
+
 def test_existing_output_and_symlink_parents_are_preserved(tmp_path):
     (tmp_path / "input").mkdir()
     (tmp_path / "input/keep").write_text("keep")
@@ -241,18 +261,21 @@ def test_workflow_uses_read_only_exact_run_and_separate_checkouts():
     path = Path(__file__).parents[1] / ".github/workflows/candidate-trees.yml"
     workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
     assert workflow["permissions"] == {"contents": "read", "actions": "read"}
-    assert workflow["on"]["workflow_run"]["workflows"] == ["SCANellome - database"]
+    assert workflow["on"]["workflow_run"]["workflows"] == ["SCANellome - database", "SCANellome - candidate annotations"]
     assert workflow["on"]["workflow_run"]["types"] == ["completed"]
     steps = workflow["jobs"]["preview"]["steps"]
     checkouts = [step for step in steps if step.get("uses", "").startswith("actions/checkout@")]
-    assert [step["with"]["path"] for step in checkouts] == ["consumer", "source"]
+    assert [step["with"]["path"] for step in checkouts] == ["consumer", "source", "previous-pages"]
     assert all(step["with"]["persist-credentials"] == "false" for step in checkouts)
     assert checkouts[1]["with"]["ref"] == "${{ steps.input.outputs.source_sha }}"
+    assert checkouts[2]["with"]["ref"] == "gh-pages"
+    assert checkouts[2]["continue-on-error"] == "true"
     token_steps = [step for step in steps if "GH_TOKEN" in step.get("env", {})]
     assert len(token_steps) == 1 and token_steps[0]["id"] == "input"
     build = next(step for step in steps if step["name"] == "Build candidate tree previews")
     assert build["working-directory"] == "consumer"
     assert "env" not in build
+    assert '--reuse-pages "$GITHUB_WORKSPACE/previous-pages"' in build["run"]
 
 
 @pytest.mark.parametrize("failure", ["api", "checksum", "expired"])

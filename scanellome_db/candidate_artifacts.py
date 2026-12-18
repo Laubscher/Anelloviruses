@@ -19,10 +19,20 @@ import zipfile
 
 REPOSITORY = "Laubscher/Anelloviruses"
 WORKFLOW = ".github/workflows/database.yml"
+ANNOTATION_WORKFLOW = ".github/workflows/candidate-annotations.yml"
+PRODUCER_WORKFLOWS = frozenset({WORKFLOW, ANNOTATION_WORKFLOW})
 MAX_ARCHIVE = 1024 * 1024 * 1024
 MAX_EXPANDED = 4 * MAX_ARCHIVE
 MAX_MEMBER = 512 * 1024 * 1024
 MAX_FILES = 100000
+
+
+def annotation_request_path(name):
+    from .config import GENERA
+
+    return isinstance(name, str) and name in {
+        ".github/requests/candidate-annotations/" + genus + ".json" for genus in GENERA.values()
+    }
 
 
 class ArtifactError(ValueError):
@@ -100,10 +110,10 @@ def validate_run(run, run_id, expected_attempt=0):
     require(run.get("repository", {}).get("full_name") == REPOSITORY
             and run.get("head_repository", {}).get("full_name") == REPOSITORY,
             "Producer must belong to the same repository")
-    require(run.get("path", "").split("@", 1)[0] == WORKFLOW,
+    require(run.get("path", "").split("@", 1)[0] in PRODUCER_WORKFLOWS,
             "Unexpected producer workflow")
     require(run.get("head_branch") == "dev" and run.get("event") in {"push", "workflow_dispatch"},
-            "Producer must be a dev push or manual database run")
+            "Producer must be a dev push or manual candidate processing run")
     require(run.get("status") == "completed" and run.get("conclusion") == "success",
             "Producer run has not completed successfully")
     require(isinstance(run.get("head_sha"), str)
@@ -230,6 +240,18 @@ def representative_exports(root):
         filename = "representatives.preview.fasta" if info.get("preview") else f"{genus}_{version}.fasta"
         fasta = path.parent / filename
         require(fasta.is_file() and fasta.stat().st_size > 0, "Missing representative export FASTA")
+        if "candidate_tree" in info:
+            snapshot = info["candidate_tree"]
+            require(isinstance(snapshot, dict)
+                    and snapshot.get("schema") == "scanellome-candidate-tree-snapshot-v1"
+                    and snapshot.get("fasta") == "candidate_sequences.fasta",
+                    "Invalid candidate tree snapshot")
+            sequences = path.parent / snapshot["fasta"]
+            require(sequences.is_file() and not sequences.is_symlink()
+                    and sequences.stat().st_size <= MAX_MEMBER,
+                    "Missing or oversized candidate sequence snapshot")
+            require(hashlib.sha256(sequences.read_bytes()).hexdigest() == snapshot.get("sha256"),
+                    "Candidate sequence snapshot checksum mismatch")
         exports.append(str(path.relative_to(root)))
     return exports
 
@@ -261,8 +283,28 @@ def committed_source(root, run, api):
                 and comparison.get("merge_base_commit", {}).get("sha") == earlier,
                 "Candidate commit is outside the trusted producer ancestry")
     if source != base:
+        parent = producer.get("commit_parent_sha", base)
+        require(isinstance(parent, str) and re.fullmatch(r"[0-9a-f]{40}", parent),
+                "Invalid candidate commit parent")
+        if parent != base:
+            advancement = api.get(f"/compare/{base}...{parent}")
+            changes = advancement.get("files")
+            require(advancement.get("status") == "ahead"
+                    and advancement.get("merge_base_commit", {}).get("sha") == base
+                    and isinstance(changes, list) and 0 < len(changes) < 300
+                    and all(annotation_request_path(row.get("filename"))
+                            and row.get("status") in {"added", "modified"}
+                            and not row.get("previous_filename") for row in changes),
+                    "Candidate commit parent includes changes beyond annotation requests")
+            tree = api.get(f"/git/trees/{parent}?recursive=1")
+            require(tree.get("truncated") is False and isinstance(tree.get("tree"), list),
+                    "Cannot verify candidate parent request files")
+            entries = {row.get("path"): row for row in tree["tree"]}
+            require(all(entries.get(row["filename"], {}).get("type") == "blob"
+                        and entries[row["filename"]].get("mode") in {"100644", "100755"}
+                        for row in changes), "Candidate parent requests are not regular files")
         commit = api.get("/commits/" + source)
-        require([row["sha"] for row in commit.get("parents", [])] == [base],
+        require([row["sha"] for row in commit.get("parents", [])] == [parent],
                 "Candidate commit parent differs from the producer baseline")
         message = commit.get("commit", {}).get("message", "").splitlines()
         require(all(line in message for line in (
@@ -292,7 +334,7 @@ def prepare(run_id, destination, provenance, *, consumer_sha, api, expected_atte
     info = dict(schema="scanellome-candidate-provenance-v1", repository=REPOSITORY,
                 source_run_id=run_id, source_run_attempt=run["run_attempt"],
                 source_sha=run["head_sha"], consumer_sha=consumer_sha,
-                source_workflow=WORKFLOW, ready=False, exports=[],
+                source_workflow=run["path"].split("@", 1)[0], ready=False, exports=[],
                 source_run_url=f"https://github.com/{REPOSITORY}/actions/runs/{run_id}")
     if artifact:
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -312,6 +354,8 @@ def prepare(run_id, destination, provenance, *, consumer_sha, api, expected_atte
             latest = api.get(f"/actions/runs/{run_id}")
             validate_run(latest, run_id, run["run_attempt"])
             require(latest["head_sha"] == run["head_sha"], "Producer revision changed during download")
+            require(latest["path"].split("@", 1)[0] == info["source_workflow"],
+                    "Producer workflow changed during download")
             info.update(artifact_id=artifact["id"], artifact_name=artifact["name"],
                         artifact_sha256=digest, exports=exports, ready=bool(exports),
                         source_sha=source, origin_sha=run["head_sha"], producer=producer)

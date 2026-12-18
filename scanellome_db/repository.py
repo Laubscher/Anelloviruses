@@ -47,10 +47,12 @@ class Repository:
         except (OSError, subprocess.CalledProcessError):
             return None
 
-    def metadata_fingerprint(self):
+    def metadata_fingerprint(self, *, include_annotations=True):
         """Include annotations and manual curation decisions in the fingerprint."""
         paths = list(self.fasta.glob("*.fasta"))
         paths += list((self.root / "CSV").glob("*.csv"))
+        if include_annotations:
+            paths += list((self.root / "candidates").glob("*/annotations.json"))
         paths.append(self.src / "lookUpTable/HOST.csv")
         if self.curation != self.history:
             paths.append(self.curation)

@@ -13,13 +13,14 @@ import shutil
 import subprocess
 import uuid
 
-from .config import GENERA, sync_directory
-from .core import atomic_bytes, read_fasta
-from .metadata import version
+from .config import GENERA, GROUPS, sync_directory
+from .core import accession, atomic_bytes, read_fasta, records
+from .metadata import ALPHA_GROUPS, fields, version
 from .repository import Repository
 
 SCHEMA = "scanellome-candidate-state-v1"
 FILES = ("representatives.fasta", "review.json", "review.tsv", "members.json")
+TREE_FILES = {"all_sequences.fasta": "all_sequences_sha256", "tree_snapshot.json": "tree_snapshot_sha256"}
 
 
 def sha(data):
@@ -92,16 +93,49 @@ def _bundle(folder):
         raise ValueError("Invalid candidate parent hash")
     if parent is not None and not re.fullmatch(r"[0-9a-f]{64}", parent):
         raise ValueError("Invalid candidate parent hash")
+    tree_keys = [key in state for key in TREE_FILES.values()]
+    if any(tree_keys) and not all(tree_keys):
+        raise ValueError("Incomplete candidate tree snapshot")
+    names = (*FILES, *TREE_FILES) if all(tree_keys) else FILES
+    if "annotations_sha256" in state:
+        names = (*names, "annotations.json")
     files = {}
-    for name in FILES:
+    for name in names:
         target = folder / name
         if target.is_symlink() or not target.is_file():
             raise ValueError("Missing regular candidate file: " + name)
         files[name] = target.read_bytes()
     keys = {"representatives.fasta": "representatives_sha256", "review.json": "review_sha256", "review.tsv": "review_tsv_sha256", "members.json": "members_sha256"}
+    if all(tree_keys):
+        keys.update(TREE_FILES)
+    if "annotations_sha256" in state:
+        keys["annotations.json"] = "annotations_sha256"
     for name, key in keys.items():
         if sha(files[name]) != state.get(key):
             raise ValueError("Candidate checksum mismatch: " + name)
+    if "annotations.json" in files:
+        from .candidate_annotations import validate_annotations
+        validate_annotations(state["genus"], json.loads(files["annotations.json"]))
+    if all(tree_keys):
+        descriptor = json.loads(files["tree_snapshot.json"])
+        all_rows = records(files["all_sequences.fasta"].decode())
+        all_records = {accession(header): (header, seq) for header, seq in all_rows}
+        rep_rows = records(files["representatives.fasta"].decode())
+        rep_records = {accession(header): (header, seq) for header, seq in rep_rows}
+        if descriptor.get("schema") != "scanellome-candidate-tree-snapshot-v1" or descriptor.get("fasta") != "candidate_sequences.fasta" or descriptor.get("sha256") != state["all_sequences_sha256"]:
+            raise ValueError("Invalid candidate tree snapshot descriptor")
+        if descriptor.get("representatives") != sorted(rep_records) or len(all_rows) != len(all_records):
+            raise ValueError("Candidate tree record identity mismatch")
+        published = descriptor.get("published_representatives")
+        if not isinstance(published, list) or not all(isinstance(a, str) for a in published) or published != sorted(set(published)) or not re.fullmatch(r"[0-9a-f]{64}", descriptor.get("published_fasta_sha256", "")):
+            raise ValueError("Invalid published candidate tree baseline")
+        omitted = {row["accession"] for row in descriptor.get("omitted_records", [])}
+        if set(rep_records) - set(all_records) - omitted:
+            raise ValueError("Missing candidate representative without an omission")
+        if any(all_records[a] != row for a, row in rep_records.items() if a in all_records):
+            raise ValueError("Candidate tree changes a representative variant")
+        if state.get("counts", {}).get("tree_sequences") != len(all_records) or descriptor.get("groups", {}) != tree_groups(all_rows):
+            raise ValueError("Candidate tree snapshot counts differ")
     review = json.loads(files["review.json"])
     if review.get("schema") != "scanellome-candidate-review-v1" or review.get("genus") != state["genus"] or not isinstance(review.get("records"), dict):
         raise ValueError("Invalid candidate review ledger")
@@ -177,12 +211,22 @@ def open_holds(review):
     return {(row["accession"], row["sequence_sha256"]) for row in review["records"].values() if row["status"] in {"open", "rejected"} and "orf1" in row["kinds"]}
 
 
-def snapshot_files(repo, genus, representatives, members, review, sequences, *, version, counts, previous=None):
+def snapshot_files(repo, genus, representatives, members, review, sequences, *, version, counts, previous=None, tree_files=None, annotations=None):
     previous = load_candidate(repo, genus) if previous is None else previous
     files = dict(sequences)
     files.update({"representatives.fasta": representatives, "members.json": json_bytes(members), "review.json": json_bytes(review), "review.tsv": review_table(review)})
     old = previous["files"] if previous else {}
-    if old and all(old.get(key) == value for key, value in files.items()) and previous["state"]["target_version"] == version and previous["state"]["counts"] == counts:
+    if tree_files is None:
+        tree_files = {name: old[name] for name in TREE_FILES if name in old}
+    if tree_files and set(tree_files) != set(TREE_FILES):
+        raise ValueError("Incomplete candidate tree snapshot files")
+    files.update(tree_files)
+    if annotations is not None:
+        from .candidate_annotations import validate_annotations
+        files["annotations.json"] = json_bytes(validate_annotations(genus, annotations))
+    elif "annotations.json" in old:
+        files["annotations.json"] = old["annotations.json"]
+    if old and {key: value for key, value in old.items() if key != "state.json"} == files and previous["state"]["target_version"] == version and previous["state"]["counts"] == counts:
         return previous["files"], False
     state = dict(
         schema=SCHEMA, genus=genus, target_version=version,
@@ -192,8 +236,45 @@ def snapshot_files(repo, genus, representatives, members, review, sequences, *, 
         representatives_sha256=sha(representatives), review_sha256=sha(files["review.json"]),
         review_tsv_sha256=sha(files["review.tsv"]), members_sha256=sha(files["members.json"]), counts=counts,
     )
+    state.update({field: sha(files[name]) for name, field in TREE_FILES.items() if name in files})
+    if "annotations.json" in files:
+        state["annotations_sha256"] = sha(files["annotations.json"])
     files["state.json"] = json_bytes(state)
     return files, True
+
+
+def tree_groups(rows):
+    groups = {}
+    for header, _ in rows:
+        tags = fields(header)
+        if tags["GENUS"] in GROUPS:
+            group = ({value: key for key, value in ALPHA_GROUPS.items()}.get(tags["GROUP"])
+                     if tags["GENUS"] == GENERA["alpha"] else ("NA" if tags["GROUP"] == "n/a" else tags["GROUP"]))
+            if group is None:
+                raise ValueError("Unknown candidate tree group: " + tags["GROUP"])
+            groups[group] = groups.get(group, 0) + 1
+    return dict(sorted(groups.items()))
+
+
+def filtered_tree_files(bundle, blocked):
+    """Remove newly held records from an existing tree snapshot before rebuilding."""
+    if not bundle or "tree_snapshot.json" not in bundle["files"]:
+        return {}
+    files = bundle["files"]
+    descriptor = json.loads(files["tree_snapshot.json"])
+    rows = records(files["all_sequences.fasta"].decode())
+    removed = {accession(header) for header, _ in rows} & set(blocked)
+    if not removed:
+        return {name: files[name] for name in TREE_FILES}
+    kept = [(header, sequence) for header, sequence in rows if accession(header) not in removed]
+    data = "".join(f">{header}\n{sequence}\n" for header, sequence in kept).encode("ascii")
+    descriptor["sha256"] = sha(data)
+    descriptor["groups"] = tree_groups(kept)
+    omissions = {row["accession"]: row for row in descriptor.get("omitted_records", [])}
+    for key in sorted(removed):
+        omissions[key] = dict(accession=key, reason="curation_hold", detail="Excluded from the tree pending candidate refresh")
+    descriptor["omitted_records"] = [omissions[key] for key in sorted(omissions)]
+    return {"all_sequences.fasta": data, "tree_snapshot.json": json_bytes(descriptor)}
 
 
 def recover_candidates(repo):
@@ -290,5 +371,8 @@ def resolve_review(repo, genus, review_id, *, decision, reason, expected_state_h
         row.update(status=decision, resolution=dict(reason=reason, registry_reason=entry.reason, registry_source=entry.source))
         counts = dict(bundle["state"]["counts"])
         counts["open_review"] = sum(r["status"] == "open" for r in ledger["records"].values())
-        files, changed = snapshot_files(repo, genus, bundle["files"]["representatives.fasta"], json.loads(bundle["files"]["members.json"]), ledger, {k: v for k, v in bundle["files"].items() if k.startswith("sequences/")}, version=bundle["state"]["target_version"], counts=counts, previous=bundle)
+        tree_files = filtered_tree_files(bundle, [row["accession"]] if decision == "rejected" else [])
+        if tree_files:
+            counts["tree_sequences"] = len(records(tree_files["all_sequences.fasta"].decode()))
+        files, changed = snapshot_files(repo, genus, bundle["files"]["representatives.fasta"], json.loads(bundle["files"]["members.json"]), ledger, {k: v for k, v in bundle["files"].items() if k.startswith("sequences/")}, version=bundle["state"]["target_version"], counts=counts, previous=bundle, tree_files=tree_files)
         return install_candidate(repo, genus, files, expected_state_hash=expected_state_hash) if changed else bundle

@@ -207,6 +207,7 @@ def build_representatives(
     held_accessions=(),
     bootstrap_review=False,
     approved_accessions=(),
+    metadata_history=None,
 ):
     """Export ALL and representatives to a new directory."""
     out = repo.output(output)
@@ -246,7 +247,7 @@ def build_representatives(
             old_bytes = "".join(lines).encode("utf-8")
         preview_labels = {} if preview or candidate_mode else None
         current, annotations = database_records(
-            repo, genus, old, preview_labels=preview_labels
+            repo, genus, old if metadata_history is None else metadata_history, preview_labels=preview_labels
         )
         check(
             all(fields(h)["GENUS"] == genus for h, _ in old.values()),

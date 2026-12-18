@@ -1,0 +1,106 @@
+name: SCANellome - candidate annotations
+
+on:
+  push:
+    branches: [dev]
+    paths: ['.github/requests/candidate-annotations/*.json']
+  workflow_dispatch:
+    inputs:
+      genera:
+        description: "Optional space-separated genera; blank processes all saved requests"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: scanellome-processing
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  annotate:
+    if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      base_sha: ${{ steps.process.outputs.base_sha }}
+      persist_ready: ${{ steps.process.outputs.persist_ready }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - name: Check out the latest candidate state
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: dev
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install annotation dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[trees]'
+      - name: Apply saved annotation requests
+        id: process
+        env:
+          REQUEST_GENERA: ${{ inputs.genera }}
+        run: .venv/bin/python .github/scripts/run_candidate_annotations.py
+      - name: Upload prepared annotations and reports
+        id: upload
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          archive: true
+          name: scanellome-processing-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/scanellome/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  persist:
+    needs: annotate
+    if: needs.annotate.outputs.persist_ready == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: publication-db-anellovirus
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - name: Check out trusted persistence code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: consumer
+          persist-credentials: false
+      - name: Check out the exact annotation baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.annotate.outputs.base_sha }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download the prepared annotation delta
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.annotate.outputs.artifact_id }}
+          path: ${{ runner.temp }}/scanellome
+          digest-mismatch: error
+      - name: Persist accepted annotations and receipts
+        working-directory: consumer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m scanellome_db.candidate_actions finalize \
+            --repo "$GITHUB_WORKSPACE/source" --input "$RUNNER_TEMP/scanellome" --restore --push
+      - name: Upload committed candidate exports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          archive: true
+          name: scanellome-database-${{ github.run_id }}
+          path: ${{ runner.temp }}/scanellome/
+          if-no-files-found: error
+          retention-days: 30

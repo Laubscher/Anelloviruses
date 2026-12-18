@@ -1,0 +1,193 @@
+'use strict';
+function createCandidateAnnotationClient(context, options={}){
+ const api='https://api.github.com/repos/Laubscher/Anelloviruses';
+ const request=options.fetch||globalThis.fetch.bind(globalThis), crypt=options.crypto||globalThis.crypto;
+ const ascii=/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+ const hash=/^[a-f0-9]{64}$/;
+ if(context?.schema!=='scanellome-candidate-annotation-context-v1'||!hash.test(context.state_sha256)||
+    !/^[A-Z][A-Za-z]+$/.test(context.genus)||!context.clusters||!context.receipts){
+  throw new Error('Genotype editing is unavailable for this candidate.');
+ }
+ const path='.github/requests/candidate-annotations/'+context.genus+'.json';
+ if(context.request_path!==path)throw new Error('Unexpected annotation request path.');
+ let token='',login='',attempt=null,session=0;
+ const digest=async bytes=>Array.from(new Uint8Array(await crypt.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+ const bytes=text=>new TextEncoder().encode(text);
+ const base64=text=>{
+  const data=bytes(text);let binary='';
+  for(const value of data)binary+=String.fromCharCode(value);
+  return btoa(binary);
+ };
+ function normalized(value){
+  if(value==='')return 'n/a';
+  if(typeof value!=='string'||(value!=='n/a'&&!ascii.test(value)))throw new Error('Use 1-64 letters, digits, dots, underscores or hyphens, or n/a.');
+  return value;
+ }
+ async function call(url, init={}, optional=false){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+  try{
+   const response=await request(url,{...init,headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10',
+    Authorization:'Bearer '+token,...(init.body?{'Content-Type':'application/json'}:{})},credentials:'omit',
+    redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal});
+   if(optional&&response.status===404)return null;
+   if(!response.ok){
+    if(response.status===401)throw new Error('GitHub authentication failed. Connect again with a valid token.');
+    if(response.status===403)throw new Error('GitHub refused this operation. Check repository Contents write access and branch rules.');
+    if(response.status===409||response.status===422)throw new Error('GitHub changed during this save. Your unsaved changes are kept; check the current request before trying again.');
+    throw new Error('GitHub request failed (HTTP '+response.status+'). Your changes are kept.');
+   }
+   try{return await response.json()}catch{throw new Error('GitHub returned unreadable JSON. Your changes are kept.')}
+
+  }catch(error){
+   if(error?.name==='AbortError'||error instanceof TypeError)throw new Error('GitHub could not confirm the operation. Your changes are kept; retry to check whether the request was saved.');
+   throw error;
+  }finally{clearTimeout(timer)}
+ }
+ async function readFile(name, optional=false){
+  const data=await call(api+'/contents/'+name+'?ref=dev',{},optional);
+  if(data===null)return null;
+  if(!data||data.type!=='file'||data.encoding!=='base64'||typeof data.content!=='string'||
+     !/^[a-f0-9]{40}$/.test(data.sha)||data.size>1024*1024)throw new Error('GitHub returned an unsupported annotation file.');
+  let raw;
+  try{raw=Uint8Array.from(atob(data.content.replace(/\s/g,'')),x=>x.charCodeAt(0))}catch{throw new Error('GitHub returned an unreadable annotation file.')}
+  let value;try{value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw))}catch{throw new Error('GitHub returned invalid annotation JSON.')}
+  return {sha:data.sha,digest:await digest(raw),value};
+ }
+ async function currentState(){
+  const state=await readFile('candidates/'+context.genus+'/state.json');
+  if(state.digest!==context.state_sha256)throw new Error('This candidate has changed. Reload its current tree before annotating.');
+ }
+ function batch(edits){
+  if(!Array.isArray(edits)||!edits.length||edits.length>5000)throw new Error('Add at least one genotype change.');
+  const seen=new Set();
+  return edits.map(edit=>{
+   const key=edit.representative,cluster=context.clusters[key];
+   if(typeof key!=='string'||seen.has(key)||!cluster||cluster.representative!==key||!hash.test(cluster.cluster_sha256))throw new Error('Choose a representative with a validated cluster.');
+   seen.add(key);
+   return {representative:key,field:'GENOTYPE',value:normalized(edit.value),cluster_sha256:cluster.cluster_sha256};
+  }).sort((a,b)=>a.representative.localeCompare(b.representative,'en'));
+ }
+ function completed(file){
+  const receipt=context.receipts[file.value?.request_id];
+  return receipt&&['applied','rejected'].includes(receipt.status)&&receipt.request_sha256===file.digest;
+ }
+ return {
+  normalize:normalized,
+  disconnect(){token='';login='';session++},
+  async connect(value){
+   token='';login='';const epoch=++session;
+   if(typeof value!=='string'||!/^[!-~]{20,512}$/.test(value.trim()))throw new Error('Enter a GitHub token with Contents write access to Laubscher/Anelloviruses.');
+   token=value.trim();
+   try{
+    const user=await call('https://api.github.com/user');
+    if(epoch!==session)throw new Error('GitHub was disconnected.');
+    const repo=await call(api);
+    if(epoch!==session)throw new Error('GitHub was disconnected.');
+    if(typeof user?.login!=='string'||repo?.full_name!=='Laubscher/Anelloviruses'||repo.permissions?.push!==true)throw new Error('This GitHub account cannot write to Laubscher/Anelloviruses.');
+    login=user.login;return login;
+   }catch(error){if(epoch===session)token='';throw error}
+  },
+  async submit(edits){
+   if(!token||!login)throw new Error('Connect to GitHub before saving.');
+   const epoch=session,selected=batch(edits),signature=JSON.stringify(selected);
+   if(attempt&&attempt.signature!==signature)throw new Error('A previous save is unconfirmed. Retry the same changes before editing another batch.');
+   let old=await readFile(path,true);
+   if(attempt&&old?.value?.request_id===attempt.value.request_id&&old.digest===attempt.digest){
+    return {request_id:attempt.value.request_id,recovered:true,url:'https://github.com/Laubscher/Anelloviruses/blob/dev/'+path};
+   }
+   if(old&&!completed(old))throw new Error('Another annotation request is still pending for this genus. Wait for processing and reload the tree.');
+   await currentState();
+   if(!attempt){
+    const value={schema:'scanellome-candidate-annotation-request-v1',genus:context.genus,request_id:crypt.randomUUID(),base_state_sha256:context.state_sha256,edits:selected};
+    const raw=JSON.stringify(value,null,2)+'\n';
+    if(bytes(raw).length>1024*1024)throw new Error('This batch is too large. Save fewer representatives at a time.');
+    attempt={value,signature,content:base64(raw),digest:await digest(bytes(raw))};
+   }
+   const body={message:'Annotate '+context.genus+' genotypes',branch:'dev',content:attempt.content};
+   if(old)body.sha=old.sha;
+   await currentState();
+   if(epoch!==session||!token)throw new Error('GitHub was disconnected. Your changes are kept.');
+   const saved=await call(api+'/contents/'+path,{method:'PUT',body:JSON.stringify(body)});
+   if(!/^[a-f0-9]{40}$/.test(saved?.commit?.sha))throw new Error('GitHub did not confirm a commit. Retry to check whether the request was saved.');
+   return {request_id:attempt.value.request_id,url:'https://github.com/Laubscher/Anelloviruses/commit/'+saved.commit.sha};
+  }
+ };
+}
+
+function mountCandidateAnnotations(options){
+ const {el,reader,getRecord,getTicket,getName}=options;
+ const dialog=el('annotationDialog');
+ if(!dialog)return null;
+ const online=options.publicPage===true&&location.origin==='https://laubscher.github.io'&&location.pathname.startsWith('/Anelloviruses/candidates/');
+ const pending=new Map();
+ let client=null,context=null,selected=null,locked=false,busy=false;
+ const status=message=>{el('annotationStatus').textContent=message};
+ function controls(){
+  el('annotationSave').disabled=busy||locked||!pending.size||!online;
+  el('annotationAdd').disabled=busy||locked||!selected||!online;
+  el('annotationConnect').disabled=busy||locked||!online;
+  el('annotationValue').disabled=busy||locked||!online;
+  el('annotationToken').disabled=busy||locked||!online;
+  for(const button of el('annotationPending').querySelectorAll('button'))button.disabled=busy||locked;
+ }
+ function disconnect(){client?.disconnect();el('annotationToken').value='';el('annotationAccount').textContent='Not connected'}
+ function pendingRows(){
+  const list=el('annotationPending');list.replaceChildren();
+  for(const [key,value] of pending){
+   const row=document.createElement('li'),label=document.createElement('span'),button=document.createElement('button');
+   label.textContent=key+' -> '+value+' ('+context.clusters[key].count+' sequences)';
+   button.type='button';button.textContent='Remove';button.onclick=()=>{pending.delete(key);pendingRows()};
+   row.append(label,button);list.append(row);
+  }
+  el('annotationSave').textContent='Save '+pending.size+' change'+(pending.size===1?'':'s')+' to GitHub';controls();
+ }
+ function select(key){
+  const record=getRecord(),next=record?.annotation_context;
+  if(!online||!next||record.candidate_publication?.status!=='current'||record.candidate_publication.state_sha256!==next.state_sha256)return;
+  if(context&&context.state_sha256!==next.state_sha256){status('The candidate changed. Reload this page before editing.');return}
+  if(!context){context=next;client=createCandidateAnnotationClient(context)}
+  const cluster=context.clusters[key];
+  if(!cluster||cluster.representative!==key||!Array.isArray(cluster.members)||!cluster.members.includes(key)||cluster.count!==cluster.members.length)return;
+  const stack=[record.json.tree];let representative=false;
+  while(stack.length){const node=stack.pop();if(node.name===key&&!node.children?.length&&node.node_attrs?.representative?.value==='Representative')representative=true;stack.push(...(node.children||[]))}
+  if(!representative)return;
+  selected=key;
+  el('annotationRepresentative').textContent=key;
+  el('annotationScope').textContent='This change applies to '+cluster.count+' sequences: the representative and every sequence covered by its cluster.';
+  el('annotationValue').value=pending.get(key)??cluster.values?.[key]??cluster.genotype??'n/a';
+  el('annotationCurrent').textContent='Current genotypes: '+cluster.genotypes.join(', ');
+  const conflict=context.conflicts?.[key];el('annotationConflict').hidden=!conflict;
+  el('annotationConflict').textContent=conflict?'Previous genotype annotation needs review: '+String(conflict.reason||'Cluster metadata changed.'):'';
+  el('annotationMembers').replaceChildren();
+  for(const accession of cluster.members){const item=document.createElement('li');item.textContent=accession+' - '+(cluster.values?.[accession]??'n/a');el('annotationMembers').append(item)}
+  pendingRows();dialog.showModal();
+ }
+ el('annotationClose').onclick=()=>dialog.close();
+ el('annotationDisconnect').onclick=disconnect;
+ el('annotationConnect').onclick=async()=>{
+  const value=el('annotationToken').value;el('annotationToken').value='';busy=true;controls();status('Connecting to GitHub...');
+  try{const login=await client.connect(value);el('annotationAccount').textContent='Connected as '+login;status('GitHub connected. Add your changes, then save them.')}
+  catch(error){disconnect();status(error.message)}finally{busy=false;controls()}
+ };
+ el('annotationAdd').onclick=()=>{
+  try{pending.set(selected,client.normalize(el('annotationValue').value));pendingRows();status('Change added to this batch. Save to GitHub when ready.')}
+  catch(error){status(error.message)}
+ };
+ el('annotationSave').onclick=async()=>{
+  busy=true;controls();status('Checking the current candidate and saving to GitHub...');
+  try{
+   const result=await client.submit([...pending].map(([representative,value])=>({representative,value})));
+   pending.clear();locked=true;pendingRows();
+   status('Saved to GitHub. Candidate processing is pending; this tree still shows its previous annotations. Reload after the workflow finishes.');
+   const link=el('annotationCommit');link.href=result.url;link.hidden=false;
+  }catch(error){status(error.message)}finally{busy=false;controls()}
+ };
+ addEventListener('message',event=>{
+  if(event.source!==reader.contentWindow||event.data?.type!=='scanellome-annotate'||event.data.name!==getName()||event.data.ticket!==getTicket()||typeof event.data.accession!=='string')return;
+  select(event.data.accession);
+ });
+ addEventListener('pagehide',disconnect);
+ addEventListener('beforeunload',event=>{if(pending.size){event.preventDefault();event.returnValue=''}});
+ if(!online)status('Open the current Candidates page on the SCANellome website to save annotations.');
+ return {available:()=>online&&getRecord()?.candidate_publication?.status==='current'&&!!getRecord()?.annotation_context&&getRecord().candidate_publication.state_sha256===getRecord().annotation_context.state_sha256};
+}
