@@ -2350,8 +2350,8 @@
       }
     },
     "FJ392105": {
-      "cluster_sha256": "bbe39bae52be0a42ddde4ac8ce276ab9d620992d1df7ff28e802fc5c69b73733",
-      "count": 8,
+      "cluster_sha256": "e975d8e40df436140685ff5e668ea3e9a3c6e3620e9d3d7d570efb436285f7fe",
+      "count": 7,
       "genotype": "J2",
       "genotypes": [
         "J2",
@@ -2365,7 +2365,6 @@
         "FJ392109",
         "FJ392111",
         "FJ392112",
-        "PV113281",
         "PX693134"
       ],
       "representative": "FJ392105",
@@ -2378,7 +2377,6 @@
         "FJ392109": "n/a",
         "FJ392111": "n/a",
         "FJ392112": "n/a",
-        "PV113281": "n/a",
         "PX693134": "n/a"
       }
     },
@@ -25592,11 +25590,11 @@
     }
   },
   "conflicts": {},
-  "generation": 1,
+  "generation": 2,
   "genus": "Alphatorquevirus",
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Alphatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "7beab07efc48be326309416fcf9c7d110ca70ba3d39785e8a1cb8491453308e6",
+  "state_sha256": "b54462ced1f4a05c9493ac7948c89ab9fd19c0c330d76989ded8e0359310bb62",
   "target_version": "2026.2"
 }

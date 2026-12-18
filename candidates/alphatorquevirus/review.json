@@ -1,4 +1,19 @@
 {
+  "decisions": [
+    {
+      "accessions": [
+        "PV113281"
+      ],
+      "action": "withdraw",
+      "actor": "Laubscher",
+      "expected_state_sha256": "7beab07efc48be326309416fcf9c7d110ca70ba3d39785e8a1cb8491453308e6",
+      "genus": "Alphatorquevirus",
+      "origin": "3acf817636fcb13337ab43d83fba3f50c2bf8b31",
+      "request_id": "2170fcdf-b62e-4f7e-89ea-f20e68987332",
+      "run_id": "50315211781",
+      "schema": "scanellome-candidate-curation-request-v1"
+    }
+  ],
   "genus": "Alphatorquevirus",
   "records": {
     "1f3f5a3154227d94c6bd1559f3cbdb7abae425cdc71a47c27b482d2a82bae047": {
@@ -141,5 +156,20 @@
       "status": "open"
     }
   },
-  "schema": "scanellome-candidate-review-v1"
+  "schema": "scanellome-candidate-review-v1",
+  "withdrawn": {
+    "PV113281": {
+      "actor": "Laubscher",
+      "header": null,
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "4cf1f6783687db150a055880ee0cf49c90e2ca1992acdf24748050c1abec05e4"
+    }
+  }
 }
