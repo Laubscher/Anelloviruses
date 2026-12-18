@@ -137,6 +137,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 #summary{display:contents}
 #groupNavigation{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:8px 19px;background:#f4f8f9;border-bottom:1px solid #d8e4e8}
 #groupNavigation label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+#noHitPickerLabel::before{content:"";width:10px;height:10px;transform:rotate(45deg);background:#d60078;border:1px solid white;box-shadow:0 0 2px #64033a}
 #groupNavigation select{max-width:270px;height:32px;min-height:32px;border:1px solid #bfd1d7;border-radius:6px;background:white;color:#17364d;padding:0 23px 0 8px;font:13px/1.25 system-ui;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#466375 50%),linear-gradient(135deg,#466375 50%,transparent 50%);background-position:calc(100% - 12px) 50%,calc(100% - 8px) 50%;background-size:4px 4px;background-repeat:no-repeat}
 #groupNavigation button{border:1px solid #bfd1d7;border-radius:6px;padding:6px 10px;background:white;font-size:13px}
 #groupNavigation :is(select,button):focus-visible{outline:2px solid teal;outline-offset:2px}
@@ -164,6 +165,16 @@ a.tile:focus-visible{transform:scale(1.1)}
 #previewNotice ul{margin:5px 0 2px;padding-left:20px}
 #notices pre{font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:670px){#license{font-size:11px;margin-left:auto}}
+#githubConnectionDialog{width:min(520px,92vw);border:1px solid #d3dedb;border-radius:12px;padding:0}
+#githubConnectionDialog .top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #d3dedb}
+#githubConnectionDialog .top h2{font-size:18px;margin:0}
+#githubConnectionDialog .content{padding:16px 18px}
+#githubConnectionDialog input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:9px}
+#githubConnectionDialog p{line-height:1.45}
+#githubAuth{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+#githubAuth p{margin:0}
+#githubStatus{max-width:28em;font-size:11px}
+@media(max-width:670px){#githubAuth{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -174,6 +185,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <select id="picker" aria-label="Choose a tree" hidden><option value="">Choose a tree</option><option value="alphatorquevirus">Alphatorquevirus</option><option value="hetorquevirus">Hetorquevirus</option><option value="sadetorquevirus">Sadetorquevirus</option><option value="yodtorquevirus">Yodtorquevirus</option><option value="lamedtorquevirus">Lamedtorquevirus</option><option value="memtorquevirus">Memtorquevirus</option><option value="samektorquevirus">Samektorquevirus</option></select>
 <a id="candidatesNav" href="../candidates/index.html">Candidates</a>
 </nav>
+
 <div class="tools">
 <button id="about" hidden>Methods</button>
 <button id="reset" hidden title="Reset tree and filters" aria-label="Reset tree and filters"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button>
@@ -188,6 +200,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <section id="groupNavigation" aria-label="Group and species selection" hidden>
 <label id="groupPickerLabel" for="groupPicker">Group <select id="groupPicker"><option value="">All groups</option></select></label>
 <label for="speciesPicker">Species <select id="speciesPicker"><option value="">All species</option></select></label>
+<label id="noHitPickerLabel" for="noHitPicker" hidden><span id="noHitCount">No hit</span><select id="noHitPicker" title="Locate an unassigned accession and open its details"><option value="">Locate…</option></select></label>
 <button type="button" id="fullGenus">Full genus</button>
 <p class="hint">Select a group, then an optional species. Full genus clears filters. The tree, root and mutation coordinates stay unchanged.</p>
 </section>
@@ -233,6 +246,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <script>
 
 
+
 'use strict';
 const el=id=>document.getElementById(id);
 const {mode,initial,sets,public:publicPage}=JSON.parse(el('payload').textContent);
@@ -240,12 +254,16 @@ const changes=JSON.parse(el('comparison-data').textContent);
 const reader=el('reader'),local=mode==='local',catalog=mode==='catalog',preview=mode==='preview';
 let current=null,view=null,raw=null,serial=0,markup='',source='';
 let traits=null,lastGroupFilter='';
-const editorOptions={el,reader,getRecord:()=>view,getTicket:()=>serial,getName:()=>current,publicPage};
+const githubSession=typeof mountGitHubAuth==='function'?mountGitHubAuth({el,publicPage}):null;
+const editorOptions={auth:githubSession,el,reader,getRecord:()=>view,getTicket:()=>serial,getName:()=>current,publicPage};
 const annotationEditor=typeof mountCandidateAnnotations==='function'?mountCandidateAnnotations(editorOptions):null;
 const curator=typeof mountCandidateCuration==='function'?mountCandidateCuration(editorOptions,annotationEditor):null;
 const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 function displayDataset(record){
  const dataset=JSON.parse(JSON.stringify(record.json));
+ // Auspice treats the literal "Unassigned" as missing and drops it from filters.
+ const showNoHits=record.preview?.whole_tree&&record.preview.no_hit_accessions?.length;
+ const displayLabel=value=>showNoHits&&value==='Unassigned'?'Unassigned (no hit)':value;
  const short=value=>{
   const prefix=record.name;
   return typeof value==='string'&&prefix&&value.startsWith(prefix)&&['_','-',' '].includes(value[prefix.length])?value.slice(prefix.length+1):value;
@@ -254,7 +272,8 @@ function displayDataset(record){
  let hasStatus=false;
  while(stack.length){
   const node=stack.pop(),attrs=node.node_attrs||{};
-  if(attrs.species)attrs.species.value=short(attrs.species.value);
+  if(attrs.species)attrs.species.value=displayLabel(short(attrs.species.value));
+  if(showNoHits&&attrs.group)attrs.group.value=displayLabel(attrs.group.value);
   if(node.children?.length){stack.push(...node.children);continue}
   if(!attrs.ictv)continue;
   const status=ictvLabels[String(attrs.ictv?.value).toLowerCase()]||'Unknown';
@@ -265,9 +284,12 @@ function displayDataset(record){
  for(const row of colors){
   if(row.key==='species'){
    row.title='Species';
-   if(row.scale)row.scale=row.scale.map(([name,color])=>[short(name),color]);
+   if(row.scale)row.scale=row.scale.map(([name,color])=>[displayLabel(short(name)),color]);
   }
-  if(row.key==='group')row.title='Group';
+  if(row.key==='group'){
+   row.title='Group';
+   if(showNoHits&&row.scale)row.scale=row.scale.map(([name,color])=>[displayLabel(name),color]);
+  }
  }
  if(hasStatus){
   meta.colorings=colors.filter(row=>row.key!=='ictv');
@@ -346,8 +368,18 @@ el('home').onclick=()=>gotoTree('');
 el('picker').onchange=()=>gotoTree(el('picker').value);
 el('license').onclick=()=>el('notices').showModal();
 el('about').onclick=()=>el('method').showModal();
+function noHitAccessions(v){
+ const p=v?.preview;
+ return preview&&p?.whole_tree&&Array.isArray(p.no_hit_accessions)?p.no_hit_accessions:[];
+}
 function setPreviewInfo(v){
- const p=v.preview,title=escapeHTML(v.name),species=Object.keys(v.species).length;
+ const noHits=noHitAccessions(v);
+ const p=v.preview,title=escapeHTML(v.name),species=Object.keys(v.species).filter(key=>!noHits.length||key!=='Unassigned').length;
+ el('noHitPickerLabel').hidden=!noHits.length;
+ if(noHits.length){
+  el('noHitCount').textContent='No hit ('+noHits.length+')';
+  el('noHitPicker').replaceChildren(new Option('Locate…',''),...noHits.map(name=>new Option(name,name)));
+ }
  el('detailInfo').hidden=false;
  const snapshot=v.candidate_snapshot;
  const allSequences=p.input_kind==='candidate_sequences',group=p.group?' - group '+escapeHTML(p.group):'';
@@ -356,6 +388,7 @@ function setPreviewInfo(v){
  if(p.whole_tree){
   el('mt').textContent=v.name+' - Full candidate tree '+v.version;
   el('genusMethods').innerHTML='<h3>Full candidate tree</h3><p>This view uses the whole-genus tree from the candidate report. The midpoint root is for display. Filters keep the original branches and group labels.</p><p>Stars identify the '+Number(v.r)+' representatives in this tree. Group review highlights tips reported by the whole-genus check. The check covers whole species nested in a different group. The placement alone does not establish misclassification or recombination.</p><h3>Downloads</h3><p>The Newick is the original tree from the report. The Auspice JSON includes the display root and metadata. Both contain all '+Number(v.n)+' tips. Alignment and mutation details are available in the separate group views.</p>';
+  if(noHits.length)el('genusMethods').innerHTML+='<h3>No hit</h3><p>Pink diamonds mark unassigned accessions awaiting review. Choose an accession in the No hit menu to locate it and open its details. If a filter hides it, the full tree reopens.</p>';
   return;
  }
  const aligner=v.aligner?' '+escapeHTML(v.aligner):'',strategy=v.method?' ('+escapeHTML(v.method)+')':'';
@@ -434,7 +467,7 @@ async function unpack(){
  return raw;
 }
 function controls(loading){
- for(const id of ['reset','about','json','nwk','source','aa','codons','license','groupPicker','speciesPicker','fullGenus'])el(id).disabled=loading;
+ for(const id of ['reset','about','json','nwk','source','aa','codons','license','groupPicker','speciesPicker','noHitPicker','fullGenus'])el(id).disabled=loading;
 }
 function showCatalog(){
  ++serial;current=null;view=null;reader.hidden=true;el('catalogue').hidden=false;
@@ -445,6 +478,8 @@ async function display(id,navigation={}){
  if(!Object.hasOwn(sets,id))return showCatalog();
  const ticket=++serial;
  current=id;view=sets[id];
+ const locate=noHitAccessions(view).includes(navigation.no_hit)?navigation.no_hit:undefined;
+ const reviewable=location.protocol==='file:'?[]:noHitAccessions(view).filter(key=>Object.hasOwn(view.curation_context?.no_hits||{},key));
  const dataset=displayDataset(view);
  traits=treeTraits({json:dataset});
  setGroupControls(navigation.group||'',navigation.species||'');
@@ -461,7 +496,7 @@ async function display(id,navigation={}){
   const tree=JSON.stringify(dataset).replaceAll('<','\\u003c');
   markup=base.replace(/(id="auspice-dataset">)[^<]*/,(_,start)=>start+tree)
     .replace(/(id="scan-comparisons">)[^<]*/,(_,start)=>start+comparisons.replaceAll('<','\\u003c'))
-    .replace(/(id="scan-navigation">)[^<]*/,(_,start)=>start+JSON.stringify({query:navigationQuery(navigation.group||(preview?view.preview.group:'')||'',navigation.species||'',traits.groups.size>0),ticket,annotations:annotationEditor?.available()===true,editHost:annotationEditor?.available()===true&&!!view.annotation_context?.hosts,curation:curator?.available()===true}).replaceAll('<','\\u003c'))
+    .replace(/(id="scan-navigation">)[^<]*/,(_,start)=>start+JSON.stringify({query:navigationQuery(navigation.group||(preview?view.preview.group:'')||'',navigation.species||'',traits.groups.size>0),ticket,locate,reviewable:reviewable.length?reviewable:undefined,annotations:annotationEditor?.available()===true,editHost:annotationEditor?.available()===true&&!!view.annotation_context?.hosts,curation:curator?.available()===true}).replaceAll('<','\\u003c'))
     .replace('window.SCAN_NAME="scanellome";',()=> 'window.SCAN_NAME='+JSON.stringify(id)+';')
     .replace('<title>SCANellome Database</title>',()=>'<title>'+escapeHTML(view.json.meta.title)+'</title>');
   const info=JSON.parse(comparisons);
@@ -483,6 +518,12 @@ reader.addEventListener('load',()=>{
 });
 el('reset').onclick=()=>display(current);
 el('fullGenus').onclick=()=>display(current);
+el('noHitPicker').onchange=()=>{
+ const accession=el('noHitPicker').value;
+ el('noHitPicker').value='';
+ if(!noHitAccessions(view).includes(accession))return;
+ if(!reader.contentWindow.scanLocateNoHit?.(accession))display(current,{no_hit:accession});
+};
 el('groupPicker').onchange=()=>display(current,{group:el('groupPicker').value});
 el('speciesPicker').onchange=()=>display(current,{group:lastGroupFilter,species:el('speciesPicker').value});
 addEventListener('message',event=>{
@@ -501,7 +542,7 @@ el('source').onclick=()=>save('SCANellome-viewer-source.json',JSON.stringify({..
 function route(){
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
  if(local){const key=location.hash.slice(1).toLowerCase();if(Object.hasOwn(sets,key))display(key);else showCatalog()}
- else if(catalog)showCatalog();else display(initial)
+ else if(catalog)showCatalog();else display(initial,{no_hit:new URLSearchParams(location.search).get('no_hit')})
 }
 if(local)addEventListener('hashchange',route);
 route();
