@@ -1,0 +1,258 @@
+"""Manual curation for individually identified candidate sequences."""
+
+import csv
+from dataclasses import asdict
+import json
+import os
+from pathlib import Path
+
+from . import recombination
+from .acquisition import require
+from .align import Comparator
+from .candidate_quality import CandidateQualityGate, exclude_references
+from .candidate_state import empty_review, load_candidate, open_holds, sha
+from .classify import References
+from .config import locked, save_json
+from .core import accession, atomic_bytes, inventory, read_ictv, records, validate_orf1, write_tsv
+from .metadata import accession_filename, annotation, prior
+from .policy import CurationPolicy
+from .reference_check import check_references
+from .registry import Entry, encode, parse, refresh_json
+
+
+def run_screen(cases, sequences, baseline, comparator, output):
+    results = {k: dict(status="incomplete", species=sorted(labels)) for k, labels in cases.items()}
+    names = {"signal_mosaique": "signal", "aucun_signal_detecte": "no_signal", "analyse_incomplete": "incomplete"}
+    try:
+        folder = os.environ.get("SCANELLOME_3SEQ_DIR")
+        tools = recombination.ScreenTools.check(
+            "mafft", Path(folder) / "3seq" if folder else "3seq",
+            Path(folder) / "ptable" if folder else None,
+        )
+        method = recombination.screen_cases(cases, sequences, baseline, comparator, tools, output)
+        with (output / "recombination.tsv").open(newline="") as stream:
+            rows = list(csv.DictReader(stream, delimiter="\t"))
+        require(sorted(r["accession"] for r in rows) == sorted(cases), "Incomplete 3SEQ report")
+        for row in rows:
+            acc = row["accession"]
+            result = results[acc]
+            result.update(tool="3SEQ", version=next((line.strip() for line in tools.versions["3seq"].splitlines() if "Version " in line), "unknown"),
+                          ptable_sha256=tools.versions["ptable_sha256"], batch_size=len(cases),
+                          alpha_panel=method["alpha_panel"])
+            for key in ("signal_scope", "triplets_tested", "triplets_skipped", "p_adjusted_screen"):
+                result[key] = {"sous_limite_numerique": "underflow", "inter_especes": "between_species",
+                               "intra_espece": "within_species"}.get(row[key], row[key])
+            result["status"] = names[row["status"]] if row["triplets_skipped"] == "0" else "incomplete"
+    except Exception as exc:
+        (output / "3seq-error.log").write_text(str(exc) + "\n")
+        print("3SEQ unavailable or incomplete. Held records remain under review.", flush=True)
+    return results
+
+
+def _report(output, results):
+    fields = ["accession", "review_id", "status", "matching_species", "p_adjusted_screen", "triplets_skipped"]
+    write_tsv(output / "3seq-review.tsv", fields, [
+        (acc, sha((acc + "\0" + item["sequence_sha256"]).encode()), item["status"],
+         ";".join(item["species"]), item.get("p_adjusted_screen", ""), item.get("triplets_skipped", ""))
+        for acc, item in sorted(results.items())])
+    if any(item["status"] == "incomplete" for item in results.values()):
+        print("3SEQ incomplete. Use rescreen on the saved ORF1 before release.", flush=True)
+
+
+def screen_new(run, passing, raw, baseline, comparator, ledger):
+    cases = recombination.cases_from_run(run)
+    holds = {accession(k) for g, k, status, reason in ledger if status == "review" and reason == "multiple_species"}
+    require(set(cases) == holds, "Mismatch between multiple assignments and held records")
+    if not cases:
+        return False
+    sequences = {a: s for a, s, g, key in passing if a in cases}
+    hosts = {a: raw["files"][g]["hosts"][key] for a, s, g, key in passing if a in cases}
+    results = run_screen(cases, sequences, baseline, comparator, run / "reports")
+    for acc, result in results.items():
+        result.update(host=hosts[acc], sequence_sha256=sha(sequences[acc].encode()))
+    save_json(run / "reports/held_orf1.json", results)
+    _report(run / "reports", results)
+    return {a: result["status"] for a, result in results.items()}
+
+
+def _release(repo, genus, acc, seq, target, result, refs, policy):
+    require(result["status"] in {"signal", "no_signal"}, "Complete 3SEQ before release")
+    require(target in result["species"] and refs.species_genus.get(target) == genus,
+            "Choose a matching species from the current genus")
+    validate_orf1(seq, acc)
+    require(not policy.quality(seq), "The held ORF1 fails quality checks")
+    host = result["host"]
+    filename = accession_filename(repo, acc, host)
+    require(filename, "Host has no verified database code")
+    folder = refs.species_path[target]
+    history = repo.root / "candidates" / genus / "representatives.fasta"
+    _, _, metadata = prior(repo, genus, history)
+    _, issue = annotation(dict(genus=genus, species=target, database=folder.parent.name,
+                               accession=acc, host=host), metadata, read_ictv(repo.src))
+    require(not issue, "Cannot validate release metadata: " + str(issue))
+    quality = CandidateQualityGate(refs, policy.rules).evaluate(acc, seq, target)
+    require(quality.accepted, "ORF1 quality review required: " + quality.status)
+    path = folder / filename
+    require(not os.path.lexists(path) and path.parent.resolve() == folder, "Individual FASTA path conflict")
+    return path
+
+
+def _case(repo, genus, request, bundle, review, entries, output, threads):
+    action, key = request["action"], request["review_id"]
+    target = request.get("species", "")
+    row = review["records"].get(key)
+    require(row and row["status"] == "open" and "orf1" in row["kinds"] and "recombination" in row,
+            "Choose the ORF1 review ID of an open multiple assignment")
+    acc, result = row["accession"], row["recombination"]
+    require(result["sequence_sha256"] == row["sequence_sha256"], "The screened ORF1 changed")
+    require(acc in entries and entries[acc].status == "review" and not entries[acc].in_database
+            and entries[acc].reason == "multiple_species" and acc not in inventory(repo.src)[1],
+            "Accession is no longer held for multiple assignments")
+    siblings = [r for r in review["records"].values() if r["accession"] == acc and r["status"] == "open"]
+    require(all(r["reasons"] == ["multiple_species"] and (r is row or "orf1" not in r["kinds"])
+                for r in siblings), "Resolve competing holds first")
+    seq = records(bundle["files"][row["sequence_file"]].decode())[0][1]
+    require(action == "release" or not target, "Only a release accepts a target species")
+    if action in {"release", "rescreen"}:
+        policy = CurationPolicy.load(repo.curation)
+        refs = References(repo.src)
+        hidden = set(policy.rules)
+        for other in (repo.root / "candidates").glob("*/review.json"):
+            hidden.update(a for a, _ in open_holds(json.loads(other.read_bytes())))
+        exclude_references(refs, hidden)
+        check_references(refs, output, skip_invalid=True, allow_empty=True)
+        if action == "rescreen":
+            comparator = Comparator(threads=threads)
+            try:
+                current = run_screen({acc: result["species"]}, {acc: seq},
+                                     recombination.reference_snapshot(refs), comparator, output)[acc]
+            finally:
+                comparator.close()
+            current.update(sequence_sha256=row["sequence_sha256"], host=result["host"])
+            row.setdefault("prior_screens", []).append(result)
+            row["recombination"] = current
+            _report(output, {acc: current})
+            return
+        path = _release(repo, genus, acc, seq, target, result, refs, policy)
+        with path.open("xb") as stream:
+            stream.write(f">{acc}\n{seq}\n".encode("ascii"))
+        entries[acc] = Entry("integrated", "manual_release", True, True, "candidate_review")
+    else:
+        require(action == "exclude", "Unknown review decision")
+        entries[acc] = Entry("excluded", "manual_exclusion", False, False, "candidate_review")
+    for item in siblings:
+        item.update(status="validated" if action == "release" else "rejected", resolution=request)
+
+
+def decide(repo, genus, request, output, threads):
+    with locked(repo.src):
+        bundle = load_candidate(repo, genus)
+        if bundle is None:
+            require(request["action"] == "withdraw" and "expected_state_sha256" not in request,
+                    "Build the candidate before reviewing it")
+            review = empty_review(genus)
+        else:
+            require(request.get("expected_state_sha256", bundle["state_sha256"]) == bundle["state_sha256"],
+                    "Candidate changed. Reload the candidate tree.")
+            review = json.loads(bundle["files"]["review.json"])
+        require(request.get("request_id") is None or all(old.get("request_id") != request["request_id"]
+                for old in review.get("decisions", [])), "This request was already applied")
+        entries = parse(repo.history.read_bytes())
+        action = request["action"]
+        if action in {"withdraw", "restore"}:
+            _withdraw(repo, genus, request, bundle, review, entries)
+        else:
+            _case(repo, genus, request, bundle, review, entries, output, threads)
+        if action != "rescreen":
+            atomic_bytes(repo.history, encode(entries))
+            refresh_json(repo.src)
+        review.setdefault("decisions", []).append(request)
+        return review
+
+
+def verify_decision(repo, genus, request):
+    bundle = load_candidate(repo, genus)
+    review = json.loads(bundle["files"]["review.json"])
+    members = json.loads(bundle["files"]["members.json"])
+    action = request["action"]
+    keys = request.get("accessions") or [review["records"][request["review_id"]]["accession"]]
+    eligible = action in {"release", "restore"}
+    for acc in keys:
+        require((members.get(acc, {}).get("status") == "eligible") == eligible, "Unexpected candidate status for " + acc)
+        for name in ("all_sequences.fasta", "representatives.fasta"):
+            present = any(accession(h) == acc for h, _ in records(bundle["files"][name].decode()))
+            if not eligible or name == "all_sequences.fasta":
+                require(present == eligible, "Candidate export inconsistent for " + acc)
+
+
+def _withdraw(repo, genus, request, bundle, review, entries):
+    keys = request["accessions"]
+    require(isinstance(keys, list) and 0 < len(keys) <= 500 and
+            all(isinstance(k, str) and accession(k) == k for k in keys) and len(set(keys)) == len(keys),
+            "Choose distinct individual accessions")
+    withdrawn = review.setdefault("withdrawn", {})
+    published = prior(repo, genus)[1]
+    members = json.loads(bundle["files"]["members.json"]) if bundle else {}
+    snapshot = {accession(h): (h, s) for h, s in records(bundle["files"]["all_sequences.fasta"].decode())} if bundle else published
+    reps = {accession(h) for h, _ in records(bundle["files"]["representatives.fasta"].decode())} if bundle else set(published)
+    sources = {}
+    for path in repo.src.glob("db_" + genus + "*/*/*.fasta"):
+        if path.name.split(".")[0] in keys:
+            require(not any(p.is_symlink() for p in (path, path.parent, path.parent.parent)), "Symlinked reference")
+            (header, seq), = records(path.read_text())
+            key = accession(header)
+            require(key not in sources and key == path.name.split(".")[0], "Ambiguous source record")
+            sources[key] = sha(seq.encode())
+    for acc in keys:
+        entry = entries.get(acc)
+        require(entry and entry.in_database and acc in sources, "Missing individual sequence for " + acc)
+        if request["action"] == "withdraw":
+            require(entry.status == "integrated" and acc not in withdrawn and acc in snapshot and
+                    (not bundle or members.get(acc, {}).get("status") == "eligible") and
+                    sources[acc] == sha(snapshot[acc][1].encode()), "Only current unchanged candidate sequences can be withdrawn")
+            reason = request.get("reason", "manual_withdrawal")
+            require(reason in {"manual_withdrawal", "suspected_recombinant"}, "Invalid withdrawal reason")
+            withdrawn[acc] = dict(actor=request["actor"], reason=reason, sequence_sha256=sources[acc],
+                                  previous=asdict(entry), header=snapshot[acc][0] if acc in reps else None)
+            entries[acc] = Entry("excluded", reason, True, entry.in_history, entry.source + "|candidate_review")
+        else:
+            saved = withdrawn.get(acc)
+            require(saved and saved["sequence_sha256"] == sources[acc] and entry.status == "excluded" and
+                    entry.reason == saved["reason"] and entry.source == saved["previous"]["source"] + "|candidate_review",
+                    "Only an unchanged manual withdrawal can be restored")
+            original = Entry(**saved["previous"])
+            require(original.status == "integrated" and original.in_database, "Invalid prior registry status")
+            entries[acc] = original
+            del withdrawn[acc]
+
+
+def published_members(repo, genus, path, version):
+    """Identify unchanged source records when withdrawing from a published baseline."""
+    import hashlib
+    from .candidate_actions import git
+    from .visualization.collect import read_genus
+
+    if not repo.revision():
+        return set()
+    name = path.relative_to(repo.root).as_posix()
+    ref = git(repo.root, "log", "-1", "--format=%H", "--", name).decode().strip()
+    if not ref or git(repo.root, "show", ref + ":" + name) != path.read_bytes():
+        raise ValueError("Expected a committed published baseline")
+    _, tips, _ = read_genus(repo.root, genus, version)
+    unchanged = set()
+    for record in git(repo.root, "ls-tree", "-r", "-z", ref, "--", "src").split(b"\0"):
+        if not record:
+            continue
+        meta, name = record.split(b"\t", 1)
+        candidate = Path(name.decode())
+        if len(candidate.parts) != 4 or not candidate.parts[1].startswith("db_" + genus) or candidate.suffix != ".fasta":
+            continue
+        acc = candidate.name.split(".")[0]
+        source = repo.root / candidate
+        if acc not in tips or not source.is_file() or source.is_symlink():
+            continue
+        raw = source.read_bytes()
+        oid = hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest()
+        if meta.split()[-1].decode() == oid:
+            unchanged.add(acc)
+    return unchanged

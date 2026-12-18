@@ -99,12 +99,21 @@ a.tile:focus-visible{transform:scale(1.1)}
 .candidateLegend span{display:inline-flex;align-items:center;gap:6px}
 .candidateLegend svg{width:20px;height:20px;overflow:visible;fill:#b6c4ca;stroke:#000;stroke-width:.88;stroke-linejoin:round}
 .candidateLegend .newCandidate{stroke:#bc1681;stroke-width:2}
-#annotationDialog label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
-#annotationDialog input{box-sizing:border-box;width:100%;font:16px system-ui;padding:8px;border:1px solid #9bb3bd;border-radius:5px}
+:is(#annotationDialog,#curationDialog) label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+:is(#annotationDialog,#curationDialog) :is(input,select,textarea){box-sizing:border-box;width:100%;font:16px/1.4 system-ui,sans-serif;padding:8px;border:1px solid #9bb3bd;border-radius:5px}
 #annotationDialog .members{max-height:190px;overflow:auto}
 #annotationPending li{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:7px 0}
-#annotationStatus{min-height:1.5em;padding:10px;background:#e8f1f3;border-radius:5px}
-#annotationDialog button:disabled{opacity:.55;cursor:not-allowed}
+:is(#annotationStatus,#curationStatus){min-height:1.5em;padding:10px;background:#e8f1f3;border-radius:5px}
+#curationOpen{background:#175e60;color:white;padding:6px 12px;border-radius:6px;align-self:center}
+#curationOpen:hover{background:#134346}
+#curationDialog{max-width:620px}
+#curationDialog select{background:white;color:inherit}
+#curationDialog ul{max-height:150px;overflow-y:auto;padding:0;list-style:none}
+#curationDialog li{padding:3px 0}
+#curationDialog #curationConfirm{width:auto;margin:0 6px 0 0}
+#curationDialog #curationNote{white-space:pre-line;overflow-wrap:anywhere}
+#curationDialog #curationSave{background:#175e60;color:white}
+:is(#annotationDialog,#curationDialog) button:disabled{opacity:.55;cursor:not-allowed}
 #opening{position:absolute;z-index:4;inset:0;background:white}
 #method p{font-size:14px}
 #home{cursor:pointer}
@@ -114,6 +123,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 .omissions table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}
 .omissions :is(th,td){padding:5px 8px;border-bottom:1px solid #dae6ec;overflow-wrap:anywhere}
 .omissions thead th{position:sticky;top:0;background:#e8f1f3}
+#catalogue .curationCredit{margin-top:28px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #172637}
 #catalogue .tile small{font-size:13px;font-weight:600;letter-spacing:.05px}
 #catalogue a.tile[data-key="sadetorquevirus"]{color:#000}
 @media(max-width:1020px){#picker{max-width:176px}.brand span{display:none}}
@@ -130,10 +140,23 @@ a.tile:focus-visible{transform:scale(1.1)}
 #groupNavigation .hint{flex-basis:100%;font-size:11px;margin:0;color:#4a6173}
 @media(max-width:600px){#groupNavigation{padding:7px 10px;gap:6px 10px}#groupNavigation label{font-size:12px}#groupNavigation select{max-width:180px;font-size:12px}#groupNavigation .hint{font-size:10.5px}}
 #license{font-size:12px;color:#165775;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;padding:0}
-#previewNotice{display:flex;flex-wrap:wrap;gap:3px 18px;padding:9px 19px;background:#fff3d4;color:#674613;border-bottom:1px solid #d5b778;font-size:13px}
-#previewNotice strong{flex-basis:100%;font-size:15px}
+#previewNotice{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 10px;padding:4px 19px;background:#fff3d4;color:#674613;border-bottom:1px solid #d5b778;font-size:13px}
+#candidateDetails{flex:1;min-width:0}
+#candidateDetails>summary{padding:5px 0;line-height:20px}
+#candidateDetails>summary span{padding-left:12px;text-decoration:underline;text-underline-offset:2px;font-weight:500}
+#candidateDetails>summary:focus-visible{outline:2px solid teal}
+.candidateInfo{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 0 8px;max-height:min(33vh,300px);overflow:auto;overscroll-behavior:contain}
+.candidateInfo nav{flex-wrap:wrap;gap:0 3px}
+.candidateInfo>strong{flex-basis:100%;font-size:14px}
+@media(max-width:600px){
+ #previewNotice{padding:4px 9px;gap:6px;font-size:12px}
+ #curationOpen{padding:6px;font-size:12px}
+ #candidateDetails>summary span{display:none}
+ #candidateDetails[open]{flex-basis:100%}
+ #candidateDetails[open]+#curationOpen{margin-bottom:4px}
+}
 #previewNotice p{flex-basis:100%;margin:0;font-size:12px}
-#previewNotice details{flex-basis:100%;font-size:12px}
+#previewNotice .candidateInfo details{flex-basis:100%;font-size:12px}
 #previewNotice summary{cursor:pointer;font-weight:600}
 #previewNotice ul{margin:5px 0 2px;padding-left:20px}
 #notices pre{font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -176,14 +199,15 @@ a.tile:focus-visible{transform:scale(1.1)}
 <div class="entries">@@DL@@</div>
 </section>
 <h2 class="treeTitle">Phylogenies by genus</h2>
-<div class="grid">@@CARDS@@</div></div>
+<div class="grid">@@CARDS@@</div>
+<footer class="curationCredit">SCANellome Database curated by Florian LAUBSCHER</footer></div>
 </section>@@CATALOGEND@@
 </main>
 <dialog id="notices" aria-labelledby="noticeTitle">
 <div class="top"><h2 id="noticeTitle">Source &amp; license</h2><button aria-label="Close" onclick="this.closest('dialog').close()">×</button></div>
 <div class="content">
 <h3>Nextstrain Auspice 3.2.0</h3>
-<p>Copyright 2014-2022 Trevor Bedford and Richard Neher. Modified for SCANellome Database on 16 December 2026 to load embedded trees, display representative stars and export alignments.</p>
+<p>Copyright 2014-2022 Trevor Bedford and Richard Neher. Modified for SCANellome Database on 16 and 18 December 2026 to load embedded trees, display representative stars, export alignments and support candidate curation.</p>
 <p>The adapted viewer is distributed under the GNU Affero General Public License, version 3 only, without warranty. You may copy, modify and redistribute it under this license.</p>
 <p>@@SOURCELINK@@</p>
 <div class="actions"><button id="source">Download viewer changes (.json)</button></div>
@@ -208,12 +232,14 @@ a.tile:focus-visible{transform:scale(1.1)}
 <p class="hint">Powered by <a href="https://nextstrain.org/" rel="noreferrer" target="_blank">Nextstrain</a> - Auspice 3.2.0, AGPL-3.0. The viewer uses local data. External links require a connection.</p>
 </div></dialog>
 @@ANNOTATIONDIALOG@@
+@@CURATIONDIALOG@@
 <script type="text/plain" id="licenses">@@OFL@@</script>
 <script type="application/json" id="payload">@@PAYLOAD@@</script>
 <script type="application/json" id="comparison-data">@@COMPARISONS@@</script>
 @@READER@@
 <script>
 @@ANNOTATIONCLIENT@@
+@@CURATIONCLIENT@@
 @@CLIENT@@
 </script>
 </body></html>

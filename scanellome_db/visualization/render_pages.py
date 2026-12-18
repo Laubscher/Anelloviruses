@@ -174,7 +174,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         source_href = "viewer-source.zip" if public else "../../viewer-source.zip" if group else "../viewer-source.zip"
     if source_href not in {"viewer-source.zip", "../viewer-source.zip", "../../viewer-source.zip"}:
         raise ValueError("Invalid viewer source path")
-    annotation = None
+    annotation = curation = None
     if preview and public:
         record = allsets[slug]
         context = record.get("annotation_context")
@@ -185,6 +185,13 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
                 and context.get("state_sha256") == publication.get("state_sha256")
                 and record["preview"]["input_kind"] == "candidate_sequences"):
             annotation = context
+        review_context = record.get("curation_context")
+        if (isinstance(review_context, dict) and publication.get("status") == "current"
+                and review_context.get("schema") == "scanellome-candidate-curation-context-v1"
+                and review_context.get("genus") == record["name"]
+                and review_context.get("state_sha256") == publication.get("state_sha256")
+                and record["preview"]["input_kind"] == "candidate_sequences"):
+            curation = review_context
     page = (HERE / "shell.html").read_text(encoding="utf-8")
     page = re.sub(
         r"@@CATALOGSTART@@(.*?)@@CATALOGEND@@",
@@ -226,6 +233,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         title = active[slug] + (" - group " + group if group else "") + " - Provisional tree - SCANellome Database"
         scope = ("All retained sequences" + (" in group " + group if group else "")
                  if all_sequences else "Candidate representatives only")
+        button = ""
         notice = (
             '<section id="previewNotice" aria-label="Review status"><strong>'
             + html.escape(review["label"])
@@ -242,6 +250,16 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
             notice = notice.replace("</section>", legend + "</section>", 1)
         if public:
             published = allsets[slug]["candidate_publication"]
+            check = published.get("group_check", {})
+            if group and check.get("flags"):
+                alerts = []
+                for flag in check["flags"]:
+                    alerts.append(html.escape(flag["species"]) + " (" + str(flag["count"]) + ") assigned to " +
+                                  html.escape(flag["group"]) + " clusters within " + html.escape(flag["neighbour"]) + ".")
+                review_link = html.escape(active[slug].lower()) + ".html#group-check"
+                message = ('<p><strong>Cross-group review</strong> - ' + " ".join(alerts) +
+                           ' <a href="' + review_link + '">Review the whole-genus result</a></p>')
+                notice = notice.replace("</section>", message + "</section>", 1)
             generation = published["generation"]
             tree_generation = published["tree_generation"]
             status = (
@@ -250,6 +268,10 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
                 f"Current candidate generation {generation}. Showing the previous compatible tree from generation {tree_generation}."
             )
             key = active[slug].lower()
+            if curation:
+                count = len(curation["cases"])
+                button = '<button id="curationOpen" type="button" hidden>Curate accessions'
+                button += (f" ({count} in review)" if count else "") + "</button>"
             if annotation:
                 notice = notice.replace("</section>", '<p>Click a representative star, then <strong>Edit genotype</strong> to annotate its full cluster.</p></section>', 1)
                 conflicts = annotation.get("conflicts", {})
@@ -281,6 +303,17 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
                 group_nav = ('<nav aria-label="Candidate groups"><a href="' + key + '.html">All groups</a>'
                              + "".join(group_links) + '</nav>')
                 notice = notice.replace("</section>", group_nav + "</section>", 1)
+        label = "Candidate " + str(allsets[slug]["version"]) + (" - Group " + group if group else "")
+        if public and published["status"] != "current":
+            label += " - Previous tree"
+        if public and group and published.get("group_check", {}).get("flags"):
+            label += " - Cross-group review"
+        notice = notice.replace(
+            'aria-label="Review status">',
+            'aria-label="Review status"><details id="candidateDetails"><summary>'
+            + html.escape(label) + '<span>Details</span></summary><div class="candidateInfo">',
+            1,
+        ).replace("</section>", "</div></details>" + button + "</section>", 1)
     navigation = ""
     if public:
         navigation = '<a href="../index.html">Published databases</a><a id="candidatesNav" aria-current="page" href="index.html">Candidates</a>'
@@ -288,8 +321,10 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         target = ("../" if separate else "") + "candidates/index.html"
         navigation = '<a id="candidatesNav" href="' + target + '">Candidates</a>'
     values = {
-        "CONNECT": " https://api.github.com" if annotation else "",
-        "ANNOTATIONCLIENT": (HERE / "annotation_client.js").read_text(encoding="utf-8") if annotation else "",
+        "CONNECT": " https://api.github.com" if annotation or curation else "",
+        "CURATIONDIALOG": (HERE / "curation.html").read_text(encoding="utf-8") if curation else "",
+        "CURATIONCLIENT": (HERE / "curation_client.js").read_text(encoding="utf-8") if curation else "",
+        "ANNOTATIONCLIENT": (HERE / "annotation_client.js").read_text(encoding="utf-8") if annotation or curation else "",
         "ANNOTATIONDIALOG": (
             '<dialog id="annotationDialog" aria-labelledby="annotationTitle">'
             '<div class="top"><h2 id="annotationTitle">Annotate genotype</h2><button id="annotationClose" type="button" aria-label="Close">×</button></div>'

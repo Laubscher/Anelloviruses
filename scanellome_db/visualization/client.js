@@ -5,7 +5,9 @@ const changes=JSON.parse(el('comparison-data').textContent);
 const reader=el('reader'),local=mode==='local',catalog=mode==='catalog',preview=mode==='preview';
 let current=null,view=null,raw=null,serial=0,markup='',source='';
 let traits=null,lastGroupFilter='';
-const annotationEditor=typeof mountCandidateAnnotations==='function'?mountCandidateAnnotations({el,reader,getRecord:()=>view,getTicket:()=>serial,getName:()=>current,publicPage}):null;
+const editorOptions={el,reader,getRecord:()=>view,getTicket:()=>serial,getName:()=>current,publicPage};
+const annotationEditor=typeof mountCandidateAnnotations==='function'?mountCandidateAnnotations(editorOptions):null;
+const curator=typeof mountCandidateCuration==='function'?mountCandidateCuration(editorOptions,annotationEditor):null;
 const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 function treeTraits(record){
  const groups=new Map(),species=new Map(),pending=[record.json.tree];
@@ -186,7 +188,7 @@ async function display(id,navigation={}){
   const tree=JSON.stringify(view.json).replaceAll('<','\\u003c');
   markup=base.replace(/(id="auspice-dataset">)[^<]*/,(_,start)=>start+tree)
     .replace(/(id="scan-comparisons">)[^<]*/,(_,start)=>start+comparisons.replaceAll('<','\\u003c'))
-    .replace(/(id="scan-navigation">)[^<]*/,(_,start)=>start+JSON.stringify({query:navigationQuery(navigation.group||(preview?view.preview.group:'')||'',navigation.species||'',traits.groups.size>0),ticket,annotations:annotationEditor?.available()===true}).replaceAll('<','\\u003c'))
+    .replace(/(id="scan-navigation">)[^<]*/,(_,start)=>start+JSON.stringify({query:navigationQuery(navigation.group||(preview?view.preview.group:'')||'',navigation.species||'',traits.groups.size>0),ticket,annotations:annotationEditor?.available()===true,curation:curator?.available()===true}).replaceAll('<','\\u003c'))
     .replace('window.SCAN_NAME="scanellome";',()=> 'window.SCAN_NAME='+JSON.stringify(id)+';')
     .replace('<title>SCANellome Database</title>',()=>'<title>'+escapeHTML(view.json.meta.title)+'</title>');
   const info=JSON.parse(comparisons);

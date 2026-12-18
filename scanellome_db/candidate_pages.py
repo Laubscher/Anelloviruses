@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 
 from .config import GENERA, GROUPS
+from . import group_check
 from .metadata import ALPHA_GROUPS
 from .publication import Publisher, read_fasta
 from .visualization.comparisons import comparisons
@@ -271,12 +272,15 @@ def render_review(genus, bundle):
     review = json.loads(bundle["files"]["review.json"])
     rows = []
     for key, entry in sorted(review["records"].items()):
+        result = entry.get("recombination", {})
+        label = result.get("status", "").replace("_", " ")
         rows.append('<tr><td>' + escape(entry["accession"]) + '</td><td>' + escape(entry["status"]) +
-                    '</td><td>' + escape("; ".join(entry["reasons"])) + '</td><td><a download href="' +
+                    '</td><td>' + escape("; ".join(entry["reasons"])) + '</td><td>' + escape(label) + '</td><td>' +
+                    escape(", ".join(result.get("species", []))) + '</td><td><a download href="' +
                     escape(entry["sequence_file"], quote=True) + '">Sequence FASTA</a></td></tr>')
     return _page(genus + " review", '<p class="notice">Candidate generation ' + str(bundle["state"]["generation"]) +
                  '. Review observations do not automatically remove historical representatives.</p><p><a download href="review.tsv">Download TSV</a> - '
-                 '<a download href="review.json">Download JSON</a></p><table><thead><tr><th>Accession</th><th>Status</th><th>Reasons</th><th>Sequence</th></tr></thead><tbody>' +
+                 '<a download href="review.json">Download JSON</a></p><table><thead><tr><th>Accession</th><th>Status</th><th>Reasons</th><th>3SEQ</th><th>Matching species</th><th>Sequence</th></tr></thead><tbody>' +
                  "".join(rows) + '</tbody></table>', nested=True)
 
 
@@ -316,10 +320,35 @@ def _annotation_context(genus, bundle):
         return None, str(exc)
 
 
+def _curation_context(genus, bundle, records):
+    files = bundle["files"]
+    review = json.loads(files["review.json"])
+    members = json.loads(files["members.json"])
+    eligible = {
+        acc: [group_of(genus, tags), tags["SPECIES"]]
+        for acc, (seq, tags) in records.items()
+        if isinstance(members.get(acc), dict) and members[acc].get("status") == "eligible"
+        and members[acc].get("sequence_sha256") == sha256(seq.encode())
+    }
+    cases = {}
+    for key, row in review["records"].items():
+        result = row.get("recombination")
+        if row["status"] != "open" or not result or "orf1" not in row.get("kinds", []):
+            continue
+        if result.get("sequence_sha256") != row["sequence_sha256"]:
+            continue
+        cases[key] = dict(accession=row["accession"], status=result["status"],
+                          species=result["species"], p=result.get("p_adjusted_screen", ""))
+    return dict(schema="scanellome-candidate-curation-context-v1", genus=genus,
+                state_sha256=bundle["state_sha256"], eligible=eligible,
+                withdrawn=sorted(review.get("withdrawn", {})), cases=cases)
+
+
 def _snapshot_pages(pages, genus, bundle, supplied, producer_commit):
     state = bundle["state"]
     records, descriptor = tree_inputs(genus, bundle)
     context, annotation_error = _annotation_context(genus, bundle)
+    curation = _curation_context(genus, bundle, records)
     grouped = genus in GROUPS
     expected = {}
     for key, value in records.items():
@@ -373,11 +402,21 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit):
         ready[group] = tree
     groups = [value for key, value in sorted(results.items())] if grouped else []
     files = {}
+    check = None
+    if grouped:
+        raw = supplied.get("group_review") if isinstance(supplied, dict) else None
+        check = group_check.assess(genus, records, descriptor, raw or {})
+        check.update(generation=state["generation"], version=state["target_version"],
+                     state_sha256=bundle["state_sha256"], producer_commit=producer_commit)
+        prefix = "candidates/" + genus.lower() + "/group_review."
+        files[prefix + "json"] = encoded(check)
+        files[prefix + "tsv"] = group_check.table(check)
     for group, result in results.items():
         tree = ready[group]
         if tree:
             tree.pop("annotation_context", None)
             tree.pop("annotation_error", None)
+            tree["curation_context"] = curation
             if context is not None:
                 tree["annotation_context"] = deepcopy(context)
                 tree["annotation_context"]["clusters"] = {
@@ -393,6 +432,13 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit):
                 "sequences": len(records), "open_review": state["counts"].get("open_review", 0),
                 "groups": groups,
             }
+            if check is not None:
+                tree["candidate_publication"]["group_check"] = {
+                    "status": check["status"],
+                    "flags": [dict(species=f["species"], group=f["group"], neighbour=f["neighbour"],
+                                   count=len(f["accessions"])) for f in check["flags"]
+                              if group in (f["group"], f["neighbour"])],
+                }
             page = render_preview(tree, public=True)
         else:
             title = genus + (" group " + group if group else "") + " candidate"
@@ -422,6 +468,7 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit):
                         str(item["sequences"]) + '</td><td>' + str(item["representatives"]) + '</td><td>' + escape(detail) + '</td></tr>')
         body = ('<p class="notice"><strong>Provisional - review required.</strong> Candidate generation ' + str(state["generation"]) +
                 '. Each group tree includes all retained candidate sequences. New representative stars have a distinct outline.</p>')
+        body += group_check.notice(check)
         body += '<p>' + downloads(genus, all_sequences=True) + '</p><table><thead><tr><th>Group</th><th>Sequences</th><th>Representatives</th><th>Tree</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table>'
         if not groups:
             body += '<p>No retained sequences are available for a group tree.</p>'
@@ -521,6 +568,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit):
         if tree:
             tree.pop("annotation_context", None)
             tree.pop("annotation_error", None)
+            tree.pop("curation_context", None)
             generation = tree["candidate_snapshot"]["generation"]
             status = "current" if tree["candidate_snapshot"]["representatives_sha256"] == state["representatives_sha256"] else "previous"
             tree["candidate_publication"] = {
@@ -627,6 +675,13 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
     states = {genus: _state_at(service, producer_commit, genus) for genus in genera}
     if any(value is None for value in states.values()):
         raise ValueError("Producer commit does not contain the candidate state")
+    for genus, bundle_state in states.items():
+        if genus in GROUPS and "all_sequences_sha256" in bundle_state["state"]:
+            version = bundle_state["state"]["target_version"]
+            if isinstance(version, str) and re.fullmatch(r"20\d{2}\.[1-9]\d*(?:\.rc[1-9]\d*)?", version):
+                path = bundle / (genus + "_" + version) / "group_review.json"
+                if not path.parent.is_symlink():
+                    trees.setdefault(genus, {"groups": {}})["group_review"] = group_check.read_check(path)
     for state in states.values():
         service.git("merge-base", "--is-ancestor", state["state"]["base_commit"], producer_commit)
 

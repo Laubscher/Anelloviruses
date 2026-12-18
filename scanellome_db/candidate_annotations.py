@@ -101,9 +101,15 @@ def _records(data):
     return result
 
 
+def _group(tags):
+    if tags["GENUS"] in {"Hetorquevirus", "Sadetorquevirus"} and tags["GROUP"] == tags["GENUS"]:
+        return "n/a"
+    return tags["GROUP"]
+
+
 def _context(record):
     tags = fields(record[0])
-    return dict(sequence_sha256=sha(record[1].encode("ascii")), group=tags["GROUP"], species=tags["SPECIES"])
+    return dict(sequence_sha256=sha(record[1].encode("ascii")), group=_group(tags), species=tags["SPECIES"])
 
 
 def _same_context(record, reference):
@@ -142,7 +148,7 @@ def apply_rules(genus, current, representatives, members, ledger, *, stable_only
             if record is None:
                 continue
             tags = fields(record[0])
-            if tags["GENUS"] != genus or tags["GROUP"] != rule["group"] or tags["SPECIES"] != rule["species"]:
+            if tags["GENUS"] != genus or _group(tags) != rule["group"] or tags["SPECIES"] != rule["species"]:
                 conflicts[rep] = dict(reason="Cluster metadata changed; affected records were not annotated")
                 continue
             if stable_only and key != rep and members[key].get("sequence_sha256") != sha(record[1].encode("ascii")):
@@ -154,7 +160,7 @@ def apply_rules(genus, current, representatives, members, ledger, *, stable_only
                     current[key] = changed
                 elif current[key][1] == record[1]:
                     source_tags = fields(current[key][0])
-                    if all(source_tags[field] == tags[field] for field in ("GENUS", "GROUP", "SPECIES")):
+                    if _group(source_tags) == _group(tags) and all(source_tags[field] == tags[field] for field in ("GENUS", "SPECIES")):
                         current[key] = with_genotype(current[key], rule["value"])
                     else:
                         conflicts[rep] = dict(reason="Source representative group or species changed; source annotation requires review")
@@ -205,7 +211,7 @@ def annotation_context(genus, bundle):
                 "Incomplete or stale candidate cluster membership")
         rep = row["representative"]
         tags, parent = fields(record[0]), fields(representatives[rep][0])
-        require(all(tags[field] == parent[field] for field in ("GENUS", "GROUP", "SPECIES")),
+        require(_group(tags) == _group(parent) and all(tags[field] == parent[field] for field in ("GENUS", "SPECIES")),
                 "Candidate cluster crosses a species or group")
         clusters[rep].add(key)
     ledger = ledger_for(genus, bundle)

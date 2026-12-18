@@ -2,7 +2,10 @@
 
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 from pathlib import Path
+from threading import Lock
+from time import monotonic
 import csv
 import hashlib
 import json
@@ -82,9 +85,15 @@ def write_records(path, records):
     plain_fasta(path, records.values())
 
 
+class CrossSpeciesCluster(ValueError):
+    def __init__(self, pairs):
+        self.pairs = pairs
+        super().__init__("Cross-species cluster requires review - " + " / ".join(pairs[0]))
+
+
 def cluster_map(path, expected, leaders):
     """Validate cluster membership and reject clusters spanning species."""
-    links = {}
+    links, conflicts = {}, []
     for block in path.read_text().split(">Cluster ")[1:]:
         members, stars = [], []
         for line in block.strip().splitlines()[1:]:
@@ -103,23 +112,67 @@ def cluster_map(path, expected, leaders):
         )
         rep = stars[0]
         for acc in members:
-            check(
-                fields(expected[acc][0])["SPECIES"]
-                == fields(expected[rep][0])["SPECIES"],
-                f"Cross-species cluster requires review - {acc} / {rep}",
-            )
+            if fields(expected[acc][0])["SPECIES"] != fields(expected[rep][0])["SPECIES"]:
+                conflicts.append((acc, rep))
             links[acc] = rep
     check(
         set(links) == set(expected) and set(links.values()) == set(leaders),
         "Incomplete clustering output",
     )
+    if conflicts:
+        raise CrossSpeciesCluster(conflicts)
     return links
 
 
-def cluster(records, threshold, work, label, tool, *, protected=None):
+def cluster(records, threshold, work, label, tool, *, protected=None, audit=None):
     """Run each CD-HIT pass with one thread for reproducibility."""
+    step = {
+        "new91": "1/3 - new sequences",
+        "old92": "2/3 - against protected representatives",
+        "new92": "3/3 - final selection",
+    }.get(label, label)
+    title = f"CD-HIT {step} at {threshold:.0%}"
     if not records:
+        print(f"{title} - skipped, no input sequences", flush=True)
         return {}, {}
+    started = monotonic()
+    if protected is not None and not protected:
+        print(f"{title} - skipped, no protected representatives", flush=True)
+        return dict(records), {}
+    print(f"{title} - input {len(records)}", flush=True)
+    try:
+        chosen, links = _cluster_pass(records, threshold, work, label, tool, protected)
+    except CrossSpeciesCluster as exc:
+        if audit is None:
+            raise
+        print(f"::warning::{title} - rejected {len(exc.pairs)} cross-species links. "
+              "Repeating this pass per species. See cluster_conflicts.tsv.", flush=True)
+        joined = {**(protected or {}), **records}
+        for acc, rep in exc.pairs:
+            audit.append((label, acc, fields(joined[acc][0])["SPECIES"], rep, fields(joined[rep][0])["SPECIES"]))
+        (work / (label + ".out.fa.clstr")).unlink()
+        groups, refs = defaultdict(dict), defaultdict(dict)
+        for acc, record in records.items():
+            groups[fields(record[0])["SPECIES"]][acc] = record
+        for acc, record in (protected or {}).items():
+            refs[fields(record[0])["SPECIES"]][acc] = record
+        chosen, links = {}, {}
+        for i, (species, batch) in enumerate(sorted(groups.items())):
+            if protected is not None and not refs[species]:
+                chosen.update(batch)
+                continue
+            selected, mapping = _cluster_pass(batch, threshold, work, f"{label}-{i:04}", tool,
+                                              refs[species] if protected is not None else None)
+            chosen.update(selected)
+            links.update(mapping)
+        chosen = {acc: record for acc, record in records.items() if acc in chosen}
+        check(set(records) == set(chosen) | (links.keys() & records.keys()), "Incomplete species partition")
+    elapsed = timedelta(seconds=int(monotonic() - started))
+    print(f"{title} - output {len(chosen)} of {len(records)}, elapsed {elapsed}", flush=True)
+    return chosen, links
+
+
+def _cluster_pass(records, threshold, work, label, tool, protected):
     source, target = work / (label + ".input.fa"), work / (label + ".out.fa")
     write_records(source, records)
     command = [tool, "-o", str(target), "-c", str(threshold), "-d", "0", "-T", "1"]
@@ -136,8 +189,6 @@ def cluster(records, threshold, work, label, tool, *, protected=None):
             "-S2",
             "999999",
         ]
-    elif protected is not None:
-        return dict(records), {}
     else:
         command += ["-i", str(source)]
     result = subprocess.run(
@@ -160,11 +211,49 @@ def cluster(records, threshold, work, label, tool, *, protected=None):
     return chosen, links
 
 
-def coverage(candidates, historical, *, threads=1):
+class _CoverageProgress:
+    def __init__(self, total):
+        self.total = total
+        self.finished = self.covered = self.pairs = self.alignments = 0
+        self.lock = Lock()
+        self.started = self.next_report = monotonic()
+        self.update()
+
+    def update(self, *, pairs=0, alignments=0, score=None):
+        with self.lock:
+            self.pairs += pairs
+            self.alignments += alignments
+            if score is not None:
+                self.finished += 1
+                self.covered += int(score >= 0.91)
+            now = monotonic()
+            milestone = score is not None and self.finished % 500 == 0
+            if self.finished < self.total and not milestone and now < self.next_report:
+                return
+            self.next_report = now + 30
+            elapsed = timedelta(seconds=int(now - self.started))
+            print(
+                f"Representative comparisons (91%) - {self.finished}/{self.total} sequences, "
+                f"{self.total - self.finished} remaining, {self.covered} covered, "
+                f"{self.finished - self.covered} for clustering, "
+                f"{self.pairs} pairs checked, {self.alignments} alignments, elapsed {elapsed}",
+                flush=True,
+            )
+
+
+def coverage(candidates, historical, *, threads=1, threshold_only=False):
     """Check global nucleotide identity against prior representatives of the same species."""
+    if threshold_only:
+        try:
+            from edlib import align as edit_distance
+        except ImportError:
+            threshold_only = False
     refs = defaultdict(list)
     for acc, (header, seq) in historical.items():
         refs[fields(header)["SPECIES"]].append((acc, seq))
+    if threads < 1:
+        raise ValueError("Expected a positive thread count")
+    progress = _CoverageProgress(len(candidates))
 
     def compare(item):
         acc, (header, seq) = item
@@ -173,16 +262,23 @@ def coverage(candidates, historical, *, threads=1):
         for ref, sequence in refs[fields(header)["SPECIES"]]:
             # At most one match per column.
             if min(len(seq), len(sequence)) / max(len(seq), len(sequence)) < 0.91:
+                progress.update(pairs=1)
                 continue
+            if threshold_only:
+                # At 91% identity, edits <= 0.09 * columns and 1.91 * columns <= total bases.
+                limit = 9 * (len(seq) + len(sequence)) // 191
+                if edit_distance(sequence, seq, k=limit)["editDistance"] < 0:
+                    progress.update(pairs=1)
+                    continue
             score = identity(aligner.align(sequence, seq)[0])
+            progress.update(pairs=1, alignments=1)
             if score > best[0]:
                 best = score, ref
             if score >= 0.91:
                 break
+        progress.update(score=best[0])
         return acc, best
 
-    if threads < 1:
-        raise ValueError("Expected a positive thread count")
     if threads == 1:
         return dict(map(compare, candidates.items()))
     with ThreadPoolExecutor(max_workers=threads) as pool:
@@ -360,15 +456,19 @@ def build_representatives(
             if cached:
                 check(candidates.keys() == review.scores.keys(), "Review candidate set changed")
                 scores = review.scores
-                print("Verified coverage at 91%. Running all three CD-HIT passes.", flush=True)
+                print(f"Representative comparisons (91%) - reused verified results for {len(scores)} sequences", flush=True)
             else:
-                scores = coverage(candidates, old, threads=threads)
+                scores = coverage(candidates, old, threads=threads, threshold_only=candidate_mode)
             uncovered = {a: r for a, r in candidates.items() if scores[a][0] < 0.91}
-            chosen, link91 = cluster(uncovered, 0.91, work, "new91", tools[0])
+            audit = [] if candidate_mode and not bootstrap_review else None
+            chosen, link91 = cluster(uncovered, 0.91, work, "new91", tools[0], audit=audit)
             novel, linkold = cluster(
-                chosen, 0.92, work, "old92", tools[1], protected=old
+                chosen, 0.92, work, "old92", tools[1], protected=old, audit=audit
             )
-            extra, link92 = cluster(novel, 0.92, work, "new92", tools[0])
+            extra, link92 = cluster(novel, 0.92, work, "new92", tools[0], audit=audit)
+            if audit:
+                write_tsv(stage / "cluster_conflicts.tsv", ["pass", "accession", "species",
+                          "rejected_representative", "representative_species"], audit)
             final = {**old, **extra}
             check(not set(old) & set(extra), "Previous representative replaced")
             check(
@@ -470,6 +570,8 @@ def build_representatives(
                     flagged_all_only=len(review.plan["flagged_all_only"]),
                     coverage_reused=cached,
                 )
+            if audit:
+                summary["rejected_cross_species_links"] = len(audit)
             if candidate_mode:
                 summary.update(candidate=True, held_new_sequences=len(candidate_holds), eligible_sequences=len(set(current) - excluded))
             if preview:

@@ -53,6 +53,8 @@ def _observations(snapshot, run):
     """Retain original downloaded records and all extracted alternatives for holds."""
     if snapshot is None or run is None:
         return {}
+    screen = run / "reports/held_orf1.json"
+    details = _read(screen) if screen.is_file() else {}
     decisions = {}
     with (run / "reports/decisions.tsv").open(newline="") as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
@@ -69,7 +71,10 @@ def _observations(snapshot, run):
                 key = key.split("_candidate", 1)[0]
             item = decisions.get((genus, key))
             if item is not None:
-                found.setdefault(genus, []).append(dict(accession=key, sequence=sequence, reasons=[item["reason"]], origin=sha((run / "run.json").read_bytes()), header=header, kind=kind))
+                observation = dict(accession=key, sequence=sequence, reasons=[item["reason"]], origin=sha((run / "run.json").read_bytes()), header=header, kind=kind)
+                if kind == "orf1" and key in details:
+                    observation["recombination"] = details[key]
+                found.setdefault(genus, []).append(observation)
     return found
 
 
@@ -82,7 +87,7 @@ def _persist_unclassified(repo, observations):
     ledger = _read(path) if path.exists() else empty_review(UNCLASSIFIED)
     sequences = {}
     for observation in observations:
-        observe_review(ledger, sequences, **observation)
+        _observe(ledger, sequences, observation)
     for name, data in sequences.items():
         target = folder / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -91,6 +96,18 @@ def _persist_unclassified(repo, observations):
         atomic_bytes(target, data)
     atomic_bytes(folder / "review.json", json_bytes(ledger))
     atomic_bytes(folder / "review.tsv", review_table(ledger))
+
+def _observe(ledger, sequences, observation):
+    entry = observation.copy()
+    result = entry.pop("recombination", None)
+    key = observe_review(ledger, sequences, **entry)
+    if result is not None:
+        row = ledger["records"][key]
+        if row["sequence_sha256"] != result["sequence_sha256"]:
+            raise ValueError("Review ORF1 differs from the screened sequence")
+        row["recombination"] = result
+    return key
+
 
 def _default_version(repo, genus):
     label = previous(repo, genus).stem[len(genus) + 1:]
@@ -134,7 +151,7 @@ def _tree_snapshot(current, final, members, published_path, review, sequences, p
     return {"all_sequences.fasta": data, "tree_snapshot.json": json_bytes(descriptor)}, len(selected)
 
 
-def _build_genus(repo, genus, output, *, requested_version, threads, observations):
+def _build_genus(repo, genus, output, *, requested_version, threads, observations, review_edit=None):
     bundle = load_candidate(repo, genus)
     published_path = previous(repo, genus)
     published = published_path.stem[len(genus) + 1:]
@@ -145,13 +162,26 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
     if bundle and parse_version(target) < parse_version(bundle["state"]["target_version"]):
         raise ValueError("Candidate target version cannot decrease")
     bootstrap = bundle is None and (repo.root / "config/representatives" / genus / target / "review.json").exists()
+    historical = set()
+    if not bundle and not bootstrap and (review_edit is not None or not observations):
+        from .candidate_review import published_members
+        historical = published_members(repo, genus, published_path, published)
     review, sequences = _reviews(repo, genus, bundle)
+    restored = {}
+    if review_edit is not None:
+        restored = {a: row for a, row in review.get("withdrawn", {}).items() if a not in review_edit.get("withdrawn", {})}
+        review = review_edit
     registry = parse(repo.history.read_bytes())
     for observation in observations:
-        key = observe_review(review, sequences, **observation)
+        key = _observe(review, sequences, observation)
         review["records"][key].setdefault("registry_status_at_hold", registry.get(observation["accession"]).status if observation["accession"] in registry else None)
     protected_path = repo.root / "candidates" / genus / "representatives.fasta" if bundle else previous(repo, genus)
     protected = annotated_records(protected_path, ictv=read_ictv(repo.src))
+    for acc, row in restored.items():
+        if row.get("header"):
+            path, = [
+                p for p in repo.src.glob(f"db_{genus}*/*/*.fasta") if p.name.split(".")[0] == acc]
+            protected[acc] = (row["header"], read_fasta(path)[0][1])
     ledger = ledger_for(genus, bundle)
     metadata_history = restore_genotypes(protected, ledger)
     if bundle:
@@ -165,6 +195,8 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
     for row in review["records"].values():
         source = current.get(row["accession"])
         status = registry.get(row["accession"])
+        if "recombination" in row and row["status"] == "open" and status and status.status == "integrated":
+            raise ValueError("Resolve the pending multiple assignment before integration")
         if row["status"] == "open" and status and status.status == "excluded":
             row.update(status="rejected", resolution=dict(registry_reason=status.reason, registry_source=status.source))
         if row["status"] != "open" or not source:
@@ -178,9 +210,16 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         elif row.get("registry_status_at_hold") in {"review", "deferred", "excluded"} and registry.get(row["accession"]) and registry[row["accession"]].status == "integrated":
             row["status"] = "validated"
     approved = {row["accession"] for row in review["records"].values() if row["status"] == "validated" and row["accession"] in current and sha(current[row["accession"]][1].encode()) == row["sequence_sha256"]}
+    approved.update(historical)
+    approved.update(restored)
+    if bundle:
+        for acc, member in json.loads(bundle["files"]["members.json"]).items():
+            if (acc in current and member["status"] == "eligible"
+                    and member.get("record_sha256") == _record_hash(current[acc])):
+                approved.add(acc)
     # Persist curation changes before optional clustering/tool work can fail.
     old_review = bundle["files"]["review.json"] if bundle else json_bytes(empty_review(genus))
-    if not bootstrap and (bundle is not None or json_bytes(review) != old_review):
+    if review_edit is None and not bootstrap and (bundle is not None or json_bytes(review) != old_review):
         keep = {a: row for a, row in protected.items() if not registry.get(a) or registry[a].status != "excluded"}
         prior_members = json.loads(bundle["files"]["members.json"]) if bundle else {}
         blocked = {a for a, entry in registry.items() if entry.status == "excluded" or (entry.status in BLOCKED and a not in keep)}
@@ -208,6 +247,9 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="candidate-select-", dir=output.parent) as temporary:
         staged = Path(temporary) / "export"
+        if restored:
+            protected_path = Path(temporary) / "restored.fasta"
+            protected_path.write_bytes(fasta_bytes(protected))
         result = build_representatives(
             repo, genus, staged, release=target, previous_fasta=protected_path,
             accessions=None if bootstrap else selected, threads=threads, candidate_mode=True, held_accessions=held, bootstrap_review=bootstrap, approved_accessions=approved, metadata_history=metadata_history,
@@ -247,13 +289,17 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
             for key, record in current.items():
                 next_members[key]["record_sha256"] = _record_hash(record)
             atomic_bytes(final_path, fasta_bytes(final))
-            atomic_bytes(staged / f"{genus}_ALL_{target}.fasta", fasta_bytes(current))
         tree_files, tree_count = _tree_snapshot(current, final, next_members, published_path, review, sequences, bundle)
+        atomic_bytes(staged / f"{genus}_ALL_{target}.fasta", tree_files["all_sequences.fasta"])
         counts = dict(representatives=len(final), eligible_sequences=sum(row["status"] == "eligible" for row in next_members.values()), tree_sequences=tree_count, open_review=sum(row["status"] == "open" for row in review["records"].values()))
         files, changed = snapshot_files(repo, genus, final_path.read_bytes(), next_members, review, sequences, version=target, counts=counts, previous=bundle, tree_files=tree_files, annotations=ledger if ledger["rules"] or bundle and "annotations.json" in bundle["files"] else None)
         atomic_bytes(staged / "candidate_sequences.fasta", tree_files["all_sequences.fasta"])
         manifest = _read(staged / "run.json")
         manifest["candidate_tree"] = json.loads(tree_files["tree_snapshot.json"])
+        manifest["summary"]["all_sequences"] = tree_count
+        manifest["summary"]["eligible_sequences"] = counts["eligible_sequences"]
+        from .core import write_tsv
+        write_tsv(staged / "summary.tsv", list(manifest["summary"]), [list(manifest["summary"].values())])
         _save(staged / "run.json", manifest)
         if changed:
             bundle = install_candidate(repo, genus, files, expected_state_hash=bundle["state_sha256"] if bundle else None)
@@ -271,11 +317,16 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
     return dict(genus=genus, version=target, status="ready", generation=bundle["state"]["generation"], state_sha256=bundle["state_sha256"], export=str(output), changed=changed)
 
 
-def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", input=None, refresh_only=False):
+def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", input=None, refresh_only=False, resolution=None, ci_stage=None):
     """Apply accepted additions and advance each current candidate independently."""
     repo = repository(repo)
+    if ci_stage is not None and (ci_stage not in {"prepare", "classify", "assemble"}
+                                 or refresh_only or resolution is not None or input is not None):
+        raise ValueError("Invalid update stage")
     requested = select_genera(genera, include_unclassified=not refresh_only)
     selected = [g for g in requested if g != UNCLASSIFIED]
+    if resolution is not None and (len(selected) != 1 or not refresh_only or input is not None):
+        raise ValueError("A review decision requires one genus and no download")
     if refresh_only and not requested:
         raise ValueError("Unclassified is an acquisition source, not a candidate genus")
     if not requested or threads < 1 or repo.history.name != "accessions.tsv":
@@ -303,17 +354,34 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
         output.mkdir(parents=True, exist_ok=True)
         plan_path = output / "cycle-plan.json"
         parameters = dict(genera=requested, version=version, input=str(input) if input else None, refresh_only=refresh_only)
+        if resolution is not None:
+            parameters["resolution"] = resolution
         if plan_path.exists():
             plan = _read(plan_path)
+            if ci_stage:
+                required = {"classify": "screened", "assemble": "classified"}.get(ci_stage)
+                if not required or plan.get("status") != required or repo.revision() != plan["base_commit"]:
+                    raise ValueError("Wrong stage or baseline for this update")
+                if plan["before"] != _tracked_inputs(repo):
+                    raise ValueError("Reference data changed since the first job")
             if plan["parameters"] != parameters:
                 raise ValueError("Cycle output belongs to a different request")
             if plan.get("status") == "complete":
                 return _read(output / "cycle.json")
         else:
+            if ci_stage in {"classify", "assemble"}:
+                raise ValueError("Missing previous update stage")
             if any(output.iterdir()):
                 raise ValueError("Choose an empty cycle artifact directory")
             plan = dict(schema="scanellome-candidate-cycle-plan-v1", parameters=parameters, before=_tracked_inputs(repo), status="running", base_commit=repo.revision())
             _save(plan_path, plan)
+        if ci_stage == "prepare":
+            from .pipeline import prepare_inputs
+            collect(repo, requested, output / "input", email=email)
+            prepare_inputs(repo, output / "input", output / "screened", threads)
+            plan["status"] = "screened"
+            _save(plan_path, plan)
+            return dict(status="screened")
         bootstrap_errors = {}
         for genus in selected:
             target = version or _default_version(repo, genus)
@@ -327,11 +395,18 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
         if not refresh_only:
             snapshot = snapshot or output / "input"
             if not (snapshot / "snapshot.json").exists():
+                if ci_stage:
+                    raise ValueError("Missing download checkpoint")
                 collect(repo, requested, snapshot, email=email)
             snapshot_info = _read(snapshot / "snapshot.json")
             if set(snapshot_info.get("genera", [])) != set(requested):
                 raise ValueError("Input snapshot genera differ from the requested cycle")
             run = output / plan.get("review_directory", "review")
+            if ci_stage == "assemble" and (not (run / "run.json").exists()
+                    or _read(run / "run.json").get("status") != "prepared"):
+                raise ValueError("Missing or incomplete classification checkpoint")
+            if ci_stage == "classify" and run.exists():
+                raise ValueError("Unexpected previous classification")
             if (run / "run.json").exists() and _read(run / "run.json").get("status") in {"running", "failed"}:
                 attempt = plan.get("review_attempt", 1) + 1
                 plan.update(review_attempt=attempt, review_directory="review-" + str(attempt))
@@ -352,13 +427,24 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                                 acc = accession(header)
                                 if (acc, sha(sequence.encode())) in hashes and acc not in prior_ids:
                                     held.add(acc)
-                prepare_review(repo, snapshot, run, threads=threads, candidate_mode=True, previous_by_genus=baselines, held_accessions=held)
+                options = {"prepared_inputs": output / "screened"} if ci_stage == "classify" else {}
+                prepare_review(repo, snapshot, run, threads=threads, candidate_mode=True,
+                               previous_by_genus=baselines, held_accessions=held, **options)
+            if ci_stage == "classify":
+                shutil.rmtree(output / "screened")
+                plan["status"] = "classified"
+                _save(plan_path, plan)
+                return dict(status="classified")
             apply_run(repo, run)
             accepted_genus = {p.parents[1].name.removeprefix("db_").split("-")[0] for p in (run / "staging/src").glob("db_*/*/*.fasta")}
             selected = list(dict.fromkeys([*selected, *sorted(accepted_genus & set(GENERA.values()))]))
         observations = _observations(snapshot, run)
         if observations.get(UNCLASSIFIED):
             _persist_unclassified(repo, observations[UNCLASSIFIED])
+        review_args = {}
+        if resolution is not None:
+            from .candidate_review import decide
+            review_args["review_edit"] = decide(repo, selected[0], resolution, output, threads)
         metadata_before = repo.metadata_fingerprint(include_annotations=False)
         source_before = source_fingerprint(repo.src)
         result = dict(schema="scanellome-candidate-cycle-v1", status="ready", base_commit=plan["base_commit"], exports=[], changed_files=[])
@@ -367,7 +453,7 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             try:
                 if genus in bootstrap_errors:
                     raise ValueError("Frozen representative review could not be verified: " + bootstrap_errors[genus])
-                item = _build_genus(repo, genus, destination, requested_version=version, threads=threads, observations=observations.get(genus, []))
+                item = _build_genus(repo, genus, destination, requested_version=version, threads=threads, observations=observations.get(genus, []), **review_args)
             except (ValueError, RuntimeError, OSError) as exc:
                 item = dict(genus=genus, status="failed", error=str(exc))
                 result["status"] = "incomplete"
@@ -377,6 +463,11 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
         except (ValueError, OSError) as exc:
             result["status"] = "incomplete"
             result["metadata_error"] = str(exc)
+        if resolution is not None:
+            if result["status"] != "ready":
+                raise ValueError("Candidate review could not be finalized: " + str(result["exports"]))
+            from .candidate_review import verify_decision
+            verify_decision(repo, selected[0], resolution)
         after = _tracked_inputs(repo)
         result["changed_files"] = sorted(path for path in set(plan["before"]) | set(after) if plan["before"].get(path) != after.get(path))
         _save(output / "changed-files.json", result["changed_files"])

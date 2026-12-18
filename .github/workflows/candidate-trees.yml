@@ -30,11 +30,14 @@ jobs:
         github.event.workflow_run.head_branch == 'dev' &&
         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-24.04
-    timeout-minutes: 350
+    timeout-minutes: 360
     outputs:
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
       publish_ready: ${{ steps.input.outputs.publish_ready }}
     steps:
+      - name: Reserve time for uploading previews
+        run: echo "GROUP_CHECK_DEADLINE=$(($(date +%s) + 350 * 60))" >> "$GITHUB_ENV"
+
       - name: Check out trusted consumer code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -96,6 +99,22 @@ jobs:
             --out "$RUNNER_TEMP/candidate-results/trees" --threads 2 \
             --provenance "$RUNNER_TEMP/candidate-results/provenance.json" \
             --reuse-pages "$GITHUB_WORKSPACE/previous-pages"
+
+      - name: Check candidate groups on the whole-genus tree
+        if: steps.input.outputs.ready == 'true'
+        continue-on-error: true
+        timeout-minutes: 61
+        working-directory: consumer
+        run: |
+          remaining=$((GROUP_CHECK_DEADLINE - $(date +%s)))
+          if (( remaining < 60 )); then
+            echo "::warning::Cross-group check skipped to preserve the tree previews."
+            exit 0
+          fi
+          if (( remaining > 3600 )); then remaining=3600; fi
+          timeout --kill-after=15s "${remaining}s" "$RUNNER_TEMP/candidate-venv/bin/python" -m scanellome_db.group_check \
+            --input "$RUNNER_TEMP/candidate-input" --repo "$GITHUB_WORKSPACE/source" \
+            --out "$RUNNER_TEMP/candidate-results/trees" --previous "$GITHUB_WORKSPACE/previous-pages"
 
       - name: Upload previews and validation reports
         id: upload

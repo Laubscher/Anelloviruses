@@ -51,6 +51,12 @@ def processing_guard(api, run_id, attempt):
             and current.get("event") in {"push", "workflow_dispatch"}
             and current.get("path", "").split("@", 1)[0] == WORKFLOW,
             "Processing is restricted to the trusted dev workflow")
+    if os.environ.get("REQUEST_MODE") in {"withdraw", "restore", "release", "rescreen", "exclude"} or (
+        current["event"] == "push" and os.getenv("GITHUB_EVENT_PATH") and
+        any(str(p).startswith(".github/requests/curation/") for c in
+            json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes()).get("commits", []) for p in c.get("added", []))
+    ):
+        return dict(ready=True, status="ready", source_run_id=run_id, run_attempt=attempt)
     requested = timestamp(current["run_started_at"] if attempt > 1 else current["created_at"])
     for page in range(1, 101):
         runs = api.get(f"/actions/workflows/database.yml/runs?branch=dev&per_page=100&page={page}")["workflow_runs"]
@@ -166,11 +172,9 @@ def restore_changes(repo, output, info):
             atomic_bytes(target, raw)
 
 
-def request_only_parent(repo, base, *, token):
-    git(repo, "fetch", "origin", "refs/heads/dev:refs/remotes/origin/dev", token=token)
-    parent = git(repo, "rev-parse", "origin/dev").decode().strip()
+def require_request_changes(repo, base, parent):
     if parent == base:
-        return parent
+        return
     git(repo, "merge-base", "--is-ancestor", base, parent)
     changed = git(repo, "diff", "--name-status", "--no-renames", "-z", base, parent).split(b"\0")
     require(changed[-1:] == [b""] and len(changed[:-1]) % 2 == 0,
@@ -185,7 +189,50 @@ def request_only_parent(repo, base, *, token):
         require(parts[1] and parts[2] == name and parts[0].split()[:2] in
                 ([b"100644", b"blob"], [b"100755", b"blob"]),
                 "Annotation request is not a regular committed file")
-    return parent
+
+
+def producer_message(info, attempt):
+    return (f"Update persistent candidates\n\nProducer-Run: {info['run_id']}\n"
+            f"Producer-Attempt: {attempt}\nProducer-Origin: {info['origin_sha']}\n")
+
+
+def persistence_parent(repo, info, *, token):
+    """Recover only this run's own commit, with request-only changes on either side."""
+    git(repo, "fetch", "origin", "refs/heads/dev:refs/remotes/origin/dev", token=token)
+    tip = git(repo, "rev-parse", "origin/dev").decode().strip()
+    base = info["base_sha"]
+    if tip != base and info["changes"]:
+        commits = git(repo, "log", "--first-parent", "--format=%H", "-2",
+                      f"--grep=^Producer-Run: {info['run_id']}$", f"{base}..{tip}").decode().splitlines()
+        if commits:
+            require(len(commits) == 1, "Multiple candidate commits for this run")
+            source = commits[0]
+            parents = git(repo, "show", "-s", "--format=%P", source).decode().split()
+            message = git(repo, "show", "-s", "--format=%B", source).decode().rstrip("\n")
+            match = re.search(r"^Producer-Attempt: ([1-9][0-9]*)$", message, re.M)
+            require(len(parents) == 1 and match, "Invalid previous candidate commit")
+            attempt = int(match[1])
+            require(info.get("prepared_attempt", info["run_attempt"]) <= attempt <= info["run_attempt"]
+                    and message == producer_message(info, attempt).rstrip("\n"),
+                    "Previous candidate commit does not match this run")
+            require_request_changes(repo, base, parents[0])
+            require_request_changes(repo, source, tip)
+            return parents[0], source, attempt
+    require_request_changes(repo, base, tip)
+    return tip, None, None
+
+
+def bind_to_run(info, env):
+    current = int(env["GITHUB_RUN_ATTEMPT"])
+    prepared = info.get("run_attempt")
+    require(env["GITHUB_REPOSITORY"] == REPOSITORY and env["GITHUB_REF"] == "refs/heads/dev"
+            and info.get("origin_sha") == env["GITHUB_SHA"]
+            and type(info.get("run_id")) is int and info["run_id"] == int(env["GITHUB_RUN_ID"])
+            and type(prepared) is int and 0 < prepared <= current
+            and "prepared_attempt" not in info and "commit_attempt" not in info,
+            "Prepared artifact does not belong to this dev run or attempt")
+    if prepared != current:
+        info.update(prepared_attempt=prepared, run_attempt=current)
 
 
 def push_candidate(repo, source, *, token):
@@ -202,10 +249,12 @@ def push_candidate(repo, source, *, token):
     raise RuntimeError("Candidate push failed; check repository write access and branch rules")
 
 
-def finalize_candidates(repo, output, *, push=False, token="", restore=False):
+def finalize_candidates(repo, output, *, push=False, token="", restore=False, run_context=None):
     repo, output = Path(repo).resolve(), Path(output).resolve()
     info = json.loads((output / PRODUCER).read_text())
     require(info.get("schema") == SCHEMA and info.get("status") == "prepared", "Expected a prepared candidate producer manifest")
+    if run_context is not None:
+        bind_to_run(info, run_context)
     require(info.get("cycle_status") in {"ready", "incomplete", "skipped"}, "Candidate cycle did not finalize")
     base, origin = info["base_sha"], info["origin_sha"]
     require(SHA.fullmatch(base) and SHA.fullmatch(origin), "Invalid producer revision")
@@ -216,12 +265,13 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False):
     require(isinstance(changes, list), "Invalid changed-file manifest")
     names = [row["path"] for row in changes]
     require(len(names) == len(set(names)) and all(allowed_path(name) for name in names), "Unauthorized candidate commit path")
+    recovered = None
     if push:
         require(token, "Set GH_TOKEN to persist candidates")
         remote = git(repo, "remote", "get-url", "origin").decode().strip()
         require(remote.rstrip("/").removesuffix(".git") == "https://github.com/" + REPOSITORY,
                 "Candidate persistence requires the expected GitHub repository")
-        parent = request_only_parent(repo, base, token=token)
+        parent, recovered, prior_attempt = persistence_parent(repo, info, token=token)
     else:
         parent = base
     if restore:
@@ -241,22 +291,27 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False):
             git(repo, "--literal-pathspecs", "add", "-A", "--", *names, index=index)
             staged = {p.decode() for p in git(repo, "diff", "--cached", "--name-only", "--no-renames", "-z", parent, index=index).split(b"\0") if p}
             require(staged <= set(names), "Unexpected path entered the candidate commit")
-            if staged:
+            if recovered:
+                require(staged and git(repo, "write-tree", index=index) == git(repo, "rev-parse", recovered + "^{tree}"),
+                        "Previous candidate commit differs from the prepared data")
+                source = recovered
+                if prior_attempt != info["run_attempt"]:
+                    info["commit_attempt"] = prior_attempt
+            elif staged:
                 tree = git(repo, "write-tree", index=index).decode().strip()
-                message = ("Update persistent candidates\n\n" + f"Producer-Run: {info['run_id']}\n"
-                           + f"Producer-Attempt: {info['run_attempt']}\nProducer-Origin: {origin}\n")
+                message = producer_message(info, info["run_attempt"])
                 source = git(repo, "-c", "user.name=github-actions[bot]", "-c",
                              "user.email=41898282+github-actions[bot]@users.noreply.github.com",
                              "commit-tree", tree, "-p", parent, data=message.encode()).decode().strip()
         for row in changes:
             require(file_digest(repo, row["path"]) == row["sha256"], "Candidate data changed before persistence")
         require_finalized(repo)
-        if not push or source == base or push_candidate(repo, source, token=token):
+        if recovered or not push or source == base or push_candidate(repo, source, token=token):
             break
         require(attempt < 2, "Annotation requests kept advancing dev; retry candidate persistence")
         previous_parent = parent
-        parent = request_only_parent(repo, base, token=token)
-        require(parent != previous_parent, "Candidate push was rejected without a new annotation request")
+        parent, recovered, prior_attempt = persistence_parent(repo, info, token=token)
+        require(recovered or parent != previous_parent, "Candidate push was rejected without a new annotation request")
     info.update(source_sha=source, commit_parent_sha=parent if source != base else base,
                 status="committed" if source != base else "unchanged", persisted=push)
     write_json(output / PRODUCER, info)
@@ -328,9 +383,12 @@ def main(argv=None):
                     stream.write("Processing skipped: " + result["reason"] + ".\n")
     elif args.command == "finalize":
         if not (args.input / PRODUCER).is_file():
+            require(not args.push, "Missing candidate producer manifest")
             print("No candidate state changes to persist")
             return 0
-        result = finalize_candidates(args.repo, args.input, push=args.push, token=token, restore=args.restore)
+        context = os.environ if args.push and os.getenv("GITHUB_ACTIONS") == "true" else None
+        result = finalize_candidates(args.repo, args.input, push=args.push, token=token, restore=args.restore,
+                                     run_context=context)
         print("Candidate source commit: " + result["source_sha"])
     else:
         print("Candidate Pages commit: " + publish_pages(args.repo, args.input, token=token))

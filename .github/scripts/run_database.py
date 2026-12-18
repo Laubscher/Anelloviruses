@@ -1,6 +1,7 @@
 """Pass GitHub Actions inputs to the shared CLI."""
 
 import os
+import json
 from datetime import datetime
 from pathlib import Path
 import re
@@ -26,12 +27,72 @@ def parse_request(text):
     return {"collect": "download", "review": "update"}.get(words[0], words[0]), words[1:]
 
 
+CURATION = {"withdraw", "restore", "rescreen", "exclude", "release"}
+
+
+def pushed_request(env):
+    from scanellome_db.candidate_actions import git
+    from scanellome_db.candidate_artifacts import annotation_request_path
+
+    event = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_bytes())
+    head, before = env["GITHUB_SHA"], event["before"]
+    if not all(re.fullmatch("[0-9a-f]{40}", ref) for ref in (head, before)) or event["after"] != head:
+        raise ValueError("Unexpected request revision")
+    changed = git(".", "diff", "--no-renames", "--name-only", "-z", before, head, "--", ".github/requests")
+    names = [p.decode() for p in changed.split(b"\0") if p]
+    paths = [p for p in names if p.startswith(".github/requests/curation/")]
+    legacy = ".github/requests/beta-gamma.txt"
+    if not paths:
+        if legacy not in names:
+            raise ValueError("Missing processing request")
+        mode, genera = parse_request(git(".", "show", head + ":" + legacy).decode())
+        return mode, " ".join(genera), None
+    if len(paths) != 1 or legacy in names or not annotation_request_path(paths[0]):
+        raise ValueError("Commit one candidate review request at a time")
+    name = paths[0]
+    path = Path(name)
+    if git(".", "ls-tree", before, "--", name) or not path.is_file() or path.is_symlink() or path.stat().st_size > 65536:
+        raise ValueError("Expected a new regular review request")
+    data = git(".", "show", head + ":" + name)
+    if path.read_bytes() != data:
+        raise ValueError("Review request changed after submission")
+    request = json.loads(data)
+    action, genus = request["action"], path.parent.name
+    fields = {"schema", "action", "request_id", "genus", "expected_state_sha256"}
+    fields |= {"accessions"} if action in {"withdraw", "restore"} else {"review_id", "species"}
+    if (set(request) != fields or request["schema"] != "scanellome-candidate-curation-request-v1"
+            or action not in CURATION or request["request_id"] != path.stem or request["genus"] != genus
+            or not re.fullmatch("[0-9a-f]{64}", request["expected_state_sha256"])):
+        raise ValueError("Invalid candidate review request")
+    return action, genus, request
+
+
 def run():
     env = os.environ
     mode, genera = env.get("REQUEST_MODE"), env.get("REQUEST_GENERA", "")
+    resolution = None
     if not mode:
-        mode, request_genera = parse_request(Path(".github/requests/beta-gamma.txt").read_text())
-        genera = " ".join(request_genera)
+        mode, genera, resolution = pushed_request(env)
+    if mode in CURATION:
+        if resolution is None:
+            resolution = dict(action=mode)
+            chosen = env.get("REQUEST_RECORDS", "").strip()
+            if mode in {"withdraw", "restore"}:
+                resolution["accessions"] = chosen.replace(",", " ").split()
+                if mode == "withdraw":
+                    resolution["reason"] = env.get("WITHDRAWAL_REASON") or "manual_withdrawal"
+            else:
+                resolution.update(review_id=chosen, species=env.get("REQUEST_SPECIES", "").strip())
+        resolution.update(actor=env["GITHUB_ACTOR"], origin=env["GITHUB_SHA"], run_id=env["GITHUB_RUN_ID"])
+    elif env.get("REQUEST_RECORDS") or env.get("REQUEST_SPECIES"):
+        raise ValueError("Only a review action accepts records or a target species")
+    stage = env.get("UPDATE_STAGE") or None
+    if stage and stage not in {"prepare", "classify", "assemble"}:
+        raise ValueError("Unknown update job")
+    if mode != "update":
+        if stage in {"classify", "assemble"}:
+            raise ValueError("Only updates can resume from a checkpoint")
+        stage = None
     selected = select_genera(
         genera.split(),
         include_unclassified=mode not in {"representatives", "tree", "tree-check", "global"},
@@ -50,20 +111,41 @@ def run():
         if code:
             raise SystemExit(code)
 
-    if mode in {"update", "representatives"}:
+    if mode in {"update", "representatives"} | CURATION:
         from scanellome_db.candidate_cycle import candidate_cycle
         from scanellome_db.candidate_actions import git, prepare_producer
 
         if env.get("REQUEST_PREVIOUS"):
             raise ValueError("Persistent candidates choose their current baseline; --previous is only supported by the standalone representatives command")
         base = git(Path.cwd(), "rev-parse", "HEAD").decode().strip()
+        if stage in {"classify", "assemble"}:
+            from scanellome_db.job_checkpoint import restore
+            restore(root, env, base, "screened" if stage == "classify" else "classified",
+                    selected, version, threads)
         result = candidate_cycle(
             Path.cwd(), selected, root, version=version or None, threads=int(threads),
-            email=env.get("NCBI_EMAIL", ""), refresh_only=mode == "representatives",
+            email=env.get("NCBI_EMAIL", ""), refresh_only=mode != "update", resolution=resolution,
+            ci_stage=stage,
         )
         if result.get("reason") == "busy" or result.get("status") == "skipped" and not root.exists():
             print("Candidate processing skipped: another process is active")
             return
+        if stage in {"prepare", "classify"}:
+            from scanellome_db.job_checkpoint import save
+            status = "screened" if stage == "prepare" else "classified"
+            if result["status"] != status:
+                raise ValueError("Incomplete processing step")
+            checksum = save(root, env, base, status, selected, version, threads)
+            with open(env["GITHUB_OUTPUT"], "a") as stream:
+                stream.write(f"base_sha={base}\ncheckpoint={status}\ncheckpoint_sha256={checksum}\n")
+            with open(env["GITHUB_STEP_SUMMARY"], "a") as stream:
+                stream.write(f"Checkpoint ready - {status} - {', '.join(selected)} - {base[:12]}\n")
+            return
+        if result["status"] == "incomplete" and not any(
+            r.get("status") == "ready" for r in result["exports"]
+        ):
+            print(json.dumps(result["exports"], indent=2), flush=True)
+            raise RuntimeError("No requested candidate could be finalized. Review cycle.json before retrying.")
         prepare_producer(
             Path.cwd(), root, result, base_sha=base, origin_sha=env.get("GITHUB_SHA") or base,
             run_id=int(env.get("GITHUB_RUN_ID") or "0"),
@@ -108,10 +190,12 @@ def run():
     else:
         raise ValueError("Unknown mode - " + mode)
     with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-        summary.write("Persistent candidate processing prepared for commit.\n\n" if mode in {"update", "representatives"}
+        summary.write("Persistent candidate processing prepared for commit.\n\n" if mode in {"update", "representatives"} | CURATION
                       else "Results saved as an artifact. No database changes or publication.\n\n")
         if mode in {"update", "representatives"} and result["status"] == "incomplete":
             summary.write("**Some genera are incomplete. Successful finalized data are retained; inspect cycle.json.**\n\n")
+        for table in root.rglob("3seq-review.tsv"):
+            summary.write("### 3SEQ - manual review required\n\n```text\n" + table.read_text()[:64000] + "```\n\n")
         for path in root.rglob("summary.tsv"):
             summary.write(
                 str(path.relative_to(root))

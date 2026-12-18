@@ -4,13 +4,17 @@ function createCandidateAnnotationClient(context, options={}){
  const request=options.fetch||globalThis.fetch.bind(globalThis), crypt=options.crypto||globalThis.crypto;
  const ascii=/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
  const hash=/^[a-f0-9]{64}$/;
- if(context?.schema!=='scanellome-candidate-annotation-context-v1'||!hash.test(context.state_sha256)||
-    !/^[A-Z][A-Za-z]+$/.test(context.genus)||!context.clusters||!context.receipts){
+ const curation=options.curation;
+ const genotype=context?.schema==='scanellome-candidate-annotation-context-v1';
+ if(!context||!hash.test(context.state_sha256)||!/^[A-Z][A-Za-z]+$/.test(context.genus)||
+    (genotype?(!context.clusters||!context.receipts):context!==curation)){
   throw new Error('Genotype editing is unavailable for this candidate.');
  }
  const path='.github/requests/candidate-annotations/'+context.genus+'.json';
- if(context.request_path!==path)throw new Error('Unexpected annotation request path.');
- let token='',login='',attempt=null,session=0;
+ if(genotype&&context.request_path!==path)throw new Error('Unexpected annotation request path.');
+ if(curation&&(curation.schema!=='scanellome-candidate-curation-context-v1'||curation.state_sha256!==context.state_sha256||
+    curation.genus!==context.genus))throw new Error('Unexpected curation context.');
+ let token='',login='',attempt=null,session=0,curating=null;
  const digest=async bytes=>Array.from(new Uint8Array(await crypt.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
  const bytes=text=>new TextEncoder().encode(text);
  const base64=text=>{
@@ -73,6 +77,7 @@ function createCandidateAnnotationClient(context, options={}){
  }
  return {
   normalize:normalized,
+  account:()=>login,
   disconnect(){token='';login='';session++},
   async connect(value){
    token='';login='';const epoch=++session;
@@ -87,7 +92,33 @@ function createCandidateAnnotationClient(context, options={}){
     login=user.login;return login;
    }catch(error){if(epoch===session)token='';throw error}
   },
+  async submitCuration(selection){
+   if(!curation||!token||!login)throw new Error('Connect to GitHub before saving.');
+   if(attempt)throw new Error('A genotype request is pending. Reload the candidate after processing.');
+   const change=curationSelection(curation,selection),signature=JSON.stringify(change),epoch=session;
+   if(curating&&curating.signature!==signature)throw new Error('Check the previous request before submitting other changes.');
+   if(!curating){
+    const id=crypt.randomUUID(),file='.github/requests/curation/'+context.genus+'/'+id+'.json';
+    const value={schema:'scanellome-candidate-curation-request-v1',genus:context.genus,request_id:id,
+                 expected_state_sha256:context.state_sha256,...change};
+    const raw=JSON.stringify(value,null,2)+'\n';
+    curating={signature,id,file,content:base64(raw),digest:await digest(bytes(raw))};
+   }
+   const {id,file,digest:expected,content}=curating;
+   const found=await readFile(file,true);
+   if(found){
+    if(found.digest!==expected)throw new Error('GitHub returned a conflicting request. Reload the candidate.');
+    return {request_id:id,recovered:true,url:'https://github.com/Laubscher/Anelloviruses/blob/dev/'+file};
+   }
+   await currentState();
+   if(epoch!==session||!token)throw new Error('GitHub was disconnected.');
+   const body={message:'Request '+change.action+' for '+context.genus+' candidate',branch:'dev',content};
+   const saved=await call(api+'/contents/'+file,{method:'PUT',body:JSON.stringify(body)});
+   if(!/^[a-f0-9]{40}$/.test(saved?.commit?.sha))throw new Error('GitHub did not confirm the commit. Retry to check your request.');
+   return {request_id:id,url:'https://github.com/Laubscher/Anelloviruses/commit/'+saved.commit.sha};
+  },
   async submit(edits){
+   if(!genotype||curating)throw new Error('Check the curation request and reload the candidate before annotating.');
    if(!token||!login)throw new Error('Connect to GitHub before saving.');
    const epoch=session,selected=batch(edits),signature=JSON.stringify(selected);
    if(attempt&&attempt.signature!==signature)throw new Error('A previous save is unconfirmed. Retry the same changes before editing another batch.');
@@ -130,6 +161,13 @@ function mountCandidateAnnotations(options){
   el('annotationToken').disabled=busy||locked||!online;
   for(const button of el('annotationPending').querySelectorAll('button'))button.disabled=busy||locked;
  }
+ function sharedClient(){
+  if(!context&&getRecord()?.annotation_context){
+   context=getRecord().annotation_context;
+   client=createCandidateAnnotationClient(context,{curation:getRecord().curation_context});
+  }
+  return client;
+ }
  function disconnect(){client?.disconnect();el('annotationToken').value='';el('annotationAccount').textContent='Not connected'}
  function pendingRows(){
   const list=el('annotationPending');list.replaceChildren();
@@ -145,7 +183,8 @@ function mountCandidateAnnotations(options){
   const record=getRecord(),next=record?.annotation_context;
   if(!online||!next||record.candidate_publication?.status!=='current'||record.candidate_publication.state_sha256!==next.state_sha256)return;
   if(context&&context.state_sha256!==next.state_sha256){status('The candidate changed. Reload this page before editing.');return}
-  if(!context){context=next;client=createCandidateAnnotationClient(context)}
+  sharedClient();
+  el('annotationAccount').textContent=client.account()?'Connected as '+client.account():'Not connected';
   const cluster=context.clusters[key];
   if(!cluster||cluster.representative!==key||!Array.isArray(cluster.members)||!cluster.members.includes(key)||cluster.count!==cluster.members.length)return;
   const stack=[record.json.tree];let representative=false;
@@ -189,5 +228,5 @@ function mountCandidateAnnotations(options){
  addEventListener('pagehide',disconnect);
  addEventListener('beforeunload',event=>{if(pending.size){event.preventDefault();event.returnValue=''}});
  if(!online)status('Open the current Candidates page on the SCANellome website to save annotations.');
- return {available:()=>online&&getRecord()?.candidate_publication?.status==='current'&&!!getRecord()?.annotation_context&&getRecord().candidate_publication.state_sha256===getRecord().annotation_context.state_sha256};
+ return {sharedClient,disconnect,available:()=>online&&getRecord()?.candidate_publication?.status==='current'&&!!getRecord()?.annotation_context&&getRecord().candidate_publication.state_sha256===getRecord().annotation_context.state_sha256};
 }

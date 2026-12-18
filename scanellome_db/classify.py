@@ -82,6 +82,7 @@ class Classifier:
         self.refs, self.comparator, self.statuses = references, comparator, statuses
         self.group_cache = {}
         self.scan_cache = {}
+        self.exhaustive_groups = False
         self.expanded_groups = set()
         self.expanded_genera = set()
         self.last_progress = time.monotonic()
@@ -133,7 +134,7 @@ class Classifier:
         hits = self.scan(acc, sequence, first)
         stages = [genus + (":predicted_group" if groups else ":all_groups")]
         key = (acc, genus)
-        if not any(h[0] > 69 for h in hits.values()) and set(first) != set(roots):
+        if set(first) != set(roots) and (self.exhaustive_groups or not any(h[0] > 69 for h in hits.values())):
             self.expanded_groups.add(key)
         if key in self.expanded_groups:
             for species, hit in self.scan(

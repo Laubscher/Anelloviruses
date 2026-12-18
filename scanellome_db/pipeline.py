@@ -3,6 +3,7 @@
 from collections import Counter
 from pathlib import Path
 import os
+import json
 import shutil
 import shlex
 from .acquisition import load_snapshot, stamp, require
@@ -80,6 +81,36 @@ def screen(repo, work, folder, ledger, threads, policy, *, orf1=False, keep=Fals
     return passing
 
 
+def prepare_inputs(repo, snapshot, output, threads):
+    policy = CurationPolicy.load(repo.curation)
+    with locked(repo.src, shared=True):
+        raw, work, ledger = load_snapshot(repo, snapshot, policy)
+        output.mkdir()
+        initial = len(ledger)
+        passing = screen(repo, work, output / "orf", ledger, threads, policy, orf1=raw.get("orf1", False))
+        decisions = ledger[initial:]
+        save_json(output / "screen.json", dict(
+            input_sha256=digest(snapshot / "snapshot.json"), passing=passing, decisions=decisions))
+        print(f"ORF1 screening complete - {len(passing)} eligible, {len(decisions)} other decisions", flush=True)
+
+
+def _screened_inputs(prepared, snapshot, work, ledger, reports):
+    saved = json.loads((prepared / "screen.json").read_bytes())
+    require(saved["input_sha256"] == digest(Path(snapshot) / "snapshot.json"),
+            "Prepared inputs do not match the snapshot")
+    passing = [tuple(row) for row in saved["passing"]]
+    decisions = [tuple(row) for row in saved["decisions"]]
+    expected = Counter((g, k) for g, rows in work.items() for k, _ in rows)
+    actual = Counter((g, k) for a, seq, g, k in passing)
+    actual.update((g, k) for g, k, _, _ in decisions)
+    require(expected == actual and all(accession(k) == a for a, seq, g, k in passing),
+            "Prepared inputs differ from the current work list")
+    if (prepared / "orf").exists():
+        shutil.copytree(prepared / "orf", reports / "orf")
+    ledger.extend(decisions)
+    return passing
+
+
 def reference_flags(repo, refs, raw, policy):
     signals = (
         {}
@@ -116,6 +147,7 @@ def classify_batch(
     species_meta = {g: prior(repo, g, previous_by_genus.get(g))[2] for g in refs.genera}
     ictv = {species: str(status).lower() for species, status in statuses.items()}
     classifier = Classifier(refs, compare, statuses)
+    classifier.exhaustive_groups = quality_gate is not None
     accepted, routing, matches, traced, proposals = [], {}, {}, {}, {}
     pending = sorted(passing)
     pass_id = 0
@@ -150,6 +182,11 @@ def classify_batch(
                 for s, hit in sorted(hits.items())
                 if hit[0] >= 69
             ]
+            if quality_gate is not None and sum(h[0] > 69 for h in hits.values()) > 1:
+                routing[acc] = (key, g, "", pass_id, "multiple_species", ";".join(steps))
+                ledger.append((g, key, "review", "multiple_species"))
+                classifier.forget(acc)
+                continue
             if decision != "single_species" and sp:
                 command = (
                     shlex.join(
@@ -300,6 +337,7 @@ def review(
     candidate_mode=False,
     previous_by_genus=None,
     held_accessions=(),
+    prepared_inputs=None,
 ):
     """Stage additions and reports without changing the database or registry."""
     require(threads > 0, "Thread count must be positive")
@@ -350,16 +388,15 @@ def review(
                 ["accession", "reasons"],
                 [(a, "+".join(sorted(r))) for a, r in sorted(flags.items())],
             )
-            passing = screen(
-                repo,
-                work,
-                reports / "orf",
-                ledger,
-                threads,
-                policy,
-                orf1=raw.get("orf1", False),
-                keep=keep_intermediates,
-            )
+            if prepared_inputs is None:
+                passing = screen(repo, work, reports / "orf", ledger, threads, policy,
+                                 orf1=raw.get("orf1", False), keep=keep_intermediates)
+            else:
+                passing = _screened_inputs(prepared_inputs, snapshot, work, ledger, reports)
+            screen_info = False
+            if candidate_mode:
+                from .recombination import reference_snapshot
+                baseline = reference_snapshot(refs)
             compare = comparator_factory(threads=threads)
             try:
                 accepted = classify_batch(
@@ -376,6 +413,9 @@ def review(
                     quality_gate=quality_gate,
                     previous_by_genus=previous_by_genus,
                 )
+                if candidate_mode:
+                    from .candidate_review import screen_new
+                    screen_info = screen_new(output, passing, raw, baseline, compare, ledger)
             finally:
                 compare.close()
             require(
@@ -432,7 +472,7 @@ def review(
                 threads=threads,
                 candidate_mode=candidate_mode,
                 candidates=len(accepted),
-                recombination_screen=False,
+                recombination_screen=screen_info,
                 registry_decisions=sorted(
                     [accession(k), status, reason]
                     for _, k, status, reason in ledger

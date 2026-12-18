@@ -201,9 +201,19 @@ def observe_review(review, sequences, *, accession, sequence, reasons, origin, h
 def review_table(review):
     out = io.StringIO()
     writer = csv.writer(out, delimiter="\t", lineterminator="\n")
-    writer.writerow(["review_id", "accession", "sequence_sha256", "status", "reasons", "sequence_file"])
+    columns = ["review_id", "accession", "sequence_sha256", "status", "reasons", "sequence_file"]
+    screened = any("recombination" in row for row in review["records"].values())
+    if screened:
+        columns.extend(["3seq_status", "matching_species", "adjusted_p", "decision", "chosen_species", "reviewer"])
+    writer.writerow(columns)
     for key, row in sorted(review["records"].items()):
-        writer.writerow([key, row["accession"], row["sequence_sha256"], row["status"], ";".join(row["reasons"]), row["sequence_file"]])
+        values = [key, row["accession"], row["sequence_sha256"], row["status"], ";".join(row["reasons"]), row["sequence_file"]]
+        if screened:
+            result, decision = row.get("recombination", {}), row.get("resolution", {})
+            values.extend([result.get("status", ""), ";".join(result.get("species", [])),
+                           result.get("p_adjusted_screen", ""), decision.get("action", ""),
+                           decision.get("species", ""), decision.get("actor", "")])
+        writer.writerow(values)
     return out.getvalue().encode()
 
 

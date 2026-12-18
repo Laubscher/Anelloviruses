@@ -1,0 +1,38 @@
+<dialog id="curationDialog" aria-labelledby="curationTitle">
+ <div class="top"><h2 id="curationTitle">Curate accessions</h2><button id="curationClose" type="button" aria-label="Close">×</button></div>
+ <div class="content">
+  <p id="curationTarget"></p>
+  <label for="curationAction">Action</label>
+  <select id="curationAction">
+   <option value="withdraw">Withdraw from the next candidate</option>
+   <option value="restore">Restore a withdrawn accession</option>
+   <option value="rescreen">Run 3SEQ again</option>
+   <option value="release">Release into the next candidate</option>
+   <option value="exclude">Exclude a held accession</option>
+  </select>
+  <div id="curationBatch">
+   <label for="curationAccessions">Accessions</label>
+   <textarea id="curationAccessions" rows="2" spellcheck="false" autocomplete="off" aria-describedby="curationHelp"></textarea>
+   <p id="curationHelp" class="hint">Separate accessions with spaces or commas. You can include other groups of this genus. Only the listed accessions are affected, even when you choose a representative.</p>
+   <ul id="curationList"></ul>
+  </div>
+  <div id="curationHold" hidden>
+   <label for="curationCase">Held ORF1</label>
+   <select id="curationCase"></select>
+   <p id="curationNote"></p>
+   <div id="curationAssign" hidden><label for="curationSpecies">Assign to species</label><select id="curationSpecies"></select></div>
+   <p class="hint">3SEQ screens for mosaic patterns. No result confirms or rules out recombination. A repeat analysis keeps the ORF1 on hold.</p>
+  </div>
+  <details id="curationAuth"><summary>GitHub connection</summary>
+   <p id="curationAccount">Not connected</p>
+   <label for="curationToken">Fine-grained GitHub token</label>
+   <input id="curationToken" type="password" autocomplete="off" spellcheck="false">
+   <p class="hint"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">Create a fine-grained token</a> for Laubscher/Anelloviruses with Contents read and write access. Disconnect to clear the token from memory.</p>
+   <div class="actions"><button id="curationConnect" type="button">Connect GitHub</button><button id="curationDisconnect" type="button">Disconnect</button></div>
+  </details>
+  <label><input type="checkbox" id="curationConfirm"><span id="curationApproval"></span></label>
+  <p id="curationStatus" role="status" aria-live="polite"></p>
+  <div class="actions"><button type="button" id="curationSave" disabled>Save request to GitHub</button><a id="curationCommit" target="_blank" rel="noreferrer" hidden>View request on GitHub</a></div>
+  <p class="hint">The request is saved on dev. GitHub Actions checks this candidate before applying the change. Published releases stay unchanged.</p>
+ </div>
+</dialog>

@@ -5,7 +5,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [check, download, update, representatives, global, tree-check, tree]
+        options: [check, download, update, representatives, withdraw, restore, rescreen, release, exclude, global, tree-check, tree]
         default: check
         required: true
       genera:
@@ -13,14 +13,27 @@ on:
         default: gamma
         required: true
       version:
-        description: "Optional target; blank reuses the current candidate target, otherwise increments the latest published minor number"
+        description: "Target version (enter 2026.1 for the first Beta or Gamma candidate). Blank uses the current target or next minor."
+        required: false
+      records:
+        description: "Withdraw or restore by accession(s). Rescreen, release or exclude by ORF1 review ID."
+        type: string
+        required: false
+      species:
+        description: "Matching species folder for release only"
+        type: string
+        required: false
+      withdrawal_reason:
+        type: choice
+        options: [manual_withdrawal, suspected_recombinant]
+        default: manual_withdrawal
         required: false
       threads:
         default: "4"
         required: true
   push:
     branches: [dev]
-    paths: ['.github/requests/beta-gamma.txt']
+    paths: ['.github/requests/beta-gamma.txt', '.github/requests/curation/*/*.json']
 
 permissions:
   contents: read
@@ -33,13 +46,16 @@ concurrency:
 
 jobs:
   database:
+    name: Download and screen ORF1 or run a manual request
     if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-24.04
-    timeout-minutes: 350
+    timeout-minutes: 360
     permissions:
       contents: read
       actions: read
     outputs:
+      checkpoint: ${{ steps.process.outputs.checkpoint }}
+      checkpoint_sha256: ${{ steps.process.outputs.checkpoint_sha256 }}
       base_sha: ${{ steps.process.outputs.base_sha }}
       persist_ready: ${{ steps.process.outputs.persist_ready }}
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
@@ -55,6 +71,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN_ID: ${{ github.run_id }}
           SOURCE_RUN_ATTEMPT: ${{ github.run_attempt }}
+          REQUEST_MODE: ${{ inputs.mode }}
         run: |
           python3 -m scanellome_db.candidate_actions guard \
             --run-id "$SOURCE_RUN_ID" --run-attempt "$SOURCE_RUN_ATTEMPT" \
@@ -63,43 +80,197 @@ jobs:
         if: steps.guard.outputs.ready == 'true'
         run: |
           python3 -m venv .venv
-          .venv/bin/python -m pip install '.[all]'
+          .venv/bin/python -m pip install '.[all]' 'edlib==1.3.9.post1'
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends cd-hit mafft fasttree
+      - name: Prepare 3SEQ
+        if: steps.guard.outputs.ready == 'true' && (inputs.mode == 'rescreen' || github.event_name == 'push')
+        run: |
+          if ! bash .github/scripts/install_3seq.sh "$RUNNER_TEMP/three-seq"; then
+            echo "::warning::3SEQ setup failed. Multiple assignments will stay under review."
+          fi
       - name: Run the requested command
         id: process
         if: steps.guard.outputs.ready == 'true'
         env:
+          UPDATE_STAGE: prepare
           REQUEST_MODE: ${{ inputs.mode }}
           REQUEST_GENERA: ${{ inputs.genera }}
           REQUEST_VERSION: ${{ inputs.version }}
           REQUEST_THREADS: ${{ inputs.threads }}
+          REQUEST_RECORDS: ${{ inputs.records }}
+          REQUEST_SPECIES: ${{ inputs.species }}
+          WITHDRAWAL_REASON: ${{ inputs.withdrawal_reason }}
+          SCANELLOME_3SEQ_DIR: ${{ runner.temp }}/three-seq
           NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
           NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
-        run: .venv/bin/python .github/scripts/run_database.py
-      - name: Upload available results
+        run: .venv/bin/python -u .github/scripts/run_database.py
+      - name: Save the screened input or manual changes
         id: upload
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.process.outputs.checkpoint == 'screened' || steps.process.outputs.persist_ready == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: scanellome-processing-${{ github.run_id }}-${{ github.run_attempt }}
+          archive: true
+          name: scanellome-${{ steps.process.outputs.checkpoint || 'processing' }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/scanellome/
-          if-no-files-found: ignore
-          overwrite: true
+          if-no-files-found: error
           retention-days: 30
-      - name: Upload read-only processing results
-        if: always() && steps.process.outputs.persist_ready != 'true'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - name: Save read-only results
+        if: steps.guard.outputs.ready == 'true' && steps.process.outputs.checkpoint == '' && steps.process.outputs.persist_ready != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          archive: true
           name: scanellome-database-${{ github.run_id }}
           path: ${{ runner.temp }}/scanellome/
           if-no-files-found: ignore
           overwrite: true
           retention-days: 30
+      - name: Save diagnostics after failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          archive: true
+          name: scanellome-diagnostics-database-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/scanellome/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  classification:
+    name: Classification and review
+    needs: database
+    if: needs.database.outputs.checkpoint == 'screened'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      checkpoint: ${{ steps.process.outputs.checkpoint }}
+      checkpoint_sha256: ${{ steps.process.outputs.checkpoint_sha256 }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - name: Check out the same input revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.database.outputs.base_sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Restore the previous checkpoint
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.database.outputs.artifact_id }}
+          path: ${{ runner.temp }}/scanellome
+          digest-mismatch: error
+      - name: Install the shared package
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[all]' 'edlib==1.3.9.post1'
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cd-hit mafft fasttree
+      - name: Prepare 3SEQ
+        run: |
+          if ! bash .github/scripts/install_3seq.sh "$RUNNER_TEMP/three-seq"; then
+            echo "::warning::3SEQ setup failed. Multiple assignments will stay under review."
+          fi
+      - name: Classification and review
+        id: process
+        env:
+          CHECKPOINT_SHA256: ${{ needs.database.outputs.checkpoint_sha256 }}
+          UPDATE_STAGE: classify
+          REQUEST_MODE: ${{ inputs.mode }}
+          REQUEST_GENERA: ${{ inputs.genera }}
+          REQUEST_VERSION: ${{ inputs.version }}
+          REQUEST_THREADS: ${{ inputs.threads }}
+          SCANELLOME_3SEQ_DIR: ${{ runner.temp }}/three-seq
+        run: .venv/bin/python -u .github/scripts/run_database.py
+      - name: Save classification
+        id: upload
+        if: steps.process.outputs.checkpoint == 'classified'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          archive: true
+          name: scanellome-classified-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/scanellome/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Save diagnostics after failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          archive: true
+          name: scanellome-diagnostics-classification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/scanellome/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  representatives:
+    name: Select representatives and prepare candidates
+    needs: [database, classification]
+    if: needs.classification.outputs.checkpoint == 'classified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      persist_ready: ${{ steps.process.outputs.persist_ready }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - name: Check out the same input revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.database.outputs.base_sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Restore the previous checkpoint
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.classification.outputs.artifact_id }}
+          path: ${{ runner.temp }}/scanellome
+          digest-mismatch: error
+      - name: Install the shared package
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[all]' 'edlib==1.3.9.post1'
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cd-hit mafft fasttree
+      - name: Select representatives and prepare candidates
+        id: process
+        env:
+          CHECKPOINT_SHA256: ${{ needs.classification.outputs.checkpoint_sha256 }}
+          UPDATE_STAGE: assemble
+          REQUEST_MODE: ${{ inputs.mode }}
+          REQUEST_GENERA: ${{ inputs.genera }}
+          REQUEST_VERSION: ${{ inputs.version }}
+          REQUEST_THREADS: ${{ inputs.threads }}
+        run: .venv/bin/python -u .github/scripts/run_database.py
+      - name: Save candidate changes
+        id: upload
+        if: steps.process.outputs.persist_ready == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          archive: true
+          name: scanellome-processing-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/scanellome/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Save diagnostics after failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          archive: true
+          name: scanellome-diagnostics-representatives-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/scanellome/
+          if-no-files-found: ignore
+          retention-days: 7
 
   persist:
-    needs: database
-    if: needs.database.outputs.persist_ready == 'true'
+    name: Commit candidate
+    needs: [database, representatives]
+    if: >-
+      !cancelled() && needs.database.result == 'success' &&
+      ((needs.database.outputs.persist_ready == 'true' && needs.representatives.result == 'skipped') ||
+       (needs.representatives.result == 'success' && needs.representatives.outputs.persist_ready == 'true'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -126,7 +297,7 @@ jobs:
       - name: Download the processing delta
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          artifact-ids: ${{ needs.database.outputs.artifact_id }}
+          artifact-ids: ${{ needs.representatives.outputs.artifact_id || needs.database.outputs.artifact_id }}
           path: ${{ runner.temp }}/scanellome
           digest-mismatch: error
       - name: Persist finalized candidate state
@@ -138,8 +309,9 @@ jobs:
             --repo "$GITHUB_WORKSPACE/source" --input "$RUNNER_TEMP/scanellome" --restore --push
       - name: Upload committed candidate exports and reports
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          archive: true
           name: scanellome-database-${{ github.run_id }}
           path: ${{ runner.temp }}/scanellome/
           if-no-files-found: error

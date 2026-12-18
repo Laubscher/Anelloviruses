@@ -30,9 +30,13 @@ MAX_FILES = 100000
 def annotation_request_path(name):
     from .config import GENERA
 
-    return isinstance(name, str) and name in {
-        ".github/requests/candidate-annotations/" + genus + ".json" for genus in GENERA.values()
-    }
+    if not isinstance(name, str):
+        return False
+    if name in {".github/requests/candidate-annotations/" + g + ".json" for g in GENERA.values()}:
+        return True
+    import re
+    match = re.fullmatch(r"\.github/requests/curation/([A-Za-z]+)/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\.json", name)
+    return bool(match and match[1] in GENERA.values())
 
 
 class ArtifactError(ValueError):
@@ -266,8 +270,15 @@ def committed_source(root, run, api):
     require(isinstance(producer, dict) and producer.get("schema") == "scanellome-candidate-producer-v1"
             and producer.get("status") in {"committed", "unchanged"} and producer.get("persisted") is True,
             "Candidate state was not successfully persisted")
-    require(producer.get("run_id") == run["id"] and producer.get("run_attempt") == run["run_attempt"]
+    require(type(producer.get("run_id")) is int and type(producer.get("run_attempt")) is int
+            and producer["run_id"] == run["id"] and producer["run_attempt"] == run["run_attempt"]
             and producer.get("origin_sha") == run["head_sha"], "Candidate commit does not belong to this producer run")
+    prepared = producer.get("prepared_attempt", run["run_attempt"])
+    committed = producer.get("commit_attempt", run["run_attempt"])
+    require(type(prepared) is int and type(committed) is int
+            and 0 < prepared <= committed <= run["run_attempt"]
+            and ("commit_attempt" not in producer or producer["status"] == "committed"),
+            "Inconsistent candidate preparation and commit attempts")
     from .config import GENERA
     require(isinstance(producer.get("genera", []), list)
             and all(genus in GENERA.values() for genus in producer.get("genera", [])),
@@ -308,7 +319,7 @@ def committed_source(root, run, api):
                 "Candidate commit parent differs from the producer baseline")
         message = commit.get("commit", {}).get("message", "").splitlines()
         require(all(line in message for line in (
-            f"Producer-Run: {run['id']}", f"Producer-Attempt: {run['run_attempt']}",
+            f"Producer-Run: {run['id']}", f"Producer-Attempt: {committed}",
             "Producer-Origin: " + run["head_sha"])), "Candidate commit lacks producer provenance")
     return source, producer
 
