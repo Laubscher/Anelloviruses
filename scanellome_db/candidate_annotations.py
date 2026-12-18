@@ -253,6 +253,8 @@ def annotation_context(genus, bundle):
         require(isinstance(row, dict), "Invalid candidate cluster membership")
         require(row.get("status") != "eligible" or key in representatives or key in sequence_records,
                 "Eligible candidate cluster membership is absent from the tree snapshot")
+    from .start_revision import pending_links
+    waiting = pending_links(json.loads(files.get("review.json", b"{}")))
     clusters = {rep: {rep} for rep in representatives}
     hosts = {}
     for key, record in sequence_records.items():
@@ -263,6 +265,14 @@ def annotation_context(genus, bundle):
             require(record == representatives[key], "Representative variant differs from the candidate tree")
             continue
         row = members.get(key)
+        if key in waiting:
+            leader, digest = waiting[key]
+            require(isinstance(row, dict) and row.get("status") == "eligible"
+                    and row.get("representative") is None and row.get("pending_representative") == leader
+                    and leader not in representatives and leader not in sequence_records
+                    and digest == row.get("sequence_sha256") == sha(record[1].encode("ascii")),
+                    "Stale pending representative membership")
+            continue
         require(isinstance(row, dict) and row.get("status") == "eligible"
                 and row.get("representative") in representatives
                 and row.get("sequence_sha256") == sha(record[1].encode("ascii")),

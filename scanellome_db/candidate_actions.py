@@ -279,8 +279,10 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False, ru
     for row in changes:
         require(file_digest(repo, row["path"]) == row["sha256"], "Candidate data changed after preparation")
         if row["path"].startswith("src/db_"):
-            require(row["sha256"] is not None and not git(repo, "ls-tree", base, "--", row["path"]),
-                    "Existing database sequences cannot be replaced or deleted")
+            require(row["sha256"] is not None, "Existing database sequences cannot be replaced or deleted")
+            if git(repo, "ls-tree", base, "--", row["path"]):
+                from .start_revision import verify_replacement
+                verify_replacement(repo, base, row["path"], names)
     source = base
     for attempt in range(3):
         if not names:

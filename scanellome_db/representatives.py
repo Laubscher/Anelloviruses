@@ -304,6 +304,8 @@ def build_representatives(
     bootstrap_review=False,
     approved_accessions=(),
     metadata_history=None,
+    waiting_members=frozenset(),
+    returning_representatives=frozenset(),
 ):
     """Export ALL and representatives to a new directory."""
     out = repo.output(output)
@@ -453,6 +455,12 @@ def build_representatives(
                 stage.rename(out)
                 print(f"QC only. Results in {out}", flush=True)
                 return qc
+            if returning_representatives:
+                check(candidate_mode and not cached, "Start revisions require candidate mode")
+                for key in sorted(returning_representatives):
+                    if key in candidates:
+                        old[key] = candidates.pop(key)
+                old_bytes = fasta_bytes(old)
             if cached:
                 check(candidates.keys() == review.scores.keys(), "Review candidate set changed")
                 scores = review.scores
@@ -472,7 +480,7 @@ def build_representatives(
             final = {**old, **extra}
             check(not set(old) & set(extra), "Previous representative replaced")
             check(
-                {fields(h)["SPECIES"] for a, (h, _) in current.items() if not candidate_mode or a not in excluded}
+                {fields(h)["SPECIES"] for a, (h, _) in current.items() if not candidate_mode or (a not in excluded and a not in waiting_members)}
                 <= {fields(h)["SPECIES"] for h, _ in final.values()},
                 "Species without a representative",
             )

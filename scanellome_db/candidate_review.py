@@ -159,7 +159,10 @@ def decide(repo, genus, request, output, threads):
                 for old in review.get("decisions", [])), "This request was already applied")
         entries = parse(repo.history.read_bytes())
         action = request["action"]
-        if action in {"withdraw", "restore"}:
+        if action == "revise_start":
+            from .start_revision import queue_start
+            queue_start(repo, genus, request, bundle, review, entries)
+        elif action in {"withdraw", "restore"}:
             _withdraw(repo, genus, request, bundle, review, entries)
         else:
             _case(repo, genus, request, bundle, review, entries, output, threads)

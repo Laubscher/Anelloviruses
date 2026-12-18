@@ -1,5 +1,6 @@
 """Incremental local/CI orchestration for persistent per-genus candidates."""
 
+from contextlib import ExitStack
 import csv
 import json
 from pathlib import Path
@@ -16,6 +17,7 @@ from .candidate_state import (
 from .config import GENERA, UNCLASSIFIED, select_genera, source_fingerprint
 from .core import accession, atomic_bytes, read_fasta, read_ictv, records
 from .metadata import annotated_records, database_records, previous, version as parse_version
+from .start_revision import apply_pending, archive_starts, compatible_revision, guard_revisions, pending_links, revision_hold
 from .pipeline import review as prepare_review
 from .registry import BLOCKED, parse
 from .representatives import build_representatives
@@ -185,9 +187,18 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         historical = published_members(repo, genus, published_path, published)
     review, sequences = _reviews(repo, genus, bundle)
     restored = {}
+    returning = set()
     if review_edit is not None:
+        for acc, history in review.get("start_revisions", {}).items():
+            prior_edit = history[-1]
+            current_edit = review_edit["start_revisions"][acc][-1]
+            if (prior_edit["status"] == "pending" and prior_edit.get("was_representative")
+                    and current_edit["status"] == "accepted"
+                    and current_edit["request_id"] == prior_edit["request_id"]):
+                returning.add(acc)
         restored = {a: row for a, row in review.get("withdrawn", {}).items() if a not in review_edit.get("withdrawn", {})}
         review = review_edit
+        archive_starts(repo, genus, review, sequences)
     registry = parse(repo.history.read_bytes())
     for observation in observations:
         key = _observe(review, sequences, observation)
@@ -203,7 +214,12 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
     metadata_history = source_metadata(protected, ledger)
     if bundle:
         published_records = annotated_records(published_path, ictv=read_ictv(repo.src))
-        conflicts = [a for a, record in published_records.items() if not published_compatible(a, record, protected.get(a), ledger) and (a not in registry or registry[a].status != "excluded")]
+        conflicts = [
+            a for a, record in published_records.items()
+            if not published_compatible(a, record, protected.get(a), ledger)
+            and (a not in registry or registry[a].status != "excluded")
+            and not compatible_revision(review, a, record, protected.get(a), registry.get(a))
+        ]
         if conflicts:
             raise ValueError("Published representatives differ from the current candidate baseline; review before continuing: " + ", ".join(conflicts[:12]))
     current, _ = database_records(repo, genus, metadata_history, preview_labels={})
@@ -214,6 +230,8 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         status = registry.get(row["accession"])
         if "recombination" in row and row["status"] == "open" and status and status.status == "integrated":
             raise ValueError("Resolve the pending multiple assignment before integration")
+        if revision_hold(review, row, status):
+            continue
         if row["status"] == "open" and status and status.status == "excluded":
             row.update(status="rejected", resolution=dict(registry_reason=status.reason, registry_source=status.source))
         if row["status"] != "open" or not source:
@@ -258,8 +276,15 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
             bundle = install_candidate(repo, genus, files, expected_state_hash=bundle["state_sha256"] if bundle else None)
     held = {a for a, digest in open_holds(review) if a in current and sha(current[a][1].encode()) == digest and a not in protected}
     members = json.loads(bundle["files"]["members.json"]) if bundle else {}
+    waiting = {}
+    for key, (leader, digest) in pending_links(review).items():
+        if key in current and registry.get(key) and registry[key].status == "integrated" and key not in held:
+            if (sha(current[key][1].encode()) != digest or key in protected
+                    or not registry.get(leader) or registry[leader].reason != "start_revision_pending"):
+                raise ValueError("Pending cluster changed during start review: " + key)
+            waiting[key] = leader
     active_protected = {a for a in protected if not registry.get(a) or registry[a].status != "excluded"}
-    selected = [a for a, record in current.items() if a not in protected and (
+    selected = [a for a, record in current.items() if a not in protected and a not in waiting and (
         members.get(a, {}).get("record_sha256") != _record_hash(record)
         or members.get(a, {}).get("representative") not in active_protected
     )]
@@ -271,6 +296,7 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
             protected_path.write_bytes(fasta_bytes(protected))
         result = build_representatives(
             repo, genus, staged, release=target, previous_fasta=protected_path,
+            waiting_members=set(waiting), returning_representatives=returning,
             accessions=None if bootstrap else selected, threads=threads, candidate_mode=True, held_accessions=held, bootstrap_review=bootstrap, approved_accessions=approved, metadata_history=metadata_history,
         )
         with (staged / "candidate_holds.tsv").open(newline="") as stream:
@@ -303,6 +329,11 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
             if acc not in final and acc in registry and registry[acc].status in {"excluded", "review", "deferred"}:
                 status = "excluded" if registry[acc].status == "excluded" else "review"
             next_members[acc] = dict(record_sha256=_record_hash(record), sequence_sha256=sha(record[1].encode()), representative=leader, status=status)
+        for key, leader in waiting.items():
+            if next_members[key]["status"] == "eligible":
+                if key in final or leader in final:
+                    raise ValueError("Unexpected replacement during start revision")
+                next_members[key].update(representative=None, pending_representative=leader)
         if ledger["rules"] or ledger.get("hosts"):
             current, final, ledger = apply_rules(genus, current, final, next_members, ledger)
             for key, record in current.items():
@@ -369,7 +400,7 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
         input = Path(input).resolve()
         if input == output or output in input.parents or input in output.parents:
             raise ValueError("Keep input snapshot separate from cycle artifacts")
-    with candidate_lease(repo) as acquired:
+    with candidate_lease(repo) as acquired, ExitStack() as changes:
         if not acquired:
             return dict(schema="scanellome-candidate-cycle-v1", status="skipped", reason="busy", exports=[], changed_files=[])
         recover_candidates(repo)
@@ -470,7 +501,11 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
         review_args = {}
         if resolution is not None:
             from .candidate_review import decide
-            review_args["review_edit"] = decide(repo, selected[0], resolution, output, threads)
+            if resolution["action"] == "revise_start":
+                changes.enter_context(guard_revisions(repo, selected, []))
+            review_args[selected[0]] = decide(repo, selected[0], resolution, output, threads)
+        elif not refresh_only:
+            review_args = apply_pending(repo, selected, observations, output, threads, changes)
         metadata_before = repo.metadata_fingerprint(include_annotations=False)
         source_before = source_fingerprint(repo.src)
         result = dict(schema="scanellome-candidate-cycle-v1", status="ready", base_commit=plan["base_commit"], exports=[], changed_files=[])
@@ -480,14 +515,18 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                 if genus in bootstrap_errors:
                     raise ValueError("Frozen representative review could not be verified: " + bootstrap_errors[genus])
                 item = _build_genus(repo, genus, destination, requested_version=version, threads=threads,
-                                    observations=observations.get(genus, []), samples=batches.get(genus), **review_args)
+                                    observations=observations.get(genus, []), samples=batches.get(genus), review_edit=review_args.get(genus))
             except (ValueError, RuntimeError, OSError) as exc:
+                if genus in review_args and (resolution is None or resolution["action"] == "revise_start"):
+                    raise ValueError("Start revision could not be finalized: " + str(exc)) from exc
                 item = dict(genus=genus, status="failed", error=str(exc))
                 result["status"] = "incomplete"
             result["exports"].append(item)
         try:
             finalize_export_metadata(repo, result["exports"], metadata_before=metadata_before, source_before=source_before)
         except (ValueError, OSError) as exc:
+            if review_args:
+                raise
             result["status"] = "incomplete"
             result["metadata_error"] = str(exc)
         if resolution is not None:

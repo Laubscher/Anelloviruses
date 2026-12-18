@@ -1,15 +1,80 @@
+<style>
+#curationDialog.start-mode{width:min(820px,95vw);max-width:none;max-height:92vh}
+#curationDialog.start-mode .content{padding-bottom:18px}
+#curationDialog.start-mode #curationTarget{margin:8px 0;color:#4a6173;font-size:13px}
+#curationDialog.start-mode .curationChoice{display:flex;align-items:center;gap:12px}
+#curationDialog.start-mode .curationChoice label{margin:0}
+#curationDialog.start-mode select{min-height:34px;font:14px Arial,sans-serif;padding:5px 6px}
+#startPosition{font-variant-numeric:tabular-nums}
+#startEditor .startBar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:12px 0 8px}
+#startEditor .startBar :is(label,select){width:auto;max-width:100%;min-width:0;margin:0}
+#startEditor #startAccession{font:650 15px ui-monospace,monospace}
+#startEditor .startControls{border:1px solid #bdcfd5;border-radius:8px;display:flex;padding:2px;gap:2px;margin-left:auto}
+#startEditor .startControls button,#startUndo{padding:5px 10px;font-size:13px;border-radius:5px}
+#startEditor .startControls [aria-pressed=true]{background:#175e60;color:white}
+#startEditor #startSpecies{overflow-wrap:anywhere}
+#startEditor .hint{margin:6px 0}
+#startGrid{max-height:clamp(140px,25vh,335px);overscroll-behavior:contain;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:2px;background:#f4f8fa;border:1px solid #cbdbe1;padding:8px;border-radius:8px;font:14px/1.35 ui-monospace,monospace}
+#startGrid>*{display:flex;flex-direction:column;text-align:center;align-items:stretch;padding:4px 0;border-radius:5px}
+#startGrid small{font-size:10px;color:#53687a}
+#startGrid strong{font-size:16px;color:#106c75}
+#startGrid[data-mode=nt] strong,#startGrid[data-mode=aa] span{display:none}
+#startGrid button{background:#d6ede7;box-shadow:inset 0 0 0 1px #9dc9bd;color:#124e4a}
+#startGrid button:hover{box-shadow:inset 0 0 0 2px #09756e}
+#startGrid .trimmed :is(strong,span){text-decoration:line-through;color:#647789}
+#startGrid .trimmed{background:#eeeef1}
+#startGrid [aria-pressed=true]{background:#145958;box-shadow:none;color:white}
+#startGrid [aria-pressed=true] :is(small,strong){color:inherit}
+#startGrid [aria-pressed=true] small{font-weight:700}
+#startUndo{margin-left:auto;color:#146361;text-decoration:underline}
+#startPreview{background:#e9f4f1;border-left:3px solid #1e7770;border-radius:5px;padding:8px 10px;margin:6px 0;font-variant-numeric:tabular-nums}
+#startPreview b{display:block;color:#145958}
+#startPreview code{display:block;font-size:14px;letter-spacing:1px;word-spacing:-1px}
+#startEditor #startWarning{background:#fff2d7;color:#774500;border-radius:5px;padding:7px 10px}
+#curationAuth summary{cursor:pointer;font-weight:600;color:#116860}
+#curationDialog.start-mode #curationStatus{font-size:13px;padding:0;background:none;min-height:0}
+#curationDialog.start-mode .actions{margin-top:8px}
+@media(max-width:520px){#startEditor .startControls{margin-left:0}#startGrid{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));padding:5px}#curationDialog.start-mode .top{padding-block:8px}}
+</style>
 <dialog id="curationDialog" aria-labelledby="curationTitle">
  <div class="top"><h2 id="curationTitle">Curate accessions</h2><button id="curationClose" type="button" aria-label="Close">×</button></div>
  <div class="content">
   <p id="curationTarget"></p>
-  <label for="curationAction">Action</label>
+  <p id="startOffline" class="hint" hidden>Offline preview. Open the current candidate on GitHub Pages to save a request.</p>
+  <div class="curationChoice"><label for="curationAction">Action</label>
   <select id="curationAction">
-   <option value="withdraw">Withdraw from the next candidate</option>
+   <option value="revise_start">Edit ORF1 start</option>
+   <option value="withdraw" selected>Withdraw from the next candidate</option>
    <option value="restore">Restore a withdrawn accession</option>
    <option value="rescreen">Run 3SEQ again</option>
    <option value="release">Release into the next candidate</option>
    <option value="exclude">Exclude a held accession</option>
-  </select>
+  </select></div>
+  <section id="startEditor" aria-label="ORF1 start" hidden>
+   <div class="startBar">
+    <label for="startAccession">Accession</label>
+    <select id="startAccession"></select>
+    <span class="hint" id="startSpecies"></span>
+    <div class="startControls" role="group" aria-label="Sequence view">
+     <button type="button" data-mode="nt" aria-pressed="false" title="Nucleotides">NT</button>
+     <button type="button" data-mode="both" aria-pressed="true" title="Codons and amino acids">NT + AA</button>
+     <button type="button" data-mode="aa" aria-pressed="false" title="Amino acids">AA</button>
+    </div>
+   </div>
+   <div id="startBody" hidden>
+    <p class="hint" id="startHelp">Select an ATG or ACG in the original reading frame. Positions start at 1 in the stored ORF1, skipping alignment gaps.</p>
+    <div id="startGrid" role="group" aria-describedby="startHelp" data-mode="both" tabindex="0" aria-label="ORF1 codons"></div>
+    <div class="startBar">
+     <label for="startPosition">Start</label>
+     <select id="startPosition"></select>
+     <button type="button" id="startUndo">Reset start</button>
+    </div>
+    <div id="startPreview" aria-live="polite"></div>
+    <p id="startWarning" class="hint" role="alert" hidden></p>
+   </div>
+   <p id="startLoading" class="hint" role="status"></p>
+   <p class="hint" id="startEffect">Saving withdraws only this accession. Other cluster members keep their places in the tree without a new star until the next database update checks the revised ORF1. The original sequence stays on record.</p>
+  </section>
   <div id="curationBatch">
    <label for="curationAccessions">Accessions</label>
    <textarea id="curationAccessions" rows="2" spellcheck="false" autocomplete="off" aria-describedby="curationHelp"></textarea>
@@ -23,6 +88,7 @@
    <div id="curationAssign" hidden><label for="curationSpecies">Assign to species</label><select id="curationSpecies"></select></div>
    <p class="hint">3SEQ screens for mosaic patterns. No result confirms or rules out recombination. A repeat analysis keeps the ORF1 on hold.</p>
   </div>
+  <div id="curationRemote">
   <details id="curationAuth"><summary>GitHub connection</summary>
    <p id="curationAccount">Not connected</p>
    <label for="curationToken">Fine-grained GitHub token</label>
@@ -34,5 +100,6 @@
   <p id="curationStatus" role="status" aria-live="polite"></p>
   <div class="actions"><button type="button" id="curationSave" disabled>Save request to GitHub</button><a id="curationCommit" target="_blank" rel="noreferrer" hidden>View request on GitHub</a></div>
   <p class="hint">The request is saved on dev. GitHub Actions checks this candidate before applying the change. Published releases stay unchanged.</p>
+  </div>
  </div>
 </dialog>

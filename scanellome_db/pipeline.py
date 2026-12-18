@@ -141,7 +141,7 @@ def reference_flags(repo, refs, raw, policy):
 
 def classify_batch(
     repo, passing, refs, compare, statuses, flags, raw, stage, reports, ledger,
-    *, quality_gate=None, previous_by_genus=None,
+    *, quality_gate=None, previous_by_genus=None, revision_paths=None,
 ):
     previous_by_genus = previous_by_genus or {}
     species_meta = {g: prior(repo, g, previous_by_genus.get(g))[2] for g in refs.genera}
@@ -225,6 +225,9 @@ def classify_batch(
             filename = accession_filename(repo, acc, host)
             if filename is None:
                 reasons.append("host_code_unverified")
+            if revision_paths is not None and (not filename or
+                    refs.species_path[sp] / filename != revision_paths[acc]):
+                reasons.append("start_revision_assignment_changed")
             if dest != g and g != UNCLASSIFIED:
                 reasons.append("other_genus")
             if ref in flags:
@@ -252,7 +255,8 @@ def classify_batch(
                 rel = Path("src") / db / sp / filename
                 require(
                     (repo.root / rel.parent).resolve() == refs.species_path[sp]
-                    and not os.path.lexists(repo.root / rel)
+                    and (not os.path.lexists(repo.root / rel) if revision_paths is None
+                         else revision_paths[acc] == repo.root / rel)
                     and not (stage / rel).exists(),
                     "Candidate path conflict for " + acc,
                 )

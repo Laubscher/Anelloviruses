@@ -27,7 +27,7 @@ def parse_request(text):
     return {"collect": "download", "review": "update"}.get(words[0], words[0]), words[1:]
 
 
-CURATION = {"withdraw", "restore", "rescreen", "exclude", "release"}
+CURATION = {"revise_start", "withdraw", "restore", "rescreen", "exclude", "release"}
 
 
 def pushed_request(env):
@@ -59,7 +59,10 @@ def pushed_request(env):
     request = json.loads(data)
     action, genus = request["action"], path.parent.name
     fields = {"schema", "action", "request_id", "genus", "expected_state_sha256"}
-    fields |= {"accessions"} if action in {"withdraw", "restore"} else {"review_id", "species"}
+    if action == "revise_start":
+        fields |= {"accessions", "start_nt", "sequence_sha256"}
+    else:
+        fields |= {"accessions"} if action in {"withdraw", "restore"} else {"review_id", "species"}
     if (set(request) != fields or request["schema"] != "scanellome-candidate-curation-request-v1"
             or action not in CURATION or request["request_id"] != path.stem or request["genus"] != genus
             or not re.fullmatch("[0-9a-f]{64}", request["expected_state_sha256"])):
@@ -75,6 +78,8 @@ def run():
         mode, genera, resolution = pushed_request(env)
     if mode in CURATION:
         if resolution is None:
+            if mode == "revise_start":
+                raise ValueError("Submit a start revision from a current candidate tree")
             resolution = dict(action=mode)
             chosen = env.get("REQUEST_RECORDS", "").strip()
             if mode in {"withdraw", "restore"}:

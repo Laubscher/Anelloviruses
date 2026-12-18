@@ -348,6 +348,8 @@ def _curation_context(genus, bundle, records):
                           species=result["species"], p=result.get("p_adjusted_screen", ""))
     return dict(schema="scanellome-candidate-curation-context-v1", genus=genus,
                 state_sha256=bundle["state_sha256"], eligible=eligible,
+                starts={acc: [members[acc]["sequence_sha256"], len(records[acc][0]), records[acc][0][-3:]]
+                        for acc in eligible},
                 withdrawn=sorted(review.get("withdrawn", {})), cases=cases)
 
 
