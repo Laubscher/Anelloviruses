@@ -159,7 +159,7 @@
     "record_sha256": "26ff43b510dd2f773376f39588d5c2bc757430c3af10b2f0b3dde850058a8ce7",
     "representative": "MN776549",
     "sequence_sha256": "85a22170f154475e52c2bd8244a3b55371e0527dfe315ff8acd4b72cc581ac42",
-    "status": "eligible"
+    "status": "excluded"
   },
   "BK069042": {
     "record_sha256": "ba43e825feed3e3e58b605f4aaba253c8e51e8970b7bdce0830775512b213d17",
@@ -20819,12 +20819,6 @@
     "sequence_sha256": "c11676d0f2623c64d290d23753b06a58c4bb6b7ee77839062936814973ea5600",
     "status": "eligible"
   },
-  "MN778252": {
-    "record_sha256": "5b42b6e88e15adde1942692a05da3a64a5eb2691ddf4b138411689ef18971f7d",
-    "representative": null,
-    "sequence_sha256": "38f65fe4dbfdfae343075f7aa858f1cbdbcfb7ec1d0cd30a3837e025b5c30f84",
-    "status": "review"
-  },
   "MN778253": {
     "record_sha256": "5047d9da3fe96df158528c7c075d1da28e0cd84e541a58e8e30468fc23def2b0",
     "representative": "MN777943",
@@ -28323,7 +28317,7 @@
     "record_sha256": "b93d9280acf8eb1ee7c9a162a5fd10ff417ec73e957478e4cb676f3e5ba7a3e7",
     "representative": "MN779606",
     "sequence_sha256": "40ed32057c432f16b3329e5523fc154762ce41a7341bdb8402b6dbe3091c881a",
-    "status": "eligible"
+    "status": "excluded"
   },
   "MN779624": {
     "record_sha256": "3e6ccabd5cfb7167be7b57605cd04c6c16fe007eb9c7917ee4e5f91c356b2af9",

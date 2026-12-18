@@ -1,4 +1,16 @@
 {
+  "decisions": [
+    {
+      "accessions": [
+        "BK069032",
+        "MN779623"
+      ],
+      "action": "withdraw",
+      "actor": "local-curation",
+      "expected_state_sha256": "62122d1121e979d0debe999aa0c06f1635029a2a12b0a1298257f0fccc29d2f0",
+      "reason": "manual_withdrawal"
+    }
+  ],
   "genus": "Gammatorquevirus",
   "records": {
     "001e28e5e7706f29a440a583ad700433a335c540caffa52c89ee3143f3d83acc": {
@@ -2613,9 +2625,14 @@
         "terminal_qc:invalid_orf"
       ],
       "registry_status_at_hold": "integrated",
+      "resolution": {
+        "reason": "invalid_orf",
+        "registry_reason": "invalid_orf",
+        "registry_source": "acc.csv|database|candidate_review"
+      },
       "sequence_file": "sequences/38f65fe4dbfdfae343075f7aa858f1cbdbcfb7ec1d0cd30a3837e025b5c30f84.fasta",
       "sequence_sha256": "38f65fe4dbfdfae343075f7aa858f1cbdbcfb7ec1d0cd30a3837e025b5c30f84",
-      "status": "open"
+      "status": "rejected"
     },
     "4600fb5064fe5dbb724622e8a7e16e82bee03d45cf24436260b0cf1600effe52": {
       "accession": "PV858638",
@@ -10754,5 +10771,33 @@
       "status": "open"
     }
   },
-  "schema": "scanellome-candidate-review-v1"
+  "schema": "scanellome-candidate-review-v1",
+  "withdrawn": {
+    "BK069032": {
+      "actor": "local-curation",
+      "header": null,
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "85a22170f154475e52c2bd8244a3b55371e0527dfe315ff8acd4b72cc581ac42"
+    },
+    "MN779623": {
+      "actor": "local-curation",
+      "header": null,
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "40ed32057c432f16b3329e5523fc154762ce41a7341bdb8402b6dbe3091c881a"
+    }
+  }
 }
