@@ -230,7 +230,7 @@ BK069028	history_only	unknown	0	1	acc.csv
 BK069029	integrated	record_present	1	1	acc.csv|database
 BK069030	history_only	unknown	0	1	acc.csv
 BK069031	integrated	record_present	1	1	acc.csv|database
-BK069032	integrated	record_present	1	1	acc.csv|database
+BK069032	excluded	manual_withdrawal	1	1	acc.csv|database|candidate_review
 BK069033	history_only	unknown	0	1	acc.csv
 BK069034	history_only	unknown	0	1	acc.csv
 BK069035	integrated	record_present	1	1	acc.csv|database
@@ -14443,7 +14443,7 @@ MN778248	integrated	record_present	1	1	acc.csv|database
 MN778249	integrated	record_present	1	1	acc.csv|database
 MN778250	integrated	record_present	1	1	acc.csv|database
 MN778251	integrated	record_present	1	1	acc.csv|database
-MN778252	integrated	record_present	1	1	acc.csv|database
+MN778252	excluded	invalid_orf	0	1	acc.csv|database|candidate_review
 MN778253	integrated	record_present	1	1	acc.csv|database
 MN778254	integrated	record_present	1	1	acc.csv|database
 MN778255	integrated	record_present	1	1	acc.csv|database
@@ -15810,7 +15810,7 @@ MN779619	integrated	record_present	1	1	acc.csv|database
 MN779620	integrated	record_present	1	1	acc.csv|database
 MN779621	integrated	record_present	1	1	acc.csv|database
 MN779622	integrated	record_present	1	1	acc.csv|database
-MN779623	integrated	record_present	1	1	acc.csv|database
+MN779623	excluded	manual_withdrawal	1	1	acc.csv|database|candidate_review
 MN779624	integrated	record_present	1	1	acc.csv|database
 MN779625	integrated	record_present	1	1	acc.csv|database
 MN779626	integrated	record_present	1	1	acc.csv|database
