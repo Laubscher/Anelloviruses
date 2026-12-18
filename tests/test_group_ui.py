@@ -158,8 +158,8 @@ def test_grouped_genus_can_render_without_other_unpublished_trees(tmp_path):
     payload = json.loads(re.search(r'id="payload">([^<]+)</script>', page)[1])
     assert payload["sets"] == {"alphatorquevirus": record}
     assert 'id="groupPicker"' in page
-    assert 'reader.js?v=8' in page
-    assert 'viewer-source.zip?v=8' in page
+    assert 'reader.js?v=10' in page
+    assert 'viewer-source.zip?v=10' in page
     assert "Omegatorquevirus" not in page
     assert cards({"alphatorquevirus": record}, False).count('class="tile"') == 1
 
@@ -175,3 +175,28 @@ def test_distributed_reader_and_source_include_current_navigation():
     with ZipFile(HERE / "viewer-source.zip") as archive:
         for name in ("ui.html", "client.js", "shell.html", "render_pages.py", "pack_reader.py"):
             assert archive.read("adapter/" + name) == (HERE / name).read_bytes()
+
+
+def test_short_species_and_ictv_labels_only_change_the_display():
+    if not shutil.which("node"):
+        pytest.skip("Node.js not installed")
+    client = (HERE / "client.js").read_text()
+    code = client[client.index("function displayDataset("):client.index("function treeTraits(")]
+    record = grouped_record()
+    record["name"] = "Examplevirus"
+    record["json"]["meta"] = {}
+    record["json"]["meta"]["colorings"] = [{"key": "species", "title": "SCANellome species",
+                                            "scale": [["Examplevirus_homin12", "#345678"]]}]
+    record["json"]["tree"]["children"] = [
+        {"name": str(i), "node_attrs": {"species": {"value": "Examplevirus_" + value}, "ictv": {"value": status}}}
+        for i, (value, status) in enumerate(zip(["homin12", "cerco12", "homin2/3"], ["True", "False", "NA"]))
+    ]
+    code += "const input=" + json.dumps(record) + ";console.log(JSON.stringify([displayDataset(input),input]));"
+    visible, original = json.loads(subprocess.check_output(["node", "-e", code], text=True))
+    assert original == record
+    tips = [tip["node_attrs"] for tip in visible["tree"]["children"]]
+    assert [t["species"]["value"] for t in tips] == ["homin12", "cerco12", "homin2/3"]
+    assert [t["ictv"]["value"] for t in tips] == ["Recognized", "Not recognized", "Unknown"]
+    assert visible["meta"]["colorings"][0]["scale"] == [["homin12", "#345678"]]
+    assert visible["meta"]["colorings"][1]["title"] == "ICTV status"
+    assert "ictv" in visible["meta"]["filters"]

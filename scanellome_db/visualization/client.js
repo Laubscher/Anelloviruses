@@ -9,6 +9,38 @@ const editorOptions={el,reader,getRecord:()=>view,getTicket:()=>serial,getName:(
 const annotationEditor=typeof mountCandidateAnnotations==='function'?mountCandidateAnnotations(editorOptions):null;
 const curator=typeof mountCandidateCuration==='function'?mountCandidateCuration(editorOptions,annotationEditor):null;
 const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+function displayDataset(record){
+ const dataset=JSON.parse(JSON.stringify(record.json));
+ const short=value=>{
+  const prefix=record.name;
+  return typeof value==='string'&&prefix&&value.startsWith(prefix)&&['_','-',' '].includes(value[prefix.length])?value.slice(prefix.length+1):value;
+ };
+ const meta=dataset.meta,stack=[dataset.tree],ictvLabels={'true':'Recognized','false':'Not recognized'};
+ let hasStatus=false;
+ while(stack.length){
+  const node=stack.pop(),attrs=node.node_attrs||{};
+  if(attrs.species)attrs.species.value=short(attrs.species.value);
+  if(node.children?.length){stack.push(...node.children);continue}
+  if(!attrs.ictv)continue;
+  const status=ictvLabels[String(attrs.ictv?.value).toLowerCase()]||'Unknown';
+  attrs.ictv={value:status};
+  if(status!=='Unknown')hasStatus=true;
+ }
+ const colors=meta.colorings||[];
+ for(const row of colors){
+  if(row.key==='species'){
+   row.title='Species';
+   if(row.scale)row.scale=row.scale.map(([name,color])=>[short(name),color]);
+  }
+  if(row.key==='group')row.title='Group';
+ }
+ if(hasStatus){
+  meta.colorings=colors.filter(row=>row.key!=='ictv');
+  meta.colorings.push({key:'ictv',type:'categorical',title:'ICTV status',scale:[['Recognized','#168678'],['Not recognized','#a77025'],['Unknown','#8495a2']]});
+  meta.filters=[...new Set([...(meta.filters||[]),'ictv'])];
+ }
+ return dataset;
+}
 function treeTraits(record){
  const groups=new Map(),species=new Map(),pending=[record.json.tree];
  while(pending.length){
@@ -86,6 +118,11 @@ function setPreviewInfo(v){
  const allSequences=p.input_kind==='candidate_sequences',group=p.group?' - group '+escapeHTML(p.group):'';
  el('mt').textContent=v.name+(p.group?' - group '+p.group:'')+' - Provisional tree'+(snapshot?' - generation '+snapshot.generation:'');
  el('summary').innerHTML='<b>'+Number(v.r)+' candidate representatives</b><span class="speciesCount">'+Number(v.n)+' sequences - '+species+' species labels</span><span class="revision">'+title+group+' - '+escapeHTML(v.version)+'</span>';
+ if(p.whole_tree){
+  el('mt').textContent=v.name+' - Full candidate tree '+v.version;
+  el('genusMethods').innerHTML='<h3>Full candidate tree</h3><p>This view uses the whole-genus tree from the candidate report. The midpoint root is for display. Filters keep the original branches and group labels.</p><p>Stars identify the '+Number(v.r)+' representatives in this tree. Group review highlights tips reported by the whole-genus check. The check covers whole species nested in a different group. The placement alone does not establish misclassification or recombination.</p><h3>Downloads</h3><p>The Newick is the original tree from the report. The Auspice JSON includes the display root and metadata. Both contain all '+Number(v.n)+' tips. Alignment and mutation details are available in the separate group views.</p>';
+  return;
+ }
  const aligner=v.aligner?' '+escapeHTML(v.aligner):'',strategy=v.method?' ('+escapeHTML(v.method)+')':'';
  const fasttree=v.fasttree?' '+escapeHTML(v.fasttree):'';
  const translation=v.translation||{},counts=translation.counts||{};
@@ -173,7 +210,8 @@ async function display(id,navigation={}){
  if(!Object.hasOwn(sets,id))return showCatalog();
  const ticket=++serial;
  current=id;view=sets[id];
- traits=treeTraits(view);
+ const dataset=displayDataset(view);
+ traits=treeTraits({json:dataset});
  setGroupControls(navigation.group||'',navigation.species||'');
  if(el('catalogue'))el('catalogue').hidden=true;
  el('opening').textContent='Opening tree…';el('opening').hidden=false;
@@ -185,10 +223,10 @@ async function display(id,navigation={}){
  try{
   const [base,comparisons]=await Promise.all([unpack(),changes[id]?decompress(changes[id]):'{}']);
   if(ticket!==serial)return;
-  const tree=JSON.stringify(view.json).replaceAll('<','\\u003c');
+  const tree=JSON.stringify(dataset).replaceAll('<','\\u003c');
   markup=base.replace(/(id="auspice-dataset">)[^<]*/,(_,start)=>start+tree)
     .replace(/(id="scan-comparisons">)[^<]*/,(_,start)=>start+comparisons.replaceAll('<','\\u003c'))
-    .replace(/(id="scan-navigation">)[^<]*/,(_,start)=>start+JSON.stringify({query:navigationQuery(navigation.group||(preview?view.preview.group:'')||'',navigation.species||'',traits.groups.size>0),ticket,annotations:annotationEditor?.available()===true,curation:curator?.available()===true}).replaceAll('<','\\u003c'))
+    .replace(/(id="scan-navigation">)[^<]*/,(_,start)=>start+JSON.stringify({query:navigationQuery(navigation.group||(preview?view.preview.group:'')||'',navigation.species||'',traits.groups.size>0),ticket,annotations:annotationEditor?.available()===true,editHost:annotationEditor?.available()===true&&!!view.annotation_context?.hosts,curation:curator?.available()===true}).replaceAll('<','\\u003c'))
     .replace('window.SCAN_NAME="scanellome";',()=> 'window.SCAN_NAME='+JSON.stringify(id)+';')
     .replace('<title>SCANellome Database</title>',()=>'<title>'+escapeHTML(view.json.meta.title)+'</title>');
   const info=JSON.parse(comparisons);
@@ -217,7 +255,7 @@ addEventListener('message',event=>{
  const query=new URLSearchParams(event.data.query);
  setGroupControls(query.get('f_group')||'',query.get('f_species')||'');
 });
-const filename=()=>'SCANellome-'+view.name+(preview&&view.preview.group?'-group-'+view.preview.group:'')+'-'+view.version+(preview?'-preview':'');
+const filename=()=>'SCANellome-'+view.name+(preview&&view.preview.group?'-group-'+view.preview.group:'')+'-'+view.version+(view.preview?.whole_tree?'-full-tree':preview?'-preview':'');
 el('json').onclick=()=>save(filename()+'.json',JSON.stringify(view.json),'application/json');
 el('nwk').onclick=()=>save(filename()+'.nwk',view.newick);
 for(const k of ['aa','codons'])el(k).onclick=async()=>{

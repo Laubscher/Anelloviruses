@@ -1,4 +1,4 @@
-"""Reuse verified candidate trees when only genotype annotations changed."""
+"""Reuse verified candidate trees when only host or genotype annotations changed."""
 
 import base64
 from copy import deepcopy
@@ -46,9 +46,9 @@ def _updated_record(old, report, fasta, stats, annotations):
     if record_hashes({key: (sequence, old_tags[key]) for key, sequence in dna.items()}) != prior["records"]:
         raise ValueError("Candidate cache full sequences differ")
     for key, tags in annotations.items():
-        if ({field: value for field, value in tags.items() if field != "GENOTYPE"} !=
-                {field: value for field, value in old_tags[key].items() if field != "GENOTYPE"}):
-            raise ValueError("Candidate cache non-genotype metadata differs")
+        if ({field: value for field, value in tags.items() if field not in {"GENOTYPE", "HOST"}} !=
+                {field: value for field, value in old_tags[key].items() if field not in {"GENOTYPE", "HOST"}}):
+            raise ValueError("Candidate cache non-editable metadata differs")
     if (old.get("n") != stats["n"] or old.get("r") != stats["r"] or
             old.get("unique") != stats["unique"] or old.get("groups", {}) != stats.get("groups", {})):
         raise ValueError("Candidate cache counts differ")
@@ -65,7 +65,8 @@ def _updated_record(old, report, fasta, stats, annotations):
             for field in ("GENOTYPE", "HOST", "ICTV"):
                 if node["node_attrs"].get(field.lower(), {}).get("value") != old_tags[node["name"]][field]:
                     raise ValueError("Candidate cache tip annotations disagree")
-            node["node_attrs"]["genotype"] = {"value": annotations[node["name"]]["GENOTYPE"]}
+            for field in ("HOST", "GENOTYPE"):
+                node["node_attrs"][field.lower()] = {"value": annotations[node["name"]][field]}
     original = old.get("provenance", {}).get("reused_tree") or {
         "revision": old.get("revision"), "state_sha256": prior.get("state_sha256"),
         "updated": old["json"]["meta"].get("updated"),
@@ -106,6 +107,8 @@ def reuse_candidate(repo_root, export_dir, output_dir, pages, *, alignment="prot
                 return None
             old = _cached_record(pages, report["genus"], group)
             updated = _updated_record(old, report, fasta, stats, annotations)
+            from .visualization.tip_history import mark_from_export
+            mark_from_export(updated, repo.root)
             after, _ = _inspect(repo.root, export_dir, alignment=alignment, group=group)
             if after != report:
                 return None

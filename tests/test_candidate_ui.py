@@ -81,6 +81,13 @@ class PageLinks(HTMLParser):
         self.links.extend(value for key, value in attrs if key in ("src", "href"))
 
 
+def test_candidate_uses_official_logo(candidate):
+    image = base64.b64encode((HERE / "blue.png").read_bytes()).decode()
+    page = render_preview(candidate)
+    assert f'<div class="brand"><img alt="" src="data:image/png;base64,{image}">' in page
+    assert f'<link rel="icon" type="image/png" href="data:image/png;base64,{image}">' in page
+
+
 def test_preview_is_standalone_and_preserves_inputs(candidate, tmp_path, monkeypatch):
     before = copy.deepcopy(candidate)
     monkeypatch.chdir(tmp_path)
@@ -337,29 +344,33 @@ function element(tag){
    getPropertyPriority(k){return priorities[k]},setProperty(k,v,p){props[k]=v;priorities[k]=p}},props};
 }
 const document={createElementNS(ns,tag){return element(tag)},querySelectorAll(){return marks}};
-const window={SCAN_DATA:{meta:{scanellome:{lifecycle:'candidate'}}}};
+const window={SCAN_DATA:{meta:{scanellome:{lifecycle:'candidate',new_accessions:['RECENT']}}}};
 function tip(name,representative,status){return {n:{name,node_attrs:{representative:{value:representative},candidate_status:{value:status}}}}}
 const old=tip('OLD','Representative','Published representative');
 const fresh=tip('NEW','Representative','New candidate representative');
 const other=tip('OTHER','Other accession','New candidate representative');
 __HELPERS__
-const order=window.scanTipOrder([fresh,old,other]).map(d=>d.n.name);
+const recent=tip('RECENT','Other accession','Other accession');
+const extra=window.scanTipElement(recent);
+const order=window.scanTipOrder([fresh,old,recent,other]).map(d=>d.n.name);
 for(const d of [old,fresh,other]){const mark=window.scanTipElement(d);mark.setAttribute('cx',2);mark.setAttribute('cy',4);mark.setAttribute('r',4);if(mark.tag==='path')marks.push(mark)}
 placeStars();
 const candidate=marks.map(m=>({attrs:m.attrs,props:m.props}));
 window.SCAN_DATA.meta={};
 const published=window.scanTipElement(fresh);
-console.log(JSON.stringify({order,candidate,published:published.attrs,other:window.scanTipElement(other).tag}));
+console.log(JSON.stringify({order,candidate,extra:extra.attrs,publishedCircle:window.scanTipElement(recent).attrs,published:published.attrs,other:window.scanTipElement(other).tag}));
 """
     result = json.loads(subprocess.check_output(["node", "-e", code.replace("__HELPERS__", helper)], text=True))
-    assert result["order"] == ["OTHER", "OLD", "NEW"]
+    assert result["order"] == ["OTHER", "RECENT", "OLD", "NEW"]
+    assert result["extra"]["data-candidate"] == "new"
+    assert "data-candidate" not in result["publishedCircle"]
     old, fresh = result["candidate"]
     assert "data-candidate" not in old["attrs"]
     assert old["props"]["stroke"] == "black"
     assert old["props"]["stroke-width"] == "0.88px"
     assert fresh["attrs"]["data-candidate"] == "new"
-    assert fresh["props"]["stroke"] == "rgb(188, 22, 129)"
-    assert fresh["props"]["stroke-width"] == "2px"
+    assert fresh["props"]["stroke"] == "white"
+    assert fresh["props"]["stroke-width"] == "1.1px"
     assert old["attrs"]["transform"] == fresh["attrs"]["transform"]
     assert "data-candidate" not in result["published"]
     assert result["other"] == "circle"

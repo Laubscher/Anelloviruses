@@ -108,7 +108,7 @@ def table(report):
     return ("\n".join(rows) + "\n").encode()
 
 
-def notice(report):
+def notice(report, *, whole_tree=False):
     prefix = escape(report["genus"].lower()) + "/group_review."
     if report["status"] != "assessed":
         reason = ("At least three named groups are required." if report["status"] == "insufficient_groups"
@@ -116,19 +116,12 @@ def notice(report):
         return ('<section class="notice" id="group-check">Cross-group check not assessed. ' + reason +
                 ' <a download href="' + prefix + 'tsv">Review TSV</a> - <a download href="' +
                 prefix + 'json">Report JSON</a></section>')
-    parts = ['<section class="notice" id="group-check"><strong>Cross-group check</strong> - ',
-             str(report["sequences"]), ' tips in the whole-genus tree. ']
-    if not report["flags"]:
-        parts.append("No whole-species conflict detected. This check does not assess recombination.")
-    for flag in report["flags"]:
-        parts.append("<p><strong>Review " + escape(flag["species"]) + "</strong> - " +
-                     str(len(flag["accessions"])) + " accession(s) assigned to " + escape(flag["group"]) +
-                     " cluster within " + escape(flag["neighbour"]) + ". ")
-        if flag["representatives"]:
-            parts.append("Representatives - " + escape(", ".join(flag["representatives"][:10])) +
-                         (" and more" if len(flag["representatives"]) > 10 else "") + ". ")
-        parts.append("Check the full tree before changing any labels.</p>")
-    parts.append('<details><summary>How this is checked</summary><p>One tree contains all retained candidate tips before grouping. A flag requires a whole species nested in another group and a clean split for the rest of the assigned group. This conservative check can miss mixed or scattered lineages. It does not identify the cause of a conflict or change any labels.</p></details>')
+    parts = ['<section class="notice" id="group-check">']
+    if whole_tree:
+        parts.append('<strong><a href="' + escape(report["genus"].lower()) + '-whole.html">Open full tree</a></strong> - ')
+    else:
+        parts.append('Interactive full tree unavailable. ')
+    parts.append(str(report["sequences"]) + ' tips - ')
     parts.append('<a download href="' + prefix + 'tsv">Review TSV</a> - <a download href="' +
                  prefix + 'json">Report with Newick tree</a></section>')
     return "".join(parts)

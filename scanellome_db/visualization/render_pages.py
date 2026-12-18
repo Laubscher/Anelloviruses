@@ -168,6 +168,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
     if public:
         data["public"] = True
     group = allsets[slug].get("preview", {}).get("group") if preview else None
+    whole = preview and allsets[slug]["preview"].get("whole_tree") is True
     if group is not None and (not isinstance(group, str) or not re.fullmatch(r"[A-Z]+", group)):
         raise ValueError("Invalid candidate tree group")
     if source_href is None:
@@ -193,6 +194,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
                 and record["preview"]["input_kind"] == "candidate_sequences"):
             curation = review_context
     page = (HERE / "shell.html").read_text(encoding="utf-8")
+    page = re.sub(r"@@ALIGNEDSTART@@(.*?)@@ALIGNEDEND@@", lambda m: "" if whole else m[1], page, flags=re.S)
     page = re.sub(
         r"@@CATALOGSTART@@(.*?)@@CATALOGEND@@",
         lambda m: "" if separate else m[1],
@@ -204,13 +206,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
 
     def asset(rel, mime):
         if preview:
-            logo = (
-                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34">'
-                '<rect width="34" height="34" rx="8" fill="#165775"/>'
-                '<path d="M10 8v18m0-14h8m-8 10h8m0-16v12m0-9h7m-7 6h7" '
-                'fill="none" stroke="white" stroke-width="2"/></svg>'
-            )
-            return "data:image/svg+xml;base64," + base64.b64encode(logo.encode()).decode()
+            return uri(HERE / rel, mime) if rel == "blue.png" else ""
         if local:
             return uri(Path(folder) / rel, mime)
         return ("../" if separate else "") + rel
@@ -221,7 +217,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
             "<script>" + (HERE / "reader.js").read_text(encoding="utf-8") + "</script>"
         )
     elif separate:
-        reader = '<script src="reader.js?v=8"></script>'
+        reader = '<script src="reader.js?v=10"></script>'
     options = "".join(
         f'<option value="{key}">{name}</option>' for key, name in active.items()
     )
@@ -243,23 +239,22 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
             + preview_notes(allsets[slug], public=public) + "</section>"
         )
         if all_sequences:
-            star = '<svg aria-hidden="true" viewBox="-7 -7 14 14"><path d="M0 -5.45 L1.53 -2.08 L5.19 -1.68 L2.46 .79 L3.21 4.4 L0 2.59 L-3.21 4.4 L-2.46 .79 L-5.19 -1.68 L-1.53 -2.08 Z"/></svg>'
-            legend = ('<div class="candidateLegend" aria-label="Tree symbols"><span>' + star + 'Published representative</span><span>'
-                      + star.replace('<svg ', '<svg class="newCandidate" ') + 'New candidate representative</span><span>'
-                      + '<svg aria-hidden="true" viewBox="-7 -7 14 14"><circle r="3.5"/></svg>Other accession</span></div>')
+            star = 'path d="M0 -5.45 L1.53 -2.08 L5.19 -1.68 L2.46 .79 L3.21 4.4 L0 2.59 L-3.21 4.4 L-2.46 .79 L-5.19 -1.68 L-1.53 -2.08 Z"'
+            circle = 'circle r="3.5"'
+
+            def symbol(shape, label, rim=""):
+                mark = f'<{shape} class="{rim}"/><{shape} class="separator"/>' if rim else f'<{shape}/>'
+                return f'<span><svg aria-hidden="true" viewBox="-7 -7 14 14">{mark}</svg>{label}</span>'
+
+            entries = [symbol(star, "Published representative"),
+                       symbol(star, "New candidate representative", "newCandidate"),
+                       symbol(circle, "Other accession")]
+            if "new_accessions" in allsets[slug]["json"]["meta"].get("scanellome", {}):
+                entries.append(symbol(circle, "New accession", "newDot"))
+            legend = '<div class="candidateLegend" aria-label="Tree symbols">' + "".join(entries) + "</div>"
             notice = notice.replace("</section>", legend + "</section>", 1)
         if public:
             published = allsets[slug]["candidate_publication"]
-            check = published.get("group_check", {})
-            if group and check.get("flags"):
-                alerts = []
-                for flag in check["flags"]:
-                    alerts.append(html.escape(flag["species"]) + " (" + str(flag["count"]) + ") assigned to " +
-                                  html.escape(flag["group"]) + " clusters within " + html.escape(flag["neighbour"]) + ".")
-                review_link = html.escape(active[slug].lower()) + ".html#group-check"
-                message = ('<p><strong>Cross-group review</strong> - ' + " ".join(alerts) +
-                           ' <a href="' + review_link + '">Review the whole-genus result</a></p>')
-                notice = notice.replace("</section>", message + "</section>", 1)
             generation = published["generation"]
             tree_generation = published["tree_generation"]
             status = (
@@ -273,7 +268,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
                 button = '<button id="curationOpen" type="button" hidden>Curate accessions'
                 button += (f" ({count} in review)" if count else "") + "</button>"
             if annotation:
-                notice = notice.replace("</section>", '<p>Click a representative star, then <strong>Edit genotype</strong> to annotate its full cluster.</p></section>', 1)
+                notice = notice.replace("</section>", '<p>Click a tip to <strong>Edit host</strong> for that accession. Click a representative star to <strong>Edit genotype</strong> for the cluster.</p></section>', 1)
                 conflicts = annotation.get("conflicts", {})
                 if conflicts:
                     details = '<details><summary>' + str(len(conflicts)) + ' genotype annotation(s) need review</summary><ul>'
@@ -290,7 +285,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
                 + (f'<a href="{key}/tree_snapshot.json">Tree snapshot</a> - ' if all_sequences else '')
                 + f'<a href="{key}/state.json">State</a></p></section>', 1,
             )
-            if group:
+            if group or whole:
                 group_links = []
                 for entry in published.get("groups", []):
                     label = entry.get("group", "")
@@ -304,10 +299,10 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
                              + "".join(group_links) + '</nav>')
                 notice = notice.replace("</section>", group_nav + "</section>", 1)
         label = "Candidate " + str(allsets[slug]["version"]) + (" - Group " + group if group else "")
+        if whole:
+            label += " - Full tree"
         if public and published["status"] != "current":
             label += " - Previous tree"
-        if public and group and published.get("group_check", {}).get("flags"):
-            label += " - Cross-group review"
         notice = notice.replace(
             'aria-label="Review status">',
             'aria-label="Review status"><details id="candidateDetails"><summary>'
@@ -317,6 +312,10 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
     navigation = ""
     if public:
         navigation = '<a href="../index.html">Published databases</a><a id="candidatesNav" aria-current="page" href="index.html">Candidates</a>'
+        if whole:
+            navigation += '<a href="' + slug + '.html">All groups</a>'
+        elif group and published.get("whole_tree"):
+            navigation += '<a href="' + slug + '-whole.html">Full tree</a>'
     elif not local and not preview and (Path(folder) / "candidates/index.html").is_file():
         target = ("../" if separate else "") + "candidates/index.html"
         navigation = '<a id="candidatesNav" href="' + target + '">Candidates</a>'
@@ -328,10 +327,10 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         "ANNOTATIONDIALOG": (
             '<dialog id="annotationDialog" aria-labelledby="annotationTitle">'
             '<div class="top"><h2 id="annotationTitle">Annotate genotype</h2><button id="annotationClose" type="button" aria-label="Close">×</button></div>'
-            '<div class="content"><p>Representative: <strong id="annotationRepresentative"></strong></p><p id="annotationScope"></p>'
-            '<p id="annotationCurrent"></p><p id="annotationConflict" role="status" hidden></p><details><summary>Cluster members</summary><ul id="annotationMembers" class="members"></ul></details>'
-            '<label for="annotationValue">Genotype</label><input id="annotationValue" maxlength="64" autocomplete="off" spellcheck="false">'
-            '<p class="hint">Use letters, digits, dots, underscores or hyphens. Leave empty for n/a.</p>'
+            '<div class="content"><p><span id="annotationSubject">Representative</span> - <strong id="annotationRepresentative"></strong></p><p id="annotationScope"></p>'
+            '<p id="annotationCurrent"></p><p id="annotationConflict" role="status" hidden></p><details id="annotationDetails"><summary>Cluster members</summary><ul id="annotationMembers" class="members"></ul></details>'
+            '<label id="annotationLabel" for="annotationValue">Genotype</label><input id="annotationValue" maxlength="64" autocomplete="off" spellcheck="false">'
+            '<p class="hint" id="annotationHint">Use letters, digits, dots, underscores or hyphens. Leave empty for n/a.</p>'
             '<div class="actions"><button id="annotationAdd" type="button">Add to changes</button></div><ul id="annotationPending"></ul>'
             '<details><summary>GitHub connection</summary><p id="annotationAccount">Not connected</p>'
             '<label for="annotationToken">Fine-grained GitHub token</label><input id="annotationToken" type="password" autocomplete="off" spellcheck="false">'
@@ -348,7 +347,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
             if preview
             else '<a href="https://registry.npmjs.org/auspice/-/auspice-3.2.0.tgz">Original Auspice source (.tgz)</a>'
             if local
-            else '<a href="viewer-source.zip?v=8" download>Download the adapted viewer source and license (.zip)</a>'
+            else '<a href="viewer-source.zip?v=10" download>Download the adapted viewer source and license (.zip)</a>'
             if separate
             else ""
         ),
@@ -356,8 +355,11 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         "PREVIEW": notice,
         "CANDIDATENAV": navigation,
         "HOMEHIDDEN": " hidden" if preview else "",
-        "FULLTREE": "Full group" if group else "Full input set" if preview else "Full genus",
+        "ALIGNHIDDEN": " hidden" if whole else "",
+        "FULLTREE": "Full tree" if whole else "Full group" if group else "Full input set" if preview else "Full genus",
         "FILTERHINT": (
+            "Full tree clears all filters."
+            if whole else
             "Select a species within this group. Full group clears filters. The tree, root and mutation coordinates stay unchanged."
             if group else
             "Select a group, then an optional species. Full input set clears filters. "
@@ -383,7 +385,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         "CLIENT": (HERE / "client.js").read_text(encoding="utf-8"),
         "PAYLOAD": encode(data),
         "COMPARISONS": encode(
-            {key: comparisons(record) for key, record in sets.items()}
+            {} if whole else {key: comparisons(record) for key, record in sets.items()}
         ),
     }
     return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], page)

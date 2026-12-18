@@ -8,7 +8,7 @@ function createCandidateAnnotationClient(context, options={}){
  const genotype=context?.schema==='scanellome-candidate-annotation-context-v1';
  if(!context||!hash.test(context.state_sha256)||!/^[A-Z][A-Za-z]+$/.test(context.genus)||
     (genotype?(!context.clusters||!context.receipts):context!==curation)){
-  throw new Error('Genotype editing is unavailable for this candidate.');
+  throw new Error('Annotation editing is unavailable for this candidate.');
  }
  const path='.github/requests/candidate-annotations/'+context.genus+'.json';
  if(genotype&&context.request_path!==path)throw new Error('Unexpected annotation request path.');
@@ -22,7 +22,14 @@ function createCandidateAnnotationClient(context, options={}){
   for(const value of data)binary+=String.fromCharCode(value);
   return btoa(binary);
  };
- function normalized(value){
+ function normalized(value,field='GENOTYPE'){
+  if(field==='HOST'){
+   if(typeof value!=='string')throw new Error('Enter a host name.');
+   const host=value.replace(/^ +| +$/g,'').replace(/ +/g,'_')||'n/a';
+   if(host!=='n/a'&&!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(host))throw new Error('Use up to 128 letters, digits, spaces, dots, underscores or hyphens, or n/a.');
+   return host;
+  }
+  if(field!=='GENOTYPE')throw new Error('Unknown annotation field.');
   if(value==='')return 'n/a';
   if(typeof value!=='string'||(value!=='n/a'&&!ascii.test(value)))throw new Error('Use 1-64 letters, digits, dots, underscores or hyphens, or n/a.');
   return value;
@@ -62,14 +69,21 @@ function createCandidateAnnotationClient(context, options={}){
   if(state.digest!==context.state_sha256)throw new Error('This candidate has changed. Reload its current tree before annotating.');
  }
  function batch(edits){
-  if(!Array.isArray(edits)||!edits.length||edits.length>5000)throw new Error('Add at least one genotype change.');
+  if(!Array.isArray(edits)||!edits.length||edits.length>5000)throw new Error('Save 1-5000 annotation changes at a time.');
   const seen=new Set();
   return edits.map(edit=>{
+   if(edit.field==='HOST'){
+    const key=edit.accession;
+    if(typeof key!=='string'||seen.has('HOST:'+key)||!Object.hasOwn(context.hosts||{},key)||typeof context.hosts[key]!=='string')throw new Error('Choose an accession in this candidate.');
+    seen.add('HOST:'+key);
+    return {accession:key,field:'HOST',value:normalized(edit.value,'HOST')};
+   }
+   if(edit.field!==undefined&&edit.field!=='GENOTYPE')throw new Error('Unknown annotation field.');
    const key=edit.representative,cluster=context.clusters[key];
    if(typeof key!=='string'||seen.has(key)||!cluster||cluster.representative!==key||!hash.test(cluster.cluster_sha256))throw new Error('Choose a representative with a validated cluster.');
    seen.add(key);
    return {representative:key,field:'GENOTYPE',value:normalized(edit.value),cluster_sha256:cluster.cluster_sha256};
-  }).sort((a,b)=>a.representative.localeCompare(b.representative,'en'));
+  }).sort((a,b)=>a.field.localeCompare(b.field,'en')||(a.accession||a.representative).localeCompare(b.accession||b.representative,'en'));
  }
  function completed(file){
   const receipt=context.receipts[file.value?.request_id];
@@ -94,7 +108,7 @@ function createCandidateAnnotationClient(context, options={}){
   },
   async submitCuration(selection){
    if(!curation||!token||!login)throw new Error('Connect to GitHub before saving.');
-   if(attempt)throw new Error('A genotype request is pending. Reload the candidate after processing.');
+   if(attempt)throw new Error('An annotation request is pending. Reload the candidate after processing.');
    const change=curationSelection(curation,selection),signature=JSON.stringify(change),epoch=session;
    if(curating&&curating.signature!==signature)throw new Error('Check the previous request before submitting other changes.');
    if(!curating){
@@ -131,10 +145,11 @@ function createCandidateAnnotationClient(context, options={}){
    if(!attempt){
     const value={schema:'scanellome-candidate-annotation-request-v1',genus:context.genus,request_id:crypt.randomUUID(),base_state_sha256:context.state_sha256,edits:selected};
     const raw=JSON.stringify(value,null,2)+'\n';
-    if(bytes(raw).length>1024*1024)throw new Error('This batch is too large. Save fewer representatives at a time.');
+    if(bytes(raw).length>1024*1024)throw new Error('This batch is too large. Save fewer changes at a time.');
     attempt={value,signature,content:base64(raw),digest:await digest(bytes(raw))};
    }
-   const body={message:'Annotate '+context.genus+' genotypes',branch:'dev',content:attempt.content};
+   const fields=[...new Set(selected.map(edit=>edit.field==='HOST'?'hosts':'genotypes'))].join(' and ');
+   const body={message:'Annotate '+context.genus+' '+fields,branch:'dev',content:attempt.content};
    if(old)body.sha=old.sha;
    await currentState();
    if(epoch!==session||!token)throw new Error('GitHub was disconnected. Your changes are kept.');
@@ -171,34 +186,47 @@ function mountCandidateAnnotations(options){
  function disconnect(){client?.disconnect();el('annotationToken').value='';el('annotationAccount').textContent='Not connected'}
  function pendingRows(){
   const list=el('annotationPending');list.replaceChildren();
-  for(const [key,value] of pending){
+  for(const [key,edit] of pending){
    const row=document.createElement('li'),label=document.createElement('span'),button=document.createElement('button');
-   label.textContent=key+' -> '+value+' ('+context.clusters[key].count+' sequences)';
+   label.textContent=edit.field==='HOST'?'Host - '+edit.accession+' -> '+edit.value:
+    'Genotype - '+edit.representative+' -> '+edit.value+' ('+context.clusters[edit.representative].count+' sequences)';
    button.type='button';button.textContent='Remove';button.onclick=()=>{pending.delete(key);pendingRows()};
    row.append(label,button);list.append(row);
   }
   el('annotationSave').textContent='Save '+pending.size+' change'+(pending.size===1?'':'s')+' to GitHub';controls();
  }
- function select(key){
+ function select(key,host){
   const record=getRecord(),next=record?.annotation_context;
   if(!online||!next||record.candidate_publication?.status!=='current'||record.candidate_publication.state_sha256!==next.state_sha256)return;
   if(context&&context.state_sha256!==next.state_sha256){status('The candidate changed. Reload this page before editing.');return}
   sharedClient();
   el('annotationAccount').textContent=client.account()?'Connected as '+client.account():'Not connected';
   const cluster=context.clusters[key];
-  if(!cluster||cluster.representative!==key||!Array.isArray(cluster.members)||!cluster.members.includes(key)||cluster.count!==cluster.members.length)return;
-  const stack=[record.json.tree];let representative=false;
-  while(stack.length){const node=stack.pop();if(node.name===key&&!node.children?.length&&node.node_attrs?.representative?.value==='Representative')representative=true;stack.push(...(node.children||[]))}
-  if(!representative)return;
-  selected=key;
+  if(host){
+   if(!Object.hasOwn(context.hosts||{},key)||typeof context.hosts[key]!=='string')return;
+  }else if(!cluster||cluster.representative!==key||!Array.isArray(cluster.members)||!cluster.members.includes(key)||cluster.count!==cluster.members.length)return;
+  const stack=[record.json.tree];let tip=null;
+  while(stack.length){
+   const node=stack.pop();
+   if(node.name===key&&!node.children?.length){tip=node;break}
+   stack.push(...(node.children||[]));
+  }
+  if(!tip||(!host&&tip.node_attrs?.representative?.value!=='Representative'))return;
+  selected=host?{field:'HOST',accession:key}:{field:'GENOTYPE',representative:key};
+  el('annotationTitle').textContent=host?'Edit host':'Annotate genotype';
+  el('annotationSubject').textContent=host?'Accession':'Representative';
   el('annotationRepresentative').textContent=key;
-  el('annotationScope').textContent='This change applies to '+cluster.count+' sequences: the representative and every sequence covered by its cluster.';
-  el('annotationValue').value=pending.get(key)??cluster.values?.[key]??cluster.genotype??'n/a';
-  el('annotationCurrent').textContent='Current genotypes: '+cluster.genotypes.join(', ');
-  const conflict=context.conflicts?.[key];el('annotationConflict').hidden=!conflict;
-  el('annotationConflict').textContent=conflict?'Previous genotype annotation needs review: '+String(conflict.reason||'Cluster metadata changed.'):'';
+  el('annotationLabel').textContent=host?'Host':'Genotype';
+  el('annotationScope').textContent=host?'This change applies only to '+key+'.':'This change applies to '+cluster.count+' sequences: the representative and every sequence covered by its cluster.';
+  el('annotationValue').maxLength=host?128:64;
+  el('annotationHint').textContent=host?'Spaces are saved as underscores. Leave empty for n/a.':'Use letters, digits, dots, underscores or hyphens. Leave empty for n/a.';
+  el('annotationValue').value=pending.get(selected.field+':'+key)?.value??(host?context.hosts[key]:cluster.values?.[key]??cluster.genotype??'n/a');
+  el('annotationCurrent').textContent=host?'Current host: '+context.hosts[key]:'Current genotypes: '+cluster.genotypes.join(', ');
+  const conflict=host?context.host_conflicts?.[key]:context.conflicts?.[key];el('annotationConflict').hidden=!conflict;
+  el('annotationConflict').textContent=conflict?'Previous '+(host?'host':'genotype')+' annotation needs review: '+String(conflict.reason||'Metadata changed.'):'';
+  el('annotationDetails').hidden=host;
   el('annotationMembers').replaceChildren();
-  for(const accession of cluster.members){const item=document.createElement('li');item.textContent=accession+' - '+(cluster.values?.[accession]??'n/a');el('annotationMembers').append(item)}
+  if(!host)for(const accession of cluster.members){const item=document.createElement('li');item.textContent=accession+' - '+(cluster.values?.[accession]??'n/a');el('annotationMembers').append(item)}
   pendingRows();dialog.showModal();
  }
  el('annotationClose').onclick=()=>dialog.close();
@@ -209,21 +237,27 @@ function mountCandidateAnnotations(options){
   catch(error){disconnect();status(error.message)}finally{busy=false;controls()}
  };
  el('annotationAdd').onclick=()=>{
-  try{pending.set(selected,client.normalize(el('annotationValue').value));pendingRows();status('Change added to this batch. Save to GitHub when ready.')}
+  try{
+   const value=client.normalize(el('annotationValue').value,selected.field);
+   pending.set(selected.field+':'+(selected.accession||selected.representative),{...selected,value});
+   el('annotationValue').value=value;
+   pendingRows();status('Change added to this batch. Save to GitHub when ready.');
+  }
   catch(error){status(error.message)}
  };
  el('annotationSave').onclick=async()=>{
   busy=true;controls();status('Checking the current candidate and saving to GitHub...');
   try{
-   const result=await client.submit([...pending].map(([representative,value])=>({representative,value})));
+   const result=await client.submit([...pending.values()]);
    pending.clear();locked=true;pendingRows();
    status('Saved to GitHub. Candidate processing is pending; this tree still shows its previous annotations. Reload after the workflow finishes.');
    const link=el('annotationCommit');link.href=result.url;link.hidden=false;
   }catch(error){status(error.message)}finally{busy=false;controls()}
  };
  addEventListener('message',event=>{
-  if(event.source!==reader.contentWindow||event.data?.type!=='scanellome-annotate'||event.data.name!==getName()||event.data.ticket!==getTicket()||typeof event.data.accession!=='string')return;
-  select(event.data.accession);
+  const host=event.data?.type==='scanellome-edit-host';
+  if(event.source!==reader.contentWindow||(!host&&event.data?.type!=='scanellome-annotate')||event.data.name!==getName()||event.data.ticket!==getTicket()||typeof event.data.accession!=='string')return;
+  select(event.data.accession,host);
  });
  addEventListener('pagehide',disconnect);
  addEventListener('beforeunload',event=>{if(pending.size){event.preventDefault();event.returnValue=''}});

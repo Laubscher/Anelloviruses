@@ -90,11 +90,11 @@ def allowed_path(name):
         return (len(genera) == 1 and parts[2].startswith((genera[0] + "-", genera[0] + "_"))
                 and bool(re.fullmatch(r"[A-Za-z0-9_.-]+\.fasta", parts[3])))
     if len(parts) >= 3 and parts[:2] == ("candidates", "Unclassified"):
-        return (len(parts) == 3 and parts[2] in {"review.json", "review.tsv"}
+        return (len(parts) == 3 and parts[2] in {"review.json", "review.tsv", "samples.json"}
                 or len(parts) == 4 and parts[2] == "sequences" and bool(re.fullmatch(r"[0-9a-f]{64}\.fasta", parts[3])))
     if len(parts) < 3 or parts[0] != "candidates" or parts[1] not in GENERA.values():
         return False
-    return (len(parts) == 3 and parts[2] in {"state.json", "representatives.fasta", "all_sequences.fasta", "tree_snapshot.json", "review.json", "review.tsv", "members.json", "annotations.json"}
+    return (len(parts) == 3 and parts[2] in {"state.json", "representatives.fasta", "all_sequences.fasta", "tree_snapshot.json", "review.json", "review.tsv", "members.json", "annotations.json", "samples.json"}
             or len(parts) == 4 and parts[2] == "sequences" and bool(re.fullmatch(r"[0-9a-f]{64}\.fasta", parts[3])))
 
 

@@ -264,10 +264,13 @@ class Publisher:
         updated_workflow = self.blob(after, workflow)
         if updated_workflow is not None and self.blob(before, workflow) != updated_workflow:
             return True
+        table = "config/sample_metadata.tsv"
+        if self.blob(before, table) != self.blob(after, table):
+            return True
         # Moving identical files should not trigger a Pages deployment.
         for name in (
             "initial.json", "shell.html", "client.js", "ui.html", "reader.js",
-            "viewer-source.zip", "render_pages.py", "comparisons.py",
+            "viewer-source.zip", "render_pages.py", "comparisons.py", "sample_info.py", "release_hosts.py",
         ):
             path = "scanellome_db/visualization/" + name
             old = self.blob(before, path)

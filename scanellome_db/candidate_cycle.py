@@ -8,10 +8,10 @@ import tempfile
 
 from .acquisition import collect
 from .application import apply_run
-from .candidate_annotations import apply_rules, finalize_export_metadata, ledger_for, published_compatible, restore_genotypes
+from .candidate_annotations import apply_rules, finalize_export_metadata, ledger_for, published_compatible, source_metadata
 from .candidate_state import (
     candidate_lease, empty_review, filtered_tree_files, install_candidate, json_bytes, load_candidate,
-    observe_review, open_holds, recover_candidates, repository, review_table, sha, snapshot_files, tree_groups,
+    observe_review, open_holds, recover_candidates, repository, review_table, sample_file, sha, snapshot_files, tree_groups,
 )
 from .config import GENERA, UNCLASSIFIED, select_genera, source_fingerprint
 from .core import accession, atomic_bytes, read_fasta, read_ictv, records
@@ -20,6 +20,7 @@ from .pipeline import review as prepare_review
 from .registry import BLOCKED, parse
 from .representatives import build_representatives
 from .representative_review import fasta_bytes
+from .sample_metadata import read_samples
 from .visualization.protein import ORF1Error, translate_preview
 
 
@@ -78,8 +79,19 @@ def _observations(snapshot, run):
     return found
 
 
+def _sample_batches(samples, accepted, observations):
+    """Route each source version to its destination candidate or review queue."""
+    destinations = {row["accession"]: genus for genus, rows in observations.items() for row in rows}
+    destinations.update(accepted)
+    batches = {}
+    for key, sample in samples.items():
+        genus = destinations.get(accession(key))
+        if genus is not None:
+            batches.setdefault(genus, {})[key] = sample
+    return batches
 
-def _persist_unclassified(repo, observations):
+
+def _persist_unclassified(repo, observations, samples=None):
     folder = repo.root / "candidates" / UNCLASSIFIED
     if any(p.is_symlink() for p in (folder, *folder.parents)):
         raise ValueError("Review queue cannot have symbolic link ancestors")
@@ -94,6 +106,11 @@ def _persist_unclassified(repo, observations):
         if target.exists() and target.read_bytes() != data:
             raise ValueError("Unclassified review sequence changed")
         atomic_bytes(target, data)
+    if samples:
+        target = folder / "samples.json"
+        if target.is_symlink():
+            raise ValueError("Invalid review sample file")
+        atomic_bytes(target, sample_file(target.read_bytes() if target.exists() else b"{}", samples))
     atomic_bytes(folder / "review.json", json_bytes(ledger))
     atomic_bytes(folder / "review.tsv", review_table(ledger))
 
@@ -151,7 +168,7 @@ def _tree_snapshot(current, final, members, published_path, review, sequences, p
     return {"all_sequences.fasta": data, "tree_snapshot.json": json_bytes(descriptor)}, len(selected)
 
 
-def _build_genus(repo, genus, output, *, requested_version, threads, observations, review_edit=None):
+def _build_genus(repo, genus, output, *, requested_version, threads, observations, review_edit=None, samples=None):
     bundle = load_candidate(repo, genus)
     published_path = previous(repo, genus)
     published = published_path.stem[len(genus) + 1:]
@@ -183,14 +200,14 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
                 p for p in repo.src.glob(f"db_{genus}*/*/*.fasta") if p.name.split(".")[0] == acc]
             protected[acc] = (row["header"], read_fasta(path)[0][1])
     ledger = ledger_for(genus, bundle)
-    metadata_history = restore_genotypes(protected, ledger)
+    metadata_history = source_metadata(protected, ledger)
     if bundle:
         published_records = annotated_records(published_path, ictv=read_ictv(repo.src))
         conflicts = [a for a, record in published_records.items() if not published_compatible(a, record, protected.get(a), ledger) and (a not in registry or registry[a].status != "excluded")]
         if conflicts:
             raise ValueError("Published representatives differ from the current candidate baseline; review before continuing: " + ", ".join(conflicts[:12]))
     current, _ = database_records(repo, genus, metadata_history, preview_labels={})
-    if ledger["rules"]:
+    if ledger["rules"] or ledger.get("hosts"):
         current, _, _ = apply_rules(genus, current, protected, json.loads(bundle["files"]["members.json"]), ledger, stable_only=True)
     for row in review["records"].values():
         source = current.get(row["accession"])
@@ -234,7 +251,9 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         counts = dict(representatives=len(keep), eligible_sequences=sum(row.get("status") == "eligible" for row in prior_members.values()), open_review=sum(row["status"] == "open" for row in review["records"].values()))
         if tree_files:
             counts["tree_sequences"] = len(records(tree_files["all_sequences.fasta"].decode()))
-        files, changed = snapshot_files(repo, genus, fasta_bytes(keep), prior_members, review, sequences, version=existing_target or target, counts=counts, previous=bundle, tree_files=tree_files)
+        held_keys = {row["accession"] for row in observations}
+        held_samples = {key: row for key, row in (samples or {}).items() if accession(key) in held_keys}
+        files, changed = snapshot_files(repo, genus, fasta_bytes(keep), prior_members, review, sequences, version=existing_target or target, counts=counts, previous=bundle, tree_files=tree_files, samples=held_samples)
         if changed:
             bundle = install_candidate(repo, genus, files, expected_state_hash=bundle["state_sha256"] if bundle else None)
     held = {a for a, digest in open_holds(review) if a in current and sha(current[a][1].encode()) == digest and a not in protected}
@@ -284,7 +303,7 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
             if acc not in final and acc in registry and registry[acc].status in {"excluded", "review", "deferred"}:
                 status = "excluded" if registry[acc].status == "excluded" else "review"
             next_members[acc] = dict(record_sha256=_record_hash(record), sequence_sha256=sha(record[1].encode()), representative=leader, status=status)
-        if ledger["rules"]:
+        if ledger["rules"] or ledger.get("hosts"):
             current, final, ledger = apply_rules(genus, current, final, next_members, ledger)
             for key, record in current.items():
                 next_members[key]["record_sha256"] = _record_hash(record)
@@ -292,7 +311,10 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         tree_files, tree_count = _tree_snapshot(current, final, next_members, published_path, review, sequences, bundle)
         atomic_bytes(staged / f"{genus}_ALL_{target}.fasta", tree_files["all_sequences.fasta"])
         counts = dict(representatives=len(final), eligible_sequences=sum(row["status"] == "eligible" for row in next_members.values()), tree_sequences=tree_count, open_review=sum(row["status"] == "open" for row in review["records"].values()))
-        files, changed = snapshot_files(repo, genus, final_path.read_bytes(), next_members, review, sequences, version=target, counts=counts, previous=bundle, tree_files=tree_files, annotations=ledger if ledger["rules"] or bundle and "annotations.json" in bundle["files"] else None)
+        files, changed = snapshot_files(repo, genus, final_path.read_bytes(), next_members, review, sequences,
+                                        version=target, counts=counts, previous=bundle, tree_files=tree_files,
+                                        annotations=ledger if ledger["rules"] or bundle and "annotations.json" in bundle["files"] else None,
+                                        samples=samples)
         atomic_bytes(staged / "candidate_sequences.fasta", tree_files["all_sequences.fasta"])
         manifest = _read(staged / "run.json")
         manifest["candidate_tree"] = json.loads(tree_files["tree_snapshot.json"])
@@ -392,6 +414,7 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                     bootstrap_errors[genus] = str(exc)
         run = None
         snapshot = input
+        samples, accepted = {}, {}
         if not refresh_only:
             snapshot = snapshot or output / "input"
             if not (snapshot / "snapshot.json").exists():
@@ -435,12 +458,15 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                 plan["status"] = "classified"
                 _save(plan_path, plan)
                 return dict(status="classified")
+            samples = read_samples(snapshot)
             apply_run(repo, run)
-            accepted_genus = {p.parents[1].name.removeprefix("db_").split("-")[0] for p in (run / "staging/src").glob("db_*/*/*.fasta")}
-            selected = list(dict.fromkeys([*selected, *sorted(accepted_genus & set(GENERA.values()))]))
+            accepted = {p.name.split(".")[0]: p.parents[1].name.removeprefix("db_").split("-")[0]
+                        for p in (run / "staging/src").glob("db_*/*/*.fasta")}
+            selected = list(dict.fromkeys([*selected, *sorted(set(accepted.values()) & set(GENERA.values()))]))
         observations = _observations(snapshot, run)
+        batches = _sample_batches(samples, accepted, observations)
         if observations.get(UNCLASSIFIED):
-            _persist_unclassified(repo, observations[UNCLASSIFIED])
+            _persist_unclassified(repo, observations[UNCLASSIFIED], batches.get(UNCLASSIFIED))
         review_args = {}
         if resolution is not None:
             from .candidate_review import decide
@@ -453,7 +479,8 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             try:
                 if genus in bootstrap_errors:
                     raise ValueError("Frozen representative review could not be verified: " + bootstrap_errors[genus])
-                item = _build_genus(repo, genus, destination, requested_version=version, threads=threads, observations=observations.get(genus, []), **review_args)
+                item = _build_genus(repo, genus, destination, requested_version=version, threads=threads,
+                                    observations=observations.get(genus, []), samples=batches.get(genus), **review_args)
             except (ValueError, RuntimeError, OSError) as exc:
                 item = dict(genus=genus, status="failed", error=str(exc))
                 result["status"] = "incomplete"

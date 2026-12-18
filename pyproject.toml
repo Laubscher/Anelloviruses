@@ -24,7 +24,7 @@ include = ["scanellome_db*"]
 
 [tool.setuptools.package-data]
 "scanellome_db" = ["*.html"]
-"scanellome_db.visualization" = ["*.js", "*.html", "*.json", "*.txt", "*.zip"]
+"scanellome_db.visualization" = ["*.js", "*.html", "*.json", "*.txt", "*.zip", "blue.png"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

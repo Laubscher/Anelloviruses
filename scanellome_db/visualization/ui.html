@@ -1,6 +1,9 @@
 <style>
 path.star-rep{stroke:#000!important;stroke-width:.88px!important;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-path.star-rep[data-candidate="new"]{stroke:#bc1681!important;stroke-width:2px!important}
+.tip[data-candidate="new"]{stroke:white!important;stroke-width:.8px!important;vector-effect:non-scaling-stroke}
+path.star-rep[data-candidate="new"]{stroke-width:1.1px!important}
+.candidate-rim{stroke:#bc1681;stroke-width:2.8px;fill:none;pointer-events:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.candidate-rim.star-rim{stroke-width:4.4px}
 #tipLabels a.genbank,#tipLabels a.genbank .tipLabel{cursor:pointer;fill:#000;color:#000;text-decoration:none}
 #tipLabels a.genbank .tipLabel{pointer-events:visible!important}
 #tipLabels a.genbank:is(:hover,:focus-visible),#tipLabels a.genbank:is(:hover,:focus-visible) .tipLabel{text-decoration:underline}
@@ -23,7 +26,11 @@ body:has(.panel .scan-diff) .tooltip{display:none!important}
 .panel:has(.scan-diff) p:last-child{font-size:12px!important;margin-bottom:0!important;line-height:1.3;color:#d6e3e8}
 .scan-diff{font:400 14px/1.45 system-ui,sans-serif;color:white;margin-top:17px;font-variant-numeric:tabular-nums;overflow-wrap:normal;word-break:normal}
 .scan-diff *{box-sizing:border-box}
+.panel:has(.scan-diff) tr[hidden]{display:none!important}
 .scan-diff button.scan-edit-genotype{display:inline-block;margin:9px 7px 14px 0;padding:8px 12px;background:#d6f0e9;color:#163e36;font:600 14px system-ui;border-radius:6px}
+.scan-sample{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:14px;margin:8px 0 4px;color:#fff;border-top:1px solid #516572;padding-top:9px}
+.scan-sample span{color:#c0d6dc}
+.scan-sample b{font-weight:500;overflow-wrap:anywhere}
 .scan-diff .scope{font-size:12px;color:#c0d6dc;margin:0 0 8px}
 .scan-diff details{border:1px solid #50616c;border-radius:8px;background:#2b3e49}
 .scan-diff details+details{margin-top:8px}
@@ -142,10 +149,23 @@ function scanEditGenotype(React,node){
  if(scanNavigation.annotations!==true||window.SCAN_DATA.meta?.scanellome?.lifecycle!=='candidate'||node.children?.length||node.node_attrs?.representative?.value!=='Representative')return null;
  return React.createElement('button',{type:'button',className:'scan-edit-genotype',onClick:()=>window.parent.postMessage({type:'scanellome-annotate',name:window.SCAN_NAME,ticket:scanNavigation.ticket,accession:node.name},'*')},'Edit genotype');
 }
+function scanHost(value){
+ return !value||value==='n/a'?'NA':value.replaceAll('_',' ');
+}
+function scanSample(React,node){
+ if(node.children?.length)return null;
+ const h=React.createElement,a=node.node_attrs||{},host=scanHost(a.host?.value),source=scanHost(a.source_host?.value);
+ const fields=[['ICTV status',a.ictv?.value||'Unknown'],['Host',host],['Collection date',a.collection_date?.value||'NA'],['Country',a.country?.value||'NA']];
+ if(source!=='NA'&&source!==host)fields.push(['GenBank host',source]);
+ const editable=scanNavigation.editHost===true&&window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate';
+ return h(React.Fragment,null,
+  h('div',{className:'scan-sample'},...fields.flatMap(([name,value])=>[h('span',{key:name},name),h('b',{key:name+'Value'},value)])),
+  editable?h('button',{className:'scan-edit-genotype scan-edit-host',type:'button',onClick:()=>window.parent.postMessage({type:'scanellome-edit-host',name:window.SCAN_NAME,ticket:scanNavigation.ticket,accession:node.name},'*')},'Edit host'):null);
+}
 window.scanChanges=function(React,node){
  const h=React.createElement;
  const row=scanDiffs.nodes?.[node.name];
- if(!row||!row[0])return h('div',{className:'scan-diff'},scanEditGenotype(React,node),scanCurate(React,node),node.name===scanDiffs.root?'This is the root of the displayed tree.':'Mutation data unavailable.');
+
  const gaps=scanDiffs.gaps?.[node.name];
  const headers=['Alignment','ORF1 sequence'];
  function group(title,data,unit){
@@ -202,11 +222,12 @@ window.scanChanges=function(React,node){
  return h('div',{key:node.name,className:'scan-diff'},
   h('button',{type:'button',className:'scan-close','aria-label':'Close details',onClick:e=>e.currentTarget.closest('.panel').parentElement.click()},'×'),
   window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&node.node_attrs?.candidate_status?.value?
-   h('div',{className:'scope'},node.node_attrs.candidate_status.value):null,
-  scanEditGenotype(React,node),scanCurate(React,node),
-  h('div',{className:'scope'},'ORF1 - inferred substitutions at resolved sites'),
+   h('div',{className:'scope'},node.node_attrs.representative?.value!=='Representative'&&scanNewAccessions.has(node.name)?'New accession':node.node_attrs.candidate_status.value):null,
+  scanSample(React,node),scanEditGenotype(React,node),scanCurate(React,node),
+  !row||!row[0]?h('div',{className:'scope'},node.name===scanDiffs.root?'This is the root of the displayed tree.':'Mutation data unavailable.'):
+  h('div',null,h('div',{className:'scope'},'ORF1 - inferred substitutions at resolved sites'),
   section('Branch mutations',row[0],'Compared with the immediate parent.'),
-  section('Changes from root',row[1],'Net differences from the original tree root.'));
+  section('Changes from root',row[1],'Net differences from the original tree root.')));
 };
 
 
@@ -224,11 +245,13 @@ window.scanTipLink=function(d){
 };
 
 const scanIsStar=d=>d.n.node_attrs?.representative?.value==='Representative';
-const scanIsNewCandidate=d=>window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&scanIsStar(d)&&d.n.node_attrs?.candidate_status?.value==='New candidate representative';
+const scanNewAccessions=new Set(window.SCAN_DATA.meta?.scanellome?.new_accessions||[]);
+const scanIsNewCandidate=d=>window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&(scanIsStar(d)?
+ d.n.node_attrs?.candidate_status?.value==='New candidate representative':scanNewAccessions.has(d.n.name));
 window.scanTipOrder=function(nodes){
- const circles=[],stars=[],candidates=[];
- for(const node of nodes)(scanIsNewCandidate(node)?candidates:scanIsStar(node)?stars:circles).push(node);
- return circles.concat(stars,candidates);
+ const layers=[[],[],[],[]];
+ for(const node of nodes)layers[(scanIsStar(node)?2:0)+(scanIsNewCandidate(node)?1:0)].push(node);
+ return layers.flat();
 };
 window.scanTipElement=function(d){
  const star=scanIsStar(d);
@@ -236,19 +259,44 @@ window.scanTipElement=function(d){
  if(star){
   tip.setAttribute('d','M0 -5.45 L1.53 -2.08 L5.19 -1.68 L2.46 .79 L3.21 4.4 L0 2.59 L-3.21 4.4 L-2.46 .79 L-5.19 -1.68 L-1.53 -2.08 Z');
   tip.setAttribute('data-accession',d.n.name);
-  if(scanIsNewCandidate(d))tip.setAttribute('data-candidate','new');
   tip.setAttribute('stroke','#000');tip.setAttribute('stroke-width','.88');
   tip.setAttribute('stroke-linejoin','round');
  }
+ if(scanIsNewCandidate(d))tip.setAttribute('data-candidate','new');
  return tip;
 };
+function placeRims(){
+ const layer=document.querySelector('#MainTree #tips');
+ if(!layer)return;
+ for(const rim of layer.querySelectorAll('.candidate-rim')){
+  if(rim.nextElementSibling!==rim.tip)rim.remove();
+ }
+ for(const mark of layer.querySelectorAll('.tip[data-candidate="new"]')){
+  const star=mark.tagName.toLowerCase()==='path';
+  let rim=mark.previousElementSibling;
+  if(rim?.tip!==mark){
+   rim=document.createElementNS('http://www.w3.org/2000/svg','path');
+   rim.tip=mark;
+   rim.setAttribute('class',star?'candidate-rim star-rim':'candidate-rim');
+   rim.setAttribute('aria-hidden','true');
+   layer.insertBefore(rim,mark);
+  }
+  const radius=Number(mark.getAttribute('r'));
+  const shape=star?mark.getAttribute('d'):'M-'+radius+' 0a'+radius+' '+radius+' 0 1 0 '+(2*radius)+' 0a'+radius+' '+radius+' 0 1 0 -'+(2*radius)+' 0Z';
+  const pos=star?mark.getAttribute('transform'):'translate('+mark.getAttribute('cx')+' '+mark.getAttribute('cy')+')';
+  const visible=radius>0&&mark.style.display!=='none'?(mark.style.visibility||mark.getAttribute('visibility')||'visible'):'hidden';
+  for(const [key,value] of [['d',shape],['transform',pos],['visibility',visible],['opacity',mark.style.opacity||mark.getAttribute('opacity')||'1']]){
+   if(rim.getAttribute(key)!==value)rim.setAttribute(key,value);
+  }
+ }
+}
 function placeStars(){
  for(const mark of document.querySelectorAll('#MainTree #tips .star-rep')){
   const x=Number(mark.getAttribute('cx')),y=Number(mark.getAttribute('cy'));
   const size=1.3*Math.max(0,Math.min(1.85,Number(mark.getAttribute('r'))/4));
   const tf='translate('+x+' '+y+') scale('+size+')';
   if(mark.getAttribute('transform')!==tf)mark.setAttribute('transform',tf);
-  const fresh=mark.getAttribute('data-candidate')==='new',stroke=fresh?'rgb(188, 22, 129)':'black',width=fresh?'2px':'0.88px';
+  const fresh=mark.getAttribute('data-candidate')==='new',stroke=fresh?'white':'black',width=fresh?'1.1px':'0.88px';
   if(mark.style.getPropertyValue('stroke')!==stroke||mark.style.getPropertyPriority('stroke')!=='important')mark.style.setProperty('stroke',stroke,'important');
   if(mark.style.strokeWidth!==width||mark.style.getPropertyPriority('stroke-width')!=='important')mark.style.setProperty('stroke-width',width,'important');
  }
@@ -257,13 +305,21 @@ let scheduled=false;
 function queue(){
  if(scheduled)return;
  scheduled=true;
- requestAnimationFrame(()=>{scheduled=false;placeStars();
+ requestAnimationFrame(()=>{scheduled=false;placeStars();placeRims();
+ const panel=document.querySelector('.panel:has(.scan-sample)');
+ if(panel){
+  for(const row of panel.querySelectorAll('tr')){
+   const key=row.querySelector('th')?.textContent.trim();
+   if(['Group review','group_review','ICTV status','ictv','Host','Country','Collection date','candidate_status','source_host','collection_date','country','host'].includes(key))row.hidden=true;
+  }
+ }
  const el=document.querySelector('.tooltip>div:first-child');
  if(el){
   const a=scanTips.get(el.textContent.trim());
   if(!a)el.removeAttribute('data-scan');
   else{const status=window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'?a.candidate_status?.value:null;
-  const msg=a.species.value+(a.representative.value==='Representative'?' - ★ '+(status||'Representative'):'');
+  const badge=a.representative.value==='Representative'?' - ★ '+(status||'Representative'):scanNewAccessions.has(el.textContent.trim())?' - New accession':'';
+  const msg=a.species.value+badge+'\nHost - '+scanHost(a.host?.value)+'\nICTV status - '+(a.ictv?.value||'Unknown');
   if(msg!==el.getAttribute('data-scan'))el.setAttribute('data-scan',msg)}
  }
  });

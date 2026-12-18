@@ -22,6 +22,7 @@ from .genbank_orf1 import COLUMNS, DECISIONS, screen_annotation
 from .metadata import fields
 from .ncbi import NCBI, query_for
 from .policy import CurationPolicy, POLICY
+from .sample_metadata import parse_sample, validate_samples
 
 DIVISIONS = {"all": None, "patent": "gbdiv_pat", "synthetic": "gbdiv_syn"}
 
@@ -89,7 +90,7 @@ def select_inputs(repo, info, policy):
     return work, ledger
 
 
-def fetch(client, ids, *, annotations=None):
+def fetch(client, ids, *, annotations=None, samples=None):
     records, hosts = {}, {}
     for start in range(0, len(ids), 60):
         batch = ids[start : start + 60]
@@ -134,6 +135,8 @@ def fetch(client, ids, *, annotations=None):
             else:
                 hosts[key] = ""
             records[key] = seq
+            if samples is not None:
+                samples[key] = parse_sample(rec)
             if annotations is not None:
                 annotations[key] = screen_annotation(rec)
     require(
@@ -182,8 +185,8 @@ def collect(repo, genera, output, *, email="", client=None, check_only=False):
                 flush=True,
             )
             if not check_only:
-                annotations = {}
-                records, hosts = fetch(client, ids, annotations=annotations)
+                annotations, samples = {}, {}
+                records, hosts = fetch(client, ids, annotations=annotations, samples=samples)
                 active, held = [], []
                 for key in ids:
                     status, reason, locations = annotations[key]
@@ -199,6 +202,7 @@ def collect(repo, genera, output, *, email="", client=None, check_only=False):
                     "sha256": digest(path),
                     "count": len(active),
                     "hosts": {key: hosts[key] for key, _ in active},
+                    "samples": validate_samples(samples),
                     "quarantine_count": len(held),
                 }
                 if held:
@@ -325,6 +329,9 @@ def load_snapshot(repo, folder, policy):
         held = set()
         if screened:
             held = _check_quarantine(folder, genus, entry, records, annotations[genus])
+        if "samples" in entry:
+            require(set(validate_samples(entry["samples"])) == set(records) | held,
+                    "Sample metadata does not match the downloaded records")
         require(
             len(records) == len(pairs) == entry["count"]
             and set(records) == set(entry["hosts"])

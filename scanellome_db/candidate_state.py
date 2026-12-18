@@ -17,6 +17,7 @@ from .config import GENERA, GROUPS, sync_directory
 from .core import accession, atomic_bytes, read_fasta, records
 from .metadata import ALPHA_GROUPS, fields, version
 from .repository import Repository
+from .sample_metadata import validate_samples
 
 SCHEMA = "scanellome-candidate-state-v1"
 FILES = ("representatives.fasta", "review.json", "review.tsv", "members.json")
@@ -99,6 +100,8 @@ def _bundle(folder):
     names = (*FILES, *TREE_FILES) if all(tree_keys) else FILES
     if "annotations_sha256" in state:
         names = (*names, "annotations.json")
+    if "samples_sha256" in state:
+        names = (*names, "samples.json")
     files = {}
     for name in names:
         target = folder / name
@@ -110,12 +113,16 @@ def _bundle(folder):
         keys.update(TREE_FILES)
     if "annotations_sha256" in state:
         keys["annotations.json"] = "annotations_sha256"
+    if "samples_sha256" in state:
+        keys["samples.json"] = "samples_sha256"
     for name, key in keys.items():
         if sha(files[name]) != state.get(key):
             raise ValueError("Candidate checksum mismatch: " + name)
     if "annotations.json" in files:
         from .candidate_annotations import validate_annotations
         validate_annotations(state["genus"], json.loads(files["annotations.json"]))
+    if "samples.json" in files:
+        validate_samples(json.loads(files["samples.json"]))
     if all(tree_keys):
         descriptor = json.loads(files["tree_snapshot.json"])
         all_rows = records(files["all_sequences.fasta"].decode())
@@ -221,7 +228,14 @@ def open_holds(review):
     return {(row["accession"], row["sequence_sha256"]) for row in review["records"].values() if row["status"] in {"open", "rejected"} and "orf1" in row["kinds"]}
 
 
-def snapshot_files(repo, genus, representatives, members, review, sequences, *, version, counts, previous=None, tree_files=None, annotations=None):
+def sample_file(previous, samples):
+    source = validate_samples(json.loads(previous))
+    for key, row in validate_samples(samples).items():
+        source.setdefault(key, row)
+    return json_bytes(source)
+
+
+def snapshot_files(repo, genus, representatives, members, review, sequences, *, version, counts, previous=None, tree_files=None, annotations=None, samples=None):
     previous = load_candidate(repo, genus) if previous is None else previous
     files = dict(sequences)
     files.update({"representatives.fasta": representatives, "members.json": json_bytes(members), "review.json": json_bytes(review), "review.tsv": review_table(review)})
@@ -236,6 +250,10 @@ def snapshot_files(repo, genus, representatives, members, review, sequences, *, 
         files["annotations.json"] = json_bytes(validate_annotations(genus, annotations))
     elif "annotations.json" in old:
         files["annotations.json"] = old["annotations.json"]
+    if samples:
+        files["samples.json"] = sample_file(old.get("samples.json", b"{}"), samples)
+    elif "samples.json" in old:
+        files["samples.json"] = old["samples.json"]
     if old and {key: value for key, value in old.items() if key != "state.json"} == files and previous["state"]["target_version"] == version and previous["state"]["counts"] == counts:
         return previous["files"], False
     state = dict(
@@ -249,6 +267,8 @@ def snapshot_files(repo, genus, representatives, members, review, sequences, *, 
     state.update({field: sha(files[name]) for name, field in TREE_FILES.items() if name in files})
     if "annotations.json" in files:
         state["annotations_sha256"] = sha(files["annotations.json"])
+    if "samples.json" in files:
+        state["samples_sha256"] = sha(files["samples.json"])
     files["state.json"] = json_bytes(state)
     return files, True
 

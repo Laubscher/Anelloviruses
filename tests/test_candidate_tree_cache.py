@@ -120,6 +120,12 @@ def test_changed_biological_input_rebuilds_only_affected_group(repo, export, cac
     change_export(export, transform)
     output = tmp_path / change
     result = build_previews(repo, export, output, reuse_pages=pages)
+    if change == "host":
+        assert not attempted and all(item.get("reused_tree") for item in result["exports"])
+        updated = json.loads((output / "Alphatorquevirus_2026.1.rc2/group-A/tree.json").read_bytes())
+        assert tips(updated)["XY123451"]["host"]["value"] == "Pan_troglodytes"
+        assert updated["proposed_metadata"]["XY123451"]["HOST"] == "Pan_troglodytes"
+        return
     assert len(attempted) == 1
     assert set(attempted[0]) == {"XY123451", "XY123453", "XZ123451"}
     assert not result["exports"][0].get("reused_tree")

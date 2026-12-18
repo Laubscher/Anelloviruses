@@ -13,6 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .render_pages import SMALL, Releases, cards, render
+from .release_hosts import enrich_public
+from ..backfill_samples import read_table
 from ..config import GROUPS, PRERELEASE_GENERA, genus_directories
 
 HERE = Path(__file__).resolve().parent
@@ -304,6 +306,7 @@ def plan(pages, index, items, revision, bootstrap, repo):
         except Exception as exc:
             errors.append(f"{name} {item['version']} - tree not updated. {exc}")
 
+    history = read_table(repo) if refresh or queued else {}
     prepared = {}
     with ThreadPoolExecutor(max_workers=2) as executor:
         jobs = [(key, item, executor.submit(build, item, revision, repo)) for key, item in queued]
@@ -312,6 +315,7 @@ def plan(pages, index, items, revision, bootstrap, repo):
             try:
                 candidate = future.result()
                 validate(candidate, name)
+                enrich_public(repo, candidate, history, item)
                 html = render(pages, "tree", {key: candidate}, key)
                 if payload(html) != {key: candidate}:
                     raise ValueError("Tree export failed for " + key)
@@ -339,6 +343,8 @@ def plan(pages, index, items, revision, bootstrap, repo):
     ):
         raise ValueError("Missing Auspice reader")
     for key in sorted(changed):
+        if key not in prepared:
+            enrich_public(repo, current[key], history)
         html = prepared.get(key) or render(pages, "tree", current, key)
         if payload(html) != {key: current[key]}:
             raise ValueError("Tree export failed for " + key)

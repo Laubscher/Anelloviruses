@@ -1,4 +1,4 @@
-"""Apply reviewed metadata to persistent representative clusters."""
+"""Apply cluster genotypes and accession-specific host corrections."""
 
 from copy import deepcopy
 import csv
@@ -38,6 +38,14 @@ def genotype(value):
     return value
 
 
+def host(value):
+    require(isinstance(value, str), "HOST must be text")
+    value = re.sub(" +", "_", value.strip(" ")) or "n/a"
+    require(value == "n/a" or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", value),
+            "HOST must be n/a or 1-128 ASCII letters, digits, dots, underscores or hyphens")
+    return value
+
+
 def empty_annotations(genus):
     return dict(schema=SCHEMA, genus=genus, rules={}, requests={}, applied={}, conflicts={})
 
@@ -45,10 +53,19 @@ def empty_annotations(genus):
 def validate_annotations(genus, ledger):
     require(isinstance(ledger, dict) and ledger.get("schema") == SCHEMA
             and ledger.get("genus") == genus and genus in GENERA.values(), "Invalid candidate annotation ledger")
-    require(set(ledger) == {"schema", "genus", "rules", "requests", "applied", "conflicts"},
+    required = {"schema", "genus", "rules", "requests", "applied", "conflicts"}
+    require(set(ledger) in (required, required | {"hosts", "host_conflicts"}),
             "Unexpected candidate annotation ledger fields")
-    for key in ("rules", "requests", "applied", "conflicts"):
+    for key in set(ledger) - {"schema", "genus"}:
         require(isinstance(ledger[key], dict), "Invalid candidate annotation " + key)
+    for key, row in ledger.get("hosts", {}).items():
+        require(isinstance(key, str) and KEY.fullmatch(key) and isinstance(row, dict)
+                and set(row) == {"sequence_sha256", "group", "species", "previous_host", "value"},
+                "Invalid host annotation")
+        require(host(row["value"]) == row["value"] and isinstance(row["sequence_sha256"], str)
+                and HASH.fullmatch(row["sequence_sha256"])
+                and all(isinstance(row[k], str) and row[k] for k in ("group", "species", "previous_host"))
+                and not any(c in row["previous_host"] for c in ",=\r\n"), "Invalid host annotation context")
     for rep, row in ledger["rules"].items():
         require(isinstance(rep, str) and KEY.fullmatch(rep) and isinstance(row, dict), "Invalid annotated representative")
         require(set(row) == {"field", "value", "sequence_sha256", "group", "species"}
@@ -72,9 +89,10 @@ def validate_annotations(genus, ledger):
         genotype(row["value"])
         require(isinstance(row["previous_genotype"], str) and row["previous_genotype"]
                 and not any(c in row["previous_genotype"] for c in ",=\r\n"), "Invalid previous genotype")
-    for key, row in ledger["conflicts"].items():
-        require(key in ledger["rules"] and isinstance(row, dict) and set(row) == {"reason"}
-                and isinstance(row["reason"], str), "Invalid annotation conflict")
+    for field, rules in (("conflicts", "rules"), ("host_conflicts", "hosts")):
+        for key, row in ledger.get(field, {}).items():
+            require(key in ledger[rules] and isinstance(row, dict) and set(row) == {"reason"}
+                    and isinstance(row["reason"], str), "Invalid annotation conflict")
     return ledger
 
 
@@ -116,10 +134,27 @@ def _same_context(record, reference):
     return all(reference.get(key) == value for key, value in _context(record).items())
 
 
-def with_genotype(record, value):
+def _with_tag(record, field, value):
     tags = fields(record[0])
-    tags["GENOTYPE"] = value
+    tags[field] = value
     return (record[0].split(",", 1)[0] + "".join("," + key + "=" + tags[key] for key in FIELDS), record[1])
+
+
+def with_genotype(record, value):
+    return _with_tag(record, "GENOTYPE", value)
+
+
+def _restore_hosts(values, ledger):
+    restored = dict(values)
+    for key, rule in ledger.get("hosts", {}).items():
+        record = restored.get(key)
+        if record and _same_context(record, rule) and fields(record[0])["HOST"] == rule["value"]:
+            restored[key] = _with_tag(record, "HOST", rule["previous_host"])
+    return restored
+
+
+def source_metadata(values, ledger):
+    return _restore_hosts(restore_genotypes(values, ledger), ledger)
 
 
 def restore_genotypes(values, ledger):
@@ -167,17 +202,36 @@ def apply_rules(genus, current, representatives, members, ledger, *, stable_only
             if key == rep:
                 representatives[key] = changed
     ledger["applied"], ledger["conflicts"] = applied, conflicts
+    if "hosts" in ledger:
+        ledger["host_conflicts"] = {}
+        for key, rule in ledger["hosts"].items():
+            if key not in representatives and members.get(key, {}).get("status") != "eligible":
+                continue
+            for rows in (representatives, current):
+                if key not in rows:
+                    continue
+                record = rows[key]
+                tags = fields(record[0])
+                if (tags["GENUS"] != genus or not _same_context(record, rule)
+                        or tags["HOST"] not in (rule["previous_host"], rule["value"])):
+                    ledger["host_conflicts"][key] = dict(reason="Accession metadata or sequence changed. Review the host.")
+                    continue
+                rows[key] = _with_tag(record, "HOST", rule["value"])
     return current, representatives, ledger
 
 
 def published_compatible(rep, published, candidate, ledger):
     if published == candidate:
         return True
-    rule = ledger["rules"].get(rep)
-    if candidate is None or not rule or not _same_context(candidate, rule):
+    if candidate is None:
         return False
-    tags = fields(candidate[0])
-    return tags["GENOTYPE"] == rule["value"] and with_genotype(candidate, fields(published[0])["GENOTYPE"]) == published
+    tags, original = fields(candidate[0]), fields(published[0])
+    for field, rule in (("GENOTYPE", ledger["rules"].get(rep)), ("HOST", ledger.get("hosts", {}).get(rep))):
+        if tags[field] != original[field]:
+            if not rule or not _same_context(candidate, rule) or tags[field] != rule["value"]:
+                return False
+            candidate = _with_tag(candidate, field, original[field])
+    return candidate == published
 
 
 def annotation_context(genus, bundle):
@@ -200,7 +254,11 @@ def annotation_context(genus, bundle):
         require(row.get("status") != "eligible" or key in representatives or key in sequence_records,
                 "Eligible candidate cluster membership is absent from the tree snapshot")
     clusters = {rep: {rep} for rep in representatives}
+    hosts = {}
     for key, record in sequence_records.items():
+        tags = fields(record[0])
+        require(tags["GENUS"] == genus, "Candidate annotation genus mismatch")
+        hosts[key] = tags["HOST"]
         if key in representatives:
             require(record == representatives[key], "Representative variant differs from the candidate tree")
             continue
@@ -210,7 +268,7 @@ def annotation_context(genus, bundle):
                 and row.get("sequence_sha256") == sha(record[1].encode("ascii")),
                 "Incomplete or stale candidate cluster membership")
         rep = row["representative"]
-        tags, parent = fields(record[0]), fields(representatives[rep][0])
+        parent = fields(representatives[rep][0])
         require(_group(tags) == _group(parent) and all(tags[field] == parent[field] for field in ("GENUS", "SPECIES")),
                 "Candidate cluster crosses a species or group")
         clusters[rep].add(key)
@@ -230,6 +288,7 @@ def annotation_context(genus, bundle):
     return dict(schema=CONTEXT_SCHEMA, genus=genus, state_sha256=bundle["state_sha256"],
                 generation=state["generation"], target_version=state["target_version"],
                 request_path=REQUEST_DIRECTORY + "/" + genus + ".json", clusters=result,
+                hosts=hosts, host_conflicts=deepcopy(ledger.get("host_conflicts", {})),
                 receipts=deepcopy(ledger["requests"]), conflicts=deepcopy(ledger["conflicts"]))
 
 
@@ -240,12 +299,21 @@ def _validate_request(value, genus):
     require(isinstance(value["base_state_sha256"], str) and HASH.fullmatch(value["base_state_sha256"]), "Invalid annotation base state")
     require(isinstance(value["edits"], list) and 1 <= len(value["edits"]) <= 5000, "Expected 1-5000 annotation edits")
     seen = set()
+    seen_hosts = set()
     for row in value["edits"]:
+        if isinstance(row, dict) and row.get("field") == "HOST":
+            require(set(row) == {"accession", "field", "value"}, "HOST applies to a single accession")
+            key = row["accession"]
+            require(isinstance(key, str) and KEY.fullmatch(key) and key not in seen_hosts,
+                    "Repeated or invalid host accession")
+            seen_hosts.add(key)
+            host(row["value"])
+            continue
         require(isinstance(row, dict) and set(row) == {"representative", "field", "value", "cluster_sha256"}, "Invalid annotation edit")
         rep = row["representative"]
         require(isinstance(rep, str) and KEY.fullmatch(rep) and rep not in seen, "Repeated or invalid annotated representative")
         seen.add(rep)
-        require(row["field"] == "GENOTYPE", "Only GENOTYPE annotations are currently supported")
+        require(row["field"] == "GENOTYPE", "Only GENOTYPE annotations may target a cluster")
         genotype(row["value"])
         require(isinstance(row["cluster_sha256"], str) and HASH.fullmatch(row["cluster_sha256"]), "Invalid cluster checksum")
     return value
@@ -257,6 +325,10 @@ def _store(repo, genus, bundle, ledger, *, apply):
     current = _records(files["all_sequences.fasta"])
     members = json.loads(files["members.json"])
     if apply:
+        if "hosts" in ledger:
+            previous = ledger_for(genus, bundle)
+            current = _restore_hosts(current, previous)
+            representatives = _restore_hosts(representatives, previous)
         current, representatives, ledger = apply_rules(genus, current, representatives, members, ledger)
         for key, record in current.items():
             if key in members:
@@ -360,10 +432,28 @@ def apply_requests(repo, output, genera=None):
                     try:
                         require(request["base_state_sha256"] == bundle["state_sha256"], "Candidate changed after the tree was displayed; reload before saving")
                         context = annotation_context(genus, bundle)
+                        hosts = {}
+                        tips = None
                         for edit in request["edits"]:
+                            if edit["field"] == "HOST":
+                                key = edit["accession"]
+                                require(key in context["hosts"], "Host accession is absent from the candidate tree")
+                                if tips is None:
+                                    tips = _records(bundle["files"]["all_sequences.fasta"])
+                                prior = ledger.get("hosts", {}).get(key)
+                                previous = context["hosts"][key]
+                                if prior and previous == prior["value"] and _same_context(tips[key], prior):
+                                    previous = prior["previous_host"]
+                                hosts[key] = dict(**_context(tips[key]), previous_host=previous, value=host(edit["value"]))
+                                continue
                             cluster = context["clusters"].get(edit["representative"])
                             require(cluster is not None and cluster["cluster_sha256"] == edit["cluster_sha256"], "Representative cluster changed; reload before saving")
+                        if hosts:
+                            ledger.setdefault("host_conflicts", {})
+                            ledger.setdefault("hosts", {}).update(hosts)
                         for edit in request["edits"]:
+                            if edit["field"] == "HOST":
+                                continue
                             cluster = context["clusters"][edit["representative"]]
                             ledger["rules"][edit["representative"]] = dict(field="GENOTYPE", value=genotype(edit["value"]),
                                 **{key: cluster[key] for key in ("sequence_sha256", "group", "species")})

@@ -82,9 +82,13 @@ def run_tree(folder, threads, *, translation="strict"):
 
 def record(folder, number):
     info = json.loads((folder / "metadata.json").read_text())
+    tree = Phylo.read(folder / "tree.nwk", "newick")
+    return tree_record(tree, info, number, folder)
+
+
+def tree_record(tree, info, number, folder):
     parents = [item for item, v in info.items() if v["representative"]]
     species = Counter(v["species"] for v in info.values())
-    tree = Phylo.read(folder / "tree.nwk", "newick")
     tips, pending = [], [tree.root]
     while pending:
         node = pending.pop()
@@ -151,16 +155,7 @@ def record(folder, number):
     return tree, species
 
 
-def make(folder, number, release, revision, date, mafft, ft):
-    genus = folder.name
-    tree, sp = record(folder, number)
-    align = (folder / "align.log").read_text()
-    log = (folder / "tree.log").read_text()
-    strategy = align.split("Strategy:")[1].strip().split()[0]
-    bad, total = map(int, re.search(r"Bad splits: (\d+)/(\d+)", log).groups())
-    distinct, all_n = map(int, re.search(r"Unique: (\d+)/(\d+)", log).groups())
-    if all_n != number["n"]:
-        raise ValueError("Leaf count mismatch")
+def trait_scales(sp, groups):
     names = sorted(
         sp,
         key=lambda key: [int(v) if v.isdigit() else v for v in re.split(r"(\d+)", key)],
@@ -183,7 +178,6 @@ def make(folder, number, release, revision, date, mafft, ft):
             "scale": [["Representative", "#15796c"], ["Other accession", "#849aac"]],
         },
     ]
-    groups = number.get("groups", {})
     if groups:
         group_names = sorted(groups)
         group_colors = list(colors)
@@ -196,6 +190,21 @@ def make(folder, number, release, revision, date, mafft, ft):
             "type": "categorical",
             "scale": list(zip(group_names, group_colors)),
         })
+    return scales
+
+
+def make(folder, number, release, revision, date, mafft, ft):
+    genus = folder.name
+    tree, sp = record(folder, number)
+    align = (folder / "align.log").read_text()
+    log = (folder / "tree.log").read_text()
+    strategy = align.split("Strategy:")[1].strip().split()[0]
+    bad, total = map(int, re.search(r"Bad splits: (\d+)/(\d+)", log).groups())
+    distinct, all_n = map(int, re.search(r"Unique: (\d+)/(\d+)", log).groups())
+    if all_n != number["n"]:
+        raise ValueError("Leaf count mismatch")
+    groups = number.get("groups", {})
+    scales = trait_scales(sp, groups)
     review = number.get("review")
     coverage = (
         f"{number['n']} accessions from {review['database_files']} individual FASTA files are shown. "

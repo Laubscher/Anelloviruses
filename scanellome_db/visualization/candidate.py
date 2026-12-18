@@ -392,6 +392,9 @@ def build_candidate(repo_root, export_dir, output_dir, *, threads=2, alignment="
                             node["node_attrs"]["candidate_status"] = {"value": status}
                         for field in ("HOST", "ICTV", "GENOTYPE"):
                             node["node_attrs"][field.lower()] = {"value": annotations[node["name"]][field]}
+                if report["scope"] == "candidate_sequences":
+                    from .tip_history import mark_from_export
+                    mark_from_export(result, repo.root)
                 result = json.loads(json.dumps(result, ensure_ascii=False, allow_nan=False))
                 for name in ("tree.nwk", "aligned-aa.fasta", "aligned-codons.fasta"):
                     atomic_bytes(output / name, (folder / name).read_bytes())

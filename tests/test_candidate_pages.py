@@ -108,7 +108,12 @@ def test_public_candidate_plan_keeps_release_pages_and_tree_data(pages):
     assert b'id="candidatesNav"' in result["index.html"]
     document = result["candidates/alphatorquevirus.html"]
     embedded = payload(document)["sets"][GENUS.lower()]
-    assert embedded["json"] == tree["json"]
+    expected = deepcopy(tree["json"])
+    expected["meta"].update(colorings=[dict(key="host", title="Host", type="categorical")], filters=["host"])
+    for tip in expected["tree"]["children"]:
+        tip["node_attrs"].update(host={"value": "Homo_sapiens"}, collection_date={"value": "NA"},
+                                 country={"value": "NA"})
+    assert embedded["json"] == expected
     assert embedded["fasta"] == tree["fasta"]
     assert tree == before
     assert b"Current candidate generation 1" in document

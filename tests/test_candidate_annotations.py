@@ -354,3 +354,118 @@ def test_export_metadata_sealing_refuses_unrelated_changes(prepared, tmp_path):
     published.write_bytes(published.read_bytes() + b"\n")
     with pytest.raises(ValueError, match="inputs changed"):
         annotations.finalize_export_metadata(repo, [], metadata_before=before, source_before=source)
+
+
+def host_batch(repo, rep, updates, *, cluster=False):
+    path, body = request(repo, rep)
+    if not cluster:
+        body["edits"].clear()
+    body["edits"].extend(dict(field="HOST", accession=key, value=value) for key, value in updates)
+    path.write_text(json.dumps(body))
+    return path, body
+
+
+@pytest.mark.parametrize("key_is_rep", [False, True])
+def test_host_edit_changes_one_accession_and_survives_refresh(prepared, tmp_path, key_is_rep):
+    repo, rep, sequence = prepared
+    before = load_candidate(repo, GENUS)
+    raw = {p: p.read_bytes() for directory in (repo.src, repo.fasta) for p in directory.rglob("*.fasta")}
+    key, other = (rep, "XY123456") if key_is_rep else ("XY123456", rep)
+    hosts = annotations.annotation_context(GENUS, before)["hosts"]
+    assert hosts == {key: "Homo_sapiens", other: "Homo_sapiens"}
+    host_batch(repo, rep, [(key, " Pan  troglodytes ")])
+    result = annotations.apply_requests(repo, tmp_path / "host")
+    assert result["requests"][0]["status"] == "applied", result
+    after = load_candidate(repo, GENUS)
+    hosts[key] = "Pan_troglodytes"
+    context = annotations.annotation_context(GENUS, after)
+    assert context["hosts"] == hosts and not context["host_conflicts"]
+    assert genotypes(before) == genotypes(after)
+    for name in ("representatives.fasta", "all_sequences.fasta"):
+        expected = annotations._records(before["files"][name])
+        if key in expected:
+            header, seq = expected[key]
+            expected[key] = (header.replace("HOST=Homo_sapiens", "HOST=Pan_troglodytes"), seq)
+        assert annotations._records(after["files"][name]) == expected
+    assert {p: p.read_bytes() for p in raw} == raw
+    result = candidate_cycle(repo, ["he"], tmp_path / "refresh", refresh_only=True)
+    assert result["status"] == "ready", result
+    assert load_candidate(repo, GENUS)["state_sha256"] == after["state_sha256"]
+    folder = repo.src / f"db_{GENUS}-NA/{GENUS}-hominid1"
+    write_fasta(folder / "XY123457.fasta", [("XY123457", sequence)])
+    result = candidate_cycle(repo, ["he"], tmp_path / "next", refresh_only=True)
+    assert result["status"] == "ready", result
+    assert annotations.annotation_context(GENUS, load_candidate(repo, GENUS))["hosts"] == {**hosts, "XY123457": "Homo_sapiens"}
+
+
+def test_mixed_annotation_batch_preserves_both_fields_and_original_host(prepared, tmp_path):
+    repo, rep, _ = prepared
+    host_batch(repo, rep, [(rep, "Pan_troglodytes"), ("XY123456", "")], cluster=True)
+    assert annotations.apply_requests(repo, tmp_path / "mix")["requests"][0]["status"] == "applied"
+    changed = load_candidate(repo, GENUS)
+    assert annotations.annotation_context(GENUS, changed)["hosts"] == {rep: "Pan_troglodytes", "XY123456": "n/a"}
+    assert genotypes(changed) == {rep: "A2", "XY123456": "A2"}
+    host_batch(repo, rep, [(rep, "Unknown")])
+    assert annotations.apply_requests(repo, tmp_path / "again")["requests"][0]["status"] == "applied"
+    result = candidate_cycle(repo, ["he"], tmp_path / "refresh", refresh_only=True)
+    assert result["status"] == "ready", result
+    after = load_candidate(repo, GENUS)
+    assert annotations.annotation_context(GENUS, after)["hosts"] == {rep: "Unknown", "XY123456": "n/a"}
+    assert annotations.ledger_for(GENUS, after)["hosts"][rep]["previous_host"] == "Homo_sapiens"
+    assert genotypes(after) == genotypes(changed)
+
+
+@pytest.mark.parametrize("fail", ["absent", "duplicate", "wrong-cluster", "stale"])
+def test_invalid_host_batches_are_atomic(prepared, tmp_path, fail):
+    repo, rep, _ = prepared
+    before = load_candidate(repo, GENUS)
+    path, body = host_batch(repo, rep, [(rep, "unknown")], cluster=True)
+    if fail == "absent":
+        body["edits"].append(dict(field="HOST", accession="XY999999", value="n/a"))
+    elif fail == "duplicate":
+        body["edits"].append(dict(field="HOST", accession=rep, value="n/a"))
+    elif fail == "wrong-cluster":
+        body["edits"].reverse()
+        body["edits"][-1]["cluster_sha256"] = "0" * 64
+    else:
+        body["base_state_sha256"] = "0" * 64
+    path.write_text(json.dumps(body))
+    result = annotations.apply_requests(repo, tmp_path / fail)
+    assert result["requests"][0]["status"] == ("failed" if fail == "duplicate" else "rejected")
+    after = load_candidate(repo, GENUS)
+    assert not annotations.ledger_for(GENUS, after).get("hosts")
+    assert not annotations.ledger_for(GENUS, after)["rules"]
+    for name in ("representatives.fasta", "all_sequences.fasta"):
+        assert before["files"][name] == after["files"][name]
+
+
+def test_host_rule_checks_individual_context_and_conflicts(prepared, tmp_path):
+    repo, rep, _ = prepared
+    key = "XY123456"
+    host_batch(repo, rep, [(key, "Unknown")])
+    before = load_candidate(repo, GENUS)
+    assert annotations.apply_requests(repo, tmp_path / "apply")["requests"][0]["status"] == "applied"
+    ledger = annotations.ledger_for(GENUS, load_candidate(repo, GENUS))
+    current = annotations._records(before["files"]["all_sequences.fasta"])
+    reps = annotations._records(before["files"]["representatives.fasta"])
+    members = json.loads(before["files"]["members.json"])
+    header, seq = current[key]
+    for record in ((header, seq + "AAA"), (header.replace("hominid1", "hominid2"), seq),
+                   (header.replace("Homo_sapiens", "Other"), seq)):
+        current[key] = record
+        applied, _, revision = annotations.apply_rules(GENUS, current, reps, members, ledger)
+        assert applied[key] == record
+        assert key in revision["host_conflicts"] and not revision["conflicts"]
+
+
+def test_host_validation_and_legacy_ledgers():
+    assert annotations.host("n/a") == annotations.host("   ") == "n/a"
+    assert annotations.host(" Host  1-x.y ") == "Host_1-x.y"
+    assert annotations.host("X" * 128) == "X" * 128
+    for invalid in ("X" * 129, "host,GENOTYPE=1", "a\nb", "a\tb", "a\rb", "<script>", "é", {}, None):
+        with pytest.raises(ValueError):
+            annotations.host(invalid)
+    ledger = annotations.empty_annotations(GENUS)
+    assert annotations.validate_annotations(GENUS, deepcopy(ledger)) == ledger
+    with pytest.raises(ValueError):
+        annotations.validate_annotations(GENUS, dict(ledger, hosts={"XY123456": {}}, host_conflicts={}))
