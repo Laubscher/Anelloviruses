@@ -1,4 +1,4 @@
-"""Publish candidate account controls without rebuilding trees."""
+"""Refresh the interface and metadata of existing candidate trees."""
 
 import argparse
 from copy import deepcopy
@@ -46,9 +46,11 @@ def _refresh_review(directory, genus, catalog_entry):
     return render_review(genus, bundle, no_hits).encode()
 
 
-def refresh_pages(pages, *, current_states):
+def refresh_pages(pages, *, current_states, history=None):
     """Replace candidate UI without changing trees, sequences or releases."""
     from .config import GENERA
+    from .sample_metadata import validate_samples
+    from .visualization.sample_info import add_isolates
     from .visualization.render_pages import candidate_fasta_link, render_preview
 
     pages = Path(pages)
@@ -62,6 +64,7 @@ def refresh_pages(pages, *, current_states):
         updated = _refresh_review(pages / "candidates" / slug, name, entries.get(name, {}))
         if updated is not None:
             files[f"candidates/{slug}/review.html"] = updated
+    samples = {}
     for path in sorted((pages / "candidates").glob("*.html")):
         match = re.fullmatch(r"([a-z]+)(?:-([a-z]+))?\.html", path.name)
         if not match or (match[1] not in known and path.name != "index.html"):
@@ -71,20 +74,16 @@ def refresh_pages(pages, *, current_states):
         document = path.read_text()
         matches = re.findall(r'<script type="application/json" id="payload">([^<]+)</script>', document)
         if not matches:
-            # Static catalog and group lists have no viewer payload. Update their
-            # download links in place without changing the published snapshot.
             updated = document
             for slug, name in known.items():
                 if path.name != "index.html" and match[1] != slug:
                     continue
                 entry = entries.get(name, {})
-                for filename, label, count in (
-                    ("all_sequences.fasta", "All candidate sequences", entry.get("sequences")),
-                    ("representatives.fasta", "Candidate FASTA", entry.get("representatives")),
-                ):
-                    old = f'<a download href="{slug}/{filename}">{label}</a>'
-                    if old in updated:
-                        updated = updated.replace(old, candidate_fasta_link(slug, filename, count))
+                for filename, total in (("all_sequences.fasta", "sequences"),
+                                        ("representatives.fasta", "representatives")):
+                    href = re.escape(f"{slug}/{filename}")
+                    updated = re.sub(f'<a download href="{href}">[^<]*</a>',
+                                     candidate_fasta_link(slug, filename, entry.get(total)), updated)
             if updated != document:
                 files["candidates/" + path.name] = updated.encode()
             continue
@@ -110,11 +109,29 @@ def refresh_pages(pages, *, current_states):
         if publication.get("status") != "current" or publication.get("state_sha256") != digest:
             record.pop("annotation_context", None)
             record.pop("curation_context", None)
-        files["candidates/" + path.name] = render_preview(record, public=True).encode()
+        if history:
+            if slug not in samples:
+                directory = pages / "candidates" / slug
+                state, data = directory / "state.json", directory / "samples.json"
+                if any(p.is_symlink() for p in (directory, state, data)):
+                    raise ValueError("Candidate metadata cannot use symlinks")
+                samples[slug] = {}
+                if state.is_file() and data.is_file():
+                    raw_state, raw_samples = state.read_bytes(), data.read_bytes()
+                    if (hashlib.sha256(raw_state).hexdigest() == publication.get("state_sha256")
+                            and hashlib.sha256(raw_samples).hexdigest() == json.loads(raw_state).get("samples_sha256")):
+                        samples[slug] = validate_samples(json.loads(raw_samples))
+            add_isolates(record, samples[slug], history)
+        previous = re.search(r'<script type="application/json" id="comparison-data">([^<]+)</script>', document)
+        cached = json.loads(previous[1]).get(slug) if previous else None
+        if not isinstance(cached, str) or not re.fullmatch(r"H4sI[A-Za-z0-9+/]+={0,2}", cached):
+            cached = None
+        files["candidates/" + path.name] = render_preview(record, public=True, cached_comparison=cached).encode()
     return files
 
 
 def publish_pages(repo, *, token):
+    from .backfill_samples import read_table
     from .candidate_actions import git_credentials
     from .config import GENERA
     from .publication import GitHub, Publisher
@@ -132,7 +149,7 @@ def publish_pages(repo, *, token):
                       for genus in GENERA.values()}
             planned_states.clear()
             planned_states.update(states)
-            return refresh_pages(pages, current_states=states)
+            return refresh_pages(pages, current_states=states, history=read_table(repo))
 
         def before_push(_pages):
             service.git("fetch", "origin", "+refs/heads/dev:refs/remotes/origin/dev")
@@ -142,7 +159,7 @@ def publish_pages(repo, *, token):
 
         return service.commit_pages(
             GitHub("Laubscher/Anelloviruses", token), planner,
-            "+ shared GitHub session controls", before_push=before_push,
+            "Refresh candidate interface and sample metadata", before_push=before_push,
         )
 
 

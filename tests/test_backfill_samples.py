@@ -48,16 +48,16 @@ def test_local_and_live(tmp_path):
     data = (source("XY100002.2", qualifier("country", "France: Toulouse")) +
             source("XY100003.1") +
             source("XY100001.3", qualifier("host", "New host") + qualifier("collection_date", "Oct-2024")
-                   + qualifier("geo_loc_name", "Switzerland: Geneva")))
+                   + qualifier("geo_loc_name", "Switzerland: Geneva") + qualifier("isolate", "Geneva 1")))
     client = Client([data])
     assert samples.backfill(tmp_path, client) == 0
     assert client.calls == ["XY100001.3,XY100002,XY100003"]
     table = tmp_path / samples.TABLE
     snapshot = table.read_bytes()
-    assert snapshot == (b"accession\taccession_version\tcollection_date\tcountry\n"
-                        b"XY100001\tXY100001.3\tOct-2024\tSwitzerland\n"
-                        b"XY100002\tXY100002.2\tNA\tFrance\n"
-                        b"XY100003\tXY100003.1\tNA\tNA\n")
+    assert snapshot == (b"accession\taccession_version\tcollection_date\tcountry\tisolate\n"
+                        b"XY100001\tXY100001.3\tOct-2024\tSwitzerland\tGeneva 1\n"
+                        b"XY100002\tXY100002.2\tNA\tFrance\tNA\n"
+                        b"XY100003\tXY100003.1\tNA\tNA\tNA\n")
     assert samples.backfill(tmp_path, client) == 0
     assert len(client.calls) == 1
     assert original.read_bytes() == before
@@ -74,6 +74,50 @@ def test_resume_after_network_failure(tmp_path, monkeypatch):
     assert samples.backfill(tmp_path, client) == 0
     assert client.calls == ["XY100001", "XY100002", "XY100002"]
     assert len(samples.read_table(tmp_path)) == 2
+
+
+def test_resumable_isolate_migration(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(samples, "BATCH", 1)
+    fasta(tmp_path, "src/db_A/B/s.fasta", "XY100001", "XY100002")
+    table = tmp_path / samples.TABLE
+    table.parent.mkdir()
+    legacy = ("accession\taccession_version\tcollection_date\tcountry\n"
+              "XY100001\tXY100001.2\tOct-2018\tCanada\n"
+              "XY100002\tXY100002.3\tNA\tFrance\n"
+              "XY100003\tXY100003.1\t2001\tNA\n")
+    table.write_text(legacy)
+    assert samples.backfill(tmp_path) == 0
+    assert "3 pending" in capsys.readouterr().out
+    assert table.read_text() == legacy
+    client = Client([source("XY100001.2", qualifier("country", "Italy")), RuntimeError("timeout"),
+                     source("XY100002.3", qualifier("collection_date", "2025") + qualifier("isolate", "ID: 4")),
+                     source("XY100003.1", qualifier("isolate", "Archived"))])
+    with pytest.raises(RuntimeError, match="timeout"):
+        samples.backfill(tmp_path, client)
+    interim = samples.read_table(tmp_path)
+    assert interim["XY100001"]["isolate"] == "NA"
+    assert "isolate" not in interim["XY100002"]
+    assert samples.backfill(tmp_path, client) == 0
+    assert samples.backfill(tmp_path, client) == 0
+    assert client.calls == ["XY100001.2", "XY100002.3", "XY100002.3", "XY100003.1"]
+    rows = table.read_text().splitlines()
+    assert [row.rsplit("\t", 1)[0] for row in rows] == legacy.splitlines()
+    assert [row.rsplit("\t", 1)[1] for row in rows] == ["isolate", "NA", "ID: 4", "Archived"]
+
+
+def test_historical_version_mismatch(tmp_path, capsys):
+    fasta(tmp_path, "src/db_A/B/s.fasta", "XY100001.2")
+    table = tmp_path / samples.TABLE
+    table.parent.mkdir()
+    table.write_text("accession\taccession_version\tcollection_date\tcountry\nXY100001\tXY100001.1\t2015\tUSA\n")
+    before = table.read_bytes()
+    assert samples.backfill(tmp_path, Client([])) == 1
+    assert "local version differs" in capsys.readouterr().err
+    assert table.read_bytes() == before
+    fasta(tmp_path, "src/db_A/B/s.fasta", "XY100001")
+    with pytest.raises(ValueError, match="Unexpected or duplicate"):
+        samples.backfill(tmp_path, Client([source("XY100001.2", qualifier("isolate", "different"))]))
+    assert table.read_bytes() == before
 
 
 def test_partial_results_and_invalid_headers(tmp_path, capsys):

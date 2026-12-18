@@ -1,4 +1,6 @@
 import base64
+from functools import lru_cache
+import hashlib
 import html
 import json
 import re
@@ -32,6 +34,11 @@ COLORS = {
     "Memtorquevirus": "#94b8b8",
     "Samektorquevirus": "#ff6666",
 }
+
+
+@lru_cache(maxsize=2)
+def asset_url(name):
+    return name + "?v=" + hashlib.sha256((HERE / name).read_bytes()).hexdigest()[:12]
 
 
 def encode(obj):
@@ -112,7 +119,7 @@ def candidate_fasta_link(genus, filename, count):
              "representatives.fasta": "Cluster representatives only"}[filename]
     prefix = html.escape(genus.lower(), quote=True) + "/"
     total = f" ({count:,})" if type(count) is int and count >= 0 else ""
-    return f'<a download href="{prefix}{filename}">FASTA – {label}{total}</a>'
+    return f'<a download href="{prefix}{filename}">FASTA - {label}{total}</a>'
 
 
 def candidate_fasta_links(genus, *, representatives, sequences=None, include_all=False):
@@ -160,7 +167,7 @@ def preview_notes(record, *, public=False):
     return content
 
 
-def render(folder, mode, allsets, slug="", index="", *, public=False, source_href=None):
+def render(folder, mode, allsets, slug="", index="", *, public=False, source_href=None, cached_comparison=None):
     if mode not in ("local", "catalog", "tree", "preview"):
         raise ValueError(f"Unsupported page mode {mode}")
     preview = mode == "preview"
@@ -234,7 +241,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
             "<script>" + (HERE / "reader.js").read_text(encoding="utf-8") + "</script>"
         )
     elif separate:
-        reader = '<script src="reader.js?v=10"></script>'
+        reader = f'<script src="{asset_url("reader.js")}"></script>'
     options = "".join(
         f'<option value="{key}">{name}</option>' for key, name in active.items()
     )
@@ -374,7 +381,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
             if preview
             else '<a href="https://registry.npmjs.org/auspice/-/auspice-3.2.0.tgz">Original Auspice source (.tgz)</a>'
             if local
-            else '<a href="viewer-source.zip?v=10" download>Download the adapted viewer source and license (.zip)</a>'
+            else f'<a href="{asset_url("viewer-source.zip")}" download>Download the adapted viewer source and license (.zip)</a>'
             if separate
             else ""
         ),
@@ -412,13 +419,14 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         "CLIENT": (HERE / "client.js").read_text(encoding="utf-8"),
         "PAYLOAD": encode(data),
         "COMPARISONS": encode(
-            {} if whole else {key: comparisons(record) for key, record in sets.items()}
+            {} if whole else {slug: cached_comparison} if preview and cached_comparison else
+            {key: comparisons(record) for key, record in sets.items()}
         ),
     }
     return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], page)
 
 
-def render_preview(record, *, public=False, source_href=None):
+def render_preview(record, *, public=False, source_href=None, cached_comparison=None):
     """Return a standalone candidate tree without reading or writing Pages assets."""
     review = record.get("preview")
     if not isinstance(review, dict) or review.get("input_kind") not in {"candidate_representatives", "candidate_sequences"}:
@@ -433,4 +441,5 @@ def render_preview(record, *, public=False, source_href=None):
     if type(record.get("r")) is not int or not 0 <= record["r"] <= record["n"]:
         raise ValueError("Preview representative count does not match the tree")
     key = record["name"].lower()
-    return render(None, "preview", {key: record}, key, public=public, source_href=source_href)
+    return render(None, "preview", {key: record}, key, public=public, source_href=source_href,
+                  cached_comparison=cached_comparison)

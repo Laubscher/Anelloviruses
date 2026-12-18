@@ -694,7 +694,8 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
                 "state_sha256": bundle["state_sha256"], "status": status,
                 "representatives": len(records), "open_review": state["counts"].get("open_review", 0),
             }
-            enrich_tree(tree, history=history, hosts={k: v[1].get("HOST", "NA") for k, v in records.items()})
+            samples = json.loads(bundle["files"].get("samples.json", b"{}"))
+            enrich_tree(tree, samples, history, {k: v[1].get("HOST", "NA") for k, v in records.items()})
             page = render_preview(tree, public=True)
         else:
             page = _page(genus + " candidate", '<p class="notice"><strong>Provisional candidate - generation ' + str(state["generation"]) +

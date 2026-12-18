@@ -83,7 +83,7 @@ def whole_record(check, records, descriptor, version, producer_commit):
         key, attrs = node["name"], node["node_attrs"]
         if key in held:
             attrs["review_status"] = {"value": "no_hit"}
-            attrs["candidate_status"] = {"value": "No hit · pending review"}
+            attrs["candidate_status"] = {"value": "No hit - pending review"}
             continue
         for field in ("HOST", "ICTV", "GENOTYPE"):
             attrs[field.lower()] = {"value": records[key][1].get(field, "n/a")}

@@ -64,18 +64,19 @@ def test_individual_host_priority_and_unknown_files(tmp_path):
     individual(tmp_path, "AC123459.Zz.fasta")
     individual(tmp_path, "AC123460.fasta", key="AC123461")
     keys = {f"AC{i}" for i in range(123456, 123463)}
-    hosts = release_hosts._individual_hosts(tmp_path / "src", GENUS, keys)
+    hosts, genotypes = release_hosts._individual_metadata(tmp_path / "src", GENUS, keys)
+    assert genotypes == {}
     assert hosts == {"AC123456": "Curated_host", "AC123457": "Pan_troglodytes",
                      "AC123458": "Homo_sapiens", "AC123459": "NA"}
 
 
 @pytest.mark.parametrize("variant", ["matched", "bad_hash", "other_release", "other_version", "wrong_fields"])
-def test_publication_imports_only_verified_geography_and_date(pages, tmp_path, monkeypatch, variant):
+def test_publication_imports_only_verified_sample_fields(pages, tmp_path, monkeypatch, variant):
     records = install(pages)
     release = published(tmp_path, "2026.1", "Published_host")
     folder = tmp_path / "candidates" / GENUS
     folder.mkdir(parents=True)
-    samples = {"AC123456.1": dict(source_host="Candidate_host", collection_date="Mar-2017", country="Canada"),
+    samples = {"AC123456.1": dict(source_host="Candidate_host", collection_date="Mar-2017", country="Canada", isolate="LAB 123"),
                "ZZ123456.1": dict(source_host="Candidate_host", collection_date="2025", country="Other_country")}
     if variant == "wrong_fields":
         samples["AC123456.1"]["genotype"] = "Unpublished"
@@ -100,6 +101,7 @@ def test_publication_imports_only_verified_geography_and_date(pages, tmp_path, m
     assert attrs["host"]["value"] == "Published_host"
     assert attrs["country"]["value"] == ("Canada" if variant == "matched" else "NA")
     assert attrs["collection_date"]["value"] == ("Mar-2017" if variant == "matched" else "NA")
+    assert attrs.get("isolate") == ({"value": "LAB 123"} if variant == "matched" else None)
     assert "source_host" not in attrs
     for text in ("Candidate_host", "Other_country", "Unpublished", "ZZ123456"):
         assert text not in json.dumps(result)
@@ -157,3 +159,53 @@ def test_refresh_ictv_unavailable_stays_neutral(pages, tmp_path):
     _, files, errors = publish.plan(pages, catalog(records), [], REVISION, True, tmp_path)
     assert not errors
     assert stored(files)["json"]["tree"]["node_attrs"]["ictv"] == {"value": "NA"}
+
+
+def test_public_genotypes_keep_the_release_and_match_individual_headers(tmp_path):
+    published(tmp_path, "2025.3", "Published_host")
+    path = tmp_path / "FASTA" / f"{GENUS}_2025.3.fasta"
+    path.write_text(path.read_text().replace("HOST=Published_host", "HOST=Published_host,GENOTYPE=G2"))
+    individual(tmp_path, "AC123456.fasta", ",GENOTYPE=Other")
+    individual(tmp_path, "AC123457.fasta", ",GENOTYPE=G3")
+    individual(tmp_path, "AC123458.fasta", ",GENOTYPE=G4,GENOTYPE=G5")
+    record = tree_record(GENUS)
+    first = record["json"]["tree"]
+    tips = [first] + [{"name": key, "node_attrs": {"species": {"value": "hominid1"}}}
+                      for key in ("AC123457", "AC123458")]
+    record["json"]["tree"] = {"name": "ROOT", "node_attrs": {}, "children": tips}
+    for _ in range(2):
+        release_hosts.enrich_public(tmp_path, record, {"AC123456": {"isolate": "Sample 2"}})
+    assert [tip["node_attrs"]["genotype"]["value"] for tip in tips] == ["G2", "G3", "NA"]
+    assert first["node_attrs"]["isolate"]["value"] == "Sample 2"
+    assert first["node_attrs"]["host"]["value"] == "Published_host"
+    assert record["json"]["tree"]["node_attrs"] == {}
+    assert record["json"]["meta"]["filters"].count("genotype") == 1
+    assert [c["key"] for c in record["json"]["meta"]["colorings"]].count("genotype") == 1
+
+
+@pytest.mark.parametrize("variant", ["matched", "bad_hash", "other_release", "other_version", "other_species", "other_group"])
+def test_public_nonrepresentative_genotype_requires_matching_snapshot(tmp_path, variant):
+    release = published(tmp_path, "2025.3", "Released_host")
+    folder = tmp_path / "candidates" / GENUS
+    folder.mkdir(parents=True)
+    sp = "hominid2" if variant == "other_species" else "hominid1"
+    data = (f">AC123457,GENUS={GENUS},GROUP=1,SPECIES={GENUS}_{sp},"
+            "GENOTYPE=G7,HOST=Candidate_host,ICTV=True\nATGTAA\n").encode()
+    state = dict(schema="scanellome-candidate-state-v1", genus=GENUS, target_version="2025.3",
+                 representatives_sha256=hashlib.sha256(release).hexdigest(),
+                 all_sequences_sha256=hashlib.sha256(data).hexdigest())
+    if variant == "other_release":
+        state["representatives_sha256"] = "0" * 64
+    if variant == "bad_hash":
+        state["all_sequences_sha256"] = "0" * 64
+    if variant == "other_version":
+        state["target_version"] = "2026.1"
+    (folder / "state.json").write_text(json.dumps(state))
+    (folder / "all_sequences.fasta").write_bytes(data)
+    record = tree_record(GENUS)
+    group = "B" if variant == "other_group" else "A"
+    tip = {"name": "AC123457", "node_attrs": {"species": {"value": "hominid1"}, "group": {"value": group}}}
+    record["json"]["tree"] = {"name": "ROOT", "node_attrs": {}, "children": [record["json"]["tree"], tip]}
+    release_hosts.enrich_public(tmp_path, record, {})
+    assert tip["node_attrs"].get("genotype") == ({"value": "G7"} if variant == "matched" else None)
+    assert "Candidate_host" not in json.dumps(record)

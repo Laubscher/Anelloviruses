@@ -158,8 +158,10 @@ def test_grouped_genus_can_render_without_other_unpublished_trees(tmp_path):
     payload = json.loads(re.search(r'id="payload">([^<]+)</script>', page)[1])
     assert payload["sets"] == {"alphatorquevirus": record}
     assert 'id="groupPicker"' in page
-    assert 'reader.js?v=10' in page
-    assert 'viewer-source.zip?v=10' in page
+    from hashlib import sha256
+    for filename in ("reader.js", "viewer-source.zip"):
+        digest = sha256((HERE / filename).read_bytes()).hexdigest()[:12]
+        assert f'{filename}?v={digest}' in page
     assert "Omegatorquevirus" not in page
     assert cards({"alphatorquevirus": record}, False).count('class="tile"') == 1
 
@@ -200,3 +202,34 @@ def test_short_species_and_ictv_labels_only_change_the_display():
     assert visible["meta"]["colorings"][0]["scale"] == [["homin12", "#345678"]]
     assert visible["meta"]["colorings"][1]["title"] == "ICTV status"
     assert "ictv" in visible["meta"]["filters"]
+
+
+def test_isolate_labels_and_hover_preserve_accessions_and_curated_genotypes():
+    ui = (HERE / "ui.html").read_text()
+    read = ui[ui.index("const scanTips="):ui.index("const scanDiffs=")]
+    tooltip = ui[ui.index("function scanHost("):ui.index("window.scanChanges=")]
+    result = run_js("""
+const tips=['XY1','XY2','XY3','XY4'].map(name=>({name,node_attrs:{accession:name}}));
+tips[0].node_attrs.isolate={value:'Shared'};
+tips[1].node_attrs.isolate={value:'Shared'};
+tips[0].node_attrs.genotype={value:'F1'};
+tips[0].node_attrs.representative={value:'Representative'};
+tips[1].node_attrs.genotype={value:'n/a'};
+tips[3].node_attrs.isolate={value:'Unique'};
+const window={SCAN_DATA:{tree:{children:tips},meta:{}}},scanNewAccessions=new Set(),scanIsNoHit=()=>false;
+const React={createElement:(tag,props,...children)=>children.flat()};
+""" + read + tooltip + """
+const hover=(i,key='isolate')=>window.scanTipInfo(React,tips[i],key,tips[i].name,{}).flat(Infinity);
+console.log(JSON.stringify({meta:window.SCAN_DATA.meta,ids:tips.map(n=>n.name),
+ labels:tips.map(n=>n.node_attrs.isolate.value),link:tips[0].node_attrs.url,
+ star:hover(0),circle:hover(1),missing:hover(2),byAccession:hover(0,'name')}));
+""")
+    assert result["meta"]["display_defaults"]["tip_label"] == "isolate"
+    assert result["ids"] == ["XY1", "XY2", "XY3", "XY4"]
+    assert result["labels"] == ["Shared (XY1)", "Shared (XY2)", "XY3", "Unique"]
+    assert result["link"].endswith("/XY1")
+    assert result["star"][0] == "Shared" and "XY1" in result["star"]
+    assert result["star"][result["star"].index("Genotype") + 1] == "F1"
+    assert result["circle"][result["circle"].index("Genotype") + 1] == "Not assigned"
+    assert result["missing"][0] == "XY3"
+    assert result["byAccession"][0] == "XY1" and "Shared" in result["byAccession"]

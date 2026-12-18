@@ -11,7 +11,13 @@ path.star-rep[data-candidate="new"]{stroke-width:1.1px!important}
 #tipLabels a.genbank:is(:hover,:focus-visible),#tipLabels a.genbank:is(:hover,:focus-visible) .tipLabel{text-decoration:underline}
 #dataset-select{display:none!important}
 body:has(.panel a[href^="https://www.ncbi.nlm.nih.gov/nuccore/"]) .tooltip{display:none!important}
-.tooltip>div:first-child[data-scan]::after{content:attr(data-scan);white-space:pre-line;display:block;font-weight:400;font-size:13px;line-height:1.4;margin-top:5px}
+.tooltip:has(.scan-tip){max-width:min(370px,80vw);overflow-wrap:anywhere}
+.scan-tip{font-size:13px;font-weight:400;line-height:1.35;margin:5px 0 8px}
+.scan-tip .scan-fields{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 13px;margin-top:5px}
+.scan-tip span{color:#d0dce5}
+.scan-tip b{font-weight:550;color:#fff}
+.scan-tip .scan-gt{color:#a8f1da}
+.panel:has(.scan-diff)>p:first-child{overflow-wrap:anywhere}
 @media(max-width:550px){
 #undefinedCard div[width][style*="letter-spacing"]{font-size:18px!important;padding-right:58px;min-height:24px;line-height:1.15!important}
 #undefinedCard div[width]:not([style*="letter-spacing"]){max-width:calc(100vw - 105px)!important;font-size:13px!important}
@@ -113,17 +119,39 @@ for(const method of ['pushState','replaceState']){
   original.apply(this,args);queueMicrotask(scanNotifyNavigation);
  };
 }
-const scanTips=new Map();
+const scanTips=new Map(),scanIsolates=new Map(),scanLabelCounts=new Map();
+function scanValue(value){
+ const text=String(value??'').trim();
+ return /^(?:n\/?a|none|unknown|null|[-?])?$/i.test(text)?'':text;
+}
 function scanRead(n){
  if(n.children)return n.children.forEach(scanRead);
  const attrs=n.node_attrs;
  scanTips.set(n.name,attrs);
+ const isolate=scanValue(attrs.isolate?.value);
+ if(isolate){
+  scanIsolates.set(n.name,isolate);
+  scanLabelCounts.set(isolate,(scanLabelCounts.get(isolate)||0)+1);
+ }
  if(typeof attrs.accession==='string'&&/^[A-Z][A-Z0-9_]*\d(?:\.\d+)?$/i.test(attrs.accession)){
   attrs.url='https://www.ncbi.nlm.nih.gov/nuccore/'+encodeURIComponent(attrs.accession);
  }
 }
 scanRead(window.SCAN_DATA.tree);
 window.scanTips=scanTips;
+if(scanIsolates.size){
+ const meta=window.SCAN_DATA.meta;
+ meta.display_defaults={...meta.display_defaults,tip_label:'isolate'};
+ meta.filters=[...new Set([...(meta.filters||[]),'isolate'])];
+ for(const [key,attrs] of scanTips){
+  const isolate=scanIsolates.get(key);
+  let label=isolate||key;
+  if(isolate&&(scanLabelCounts.get(isolate)>1||scanTips.has(isolate)&&isolate!==key||isolate.length>32)){
+   label=(isolate.length>32?isolate.slice(0,28)+'…':isolate)+' ('+key+')';
+  }
+  attrs.isolate={value:label};
+ }
+}
 const scanDiffs=JSON.parse(document.getElementById('scan-comparisons').textContent);
 function sequenceCalls(changes,runs){
  let index=0,offset=0;
@@ -156,10 +184,29 @@ function scanEditGenotype(React,node){
 function scanHost(value){
  return !value||value==='n/a'?'NA':value.replaceAll('_',' ');
 }
+function scanGenotype(attrs){
+ return scanValue(attrs.genotype?.value)||'Not assigned';
+}
+window.scanTipInfo=function(React,node,labelKey,heading,style){
+ const h=React.createElement,a=node.node_attrs||{},key=node.name;
+ const isolate=scanIsolates.get(key),title=labelKey==='isolate'?isolate||key:heading||key;
+ const star=a.representative?.value==='Representative';
+ const status=window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'?a.candidate_status?.value:null;
+ const badge=scanIsNoHit(node)?' - ◆ No hit - pending review':star?' - ★ '+(status||'Representative'):scanNewAccessions.has(key)?' - New accession':'';
+ const fields=[];
+ if(title!==key)fields.push(['Accession',key]);
+ if(isolate&&title!==isolate)fields.push(['Isolate',isolate]);
+ fields.push(['Genotype',scanGenotype(a)],['Host',scanHost(a.host?.value)],['ICTV status',a.ictv?.value||'Unknown']);
+ return h(React.Fragment,null,
+  h('div',{style},title),
+  h('div',{className:'scan-tip'},(a.species?.value||'')+badge,
+   h('div',{className:'scan-fields'},...fields.flatMap(([name,value])=>[
+    h('span',{key:name},name),h('b',{key:name+'Value',className:name==='Genotype'?'scan-gt':undefined},value)]))));
+};
 function scanSample(React,node){
  if(node.children?.length)return null;
  const h=React.createElement,a=node.node_attrs||{},host=scanHost(a.host?.value),source=scanHost(a.source_host?.value);
- const fields=[['ICTV status',a.ictv?.value||'Unknown'],['Host',host],['Collection date',a.collection_date?.value||'NA'],['Country',a.country?.value||'NA']];
+ const fields=[['Isolate',scanIsolates.get(node.name)||'NA'],['Genotype',scanGenotype(a)],['ICTV status',a.ictv?.value||'Unknown'],['Host',host],['Collection date',a.collection_date?.value||'NA'],['Country',a.country?.value||'NA']];
  if(source!=='NA'&&source!==host)fields.push(['GenBank host',source]);
  const editable=scanNavigation.editHost===true&&window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&!scanIsNoHit(node);
  return h(React.Fragment,null,
@@ -225,7 +272,7 @@ window.scanChanges=function(React,node){
  }
  return h('div',{key:node.name,className:'scan-diff'},
   h('button',{type:'button',className:'scan-close','aria-label':'Close details',onClick:e=>e.currentTarget.closest('.panel').parentElement.click()},'×'),
-  scanIsNoHit(node)?h('div',{className:'no-hit'},'◆ No hit · pending review'):
+  scanIsNoHit(node)?h('div',{className:'no-hit'},'◆ No hit - pending review'):
   window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&node.node_attrs?.candidate_status?.value?
    h('div',{className:'scope'},node.node_attrs.representative?.value!=='Representative'&&scanNewAccessions.has(node.name)?'New accession':node.node_attrs.candidate_status.value):null,
   scanSample(React,node),scanEditGenotype(React,node),scanCurate(React,node),
@@ -238,13 +285,14 @@ window.scanChanges=function(React,node){
 
 window.scanTipLink=function(d){
  const attrs=scanTips.get(d.n.name);
- if(!attrs?.url||this.textContent!==attrs.accession)return;
+ if(!attrs?.url||![attrs.accession,attrs.isolate?.value].includes(this.textContent))return;
  const link=document.createElementNS('http://www.w3.org/2000/svg','a');
  link.setAttribute('class','genbank');
  link.setAttribute('href',attrs.url);
  link.setAttribute('target','_blank');
  link.setAttribute('rel','noopener noreferrer');
  link.setAttribute('aria-label','Open '+attrs.accession+' in GenBank (new tab)');
+ link.setAttribute('data-accession',attrs.accession);
  this.replaceWith(link);
  link.appendChild(this);
 };
@@ -345,18 +393,10 @@ function queue(){
  if(panel){
   for(const row of panel.querySelectorAll('tr')){
    const key=row.querySelector('th')?.textContent.trim();
-   if(['Group review','group_review','Review status','review_status','ICTV status','ictv','Host','Country','Collection date','candidate_status','source_host','collection_date','country','host'].includes(key))row.hidden=true;
+   if(['Node name','Isolate','isolate','Genotype','genotype','Group review','group_review','Review status','review_status','ICTV status','ictv','Host','Country','Collection date','candidate_status','source_host','collection_date','country','host'].includes(key))row.hidden=true;
   }
  }
- const el=document.querySelector('.tooltip>div:first-child');
- if(el){
-  const a=scanTips.get(el.textContent.trim());
-  if(!a)el.removeAttribute('data-scan');
-  else{const status=window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'?a.candidate_status?.value:null;
-  const badge=a.review_status?.value==='no_hit'?' - ◆ No hit · pending review':a.representative.value==='Representative'?' - ★ '+(status||'Representative'):scanNewAccessions.has(el.textContent.trim())?' - New accession':'';
-  const msg=a.species.value+badge+'\nHost - '+scanHost(a.host?.value)+'\nICTV status - '+(a.ictv?.value||'Unknown');
-  if(msg!==el.getAttribute('data-scan'))el.setAttribute('data-scan',msg)}
- }
+
  });
 }
 document.addEventListener('DOMContentLoaded',()=>{

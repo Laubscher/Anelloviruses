@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 import re
 
-FIELDS = {"source_host": 256, "collection_date": 96, "country": 128}
+FIELDS = {"source_host": 256, "collection_date": 96, "country": 128, "isolate": 256}
+LEGACY_FIELDS = FIELDS.keys() - {"isolate"}
 ACCESSION = re.compile(r"[A-Z][A-Z0-9_]*[0-9](?:\.[0-9]+)?")
 MISSING = {
     "", "-", "?", "na", "n/a", "none", "null", "missing", "unknown",
@@ -26,7 +27,7 @@ def _value(field, text):
 
 
 def parse_sample(record):
-    values = {"host": [], "collection_date": [], "geo_loc_name": [], "country": []}
+    values = {"host": [], "collection_date": [], "geo_loc_name": [], "country": [], "isolate": []}
     for feature in record.findall(".//GBFeature"):
         if feature.findtext("GBFeature_key") != "source":
             continue
@@ -43,6 +44,7 @@ def parse_sample(record):
         "source_host": unique("source_host", values["host"]),
         "collection_date": unique("collection_date", values["collection_date"]),
         "country": unique("country", values["geo_loc_name"] or values["country"]),
+        "isolate": unique("isolate", values["isolate"]),
     }
 
 
@@ -52,7 +54,7 @@ def validate_samples(mapping):
     for key, row in mapping.items():
         if not isinstance(key, str) or len(key) > 64 or not ACCESSION.fullmatch(key):
             raise ValueError("Invalid sample accession")
-        if not isinstance(row, dict) or row.keys() != FIELDS.keys():
+        if not isinstance(row, dict) or row.keys() not in (LEGACY_FIELDS, FIELDS.keys()):
             raise ValueError("Invalid sample metadata fields for " + key)
         if any(not isinstance(v, str) or _value(k, v) != v for k, v in row.items()):
             raise ValueError("Invalid sample metadata value for " + key)

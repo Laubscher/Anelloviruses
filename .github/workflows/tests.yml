@@ -19,16 +19,3 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends cd-hit mafft fasttree
       - run: .venv/bin/python -m pytest -q
-      - name: Verify migration
-        if: github.event_name == 'push' && github.ref == 'refs/heads/refactor/universal-pipeline'
-        run: .venv/bin/python -m scanellome_db.trial --out "$RUNNER_TEMP/trial"
-      - name: Save test reports
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/refactor/universal-pipeline'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: scanellome-migration-${{ github.run_id }}
-          path: |
-            ${{ runner.temp }}/trial/**/*.tsv
-            ${{ runner.temp }}/trial/**/*.json
-          if-no-files-found: warn
-          retention-days: 30

@@ -5,6 +5,9 @@ on:
     branches: [dev]
     paths:
       - '.github/workflows/candidate-site.yml'
+      - 'config/sample_metadata.tsv'
+      - 'scanellome_db/visualization/sample_info.py'
+      - 'scanellome_db/visualization/reader.js'
       - 'scanellome_db/github_auth.py'
       - 'scanellome_db/visualization/github_auth.js'
       - 'scanellome_db/visualization/annotation_client.js'

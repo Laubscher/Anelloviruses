@@ -128,7 +128,7 @@ def bundle(tree, name, dest, hook=None, package=ROOT):
         out.write(
             '<script type="application/json" id="offline-source">' + json_text(build) + "</script>\n"
         )
-        replacements = label_replacements = panel_replacements = hover_replacements = 0
+        replacements = label_replacements = panel_replacements = hover_replacements = tip_info = 0
         for p in files:
             js = p.read_text(encoding="utf-8")
             old = '.selectAll(".tip").data(t).enter().append("circle").attr("class","tip")'
@@ -152,6 +152,18 @@ def bundle(tree, name, dest, hook=None, package=ROOT):
                 r'window.scanHover(r,\1)', js,
             )
             hover_replacements += count
+            js, count = re.subn(
+                r'r\.createElement\("div",\{style:(\w+\.vS\.tooltipHeading)\},'
+                r'(\(0,\w+\.E\)\(\w+,(\w+),(\w+),!1\))\),'
+                r'\4!==\w+\.Uf&&r\.createElement\(\w+,\{name:"Node name:",value:\3\.name\}\)',
+                r'window.scanTipInfo(r,\3,\4,\2,\1)', js,
+            )
+            tip_info += count
+            js = re.sub(
+                r'(isTerminal:!0\}\),)(r\.createElement\(\w+,\{node:\w+,colorBy:(\w+),'
+                r'colorByConfidence:\w+,colorScale:\w+,colorings:\w+\}\))',
+                r'\1!["species","host","genotype","ictv","isolate"].includes(\3)&&\2', js,
+            )
 
             js = re.sub(
                 r'\b[\w$]+\.p\+"([0-9a-f]{20}\.(?:woff2?|png|svg))"',
@@ -175,6 +187,8 @@ def bundle(tree, name, dest, hook=None, package=ROOT):
                 'placeholder:"Type filter query here..."', 'placeholder:"Search accessions or traits"'
             )
             js = js.replace('label:"Sample Name"', 'label:"Accession"')
+            js = js.replace('value:e,label:(null===(n=t[e]||{})',
+                            'value:e,label:"isolate"===e?"Isolate":(null===(n=t[e]||{})')
 
             js = re.sub(
                 r"(r=\.65\*Math\.max\.apply\(Math,.*?\*([oi]))\}return r\}function ee\(e\)",
@@ -184,7 +198,7 @@ def bundle(tree, name, dest, hook=None, package=ROOT):
             js = js.replace('t("Filtered to")+" "', '" "+t("Filtered to")+" "')
             js = js.replace('href:"/"', 'href:""')
             out.write("<!-- " + p.name + " -->\n" + script(js))
-        if (replacements, label_replacements, panel_replacements, hover_replacements) != (2, 2, 2, 2):
+        if (replacements, label_replacements, panel_replacements, hover_replacements, tip_info) != (2, 2, 2, 2, 2):
             raise ValueError("Auspice tip renderer changed")
         out.write("</body></html>\n")
 

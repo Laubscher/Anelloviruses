@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 
 from ..config import genus_directories
-from ..metadata import species_name
+from ..metadata import group_name, species_name
 from ..publication import read_fasta
 from ..sample_metadata import MISSING, validate_samples
 from .sample_info import enrich_tree
 
 
-def _host(label):
+def _label(label):
     label = label.strip()
     if not label.isprintable() or "<" in label or ">" in label:
         return "NA"
@@ -52,21 +52,21 @@ def _codes(src):
     with table.open(encoding="utf-8-sig", newline="") as stream:
         for row in csv.reader(stream):
             if len(row) == 2 and row[0]:
-                code, host = row[0], _host(row[1])
+                code, host = row[0], _label(row[1])
                 if codes.setdefault(code, host) != host:
                     codes[code] = "NA"
     return codes
 
 
-def _individual_hosts(src, genus, missing):
+def _individual_metadata(src, genus, missing):
     if not missing or src.is_symlink():
-        return {}
+        return {}, {}
     try:
         roots = genus_directories(src, genus)
     except ValueError:
-        return {}
+        return {}, {}
     codes = _codes(src)
-    hosts = {}
+    hosts, genotypes = {}, {}
     for root in roots:
         for path in root.glob("*/*.fasta"):
             key, suffix, code = path.stem.partition(".")
@@ -79,7 +79,12 @@ def _individual_hosts(src, genus, missing):
                 continue
             if header[0] != ">" + key:
                 continue
-            labels = [_host(part[5:]) for part in header[1:] if part.startswith("HOST=")]
+            values = [_label(part[9:]) for part in header[1:] if part.startswith("GENOTYPE=")]
+            if values:
+                value = values[0] if len(values) == 1 else "NA"
+                if genotypes.setdefault(key, value) != value:
+                    genotypes[key] = "NA"
+            labels = [_label(part[5:]) for part in header[1:] if part.startswith("HOST=")]
             if len(labels) > 1:
                 continue
             host = codes.get(code, "NA") if suffix else "Homo_sapiens"
@@ -87,30 +92,56 @@ def _individual_hosts(src, genus, missing):
                 host = labels[0]
             if hosts.setdefault(key, host) != host:
                 hosts[key] = "NA"
-    return hosts
+    return hosts, genotypes
 
 
-def _samples(repo, genus, version, published, tips):
+def _snapshot_data(repo, genus, version, published, tips):
     folder = repo / "candidates" / genus
-    manifest, samples = folder / "state.json", folder / "samples.json"
-    if not published or any(p.is_symlink() for p in (folder.parent, folder, manifest, samples)):
-        return {}
-    if not manifest.is_file() or not samples.is_file():
-        return {}
+    manifest = folder / "state.json"
+    if not published or any(p.is_symlink() for p in (folder.parent, folder, manifest)) or not manifest.is_file():
+        return {}, {}
     try:
         state = json.loads(manifest.read_bytes())
         if (not isinstance(state, dict) or state.get("schema") != "scanellome-candidate-state-v1"
                 or state.get("genus") != genus or state.get("target_version") != version
                 or state.get("representatives_sha256") != hashlib.sha256(published).hexdigest()):
-            return {}
-        data = samples.read_bytes()
-        if state.get("samples_sha256") != hashlib.sha256(data).hexdigest():
-            return {}
-        rows = validate_samples(json.loads(data))
+            return {}, {}
     except (OSError, ValueError, RecursionError):
-        return {}
-    return {key: {"country": row["country"], "collection_date": row["collection_date"]}
-            for key, row in rows.items() if key in tips or key.partition(".")[0] in tips}
+        return {}, {}
+
+    def verified(name, checksum):
+        path = folder / name
+        if checksum in state and not path.is_symlink() and path.is_file():
+            data = path.read_bytes()
+            if hashlib.sha256(data).hexdigest() == state[checksum]:
+                return data
+        return None
+
+    samples, genotypes = {}, {}
+    try:
+        data = verified("samples.json", "samples_sha256")
+        if data:
+            rows = validate_samples(json.loads(data))
+            samples = {key: {field: row[field] for field in ("country", "collection_date", "isolate") if field in row}
+                       for key, row in rows.items() if key in tips or key.partition(".")[0] in tips}
+    except (OSError, ValueError, RecursionError):
+        pass
+    try:
+        data = verified("all_sequences.fasta", "all_sequences_sha256")
+        if data:
+            for key, (_, tags) in read_fasta(data, genus).items():
+                if key not in tips:
+                    continue
+                attrs = tips[key]
+                species = attrs["species"]["value"].removeprefix(genus + "_")
+                group = attrs.get("group", {}).get("value")
+                if group is not None and tags["GROUP"] != group_name(genus, f"db_{genus}-{group}"):
+                    continue
+                if tags["SPECIES"].removeprefix(genus + "_") == species:
+                    genotypes[key] = _label(tags["GENOTYPE"])
+    except (OSError, ValueError):
+        pass
+    return samples, genotypes
 
 
 def enrich_public(repo, record, history, release=None):
@@ -130,11 +161,16 @@ def enrich_public(repo, record, history, release=None):
         rows = read_fasta(published, genus, strict=False)
     elif release and release["genus"] == genus and release["version"] == record["repVersion"]:
         published, rows = release.get("data", b""), release.get("records", {})
-    hosts = {key: _host(tags["HOST"]) for key, (_, tags) in rows.items() if key in tips and "HOST" in tags}
-    hosts.update(_individual_hosts(repo / "src", genus, tips.keys() - hosts.keys()))
-    samples = _samples(repo, genus, record["version"], published, tips)
+    hosts = {key: _label(tags["HOST"]) for key, (_, tags) in rows.items() if key in tips and "HOST" in tags}
+    samples, genotypes = _snapshot_data(repo, genus, record["version"], published, tips)
+    genotypes.update({key: _label(tags["GENOTYPE"]) for key, (_, tags) in rows.items()
+                      if key in tips and "GENOTYPE" in tags})
+    missing = tips.keys() - (hosts.keys() & genotypes.keys())
+    src_hosts, src_genotypes = _individual_metadata(repo / "src", genus, missing)
+    hosts = src_hosts | hosts
+    genotypes = src_genotypes | genotypes
     statuses = _ictv_table(repo / "src", genus)
-    if hosts or samples or statuses or any(
+    if hosts or samples or genotypes or statuses or any(
         key in rows or "ictv" in attrs or key.partition(".")[0] in history for key, attrs in tips.items()
     ):
         for key, attrs in tips.items():
@@ -143,4 +179,6 @@ def enrich_public(repo, record, history, release=None):
             name = label if label.startswith(genus + "_") else genus + "_" + label
             value = _status(tags["ICTV"]) if "ICTV" in tags else statuses.get(name, "NA")
             attrs["ictv"] = {"value": value}
+            if key in genotypes:
+                attrs["genotype"] = {"value": genotypes[key]}
         enrich_tree(record, samples=samples, history=history, hosts=hosts)

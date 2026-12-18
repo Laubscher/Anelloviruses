@@ -6,7 +6,7 @@ from scanellome_db.candidate_actions import allowed_path
 from scanellome_db.candidate_annotations import empty_annotations
 from scanellome_db.candidate_cycle import _persist_unclassified, _sample_batches
 from scanellome_db.candidate_state import (
-    empty_review, install_candidate, load_candidate, sha, snapshot_files,
+    empty_review, install_candidate, load_candidate, sample_file, sha, snapshot_files,
 )
 
 GENUS = "Hetorquevirus"
@@ -57,6 +57,16 @@ def test_storage_validates_samples_and_scopes_commit_paths(repo):
         assert not allowed_path(f"candidates/{name}/sequences/samples.json")
     assert not allowed_path("candidates/other/samples.json")
     assert not allowed_path("src/samples.json")
+
+
+def test_fill_missing_isolate_on_first_revisit_only():
+    key = "XY123456.1"
+    legacy = json.dumps({key: SAMPLE})
+    incoming = dict(SAMPLE, source_host="Changed", collection_date="2013", country="Spain", isolate="ABC 7")
+    enriched = sample_file(legacy, {key: incoming})
+    assert json.loads(enriched) == {key: dict(SAMPLE, isolate="ABC 7")}
+    assert sample_file(enriched, {key: dict(incoming, isolate="XYZ")}) == enriched
+    assert json.loads(sample_file(legacy, {key: dict(incoming, isolate="NA")})) == {key: SAMPLE}
 
 
 def test_unclassified_review_samples_survive_a_second_download(repo):

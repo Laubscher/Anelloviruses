@@ -192,8 +192,6 @@ function setInfo(v){
  el('mt').textContent=v.name+' - '+v.version;
  el('summary').innerHTML='<b>'+star +Number(v.r)+' representatives</b><span class="speciesCount">' +Number(v.n)+' accessions - '+nsp+' species</span><span class="revision">' +title+' - ' +escapeHTML(v.version)+'</span>';
  const species=Object.entries(v.species).sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true})).map(([name,count])=>escapeHTML(name)+' (' +Number(count)+')').join(' - ');
- const note=v.version==='2026.1' && v.repVersion==='2025.3'
-   ? ' This representative set matches the 2026.1 archive by accession and ORF1 sequence.' : '';
  const review=v.review;
  const filtered=review&&(review.omitted_files||review.omitted_representatives.length);
  const heading=filtered?'Genus tree':'Complete genus tree';
@@ -201,7 +199,7 @@ function setInfo(v){
  const coverage=filtered?'This tree includes '+Number(v.n)+' accessions from '+Number(review.database_files)+' individual FASTA files in the '+folders+'.':'All '+Number(v.n)+' accessions from the '+folders+' are included in this tree.';
  const stars=review?.omitted_representatives.length?Number(v.r)+' of '+Number(review.released_representatives):'the '+Number(v.r);
  method.innerHTML='<h3>'+heading+'</h3><p>'+coverage+' Each accession has its own tip, including accessions that share an identical sequence. There are ' +Number(v.unique)+' distinct ORF1 sequences.</p>'+
- '<p>'+species+'</p><p>Stars mark '+stars+' <a target="_blank" rel="noreferrer" href="'+rep+'">representatives from ' +escapeHTML(v.repVersion)+'</a>. Their color follows the selected trait.'+note+'</p>'+treeReview(review)+
+ '<p>'+species+'</p><p>Stars mark '+stars+' <a target="_blank" rel="noreferrer" href="'+rep+'">representatives from ' +escapeHTML(v.repVersion)+'</a>. Their color follows the selected trait.</p>'+treeReview(review)+
  '<h3>Tree construction</h3><p>MAFFT '+escapeHTML(v.aligner)+' ('+escapeHTML(v.method)+') aligned the translated ORF1 proteins for this genus. Each aligned amino acid was replaced by its original codon, with three gaps for each protein gap. Terminal stop codons were omitted.</p><p>FastTree '+escapeHTML(v.fasttree)+' used the resulting nucleotide alignment to infer the tree by approximate maximum likelihood under GTR + CAT. The tree is midpoint-rooted for display. Divergence is measured in substitutions per nucleotide site.</p>'+
  '<p>Species labels follow the database at revision <code>'+escapeHTML(v.revision.slice(0,8))+'</code>. Only internal branches with a single species among their descendants take that species color. The initial assignment remains unchanged when filtering. Tree placement alone cannot confirm a species assignment or recombination.</p>'+
  (v.alternatives?'<p>FastTree found better local alternatives for ' +Number(v.alternatives)+' of ' +Number(v.splits)+' tested splits.</p>':'')

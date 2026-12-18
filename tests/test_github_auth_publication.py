@@ -106,18 +106,37 @@ def test_download_labels_use_genus_totals_in_every_view_and_on_static_refresh(pa
     genus = "candidates/alphatorquevirus.html"
     group = "candidates/alphatorquevirus-a.html"
     unavailable = "candidates/alphatorquevirus-b.html"
-    all_link = 'href="alphatorquevirus/all_sequences.fasta">FASTA – All retained sequences (4)</a>'
-    reps_link = 'href="alphatorquevirus/representatives.fasta">FASTA – Cluster representatives only (2)</a>'
+    all_link = 'href="alphatorquevirus/all_sequences.fasta">FASTA - All retained sequences (4)</a>'
+    reps_link = 'href="alphatorquevirus/representatives.fasta">FASTA - Cluster representatives only (2)</a>'
     for key in (catalog, genus, group, unavailable):
         text = files[key].decode()
         assert text.count(all_link) == 1 and text.count(reps_link) == 1
     assert b"Whole genus" in files[group]
     originals = {key: files[key] for key in (catalog, genus, unavailable)}
     for key, data in originals.items():
-        files[key] = data.decode().replace("FASTA – All retained sequences (4)", "All candidate sequences").replace(
-            "FASTA – Cluster representatives only (2)", "Candidate FASTA").encode()
+        files[key] = data.decode().replace("FASTA - All retained sequences (4)", "All candidate sequences").replace(
+            "FASTA - Cluster representatives only (2)", "Candidate FASTA").encode()
     apply_plan(pages, files)
     refreshed = refresh_pages(pages, current_states=current)
     assert all(refreshed[path] == expected for path, expected in originals.items())
     apply_plan(pages, refreshed)
     assert originals.keys().isdisjoint(refresh_pages(pages, current_states=current))
+
+
+def test_refresh_updates_isolates_without_recomputing_the_tree(pages, monkeypatch):
+    bundle, files, before = public_record(pages)
+    apply_plan(pages, files)
+    states = {GENUS: bundle["files"]["state.json"]}
+    history = {"XY100001": {"accession_version": "XY100001.1", "isolate": "Example"}}
+    monkeypatch.setattr("scanellome_db.visualization.render_pages.comparisons",
+                        lambda _: pytest.fail("Existing comparison data should be reused"))
+    path = "candidates/alphatorquevirus-a.html"
+    for value in ("Example", "NA"):
+        history["XY100001"]["isolate"] = value
+        updated = refresh_pages(pages, current_states=states, history=history)
+        after = payload(updated[path])["sets"][GENUS.lower()]
+        assert after["newick"] == before["newick"]
+        assert after["proposed_metadata"] == before["proposed_metadata"]
+        tip = next(t for t in after["json"]["tree"]["children"] if t["name"] == "XY100001")
+        assert tip["node_attrs"].get("isolate", {}).get("value", "NA") == value
+        apply_plan(pages, updated)

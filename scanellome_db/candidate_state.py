@@ -259,7 +259,10 @@ def open_holds(review):
 def sample_file(previous, samples):
     source = validate_samples(json.loads(previous))
     for key, row in validate_samples(samples).items():
-        source.setdefault(key, row)
+        if key not in source:
+            source[key] = row
+        elif "isolate" not in source[key] and row.get("isolate", "NA") != "NA":
+            source[key]["isolate"] = row["isolate"]
     return json_bytes(source)
 
 

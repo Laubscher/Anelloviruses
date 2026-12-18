@@ -2,16 +2,14 @@
 
 from collections import defaultdict
 
+from ..sample_metadata import MISSING
 
-def enrich_tree(record, samples=None, history=None, hosts=None):
-    samples, history, hosts = samples or {}, history or {}, hosts or {}
+
+def _tip_samples(record, samples, history):
     by_accession = defaultdict(list)
     for key in samples:
         by_accession[key.partition(".")[0]].append(key)
-    dataset = record["json"]
-    meta = dataset["meta"]
-    known = set()
-    pending = [dataset["tree"]]
+    pending = [record["json"]["tree"]]
     while pending:
         tip = pending.pop()
         if tip.get("children"):
@@ -26,13 +24,39 @@ def enrich_tree(record, samples=None, history=None, hosts=None):
         if ("." in version and prior.get("accession_version") != version) or (
                 "." not in key and len(candidates) > 1):
             prior = {}
+        yield key, attrs, sample, prior
+
+
+def add_isolates(record, samples, history):
+    for _, attrs, sample, prior in _tip_samples(record, samples, history):
+        isolate = sample.get("isolate", "NA")
+        if isolate == "NA":
+            isolate = prior.get("isolate", "NA")
+        if isolate != "NA":
+            attrs["isolate"] = {"value": isolate}
+        elif "isolate" in prior or "isolate" in sample:
+            attrs.pop("isolate", None)
+
+
+def enrich_tree(record, samples=None, history=None, hosts=None):
+    hosts = hosts or {}
+    meta = record["json"]["meta"]
+    annotations = record.get("proposed_metadata", {})
+    known = set()
+    for key, attrs, sample, prior in _tip_samples(record, samples or {}, history or {}):
         current = attrs.get("host", {}).get("value", "NA")
         attrs["host"] = {"value": hosts.get(key, current) or "NA"}
-        for field in ("country", "collection_date", "source_host"):
+        genotype = annotations.get(key, {}).get("GENOTYPE", attrs.get("genotype", {}).get("value", ""))
+        assigned = genotype.strip().casefold() not in MISSING
+        if assigned or "genotype" in attrs:
+            attrs["genotype"] = {"value": genotype}
+        if assigned:
+            known.add("genotype")
+        for field in ("country", "collection_date", "source_host", "isolate"):
             value = sample.get(field, "NA")
             if field != "source_host" and value == "NA":
                 value = prior.get(field, "NA")
-            if field != "source_host" or value != "NA":
+            if field in ("country", "collection_date") or value != "NA":
                 attrs[field] = {"value": value}
             else:
                 attrs.pop(field, None)
@@ -40,7 +64,8 @@ def enrich_tree(record, samples=None, history=None, hosts=None):
                 known.add(field)
     colorings = meta.setdefault("colorings", [])
     filters = meta.setdefault("filters", [])
-    for field, title in (("host", "Host"), ("country", "Country"), ("collection_date", "Collection date")):
+    for field, title in (("host", "Host"), ("country", "Country"), ("collection_date", "Collection date"),
+                         ("genotype", "Genotype")):
         if field != "host" and field not in known:
             continue
         if not any(entry["key"] == field for entry in colorings):

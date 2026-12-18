@@ -129,10 +129,10 @@ function mountStartEditor({el,getRecord},changed){
    const start=i*3+1,codon=nt.slice(i*3,i*3+3);
    const choice=i===0||codon==='ATG'||codon==='ACG';
    const tile=document.createElement(choice?'button':'div');
-   const label='NT '+start+' · '+codon+' · '+(aa[i]==='*'?'Stop':'AA '+(i+1)+' ('+aa[i]+')');
+   const label='NT '+start+' - '+codon+' - '+(aa[i]==='*'?'Stop':'AA '+(i+1)+' ('+aa[i]+')');
    tile.title=label;
    if(choice){
-    position.add(new Option(label+(i===0?' · Original':''),String(start)));
+    position.add(new Option(label+(i===0?' - Original':''),String(start)));
     tile.type='button';tile.setAttribute('aria-label',label);
     tile.dataset.startNt=start;
     tile.onclick=()=>choose(start,false);
@@ -174,7 +174,7 @@ function mountStartEditor({el,getRecord},changed){
   });
   if(scroll)grid.scrollTop+=selected.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2;
   const preview=el('startPreview'),heading=document.createElement('b');
-  heading.textContent=(idx?'Proposed':'Original')+' start at NT '+start+' ('+codon+'), AA '+(idx+1)+' · '+(nt.length-start+1)+' nt'+(idx?' · '+(start-1)+' nt removed':'');
+  heading.textContent=(idx?'Proposed':'Original')+' start at NT '+start+' ('+codon+'), AA '+(idx+1)+' - '+(nt.length-start+1)+' nt'+(idx?' - '+(start-1)+' nt removed':'');
   preview.replaceChildren(heading,document.createElement('code'));
   sample(start);
   const warning=el('startWarning');
@@ -202,7 +202,7 @@ function mountStartEditor({el,getRecord},changed){
   grid.replaceChildren();position.replaceChildren();
   loading.textContent=key?'Verifying the stored ORF1…':'Select an accession in this tree.';
   const [group,label]=record.curation_context.eligible[key]||[];
-  el('startSpecies').textContent=key?label+(group&&group!=='NA'?' · Group '+group:''):'';
+  el('startSpecies').textContent=key?label+(group&&group!=='NA'?' - Group '+group:''):'';
   changed();
   if(!key)return;
   if(startInGroup(record)){
@@ -274,7 +274,7 @@ function mountCandidateCuration(options,annotations){
   const name=noHit?decision.value:action.value,bulk=['withdraw','restore'].includes(name),item=context.cases[cases.value];
   const editing=name==='revise_start';
   dialog.classList.toggle('start-mode',editing);
-  el('curationTitle').textContent=noHit?'Review no hit · '+noHit:editing?'Edit ORF1 start':'Curate accessions';
+  el('curationTitle').textContent=noHit?'Review no hit - '+noHit:editing?'Edit ORF1 start':'Curate accessions';
   dialog.querySelector('.curationChoice').hidden=!online||!!noHit;
   el('curationNoHit').hidden=!noHit;
   el('noHitAssign').hidden=name!=='release';

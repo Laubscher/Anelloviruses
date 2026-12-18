@@ -4,31 +4,33 @@ on:
   workflow_dispatch:
     inputs:
       mode:
+        description: "Action (release adds a reviewed record to the candidate)"
         type: choice
         options: [check, download, update, representatives, withdraw, restore, rescreen, release, exclude, global, tree-check, tree]
         default: check
         required: true
       genera:
-        description: "Space-separated genera or aliases, small or primates"
-        default: gamma
+        description: "Genus names or aliases separated by spaces (also accepts small or primates)"
         required: true
       version:
-        description: "Target version (enter 2026.1 for the first Beta or Gamma candidate). Blank uses the current target or next minor."
+        description: "Version (leave blank for automatic candidate versioning)"
         required: false
       records:
-        description: "Withdraw or restore by accession(s). Rescreen, release or exclude by ORF1 review ID."
+        description: "Accessions for withdraw or restore, or one review ID for rescreen, release or exclude"
         type: string
         required: false
       species:
-        description: "Matching species folder for release only"
+        description: "Target species for release only - copy one name from matching_species in review.tsv"
         type: string
         required: false
       withdrawal_reason:
+        description: "Reason for withdrawal (withdraw only)"
         type: choice
         options: [manual_withdrawal, suspected_recombinant]
         default: manual_withdrawal
         required: false
       threads:
+        description: "Number of threads"
         default: "4"
         required: true
   push:

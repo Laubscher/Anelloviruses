@@ -16,7 +16,7 @@ from .sample_metadata import parse_sample, validate_samples
 
 
 TABLE = Path("config/sample_metadata.tsv")
-COLUMNS = ("accession", "accession_version", "collection_date", "country")
+COLUMNS = ("accession", "accession_version", "collection_date", "country", "isolate")
 KEY = re.compile(r"[A-Z]{1,6}_?[0-9]{5,12}")
 BATCH = 60
 
@@ -30,7 +30,7 @@ def read_table(root):
     samples = {}
     with path.open(encoding="utf-8", newline="") as stream:
         rows = csv.DictReader(stream, delimiter="\t")
-        if rows.fieldnames != list(COLUMNS):
+        if rows.fieldnames not in (list(COLUMNS[:-1]), list(COLUMNS)):
             raise ValueError("Invalid sample metadata columns")
         for row in rows:
             key = row.pop("accession")
@@ -38,8 +38,11 @@ def read_table(root):
             if (not key or not KEY.fullmatch(key) or key in samples or not version
                     or not re.fullmatch(key + r"\.[1-9][0-9]*", version) or None in row):
                 raise ValueError(f"Invalid or duplicate sample on line {rows.line_num}")
-            validate_samples({version: dict(source_host="NA", collection_date=row["collection_date"],
-                                            country=row["country"])})
+            # A blank isolate is pending. NA means GenBank was checked.
+            if row.get("isolate") == "":
+                del row["isolate"]
+            fields = {name: value for name, value in row.items() if name != "accession_version"}
+            validate_samples({version: dict(source_host="NA", **fields)})
             samples[key] = row
     return samples
 
@@ -113,7 +116,7 @@ def _batch(client, keys, ids):
             continue
         fields = parse_sample(record)
         result[key] = dict(accession_version=version, collection_date=fields["collection_date"],
-                           country=fields["country"])
+                           country=fields["country"], isolate=fields["isolate"])
     return result
 
 
@@ -123,11 +126,15 @@ def backfill(root, client=None):
     saved = read_table(root)
     if not ids:
         raise ValueError("No accessions found. Run from the repository root.")
-    for key in ids.keys() & saved.keys():
-        if ids[key] not in (key, saved[key]["accession_version"]):
+    requests = {key: version for key, version in ids.items() if key not in saved}
+    for key, row in saved.items():
+        if ids.get(key, key) not in (key, row["accession_version"]):
             issues.add("Existing version kept for " + key + " - local version differs")
-    todo = sorted(ids.keys() - saved.keys())
-    print(f"{len(ids)} accessions, {len(ids) - len(todo)} recorded, {len(todo)} pending", flush=True)
+        elif "isolate" not in row:
+            requests[key] = row["accession_version"]
+    todo = sorted(requests)
+    total = len(ids.keys() | saved.keys())
+    print(f"{total} accessions, {total - len(todo)} recorded, {len(todo)} pending", flush=True)
     if client is not None and todo:
         folder = (root / TABLE).parent
         folder.mkdir(exist_ok=True)
@@ -136,12 +143,16 @@ def backfill(root, client=None):
                 raise RuntimeError("Sample table changed. Run again.")
             for start in range(0, len(todo), BATCH):
                 batch = todo[start:start + BATCH]
-                rows = _batch(client, batch, ids)
+                rows = _batch(client, batch, requests)
                 if rows:
-                    saved.update(rows)
+                    for key, row in rows.items():
+                        if key in saved:
+                            saved[key]["isolate"] = row["isolate"]
+                        else:
+                            saved[key] = row
                     _save(root, saved)
                 for key in set(batch) - rows.keys():
-                    issues.add("No verified source record. Retry " + ids[key])
+                    issues.add("No verified source record. Retry " + requests[key])
                 print(f"Checked {start + len(batch)}/{len(todo)} - {len(rows)}/{len(batch)} saved", flush=True)
     for error in sorted(issues):
         print(error, file=sys.stderr)
