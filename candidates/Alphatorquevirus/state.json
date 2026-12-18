@@ -1,0 +1,20 @@
+{
+  "all_sequences_sha256": "6aed0e20ffe838d8926917405a9957bc66164b08d04c73a3af9590e9fe79c87f",
+  "base_commit": "51ad4db87b0a37d830069aa7453a08d9911a3b9c",
+  "counts": {
+    "eligible_sequences": 7076,
+    "open_review": 7,
+    "representatives": 688,
+    "tree_sequences": 7076
+  },
+  "generation": 1,
+  "genus": "Alphatorquevirus",
+  "members_sha256": "581e856a23d95d262add5c371d5dd46498153e009c68fa696e9952f99cf9ff4b",
+  "parent_state_sha256": null,
+  "representatives_sha256": "1c6e4367459ee95ea2d5b9b97e7edfd0fd2f0ef4c3250756b2ff9d1f3f0a2e42",
+  "review_sha256": "b59fc69c79cd078a85c8d89d3e7e60a8c8c2a77859cb05a536402a7c0b6af6df",
+  "review_tsv_sha256": "aff50d2342d7c35cf6eac11b30b56d9f9a90c0d1656a62bc7f3b2fc087dfb6cc",
+  "schema": "scanellome-candidate-state-v1",
+  "target_version": "2026.2",
+  "tree_snapshot_sha256": "fd74b8f0e38cdc88e219be73c8b6c4f3cea0bf722037f361a48efaa4c1f8b3b3"
+}
