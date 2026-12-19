@@ -12,15 +12,31 @@
 *{box-sizing:border-box}html,body{height:100%;margin:0;color:#163249;font:14px/1.42 system-ui,sans-serif}body{display:flex;flex-direction:column;overflow:hidden}
 button,a{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}button:focus-visible,a:focus-visible{outline:3px solid #009d9c;outline-offset:2px}button{font-weight:560}a{color:#116497}button:disabled{opacity:.5;cursor:wait}button:hover{background:#ebf2f5}button:active{transform:translateY(1px)}
 [hidden]{display:none!important}
-header{display:flex;align-items:stretch;gap:9px;box-shadow:0 1px 0 #d7e1e8;z-index:3;min-height:52px;background:#f8fbfb;padding:0 18px;flex-wrap:wrap}
-.brand{display:flex;gap:9px;align-items:center;font-size:17px;letter-spacing:-.4px;margin-right:14px;font-weight:680}.brand span{font-weight:440}.brand img{width:34px}
-header button{padding:9px 13px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
-nav{display:flex;align-items:stretch;gap:5px}nav button{border-bottom:3px solid transparent;padding-top:12px;color:#455c6c}
-nav button[aria-pressed=true]{border-color:#087c78;color:#066764;background:#e7f3f2}
-nav>a{align-self:center;padding:8px 10px;border-radius:6px;text-decoration:none;font-weight:600;font-size:13px}nav>a[aria-current=page]{background:#fff3d4;color:#674613}
+header{position:relative;z-index:5;display:flex;align-items:center;gap:10px;flex:none;min-height:44px;padding:0 14px;white-space:nowrap;background:#f8fbfb;box-shadow:0 1px 0 #d7e1e8}
+.brand{display:flex;flex:none;gap:7px;align-items:center;font-size:16px;letter-spacing:-.4px;margin-right:6px;font-weight:680}.brand span{font-weight:440}.brand img{width:30px}
+header button{padding:6px 9px;min-height:36px;display:flex;align-items:center;justify-content:center;gap:6px;color:#24495c;font-size:13px;border-radius:6px}
+nav{display:flex;align-items:center;gap:4px}header nav{min-width:0;flex:none}
+nav button[aria-pressed=true]{color:#066764;background:#e7f3f2}
+nav>a,.external a{display:inline-flex;align-items:center;min-height:34px;padding:6px 9px;border-radius:6px;text-decoration:none;font-weight:600;font-size:13px}
+nav>a[aria-current=page]{background:#fff3d4;color:#674613}
 nav svg, header button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tools{margin-left:auto;display:flex;align-items:center;gap:4px}
-.tools button,dialog button{border-radius:7px}.tools button{font-size:13px}
+.tools,.external,#siteLinks{display:flex;align-items:center;gap:3px}
+.tools{margin-left:auto}
+.tools button{min-width:36px}
+#about svg,#menuToggle,#treeFocus[aria-expanded=true] .restore,#treeFocus[aria-expanded=false] .expand{display:none}
+#treeFocus[aria-expanded=false]{color:#066764;background:#d9eeec}
+dialog button{border-radius:7px}
+.external{padding-left:6px;border-left:1px solid #cedbdf}
+.external a{color:#24495c}
+.external a:hover,.external a:focus-visible,header nav>a:hover{color:#065d61;background:#e4f1ee}
+#siteLinks{order:1;min-width:0}
+#githubAuth{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px}
+#githubAccount,#githubStatus{overflow:hidden;text-overflow:ellipsis}
+#githubAccount{max-width:22ch}
+#githubStatus{max-width:29em;font-size:11px}
+#githubAuth button{flex:none}
+#picker{min-width:0;max-width:215px;min-height:32px;padding:0 22px 0 8px;border:1px solid #c5d7db;border-radius:6px;font:550 13px/1.35 system-ui;color:#185364;background:#fff;cursor:pointer}
+#picker:focus-visible{outline:2px solid teal;outline-offset:1px}
 main{flex:1;min-height:0;position:relative}iframe{display:block;border:none;width:100%;height:100%}
 #opening{text-align:center;padding:16vh 8px 0;font-size:16px;color:#476075}
 dialog{width:min(790px,94vw);padding:0;border:0;box-shadow:0 24px 110px #14203255;border-radius:14px;max-height:86vh;color:inherit}
@@ -59,39 +75,49 @@ a.tile:focus-visible{transform:scale(1.1)}
 @media(prefers-reduced-motion:reduce){.tile,.entries a{transition:none}.grid .tile:hover,.grid a.tile:focus-visible,.entries a:hover,.entries a:focus-visible,.entries a:active,.grid a.tile:active{transform:none}}
 @media(max-width:860px){.entries{grid-template-columns:repeat(2,minmax(0,1fr))}.entries a:last-child{grid-column:1/-1}.pages{padding:22px 24px 42px}.downloads{padding:17px 20px 20px}}
 @media(max-width:570px){.entries{grid-template-columns:minmax(0,1fr);gap:9px}.entries a{font-size:19px;padding:7px 4px}.downloads{padding:15px 11px}.pages h2{font-size:20px}.pages p{font-size:13px}.pages .grid{gap:14px}.pages .tile{min-height:94px}.pages{padding:15px 18px 36px}}
-@media (max-width:870px){.brand span,.extended{display:none}header{padding:0 8px;gap:4px}.brand{font-size:15px;margin-right:2px}header button{font-size:13px;padding-inline:8px}.tools{gap:0}}
-@media(max-width:650px){.brand{display:none}.tools{margin-left:auto}.tools button,nav button{font-size:12px;padding-inline:6px;gap:4px}header{gap:0;min-height:44px}nav{gap:0}.tools svg{display:none}#reset svg{display:block}.grid{grid-template-columns:1fr;gap:15px}.tile{min-height:88px}dialog .content{padding-inline:12px}h2{font-size:17px}.top{padding:11px 12px}}
-#detailInfo{font-size:13px;display:flex;align-items:center;gap:20px;padding:7px 19px;color:#17364d;background:#e8f1f3}
-#detailInfo span:last-child{margin-left:auto}
-@media(max-width:1080px){.extended{display:none}}
-@media(max-width:600px){#detailInfo{font-size:11px;justify-content:space-between;gap:2px;padding:7px 10px}nav button svg{display:none}.tools button,nav button{font-size:12px;padding-inline:5px}#about{font-size:11px}#reset{padding-inline:2px}}
-@media(max-width:368px){.tools button,nav button,#about{font-size:11px;padding-inline:3px}header{padding:0 2px}}
+@media(max-width:1170px){
+ header{gap:6px;padding:0 8px}
+ header nav{flex-shrink:1}
+ #menuToggle{display:flex;min-width:36px}
+ #menuToggle[aria-expanded=true]{background:#d9eeec}
+ #menuToggle[aria-expanded=false]+#siteLinks{display:none}
+ #siteLinks{position:absolute;top:100%;right:6px;width:min(300px,96vw);max-height:70vh;overflow:auto;padding:10px;box-shadow:0 5px 18px #10294126;border:1px solid #cedbdf;border-radius:8px;background:white;white-space:normal}
+ #siteLinks,#githubAuth,.external{flex-direction:column;align-items:stretch}
+ .external{padding:0;border:0}
+ #githubAuth{padding:6px 8px 10px;border-bottom:1px solid #d7e1e8;overflow-wrap:anywhere}
+ #githubAccount,#githubStatus{max-width:none}
+ #githubAuth button{background:#e4f1ee;color:#065d61}
+}
+@media(max-width:790px){
+ .brand span{display:none}
+ .brand{margin-right:0}
+ header nav{gap:2px}
+ header nav>a,header button{font-size:12px;padding-inline:6px}
+}
+@media(max-width:670px){
+ .brand div,#about span,header #home span{display:none}
+ #about svg{display:block}
+ header{gap:3px;padding:0 5px}
+ #picker{padding-left:4px;font-size:12px;max-width:180px}
+ .tools{gap:0}
+ .tools button,#menuToggle,header #home{padding:6px;min-width:34px}
+ header nav>a[href="../index.html"]{font-size:0}
+ header nav>a[href="../index.html"]::before{content:"Public";font-size:12px}
+ .grid{grid-template-columns:1fr;gap:15px}.tile{min-height:88px}dialog .content{padding-inline:12px}h2{font-size:17px}.top{padding:11px 12px}
+}
+@media(max-width:400px){
+ header{gap:1px;padding:0 3px}.brand img{width:23px}
+ header nav>a{padding-inline:4px;font-size:11px}
+ .tools button,#menuToggle,header #home{min-width:31px}
+}
+@media(max-width:365px){.brand{display:none}}
+@media(max-width:330px){header nav{overflow-x:auto;scrollbar-width:thin}}
 #reader[hidden]{display:block!important;position:absolute;inset:0;visibility:hidden;pointer-events:none}
-.external{display:flex;align-items:center;gap:2px;white-space:nowrap;margin-left:4px}
-.external:before{content:"";height:20px;width:1px;margin-right:8px;background:#cedbdf}
-.external a{color:#24495c;font-size:13px;display:inline-flex;align-items:center;gap:5px;border-radius:6px;text-decoration:none;font-weight:620;padding:9px 10px}
-.external a:hover,.external a:focus-visible{color:#065d61;background:#e4f1ee}
-@media(max-width:1290px){header .extended{display:none}}
-@media(max-width:1040px){header{gap:3px;padding-inline:10px}.brand{margin-right:4px;font-size:15px}.brand span{display:none}header button,.external a{padding-inline:8px}.tools{gap:1px}.external{margin-left:0}.external:before{margin-right:3px}}
-@media(max-width:900px){
- header{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 4px;padding:0 13px}
- header>.brand{display:flex;grid-column:1;grid-row:1;gap:6px}.brand img{width:28px}.brand span{display:inline}
- .external{grid-column:2;grid-row:1;justify-self:end}.external a{min-height:40px}
- .external:before{display:none}
- header>nav{grid-column:1;grid-row:2}header>.tools{grid-column:2;grid-row:2;justify-self:end}
- header>nav button,.tools button{min-height:40px;padding-top:8px;padding-bottom:7px}
-}
-@media(max-width:530px){
- header{padding:0 7px;gap:0 2px}.brand span{display:block;font-size:11px;line-height:1.05;letter-spacing:.2px}.brand{line-height:1.2}.brand img{width:24px}.external a{min-height:38px;font-size:12px;padding:6px}.external{gap:1px}
- header>nav button,.tools button{font-size:12px;padding-inline:5px}
- #about{font-size:12px}
-}
-@media(max-width:379px){header{padding:0 3px}.tools button,header>nav button,#about{padding-inline:3px;font-size:11px}.external a{padding-inline:3px}.tools{gap:0}header>nav{gap:0}}
-@media(max-width:335px){.brand{font-size:13px}}
 .pages .treeTitle{text-shadow:0 1px 3px #142533,0 1px 8px #14253385}
-#picker{align-self:center;border:1px solid #c5d7db;border-radius:7px;min-height:33px;max-width:242px;padding:5px 24px 5px 10px;font:550 13px/1.35 system-ui;color:#185364;background:#fff;cursor:pointer}
-#picker:focus-visible{outline:2px solid teal;outline-offset:1px}
-#detailInfo{flex-wrap:wrap;gap:5px 18px;min-height:32px}
+#treeBars{flex:none;max-height:53vh;overflow:auto;scrollbar-width:thin}
+#treeMeta{display:flex;flex-wrap:wrap;align-items:stretch}
+#detailInfo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:4px 14px;color:#17364d;background:#e8f1f3;font-size:12px;white-space:nowrap}
+#detailInfo .revision{overflow:hidden;text-overflow:ellipsis}
 #detailInfo .speciesCount{font-variant-numeric:tabular-nums}
 #detailInfo .revision{font-size:12px;margin-left:auto}
 #detailInfo .starIcon{color:#2469a8;-webkit-text-stroke:.5px #000;filter:drop-shadow(0 0 1px #5276a4);font-size:18px}
@@ -110,7 +136,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 #curationOpen{background:#175e60;color:white;padding:6px 12px;border-radius:6px;align-self:center}
 #curationOpen:hover{background:#134346}
 #curationDialog{max-width:620px}
-#curationDialog select{background:white;color:inherit}
+:is(#annotationDialog,#curationDialog) select{min-height:42px;max-width:100%;background:white;color:inherit;font:16px/1.4 Arial,sans-serif}
 #curationDialog ul{max-height:150px;overflow-y:auto;padding:0;list-style:none}
 #curationDialog li{padding:3px 0}
 #curationDialog #curationConfirm{width:auto;margin:0 6px 0 0}
@@ -129,35 +155,64 @@ a.tile:focus-visible{transform:scale(1.1)}
 #catalogue .curationCredit{margin-top:28px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #172637}
 #catalogue .tile small{font-size:13px;font-weight:600;letter-spacing:.05px}
 #catalogue a.tile[data-key="sadetorquevirus"]{color:#000}
-@media(max-width:1020px){#picker{max-width:176px}.brand span{display:none}}
-@media(max-width:900px){header{grid-template-columns:minmax(0,1fr) auto}header .brand span{display:inline}#picker{max-width:min(42vw,224px);min-width:0}header>nav{min-width:0;gap:3px}}
-@media(max-width:670px){#picker{padding:4px 2px;min-height:30px;font-size:12px}#detailInfo .revision{display:none}#detailInfo{gap:5px 10px}}
-@media(max-width:530px){header .brand span{display:block}header .tools button{padding-inline:4px}#picker{flex:1;max-width:190px}}
-@media(max-width:380px){header .tools button{font-size:11px;padding-inline:2px}#detailInfo{font-size:10.7px}header #about{font-size:11px}}
 #summary{display:contents}
-#groupNavigation{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:8px 19px;background:#f4f8f9;border-bottom:1px solid #d8e4e8}
+#groupNavigation{display:flex;align-items:center;gap:12px;padding:4px 14px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;background:#f4f8f9;border-bottom:1px solid #d8e4e8}
 #groupNavigation label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
 #noHitPickerLabel::before{content:"";width:10px;height:10px;transform:rotate(45deg);background:#d60078;border:1px solid white;box-shadow:0 0 2px #64033a}
-#groupNavigation select{max-width:270px;height:32px;min-height:32px;border:1px solid #bfd1d7;border-radius:6px;background:white;color:#17364d;padding:0 23px 0 8px;font:13px/1.25 system-ui;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#466375 50%),linear-gradient(135deg,#466375 50%,transparent 50%);background-position:calc(100% - 12px) 50%,calc(100% - 8px) 50%;background-size:4px 4px;background-repeat:no-repeat}
-#groupNavigation button{border:1px solid #bfd1d7;border-radius:6px;padding:6px 10px;background:white;font-size:13px}
+#noHitPickerLabel[data-has-multiple="true"]::before{background:#e87800;clip-path:polygon(50% 0,100% 100%,0 100%);transform:none;width:13px;height:13px;border:0}
+#groupNavigation select{max-width:250px;height:30px;border:1px solid #bfd1d7;border-radius:6px;background:white;color:#17364d;padding:0 23px 0 8px;font:13px/1.25 system-ui}
+#picker,#groupNavigation select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#466375 50%),linear-gradient(135deg,#466375 50%,transparent 50%);background-position:calc(100% - 12px) 50%,calc(100% - 8px) 50%;background-size:4px 4px;background-repeat:no-repeat}
+#groupNavigation button{border:1px solid #bfd1d7;border-radius:6px;padding:4px 10px;background:white;font-size:13px;min-height:30px}
 #groupNavigation :is(select,button):focus-visible{outline:2px solid teal;outline-offset:2px}
-#groupNavigation .hint{flex-basis:100%;font-size:11px;margin:0;color:#4a6173}
-@media(max-width:600px){#groupNavigation{padding:7px 10px;gap:6px 10px}#groupNavigation label{font-size:12px}#groupNavigation select{max-width:180px;font-size:12px}#groupNavigation .hint{font-size:10.5px}}
 #license{font-size:12px;color:#165775;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;padding:0}
-#previewNotice{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 10px;padding:4px 19px;background:#fff3d4;color:#674613;border-bottom:1px solid #d5b778;font-size:13px}
+#previewNotice{display:flex;align-items:flex-start;gap:7px;padding:3px 14px;background:#fff3d4;color:#674613;border-bottom:1px solid #d5b778;font-size:13px;white-space:nowrap}
+#previewNotice:has(#candidateDetails[open]){flex-basis:100%}
+#previewNotice .candidateInfo{white-space:normal}
 #candidateDetails{flex:1;min-width:0}
-#candidateDetails>summary{padding:5px 0;line-height:20px}
+#candidateDetails>summary{list-style:none;padding:5px 0;line-height:20px;overflow:hidden;text-overflow:ellipsis}
+#candidateDetails>summary::-webkit-details-marker{display:none}
+#candidateDetails>summary::before{content:"";display:inline-block;width:6px;height:6px;transform:rotate(-45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;margin:0 9px 1px 0}
+#candidateDetails[open]>summary::before{transform:rotate(45deg);margin-bottom:3px}
 #candidateDetails>summary span{padding-left:12px;text-decoration:underline;text-underline-offset:2px;font-weight:500}
 #candidateDetails>summary:focus-visible{outline:2px solid teal}
 .candidateInfo{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 0 8px;max-height:min(33vh,300px);overflow:auto;overscroll-behavior:contain}
 .candidateInfo nav{flex-wrap:wrap;gap:0 3px}
 .candidateInfo>strong{flex-basis:100%;font-size:14px}
-@media(max-width:600px){
- #previewNotice{padding:4px 9px;gap:6px;font-size:12px}
- #curationOpen{padding:6px;font-size:12px}
+@media(max-width:1060px){
+ #previewNotice{flex-basis:100%;padding-inline:9px}
+ #detailInfo{font-size:12px;padding:4px 9px}
+}
+@media(max-width:670px){
+ #previewNotice{font-size:12px}
+ #previewNotice:not(:has(#candidateDetails[open]))+#detailInfo{display:none}
+ #detailInfo{font-size:11px;gap:7px;overflow-x:auto;scrollbar-width:thin}
+ #detailInfo .revision{display:none}
+ #curationOpen{padding:6px;font-size:12px;max-width:48vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
  #candidateDetails>summary span{display:none}
+ #previewNotice:has(#candidateDetails[open]){flex-wrap:wrap}
  #candidateDetails[open]{flex-basis:100%}
- #candidateDetails[open]+#curationOpen{margin-bottom:4px}
+}
+@media(max-width:880px){
+ #groupNavigation{padding:4px 8px;gap:6px}
+ #groupNavigation label{font-size:12px;gap:5px}
+ #groupNavigation label:not(#noHitPickerLabel){font-size:0;gap:0;min-width:0}
+ #groupNavigation label:not(#noHitPickerLabel) select{min-width:0;width:100%}
+ #noHitPickerLabel{position:relative;flex:none;padding:0 7px;min-height:30px;border:1px solid #bfd1d7;background:white;border-radius:6px}
+ #noHitPickerLabel:focus-within{outline:2px solid teal;outline-offset:2px}
+ #noHitPickerLabel #noHitPicker{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+ #groupNavigation select{max-width:168px;font-size:12px}
+ #groupNavigation button{font-size:12px;padding-inline:6px;flex:none}
+}
+@media(max-width:510px){
+ #curationOpen{font-size:0;max-width:none;min-height:30px;padding-inline:10px}
+ #curationOpen::before{content:"Curate";font-size:12px}
+ #groupNavigation #fullGenus{font-size:0}
+ #groupNavigation #fullGenus::before{content:"Clear";font-size:12px}
+}
+@media(max-width:370px){
+ #groupNavigation{padding-inline:4px;gap:4px}
+ #groupNavigation select{padding-inline:4px 17px}
+ #groupNavigation #noHitPickerLabel{padding-inline:4px}
 }
 #previewNotice p{flex-basis:100%;margin:0;font-size:12px}
 #previewNotice .candidateInfo details{flex-basis:100%;font-size:12px}
@@ -171,39 +226,42 @@ a.tile:focus-visible{transform:scale(1.1)}
 #githubConnectionDialog .content{padding:16px 18px}
 #githubConnectionDialog input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:9px}
 #githubConnectionDialog p{line-height:1.45}
-#githubAuth{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
-#githubAuth p{margin:0}
-#githubStatus{max-width:28em;font-size:11px}
-@media(max-width:670px){#githubAuth{flex-basis:100%}}
 </style>
 </head>
 <body>
 <header>
 <div class="brand"><img alt="" src="data:image/png;base64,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"><div>SCANellome <span>Database</span></div></div>
 <nav aria-label="Phylogenies">
-<button id="home" aria-pressed="true" hidden><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Catalogue</button>
+<button id="home" aria-pressed="true" hidden title="Catalogue" aria-label="Catalogue"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Catalogue</span></button>
 <select id="picker" aria-label="Choose a tree" hidden><option value="">Choose a tree</option><option value="yodtorquevirus">Yodtorquevirus</option></select>
 <a href="../index.html">Published databases</a><a id="candidatesNav" aria-current="page" href="index.html">Candidates</a>
 </nav>
-<div id="githubAuth" aria-label="GitHub account"><span id="githubAccount">Not connected</span> <button id="githubSignIn" type="button">Connect GitHub</button> <button id="githubSignOut" type="button" hidden>Disconnect</button><span id="githubStatus" role="status" aria-live="polite"></span></div>
 <div class="tools">
-<button id="about" hidden>Methods</button>
+<button id="about" title="Methods" aria-label="Methods" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Methods</span></button>
 <button id="reset" hidden title="Reset tree and filters" aria-label="Reset tree and filters"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button>
+<button id="treeFocus" type="button" aria-controls="treeBars" aria-expanded="true" aria-label="Hide tree controls" title="Hide tree controls" hidden><svg viewBox="0 0 24 24"><path class="expand" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path class="restore" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button>
 </div>
+<button id="menuToggle" type="button" aria-label="Links and account" title="Links and account" aria-controls="siteLinks" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<div id="siteLinks">
+<div id="githubAuth" aria-label="GitHub account"><span id="githubAccount">Not connected</span> <button id="githubSignIn" type="button">Connect GitHub</button> <button id="githubSignOut" type="button" hidden>Disconnect</button><span id="githubStatus" role="status" aria-live="polite"></span></div>
 <div class="external">
 <a href="https://laubscher.github.io/Anelloviruses/SCANellome.html" target="_blank" rel="noopener noreferrer" title="Open the SCANellome software page in a new tab">SCANellome</a>
 <a href="https://github.com/Laubscher/Anelloviruses" target="_blank" rel="noopener noreferrer" title="Open the Anelloviruses repository in a new tab">GitHub</a>
 </div>
+</div>
 </header>
+<div id="treeBars">
+<div id="treeMeta">
 <section id="previewNotice" aria-label="Review status"><details id="candidateDetails"><summary>Candidate 2026.2<span>Details</span></summary><div class="candidateInfo"><strong>Provisional tree - review required</strong><span>Candidate representatives only. This is not a published release.</span><span>3 sequences - 3 representatives - Source: Yodtorquevirus</span><p class="translationCounts">X codons: 0 - Ambiguous codons: 0 - Certain internal stops: 0 - Noncanonical starts: 0 - Missing or unresolved terminal stops: 0</p><p>X is an alignment placeholder, not validation of an ORF or classification. Nucleotides behind X placeholders are retained.</p><details><summary>Review notes (1)</summary><ul><li>X is an alignment placeholder, not validation of an ORF or classification.</li></ul></details><p><strong>Current candidate generation 1. Tree built from generation 1.</strong></p><p>0 open review records.</p><p><a download href="yodtorquevirus/representatives.fasta">FASTA - Cluster representatives only (3)</a></p><p><a href="yodtorquevirus/review.html">Review</a> - <a download href="yodtorquevirus/review.tsv">Review TSV</a> - <a href="yodtorquevirus/state.json">State</a></p></div></details></section>
 <div id="detailInfo" hidden><div id="summary"></div><button type="button" id="license" disabled>Source &amp; license</button></div>
+</div>
 <section id="groupNavigation" aria-label="Group and species selection" hidden>
 <label id="groupPickerLabel" for="groupPicker">Group <select id="groupPicker"><option value="">All groups</option></select></label>
 <label for="speciesPicker">Species <select id="speciesPicker"><option value="">All species</option></select></label>
-<label id="noHitPickerLabel" for="noHitPicker" hidden><span id="noHitCount">No hit</span><select id="noHitPicker" title="Locate an unassigned accession and open its details"><option value="">Locate…</option></select></label>
-<button type="button" id="fullGenus">Full input set</button>
-<p class="hint">Select a group, then an optional species. Full input set clears filters. The tree, root and mutation coordinates stay unchanged.</p>
+<label id="noHitPickerLabel" for="noHitPicker" hidden><span id="noHitCount">No hit</span><select id="noHitPicker" title="Locate a pending accession and open its details"><option value="">Locate…</option></select></label>
+<button type="button" id="fullGenus" title="Select a group, then an optional species. Full input set clears filters. The tree, root and mutation coordinates stay unchanged.">Full input set</button>
 </section>
+</div>
 <main>
 <div id="opening" role="status" hidden>Opening tree…</div>
 <iframe id="reader" title="Phylogeny in Auspice" hidden></iframe>
@@ -243,7 +301,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <script type="text/plain" id="licenses"></script>
 <script type="application/json" id="payload">{"mode":"preview","initial":"yodtorquevirus","sets":{"yodtorquevirus":{"name":"Yodtorquevirus","version":"2026.2","n":3,"r":3,"species":{"Yodtorquevirus_hominid9":2,"Yodtorquevirus_hominid10":1},"revision":"569bcc8231d2e434484b76654c47e8b14d0d35be","repVersion":"2026.2","method":"L-INS-i","aligner":"7.505","fasttree":"2.1.11","splits":0,"alternatives":0,"unique":3,"distinctAligned":3,"json":{"version":"v2","meta":{"title":"Yodtorquevirus 2026.2 - Provisional tree - review required","updated":"2026-12-18","colorings":[{"key":"species","title":"SCANellome species","type":"categorical","scale":[["Yodtorquevirus_hominid9","#2565ae"],["Yodtorquevirus_hominid10","#c36928"]]},{"key":"representative","title":"Representative status","type":"categorical","scale":[["Representative","#15796c"],["Other accession","#849aac"]]},{"key":"genotype","title":"Genotype","type":"categorical"},{"key":"host","title":"Host","type":"categorical"},{"key":"country","title":"Country","type":"categorical"},{"key":"collection_date","title":"Collection date","type":"categorical"}],"filters":["species","representative","host","country","collection_date"],"panels":["tree"],"display_defaults":{"layout":"rect","color_by":"species","distance_measure":"div","language":"en"},"description":"**Provisional tree - review required.** This tree contains all 3 candidate representatives from the exported snapshot, not all sequences in the genus. Species, group, host and ICTV annotations are proposed export labels. No curation, sequence correction or publication was performed. MAFFT 7.505 (L-INS-i) aligned translated ORF1 proteins using protein-x. Ambiguous codons and certain internal stops were represented by X only in the protein alignment. Observed start residues were retained without forcing methionine. X does not validate an ORF or classification. Every aligned residue was projected to its original nucleotide codon; a terminal codon was excluded only when guaranteed to encode stop. No frame correction or nucleotide replacement was performed. FastTree 2.1.11 (GTR + CAT) inferred the nucleotide tree, midpoint-rooted for display. See inputs.json for review diagnostics.","scanellome":{"lifecycle":"candidate"}},"tree":{"name":"NODE_00001","node_attrs":{"div":0},"children":[{"name":"MN770091","node_attrs":{"div":0.320048582,"species":{"value":"Yodtorquevirus_hominid10"},"representative":{"value":"Representative"},"accession":"MN770091","host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-574-5"}}},{"name":"NODE_00002","node_attrs":{"div":0.245018449,"species":{"value":"Yodtorquevirus_hominid9"}},"children":[{"name":"MN773812","node_attrs":{"div":0.311866333,"species":{"value":"Yodtorquevirus_hominid9"},"representative":{"value":"Representative"},"accession":"MN773812","host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-77-135"}}},{"name":"PV860003","node_attrs":{"div":0.320048582,"species":{"value":"Yodtorquevirus_hominid9"},"representative":{"value":"Representative"},"accession":"PV860003","host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"China"},"collection_date":{"value":"01-Sep-2021/30-Nov-2021"},"isolate":{"value":"Yod_L9061_2346"}}}]}]}},"newick":"(MN770091:0.565067031,MN773812:0.066847884,PV860003:0.075030133);\n","fasta":{"aa":{"url":"data/yodtorquevirus/aa.bin?v=46b9ae1a175401f6","sha256":"46b9ae1a175401f6a28c5c380bdf4c0e8ad68a7080a9880f0f389f422ad7e526"},"codons":{"url":"data/yodtorquevirus/codons.bin?v=cb4111d9056f5239","sha256":"cb4111d9056f52395f184a4bf6c94f70d8bd898cba97c4cce3cd5e49ecdd6d3f"}},"preview":{"label":"Provisional tree - review required","input_kind":"candidate_representatives","candidates":3,"references":0,"source_label":"Yodtorquevirus","warnings":["X is an alignment placeholder, not validation of an ORF or classification."],"run_provenance":{"schema":"scanellome-candidate-provenance-v1","repository":"Laubscher/Anelloviruses","source_run_id":50090939735,"source_run_attempt":1,"source_sha":"569bcc8231d2e434484b76654c47e8b14d0d35be","consumer_sha":"a16a2fea597edd6c9045f69e0f48d7a63b5a857f","source_workflow":".github/workflows/database.yml","ready":true,"exports":["representatives/Hetorquevirus/run.json","representatives/Lamedtorquevirus/run.json","representatives/Memtorquevirus/run.json","representatives/Sadetorquevirus/run.json","representatives/Samektorquevirus/run.json","representatives/Yodtorquevirus/run.json"],"source_run_url":"https://github.com/Laubscher/Anelloviruses/actions/runs/50090939735","artifact_id":17132937994,"artifact_name":"scanellome-database-50090939735","artifact_sha256":"88e52f4a030f93201fc81972a8e174a2016f00f8b75694d4f01959c9d656d63b","origin_sha":"16f6bc46bb29ae56d6b00649c285ad769f382f5f","producer":{"schema":"scanellome-candidate-producer-v1","status":"committed","cycle_status":"ready","run_id":50090939735,"run_attempt":1,"origin_sha":"16f6bc46bb29ae56d6b00649c285ad769f382f5f","base_sha":"16f6bc46bb29ae56d6b00649c285ad769f382f5f","source_sha":"569bcc8231d2e434484b76654c47e8b14d0d35be","changes":[{"path":"candidates/Hetorquevirus/members.json","sha256":"01e5e4b4a06e9b621a11a65524f8e7a2159ed097454f4b991e84bbcfd25badc2"},{"path":"candidates/Hetorquevirus/representatives.fasta","sha256":"53d87e526276a3bbca277fd8ed8435a64207e4c854b94ce18fb1518fbff94b72"},{"path":"candidates/Hetorquevirus/review.json","sha256":"3dc6b2b3d9a7a0ec585f160935f06f12b4a938ee8a9558ddbe18a17628da12f0"},{"path":"candidates/Hetorquevirus/review.tsv","sha256":"3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644"},{"path":"candidates/Hetorquevirus/state.json","sha256":"db6ba81e9d176d14b4f52795d652bb7ad6e94f9b6ce619db714db9fcf583f886"},{"path":"candidates/Lamedtorquevirus/members.json","sha256":"48ce2b4f1351e9cac520cff0d4f5a814d6ac90e4a6f1c21450ed0fdfedbb1468"},{"path":"candidates/Lamedtorquevirus/representatives.fasta","sha256":"d0a737771e1a2271c3dff85301092722ef39a769bbbc5e298951e4e69a0f75bb"},{"path":"candidates/Lamedtorquevirus/review.json","sha256":"d47627569fb046b8147551204f704a4662471a158e2344a6e93e4ae4f354049e"},{"path":"candidates/Lamedtorquevirus/review.tsv","sha256":"3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644"},{"path":"candidates/Lamedtorquevirus/state.json","sha256":"0f15bd1bb43cd237336fe809bf8a6eb5a3ce56d3925517eaa47df86d1529c278"},{"path":"candidates/Memtorquevirus/members.json","sha256":"cce1d39bb835fd395c43d1fbe191e2b6d64e86b7666d7ca5ba41d7b61b048223"},{"path":"candidates/Memtorquevirus/representatives.fasta","sha256":"5679df2409b08eab7877cb9db217ac7d20156cd13b8672725cc51f842252fba7"},{"path":"candidates/Memtorquevirus/review.json","sha256":"8f0d4d3a5db485121e3ec0ddea7d8853bbd85ac8f0d2e987c56a15e9a186d6af"},{"path":"candidates/Memtorquevirus/review.tsv","sha256":"3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644"},{"path":"candidates/Memtorquevirus/state.json","sha256":"d0d099770f0e785bee4e568dba1081e4c7b6d4154d30a417d3fc352f2ca13eea"},{"path":"candidates/Sadetorquevirus/members.json","sha256":"4c99c575ee245b9ab90feeade115c3c8ee5edd483c90720c2732252e041f202a"},{"path":"candidates/Sadetorquevirus/representatives.fasta","sha256":"6a94ecd9a836092a50ba65501fa8252ee5c9e7b9fefca6872889033c60be07d7"},{"path":"candidates/Sadetorquevirus/review.json","sha256":"70a1656df5784ac7be495cbce6353a2080ef5a7a18d6253c5fbd609a14aa1968"},{"path":"candidates/Sadetorquevirus/review.tsv","sha256":"3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644"},{"path":"candidates/Sadetorquevirus/state.json","sha256":"0f9880e9e283ee5b1aaef15f754502a33d63c70e204766c0e38d91b177311a54"},{"path":"candidates/Samektorquevirus/members.json","sha256":"337d2cbabb2e173af76b99d3e0cd6ebf3758732443b91a30173a42318606c4aa"},{"path":"candidates/Samektorquevirus/representatives.fasta","sha256":"b082a49cf36425a2253fd80f3ec8ad4ed50e319536b28c8730dd5b426d0de56f"},{"path":"candidates/Samektorquevirus/review.json","sha256":"325c7f713f7c7d9653cec1ffe7707f3c75ace23c6a7e3517cb65a02d853e07c7"},{"path":"candidates/Samektorquevirus/review.tsv","sha256":"3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644"},{"path":"candidates/Samektorquevirus/state.json","sha256":"2d32bdae30e0cd924589794a3651aefd6dadba2b5f2f1ba2b432b110f543eaee"},{"path":"candidates/Yodtorquevirus/members.json","sha256":"6e7d2cfca7306a4a0bc6be38abb5baa303b67abfaf94095ca0aa21e0f3ce9f08"},{"path":"candidates/Yodtorquevirus/representatives.fasta","sha256":"73e6b1deebabd93292da7c6ca7d94472e03c38645105652b9d83870e29d9e964"},{"path":"candidates/Yodtorquevirus/review.json","sha256":"9756cd57547521bcc6a5ae19c4aae2076d6781d1f8eb1c2e6285aa2b2812859d"},{"path":"candidates/Yodtorquevirus/review.tsv","sha256":"3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644"},{"path":"candidates/Yodtorquevirus/state.json","sha256":"84dc87988c2f2fe727fb611ae21133a7d30585ba96d9d5671a9a155a0369ee6a"}],"genera":["Hetorquevirus","Lamedtorquevirus","Memtorquevirus","Sadetorquevirus","Samektorquevirus","Yodtorquevirus"],"persisted":true}}},"provenance":{"input_kind":"candidate_representatives","source_label":"Yodtorquevirus","files":{"Yodtorquevirus_2026.2.fasta":"73e6b1deebabd93292da7c6ca7d94472e03c38645105652b9d83870e29d9e964","historical_review.tsv":"ffca60db6a90af154ce768759394f2add517c514715358986f741b056b1c59de","precluster_review.tsv":"2b3bfc07621a819dd5246fa8be1abb02746b10e414b05aad8c0a36561980c1ac","run.json":"0297965a918bda45b6c59c8493269b4b2a3c3699776fb7ba1fa2a116f70ba63d","summary.tsv":"821ff1c079a7f989838cfb3e765ac43ddd9e92e8b7834ba178d98eebcb384021"},"fasta":"Yodtorquevirus_2026.2.fasta","export_source_sha256":"5543fb62d5299bdc8bbb169322c9b26549b06014e3b96bfe5d324921911945c6","export_metadata_sha256":"1f2db2a06bd627bce9fd142ad2edce7ecf29d58251102f2aa10629de171ace0f","current_source_sha256":"5543fb62d5299bdc8bbb169322c9b26549b06014e3b96bfe5d324921911945c6","current_metadata_sha256":"1f2db2a06bd627bce9fd142ad2edce7ecf29d58251102f2aa10629de171ace0f","review_sha256":null,"revision":"569bcc8231d2e434484b76654c47e8b14d0d35be"},"proposed_metadata":{"PV860003":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid9","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN773812":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid9","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN770091":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid10","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"}},"alignment":"protein-x","translation":{"policy":"protein-x","counts":{"sequences":3,"x_codons":0,"ambiguous_codons":0,"internal_stops":0,"noncanonical_starts":0,"missing_terminal_stops":0,"terminal_stops_removed":3},"diagnostics_by_accession":{"MN770091":[{"code":"terminal_stop_removed","position":685,"codon":"TAA","nt_start":2053,"nt_end":2055,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN773812":[{"code":"terminal_stop_removed","position":640,"codon":"TAA","nt_start":1918,"nt_end":1920,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"PV860003":[{"code":"terminal_stop_removed","position":640,"codon":"TAA","nt_start":1918,"nt_end":1920,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}]}},"candidate_snapshot":{"state_sha256":"84dc87988c2f2fe727fb611ae21133a7d30585ba96d9d5671a9a155a0369ee6a","generation":1,"producer_commit":"569bcc8231d2e434484b76654c47e8b14d0d35be","representatives_sha256":"73e6b1deebabd93292da7c6ca7d94472e03c38645105652b9d83870e29d9e964","records":{"PV860003":"f2f28395b783a7c2ee21c38359607fbd4bdd1bcb10f6af62bfe79f0617c5aa49","MN773812":"c962f2adf7433dee1174648d601f59a387b0f442afd8711e1a1960a1e75b65da","MN770091":"b923a3432203c698cb32cf2ab55c55410909e399bc5c50f3c3bc51c2c5c53df4"}},"candidate_publication":{"generation":1,"tree_generation":1,"state_sha256":"84dc87988c2f2fe727fb611ae21133a7d30585ba96d9d5671a9a155a0369ee6a","status":"current","representatives":3,"open_review":0}}},"public":true}</script>
 <script type="application/json" id="comparison-data">{"yodtorquevirus":{"root":"NODE_00001","columns":[[639,689],[1917,2067]],"summary":{"MN770091":[0,0,0,0,0],"NODE_00002":[0,0,0,0,0],"MN773812":[0,20,78,20,78],"PV860003":[0,14,80,14,80]},"parts":[{"url":"data/yodtorquevirus/changes-0.bin?v=6fac56d06c16b989","sha256":"6fac56d06c16b98998b343144da64c24afd3b4bd6cb1d6dd73efe5f1be3df61a"}]}}</script>
-<script src="../phylogeny/reader.js?v=04625024dfe8"></script>
+<script src="../phylogeny/reader.js?v=0f80b7243e3d"></script>
 <script>
 'use strict';
 function createGitHubSession(options={}){
@@ -511,17 +569,65 @@ el('home').onclick=()=>gotoTree('');
 el('picker').onchange=()=>gotoTree(el('picker').value);
 el('license').onclick=()=>el('notices').showModal();
 el('about').onclick=()=>el('method').showModal();
+const menuToggle=el('menuToggle'),treeFocus=el('treeFocus'),treeBars=el('treeBars');
+function setMenu(open){
+ menuToggle.setAttribute('aria-expanded',String(open));
+}
+menuToggle.onclick=()=>setMenu(menuToggle.getAttribute('aria-expanded')!=='true');
+function dismissMenu(event){
+ if(!menuToggle.contains(event.target)&&!el('siteLinks').contains(event.target))setMenu(false);
+}
+addEventListener('pointerdown',dismissMenu);
+addEventListener('focusin',dismissMenu);
+addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&menuToggle.getAttribute('aria-expanded')==='true'){
+  setMenu(false);menuToggle.focus();
+ }
+});
+let barsAutoHidden=false;
+function setTreeBars(visible,auto=false){
+ treeBars.hidden=!visible;
+ barsAutoHidden=!visible&&auto;
+ treeFocus.setAttribute('aria-expanded',String(visible));
+ treeFocus.title=visible?'Hide tree controls':'Show tree controls';
+ treeFocus.setAttribute('aria-label',treeFocus.title);
+}
+treeFocus.onclick=()=>setTreeBars(treeBars.hidden);
+function followTreeScroll(doc){
+ let previous=0;
+ doc.addEventListener('scroll',event=>{
+  const panel=event.target;
+  if(panel.nodeType!==1||!panel.contains(doc.getElementById('tips')))return;
+  const top=panel.scrollTop;
+  if(top<8&&barsAutoHidden)setTreeBars(true);
+  else if(top>previous&&top>48&&!treeBars.hidden&&!el('candidateDetails')?.open)setTreeBars(false,true);
+  previous=top;
+ },{capture:true,passive:true});
+}
 function noHitAccessions(v){
  const p=v?.preview;
  return preview&&p?.whole_tree&&Array.isArray(p.no_hit_accessions)?p.no_hit_accessions:[];
 }
+function multipleAccessions(v){
+ const p=v?.preview;
+ return preview&&p?.whole_tree&&Array.isArray(p.multiple_species_accessions)?p.multiple_species_accessions:[];
+}
 function setPreviewInfo(v){
- const noHits=noHitAccessions(v);
+ const noHits=noHitAccessions(v),multiple=multipleAccessions(v),pending=noHits.length+multiple.length;
  const p=v.preview,title=escapeHTML(v.name),species=Object.keys(v.species).filter(key=>!noHits.length||key!=='Unassigned').length;
- el('noHitPickerLabel').hidden=!noHits.length;
- if(noHits.length){
-  el('noHitCount').textContent='No hit ('+noHits.length+')';
-  el('noHitPicker').replaceChildren(new Option('Locate…',''),...noHits.map(name=>new Option(name,name)));
+ const label=el('noHitPickerLabel'),picker=el('noHitPicker');
+ label.hidden=!pending;
+ if(pending){
+  label.dataset.hasMultiple=String(multiple.length>0);
+  el('noHitCount').textContent=(multiple.length?'Review':'No hit')+' ('+pending+')';
+  picker.replaceChildren(new Option('Locate…',''));
+  for(const [title,keys] of [['▲ Multiple species',multiple],['◆ No hit',noHits]]){
+   if(!keys.length)continue;
+   const group=document.createElement('optgroup');
+   group.label=title+' ('+keys.length+')';
+   group.append(...keys.map(name=>new Option(name,name)));
+   picker.append(group);
+  }
  }
  el('detailInfo').hidden=false;
  const snapshot=v.candidate_snapshot;
@@ -531,7 +637,8 @@ function setPreviewInfo(v){
  if(p.whole_tree){
   el('mt').textContent=v.name+' - Full candidate tree '+v.version;
   el('genusMethods').innerHTML='<h3>Full candidate tree</h3><p>This view uses the whole-genus tree from the candidate report. The midpoint root is for display. Filters keep the original branches and group labels.</p><p>Stars identify the '+Number(v.r)+' representatives in this tree. Group review highlights tips reported by the whole-genus check. The check covers whole species nested in a different group. The placement alone does not establish misclassification or recombination.</p><h3>Downloads</h3><p>The Newick is the original tree from the report. The Auspice JSON includes the display root and metadata. Both contain all '+Number(v.n)+' tips. Alignment and mutation details are available in the separate group views.</p>';
-  if(noHits.length)el('genusMethods').innerHTML+='<h3>No hit</h3><p>Pink diamonds mark unassigned accessions awaiting review. Choose an accession in the No hit menu to locate it and open its details. If a filter hides it, the full tree reopens.</p>';
+  if(multiple.length)el('genusMethods').innerHTML+='<h3>Multiple species</h3><p>Orange triangles mark accessions matching multiple species. Use Review to locate one, inspect the recorded 3SEQ result and choose a decision. Pending accessions are shown in the full tree only. They are excluded from the candidate FASTA and group checks.</p>';
+  if(noHits.length)el('genusMethods').innerHTML+='<h3>No hit</h3><p>Pink diamonds mark unassigned accessions awaiting review. Choose an accession to open its details. If a filter hides it, the full tree reopens.</p>';
   return;
  }
  const aligner=v.aligner?' '+escapeHTML(v.aligner):'',strategy=v.method?' ('+escapeHTML(v.method)+')':'';
@@ -660,14 +767,21 @@ function controls(loading){
 function showCatalog(){
  ++serial;current=null;view=null;reader.hidden=true;el('catalogue').hidden=false;
  document.title='SCANellome Database';el('home').setAttribute('aria-pressed','true');el('picker').value='';
- for(const id of ['picker','reset','about','detailInfo','opening','groupNavigation'])el(id).hidden=true;
+ for(const id of ['picker','reset','about','treeFocus','detailInfo','opening','groupNavigation'])el(id).hidden=true;
 }
 async function display(id,navigation={}){
  if(!Object.hasOwn(sets,id))return showCatalog();
  const ticket=++serial;
+ if(current!==id||barsAutoHidden)setTreeBars(true);
+ treeFocus.hidden=false;
  current=id;view=sets[id];
- const locate=noHitAccessions(view).includes(navigation.no_hit)?navigation.no_hit:undefined;
- const reviewable=location.protocol==='file:'?[]:noHitAccessions(view).filter(key=>Object.hasOwn(view.curation_context?.no_hits||{},key));
+ const noHits=noHitAccessions(view),multiple=multipleAccessions(view);
+ const locate=multiple.includes(navigation.multiple_species)?navigation.multiple_species:
+  noHits.includes(navigation.no_hit)?navigation.no_hit:undefined;
+ const reviewable=location.protocol==='file:'?[]:[
+  ...noHits.filter(key=>Object.hasOwn(view.curation_context?.no_hits||{},key)),
+  ...multiple.filter(key=>typeof multipleTipCase==='function'&&multipleTipCase(view,key))
+ ];
  const dataset=displayDataset(view);
  traits=treeTraits({json:dataset});
  setGroupControls(navigation.group||'',navigation.species||'');
@@ -703,6 +817,7 @@ async function display(id,navigation={}){
 reader.addEventListener('load',()=>{
  const doc=reader.contentDocument;
  if(!current||!doc?.getElementById('auspice-dataset')||reader.contentWindow.SCAN_NAME!==current)return;
+ followTreeScroll(doc);
  el('terms').textContent=doc.getElementById('auspice-licenses').textContent;
  controls(false);el('opening').hidden=true;
 });
@@ -711,8 +826,9 @@ el('fullGenus').onclick=()=>display(current);
 el('noHitPicker').onchange=()=>{
  const accession=el('noHitPicker').value;
  el('noHitPicker').value='';
- if(!noHitAccessions(view).includes(accession))return;
- if(!reader.contentWindow.scanLocateNoHit?.(accession))display(current,{no_hit:accession});
+ const multiple=multipleAccessions(view).includes(accession);
+ if(!multiple&&!noHitAccessions(view).includes(accession))return;
+ if(!reader.contentWindow.scanLocateReview?.(accession))display(current,multiple?{multiple_species:accession}:{no_hit:accession});
 };
 el('groupPicker').onchange=()=>display(current,{group:el('groupPicker').value});
 el('speciesPicker').onchange=()=>display(current,{group:lastGroupFilter,species:el('speciesPicker').value});
@@ -747,7 +863,10 @@ el('source').onclick=()=>{
 function route(){
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
  if(local){const key=location.hash.slice(1).toLowerCase();if(Object.hasOwn(sets,key))display(key);else showCatalog()}
- else if(catalog)showCatalog();else display(initial,{no_hit:new URLSearchParams(location.search).get('no_hit')})
+ else if(catalog)showCatalog();else{
+  const query=new URLSearchParams(location.search);
+  display(initial,{no_hit:query.get('no_hit'),multiple_species:query.get('multiple_species')});
+ }
 }
 if(local)addEventListener('hashchange',route);
 route();

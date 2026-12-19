@@ -1,1 +1,355 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Yodtorquevirus review</title><style>body{font:16px system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;line-height:1.5}nav{display:flex;gap:1rem}table{border-collapse:collapse;width:100%}th,td{padding:.7rem;text-align:left;border-bottom:1px solid #ccd5da}a{color:#075ca4}.notice{background:#fff3d4;padding:1rem}td{vertical-align:top}</style><nav aria-label="Database"><a href="../../index.html">Published databases</a><a href="../index.html">Candidates</a></nav><h1>Yodtorquevirus review</h1><p class="notice">Candidate generation 1. 0 distinct accessions in open review. Each paired row links the extracted ORF1 and its downloaded source. Review observations do not automatically remove historical representatives.</p><p><a download href="review.tsv">Download TSV</a> - <a download href="review.json">Download JSON</a></p><table><thead><tr><th>Accession</th><th>Status</th><th>Reasons</th><th>3SEQ</th><th>Matching species</th><th>FASTA</th></tr></thead><tbody></tbody></table></html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y9cLQn9wxrIOZw9gGIPMdnyw6vBHbeiR2WHsImkGCQU='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Yodtorquevirus review · SCANellome</title>
+<style>
+:root{--ink:#132f40;--soft:#536b7a;--light:#f5f8fa;--rule:#dce5e9;--teal:#006d68;--mint:#e0f3ef;--navy:#0c2b3c;--blue:#175d99;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--light);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,p,dl,dd{margin:0}button,select,input{font:inherit;color:inherit}button,select,summary{cursor:pointer}button{padding:0;background:none;border:0}button,select,input,a,summary{touch-action:manipulation}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button:hover{color:var(--teal)}:focus-visible{outline:3px solid #249ec2;outline-offset:3px}
+[hidden],.ui,.js .facts,.js .static{display:none!important}.js .ui:not([hidden]){display:flex!important}
+.wrap{width:min(1450px,94%);margin:auto}
+header{background:var(--navy);color:#fff}nav,.flex,.tops,.tools,.tabs,.downloads,.modes,.filters,.results,.buttons,.brand,.choice,.sideTitle{display:flex;align-items:center;gap:12px}
+nav{height:52px;font-size:13px;gap:19px}nav a{color:#dbecee}nav .brand{color:white;font-size:18px;letter-spacing:-.55px;font-weight:700;gap:9px}nav .divider{width:1px;background:#406070;height:19px}nav .here{color:#97c6c6}nav .here:before{content:"/";color:#738d98;margin-right:18px}
+.tops,.results,.sideTitle{justify-content:space-between}.tops{margin:24px 0 19px}.tops h1{font-size:clamp(24px,2.25vw,33px);letter-spacing:-1px;line-height:1.2}h1 span{font-weight:400;color:var(--soft)}.generation{font-size:12px;border-radius:5px;padding:3px 9px;font-weight:600;background:#e4edf1;color:#405d6c}
+.downloads{gap:9px;font-size:13px}.downloads span{color:var(--soft)}.downloads a{padding:5px 10px;background:white;border:1px solid var(--rule);border-radius:6px;font-weight:600}
+.tabs{gap:28px;border-bottom:1px solid #cbdadd}.tabs button{display:flex;align-items:center;gap:9px;padding:0 3px 12px;color:var(--soft);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px;font-size:15px}.tabs button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+.tabs b,.choice b{background:#e2ebef;padding:1px 7px;font-size:12px;border-radius:5px}.tabs [aria-pressed=true] b{background:var(--teal);color:white}
+.tools{margin:17px 0 10px;justify-content:space-between;gap:10px;flex-wrap:wrap}.choice{border:1px solid #d4e1e5;border-radius:7px;background:#fff;padding:8px 12px;gap:9px;font-size:13px;font-weight:600}
+.choice[aria-pressed=true]{border-color:var(--teal);color:#fff;background:var(--teal)}.choice[aria-pressed=true] b{color:var(--teal);background:white}.modes,.filters{gap:7px;flex-wrap:wrap}.search{position:relative;display:flex;align-items:center}.search svg{position:absolute;left:10px;color:#68818c}input,select,.buttons button{border-radius:7px;border:1px solid #cbdce1;background:white;font-size:13px;height:37px;padding:0 10px}.search input{padding-left:34px;width:264px}.filters select{max-width:165px}.blurb{color:var(--soft);font-size:13px;margin:0 0 17px}
+.layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:18px;align-items:start;margin-bottom:44px}.sidebar{position:sticky;top:12px}.box{border:1px solid var(--rule);background:white;border-radius:10px;overflow:hidden}
+.sideTitle{padding:14px 14px 9px;font-weight:700}.reset{color:var(--teal);font-size:12px;font-weight:600}.facet{width:100%;padding:10px 14px 11px;text-align:left;border-top:1px solid #eef3f4;font-size:13px}.facet[aria-pressed=true],.facet:hover{background:#eef9f6;color:#006660}.facet span{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.meter{display:block;height:4px;background:#eaf1f3;border-radius:4px;margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;border-radius:4px;background:#54aca4}.facet[aria-pressed=true] i{background:var(--teal)}
+.hint{color:var(--soft);font-size:12px;line-height:1.6;padding:13px 5px}.results{padding:10px 15px}.buttons{gap:7px}.buttons button{display:flex;align-items:center;gap:6px;color:#185b69;height:31px;font-size:12px;font-weight:600}.buttons button:hover,.downloads a:hover{background:#edf8f6;border-color:#a4c9c4;text-decoration:none}.buttons button:disabled{opacity:.5;cursor:default}
+.results strong{font-size:15px}.count-sub{color:var(--soft);font-size:12px}
+table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:13px;overflow-wrap:anywhere}
+td,th{padding:12px 11px;text-align:left;border-top:1px solid #e4ebee;vertical-align:top}
+th:first-child,td:first-child{padding-left:16px}td:last-child,th:last-child{padding-right:14px}
+thead{background:#f0f5f7;font-size:12px;color:#496575}thead th{padding-top:9px;padding-bottom:9px;vertical-align:middle}thead button{font-weight:600}.js thead button:after{content:" ↕";font-weight:400;opacity:.7}.js thead [aria-sort=ascending] button:after{content:" ↑";opacity:1}.js thead [aria-sort=descending] button:after{content:" ↓";opacity:1}
+thead th:nth-child(1){width:15%}thead th:nth-child(2){width:12%}thead th:nth-child(3){width:21%}thead th:nth-child(4){width:13%}thead th:nth-child(5){width:17%}thead th:nth-child(6){width:22%}
+tbody th{font-family:ui-monospace,"DejaVu Sans Mono",monospace;font-size:13px;letter-spacing:-.3px;scroll-margin-top:12px}
+tbody tr:hover{background:#f7fbfc}tbody tr:has(:target){background:#fff6dc;box-shadow:inset 3px 0 #cb8c28}td b{font-weight:600}td small,.archived,.screen span,.inspect{display:block;color:var(--soft);font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;margin-top:3px;letter-spacing:0}.archived{margin:0 0 4px}.inspect{color:var(--blue);font-weight:500}.tree{color:var(--teal);text-decoration:underline;text-underline-offset:3px}.tree:after{content:" ↗"}.badge{display:inline-flex;gap:5px;align-items:center;border-radius:5px;padding:3px 7px;font:600 11.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#486271;background:#eaf0f3}
+.badge:before{content:"";background:currentColor;border-radius:50%;width:6px;height:6px}.review{color:#8b4b09;background:#fff2d7}.queue,.superseded{color:#295ca2;background:#e6effe}.validated{color:var(--teal);background:var(--mint)}.rejected{color:#864353;background:#f8eaee}
+td:last-child a{font-size:12px;display:inline-block;line-height:1.55}td:last-child a:before{content:"↓ ";font-weight:bold}td:empty:after{content:"—";color:#9aafb6}
+.screen summary{color:var(--teal);font-weight:600}.screen .signal{color:#ab3d19}.screen samp{font:inherit;overflow-wrap:anywhere}.screen dl{margin-top:6px;font-size:12px}.screen dt{color:var(--soft);margin-top:5px}.screen dd{font-weight:600}
+.empty{padding:46px 14px;text-align:center;color:var(--soft);border-top:1px solid var(--rule)}.empty p{font-size:16px;color:var(--ink);font-weight:600;margin-bottom:7px}.empty button{color:var(--teal);text-decoration:underline}
+dialog{color:var(--ink);max-width:min(500px,94vw);border:none;border-radius:14px;padding:22px;width:100%;box-shadow:0 12px 68px #0016243a}dialog::backdrop{background:#11273363}dialog h2{font-size:21px}dialog .sideTitle{padding:0 0 14px}dialog .sideTitle button{font-size:23px;line-height:1;padding:4px}.facts span,dialog .info>span{display:block;color:var(--soft);font-weight:600;margin:14px 0 3px}code{font-size:12px;display:block;overflow-wrap:anywhere;background:#f1f6f8;padding:7px;border-radius:5px;user-select:all}.info>a{display:inline-block;margin-top:15px}.info{font-size:13px}dialog p{margin:6px 0}.info a{font-weight:600}.info .downloads{flex-wrap:wrap;gap:5px;margin-top:12px}dialog .mini{background:#e4f2f1;border-radius:6px;color:#1b5859;padding:10px 12px}
+body:not(.js) .layout{display:block}.static{margin:13px 0}.js .filters #reason{display:none}.js .otherResults{padding:10px 14px;background:#eaf5f6;color:var(--teal);width:100%;text-align:left;font-size:13px;border-bottom:1px solid #d8e9e9}
+@media(max-width:1200px){.layout{display:block}.js .sidebar.ui{display:none!important}.js .filters #reason{display:inline}.filters{flex:1}.search{flex:1}.search input{width:100%;min-width:200px}}
+@media(max-width:900px){
+.wrap{width:min(95%,740px)}.tops{margin:16px 0;flex-wrap:wrap;gap:12px}nav{height:45px;gap:12px}nav .here:before{margin-right:12px}.tops h1{font-size:24px}.tops .flex{flex-wrap:wrap;gap:7px}.tools{margin:12px 0}.modes{width:100%;gap:6px}.choice{padding:6px 8px;font-size:12px;gap:6px}.filters{flex-wrap:wrap}.blurb{font-size:12px;margin-bottom:11px}
+table,tbody,tr{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;padding:12px 14px;gap:5px;border-top:1px solid var(--rule)}th:first-child,td:last-child,td{padding:0;border:none}tbody th{display:flex;align-items:center;gap:12px;font-size:14px}td:nth-child(2){text-align:right}.inspect{margin:0}td:nth-child(n+3){grid-column:1/-1}td:empty{display:none}td:nth-child(4) br,td:last-child br{display:none}td:nth-child(4){color:var(--soft)}td:nth-child(4) br{display:block}td:last-child a{margin-right:14px;line-height:1.85}.results{padding:10px 13px;gap:6px;flex-wrap:wrap}.results strong{font-size:13px}.buttons button{height:30px;padding:0 8px}.downloads{font-size:12px}.downloads a{padding:4px 8px}.screen summary span{display:inline;margin-left:6px}
+}
+@media(max-width:570px){.wrap{width:92%}.tops .flex{display:block}.tops .generation{display:inline-block;margin-top:6px}.tops{gap:8px}.downloads span{font-size:12px}nav .here{display:none}.search{flex:1 0 100%}.filters select{min-width:0;max-width:none;flex:1;width:47%;font-size:12px}.search input{font-size:16px}.choice{flex:1;white-space:nowrap;justify-content:center}.tabs button{font-size:14px;padding-bottom:9px}.tabs{gap:20px}.results strong{display:block}.buttons svg{display:none}tbody tr{padding:12px}.buttons{gap:4px}}
+table.no-screen :is(th,td):nth-child(5),table.no-species :is(th,td):nth-child(4){display:none}
+table.no-screen.no-species thead th:first-child{width:19%}
+table.no-screen.no-species thead th:nth-child(2){width:15%}
+table.no-screen.no-species thead th:nth-child(3){width:34%}
+table.no-screen.no-species thead th:nth-child(6){width:32%}
+.archived{margin:4px 0 0}.facts code{margin-bottom:5px}.info code{cursor:text}
+@media(max-width:570px){
+ .tops{margin:12px 0;gap:6px}.tops .flex{display:flex;align-items:center}.tops h1{font-size:22px}
+ .tops .generation{margin-top:0;font-size:11px;padding:3px 6px}.blurb{font-size:12px}
+ .downloads a{padding:3px 7px}.choice{flex:1 0 42%;min-height:33px}
+}
+dialog{max-width:min(555px,94vw);max-height:92dvh}
+dialog .sideTitle{position:sticky;top:-22px;z-index:1;background:white;padding-top:14px;margin-top:-14px}
+dialog .screen{padding:8px 0;border-top:1px solid var(--rule);margin-top:12px}
+dialog .screen dl{display:grid;grid-template-columns:1fr 1.2fr;gap:4px 13px;margin:9px 0 0}
+dialog .screen dt,dialog .screen dd{margin:0;padding:0}
+dialog .screen summary span{display:inline-block;margin:0 0 0 8px}
+dialog .downloads{margin-bottom:12px}
+.raw{display:grid;gap:7px;grid-template-columns:1fr 1fr;align-items:start;padding-top:10px;border-top:1px solid var(--rule)}
+.raw span{font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center;color:var(--soft)}
+.raw code{grid-column:1/-1;font-size:11px;padding:5px 7px}
+.raw button{font-size:12px;color:var(--teal);font-weight:600}
+.raw span{grid-column:1/-1}
+@media(max-width:570px){dialog{padding:14px}dialog .sideTitle{top:-14px}
+dialog .screen summary span{display:block;margin:2px 0 0}
+dialog .screen dl{grid-template-columns:1fr 1.2fr;gap:4px 6px}}
+</style></head>
+<body>
+<header><nav class="wrap" aria-label="Database"><a class="brand" href="../../index.html"><svg width="25" height="25" viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="13" cy="13" r="10.5" stroke="#6edace" stroke-width="2.5" stroke-dasharray="49 17" transform="rotate(-24 13 13)"/><circle cx="13" cy="13" r="5.5" stroke="#e2fffa" stroke-width="2.5" stroke-dasharray="24 11" transform="rotate(135 13 13)"/><circle cx="19" cy="4.4" r="2.6" fill="#6edace"/></svg>SCANellome</a><span class="divider"></span><a href="../index.html">Candidates</a><span class="here">Review</span></nav></header>
+<main class="wrap">
+<div class="tops"><div class="flex"><h1>Yodtorquevirus <span>review</span></h1><span class="generation">Generation 1</span></div>
+<div class="downloads"><span>Full review</span><a download href="review.tsv">TSV ↓</a><a download href="review.json">JSON ↓</a></div></div>
+<div class="tabs ui" role="group" aria-label="Review status">
+<button id="openTab" aria-pressed="true">Open <b>0</b></button>
+<button id="pastTab" aria-pressed="false">History <b>0</b></button></div>
+<p class="static">0 distinct accessions in open review. History includes 0 accessions. Decisions are shown after open observations.</p>
+<div class="tools ui"><div id="modes" class="modes" role="group" aria-label="Categories"></div>
+<div class="filters"><label class="search"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg><input id="search" aria-label="Search both tabs" type="search" placeholder="Accession, species or reason"></label>
+<select aria-label="Reason" id="reason"></select>
+<select aria-label="3SEQ screen" id="signal"><option value="">All 3SEQ results</option><option value="signal">Mosaic signal</option><option value="no_signal">No signal</option><option value="incomplete">Incomplete</option><option value="absent">No 3SEQ result</option></select></div></div>
+<p class="blurb ui" id="blurb"></p>
+<div class="layout">
+<aside class="sidebar ui" style="flex-direction:column"><div class="box"><div class="sideTitle">Reasons <button class="reset" id="reset">Reset</button></div><div id="facets"></div></div>
+<p class="hint">Counts refer to distinct accessions. Open the details to see recorded reasons and review IDs.</p></aside>
+<section class="box" aria-label="Review table">
+<div class="results ui"><div aria-live="polite" id="count"></div><div class="buttons"><button id="copy">Copy IDs</button><button id="export">Export TSV ↓</button></div></div>
+<button type="button" id="others" class="otherResults" hidden></button>
+<table>
+<thead><tr><th><button data-sort="acc">Accession</button></th><th><button data-sort="kind">Status</button></th><th><button data-sort="reason">Reason</button></th><th><button data-sort="species">Species</button></th><th><button data-sort="signal">3SEQ</button></th><th>FASTA</th></tr></thead>
+<tbody class="open"></tbody><tbody class="history"></tbody>
+</table>
+<div class="empty" hidden><p>No matching records</p><button id="clear">Clear filters</button></div>
+</section>
+</div>
+</main>
+<dialog aria-labelledby="recordName"><div class="sideTitle"><h2 id="recordName"></h2><button id="close" aria-label="Close">×</button></div><div class="info"></div></dialog>
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const thead = $("thead"), modes = $("#modes"), search = $("#search"), signal = $("#signal");
+const reason = $("#reason"), modal = $("dialog"), other = $("#others");
+const all = [...document.querySelectorAll("tbody tr")].map((tr, i) => {
+  const d = tr.cells[0].dataset;
+  const index = [d.acc, d.kind, d.reason, d.codes, d.status, d.species, d.species.replaceAll("%","/"), d.ids, d.signal].join(" ").toLowerCase();
+  return {tr, d, i, index, tab: tr.parentNode.className};
+});
+const buckets = {
+  open: [["review","Needs review"],["queue","Genus queue"],["processed","Processed"],["","All open"]],
+  history: [["","All history"],["superseded","Replaced"],["validated","Validated"],["rejected","Rejected"]]
+};
+const descriptions = {
+  review:"Inspect these accessions first. Queued and processed records are shown separately.",
+  queue:"These records await the next update of the destination genus. An unknown destination goes to Unclassified.",
+  processed:"No complete ORF1 was recovered. The source is retained for reference and has already been processed.",
+  all:"Open observations include queued transfers and processed sources. The status shows which entries need review.",
+  history:"Reasons describe the original flags. A replaced ORF1 is an earlier version, preserved for comparison.",
+  validated:"These records were accepted. The reasons shown here are past flags.",
+  rejected:"These records were rejected. Their archived files remain available.",
+  superseded:"These are previous versions. See Details for the recorded change."
+};
+const tabs = {open:$("#openTab"), history:$("#pastTab")};
+const count = rows => new Set(rows.map(r => r.d.acc)).size;
+const plural = n => n === 1 ? "accession" : "accessions";
+const matches = (r,k) => !k || r.d.kind === k;
+const filter = r => (!signal.value || signal.value === (r.d.signal || "absent")) &&
+    (!reason.value || reason.value === r.d.reason);
+const words = () => search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+const tokensMatch = (r, terms) => terms.every(t => r.index.includes(t));
+const has = id => all.some(r => r.d.kind === id);
+const initial = has("review") ? "review" : has("queue") ? "queue" : has("processed") ? "processed" : "";
+let tab = all.some(r => r.tab === "open") || !all.length ? "open" : "history";
+let mode = tab === "open" ? initial : "", visible = [], sort = "", asc = true;
+const otherTab = () => tab === "open" ? "history" : "open";
+function button(text, cl, pressed, callback) {
+  const b = document.createElement("button");
+  b.textContent = text;
+  b.className = cl;
+  b.setAttribute("aria-pressed", String(pressed));
+  b.addEventListener("click",callback);
+  return b;
+}
+function append(parent,tag,text) {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  parent.append(item);
+  return item;
+}
+function configure() {
+  const pool = all.filter(r => r.tab === tab);
+  modes.replaceChildren();
+  for (const [k, title] of buckets[tab]) {
+    const n = count(pool.filter(r => matches(r,k)));
+    if (k && !n) continue;
+    const b = button(title,"choice",mode === k,() => choose(tab,k));
+    append(b,"b",n);
+    modes.append(b);
+  }
+  const reasons = new Map();
+  for (const r of pool.filter(r => matches(r,mode))) {
+    if (!reasons.has(r.d.reason)) reasons.set(r.d.reason,new Set());
+    reasons.get(r.d.reason).add(r.d.acc);
+  }
+  const choices = [...reasons.entries()].sort((a,b) => b[1].size-a[1].size || a[0].localeCompare(b[0]));
+  const panel = $("#facets");
+  panel.replaceChildren();
+  reason.replaceChildren(new Option("All reasons",""));
+  const biggest = choices.length ? choices[0][1].size : 1;
+  for (const [key, keys] of choices) {
+    const n = keys.size;
+    reason.add(new Option(key+" ("+n+")", key));
+    const b = button("","facet",false,() => {reason.value = reason.value === key ? "" : key; display();});
+    b.dataset.reason = key;
+    const name = append(b,"span",key);
+    append(name,"b",n);
+    const meter = append(b,"div","");
+    meter.className = "meter";
+    append(meter,"i","").style.width = (100*n/biggest)+"%";
+    panel.append(b);
+  }
+  if (!choices.length) append(panel,"p","No records").className = "hint";
+  signal.value = "";
+  signal.hidden = !pool.some(r => matches(r,mode) && r.d.signal);
+  $("#blurb").textContent = descriptions[mode || (tab === "open" ? "all" : "history")];
+  for (const [name, el] of Object.entries(tabs)) {
+    el.setAttribute("aria-pressed",String(tab===name));
+    $("tbody."+name).hidden = tab!==name;
+  }
+}
+function display() {
+  const terms = words();
+  const found = all.filter(r => tokensMatch(r,terms));
+  const current = found.filter(r => r.tab===tab && matches(r,mode) && filter(r));
+  const rest = found.filter(r => r.tab!==tab);
+  const selected = new Set(current);
+  for (const r of all) r.tr.hidden = !selected.has(r);
+  for (const b of document.querySelectorAll(".facet"))
+    b.setAttribute("aria-pressed",String(reason.value===b.dataset.reason));
+  const list = $("table");
+  list.classList.toggle("no-species",!current.some(r=>r.d.species));
+  list.classList.toggle("no-screen",!current.some(r=>r.d.signal));
+  const n = count(current);
+  const total = $("#count");
+  total.replaceChildren();
+  append(total,"strong",n+" "+plural(n));
+  if (current.length!==n) append(total,"span"," · "+current.length+" rows").className="count-sub";
+  const same = found.filter(r=>r.tab===tab && !selected.has(r));
+  other.hidden = !terms.length || !(same.length || rest.length);
+  if (!other.hidden) {
+    const target = same.length ? tab : otherTab();
+    const number = count(same.length ? same : rest);
+    other.textContent = "Show "+number+" more "+plural(number)+" in "+(target==="history" ? "History" : "Open")+" →";
+    other.onclick = () => choose(target,"",true);
+  }
+  $("#copy").disabled = $("#export").disabled = !n;
+  $(".empty").hidden = Boolean(n);
+  visible = current;
+  if (sort) {
+    visible.sort((a,b)=> (asc?1:-1)*a.d[sort].localeCompare(b.d[sort], "en", {numeric:true}) || a.i-b.i);
+    const fragment = document.createDocumentFragment();
+    for (const r of visible) fragment.append(r.tr);
+    $("tbody."+tab).append(fragment);
+  }
+}
+function choose(next,kind,keepQuery=false) {
+  tab=next; mode=kind;
+  if (!keepQuery) search.value="";
+  configure(); display();
+}
+tabs.open.onclick = () => choose("open",initial);
+tabs.history.onclick = () => choose("history","");
+$("#reset").onclick = $("#clear").onclick = () => choose(tab,mode);
+signal.onchange = reason.onchange = display;
+search.oninput = () => {
+  const terms = words();
+  if (!terms.length) { choose(tab,tab==="open"?initial:""); return; }
+  const found = all.filter(r => tokensMatch(r,terms));
+  if (found.length && !found.some(r => r.tab === tab && matches(r,mode) && filter(r))) {
+    const target = found.some(r=>r.tab===tab) ? tab : otherTab();
+    choose(target,"",true);
+  } else display();
+};
+thead.addEventListener("click",e => {
+  const key = e.target.dataset.sort;
+  if (!key) return;
+  asc = key!==sort || !asc;
+  sort = key;
+  for (const head of thead.querySelectorAll("th")) head.removeAttribute("aria-sort");
+  e.target.parentNode.setAttribute("aria-sort",asc?"ascending":"descending");
+  display();
+});
+function inspect(r) {
+  const {tr,d} = r;
+  $("#recordName").textContent = d.acc;
+  const panel = $(".info");
+  panel.replaceChildren();
+  const notes = tr.cells[2].querySelector("small");
+  const current = tr.cells[1].textContent+" · "+d.reason;
+  append(panel,"p",current + (notes ? " · "+notes.textContent : "")).className="mini";
+  if (d.species) append(panel,"p",d.species.replaceAll("%","/"));
+  const detail = tr.cells[4].firstElementChild;
+  if (detail) {
+    const screen = detail.cloneNode(true);
+    screen.open = true;
+    panel.append(screen);
+  }
+
+  const links = append(panel,"div","");
+  links.className="downloads";
+  for (const link of tr.querySelectorAll("a")) {
+    const a = link.cloneNode(true);
+    if (a.classList.contains("tree")) a.textContent="Open in full tree";
+    else if (!a.hasAttribute("download")) continue;
+    else if (d.kind==="superseded" && !a.download.includes("_current_ORF1")) a.textContent="Previous version · "+a.textContent;
+    links.append(a);
+  }
+  const data = append(panel,"div","");
+  data.className="raw";
+  for (const el of tr.querySelector(".facts").children) {
+    if (el.tagName==="A") links.append(el.cloneNode(true));
+    else data.append(el.cloneNode(true));
+  }
+  for (const item of data.querySelectorAll("code")) {
+    if (!/^[0-9a-f]{64}$/.test(item.textContent)) continue;
+    const copy = append(item.previousElementSibling,"button","Copy");
+    copy.onclick=async () => {
+      try {
+        await navigator.clipboard.writeText(item.textContent);
+        copy.textContent="Copied";
+        setTimeout(()=>copy.textContent="Copy",1500);
+      } catch {
+        const range=document.createRange();
+        range.selectNodeContents(item);
+        const selection=window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        copy.textContent="Selected";
+      }
+    };
+  }
+  modal.showModal();
+  modal.scrollTop=0;
+}
+for (const r of all) r.tr.querySelector(".inspect").onclick=()=>inspect(r);
+$("#close").onclick=()=>modal.close();
+modal.addEventListener("click",e => {
+  if (e.target !== modal) return;
+  const b=modal.getBoundingClientRect();
+  if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) modal.close();
+});
+$("#export").onclick = () => {
+  const safe = value => String(value).replace(/[\t\r\n]/g," ").replace(/^\s*[=+@-]/,"'$&");
+  const lines = [["accession","status","category","display_reason","recorded_reasons","matching_species","3seq","adjusted_p","review_ids"],
+    ...visible.map(({d})=>[d.acc,d.status,d.kind,d.reason,d.codes,d.species,d.signal,d.adjusted,d.ids])];
+  const blob=new Blob([lines.map(row=>row.map(safe).join("\t")).join("\n")+"\n"],{type:"text/tab-separated-values;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=$("h1").firstChild.textContent.trim()+"-"+(mode||tab)+".tsv";
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+$("#copy").onclick=async () => {
+  const text = [...new Set(visible.map(r=>r.d.acc))].join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    $("#copy").textContent="Copied";
+    setTimeout(()=>$("#copy").textContent="Copy IDs",1500);
+  } catch {
+    $("#recordName").textContent = "Copy accessions";
+    const panel = $(".info");
+    panel.replaceChildren();
+    const a = append(panel,"textarea",text);
+    a.readOnly=true; a.style.width="100%"; a.rows=12;
+    modal.showModal(); a.select();
+  }
+};
+function followHash() {
+  const id = location.hash.slice(1);
+  const r=all.find(r=>r.tr.cells[0].id && r.tr.cells[0].id===id);
+  if (r) {
+    choose(r.tab,r.d.kind);
+    requestAnimationFrame(()=>r.tr.scrollIntoView({block:"center"}));
+  } else if (id==="history") choose("history","");
+  else if (id==="open") choose("open",initial);
+}
+configure();
+display();
+document.body.classList.add("js");
+followHash();
+window.addEventListener("hashchange",followHash);
+})();
+</script>
+</body></html>
