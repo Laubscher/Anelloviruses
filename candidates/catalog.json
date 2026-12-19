@@ -197,6 +197,17 @@
           "tree_generation": 5
         }
       },
+      "multiple_species_accessions": [
+        "PV858337",
+        "PV858476",
+        "PV858564",
+        "PV859049",
+        "PV859251",
+        "PV860583",
+        "PV861168",
+        "PX693150",
+        "PX693152"
+      ],
       "no_hit_accessions": [
         "PX206785"
       ],
