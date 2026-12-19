@@ -1,38 +1,38 @@
 {
   "schema": "scanellome-candidate-annotation-request-v1",
   "genus": "Alphatorquevirus",
-  "request_id": "3cea27db-547d-40f4-9c12-e6cccc4d4eab",
-  "base_state_sha256": "b54462ced1f4a05c9493ac7948c89ab9fd19c0c330d76989ded8e0359310bb62",
+  "request_id": "2c296ecd-2c28-4c88-af6e-30c3784d68e6",
+  "base_state_sha256": "3d7cd1fb73becc71face139c871fe4c600e2c556677c6eafe1710b50be01a94a",
   "edits": [
     {
-      "representative": "PP255651",
+      "representative": "PP255627",
       "field": "GENOTYPE",
-      "value": "C4",
-      "cluster_sha256": "7d0504c30e2ffb299bb69fa3f0c5343923996814b161b9bd500d1491d704788a"
+      "value": "H3",
+      "cluster_sha256": "6ac3ef3d37ee1e3f92d241c2ea788638d4292de4b15484dbb87c72b58f624a39"
     },
     {
-      "representative": "PP255666",
+      "representative": "PP255795",
       "field": "GENOTYPE",
-      "value": "C2",
-      "cluster_sha256": "573e32d6d07c5b503d75e298cf072116c75908c0818ce07bddcd428f71255182"
+      "value": "H5",
+      "cluster_sha256": "e908ba71d6476bcfc122c0b7d69788e0735b9474de47e77c552ddd3b9d4eee8c"
     },
     {
-      "representative": "PP255709",
+      "representative": "PQ580980",
       "field": "GENOTYPE",
-      "value": "C2",
-      "cluster_sha256": "89a9de61503f38e6a60cbe262b219ad41f47cce725cc0090752f2dd2e993cfd5"
+      "value": "n/a",
+      "cluster_sha256": "0aa2ea00205467be71fab7e899f75a65bc4a6aaf46ee151136478ddfda30d25a"
     },
     {
-      "representative": "PP255774",
+      "representative": "PX206685",
       "field": "GENOTYPE",
-      "value": "C2",
-      "cluster_sha256": "88c35751aa3f29a6a6e9e77c2c0d9f5784e84ff76137299101c71e3e17742805"
+      "value": "H7",
+      "cluster_sha256": "d8a9714ef1679277c1dfe148d5e9766cf462929b1f6f6803ea640cbe84a3d464"
     },
     {
-      "representative": "PV859916",
+      "representative": "PX206792",
       "field": "GENOTYPE",
-      "value": "C2",
-      "cluster_sha256": "8b4813bb67142b2c27d547a9f7b251ac09a83b5e0257546120b33a237143d131"
+      "value": "H14",
+      "cluster_sha256": "e94956eec75377dc017fad3bfc7a47ebb7f6f43806c9cd94ed1b81fb9a5830e9"
     }
   ]
 }
