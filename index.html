@@ -13,15 +13,31 @@
 *{box-sizing:border-box}html,body{height:100%;margin:0;color:#163249;font:14px/1.42 system-ui,sans-serif}body{display:flex;flex-direction:column;overflow:hidden}
 button,a{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}button:focus-visible,a:focus-visible{outline:3px solid #009d9c;outline-offset:2px}button{font-weight:560}a{color:#116497}button:disabled{opacity:.5;cursor:wait}button:hover{background:#ebf2f5}button:active{transform:translateY(1px)}
 [hidden]{display:none!important}
-header{display:flex;align-items:stretch;gap:9px;box-shadow:0 1px 0 #d7e1e8;z-index:3;min-height:52px;background:#f8fbfb;padding:0 18px;flex-wrap:wrap}
-.brand{display:flex;gap:9px;align-items:center;font-size:17px;letter-spacing:-.4px;margin-right:14px;font-weight:680}.brand span{font-weight:440}.brand img{width:34px}
-header button{padding:9px 13px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
-nav{display:flex;align-items:stretch;gap:5px}nav button{border-bottom:3px solid transparent;padding-top:12px;color:#455c6c}
-nav button[aria-pressed=true]{border-color:#087c78;color:#066764;background:#e7f3f2}
-nav>a{align-self:center;padding:8px 10px;border-radius:6px;text-decoration:none;font-weight:600;font-size:13px}nav>a[aria-current=page]{background:#fff3d4;color:#674613}
+header{position:relative;z-index:5;display:flex;align-items:center;gap:10px;flex:none;min-height:44px;padding:0 14px;white-space:nowrap;background:#f8fbfb;box-shadow:0 1px 0 #d7e1e8}
+.brand{display:flex;flex:none;gap:7px;align-items:center;font-size:16px;letter-spacing:-.4px;margin-right:6px;font-weight:680}.brand span{font-weight:440}.brand img{width:30px}
+header button{padding:6px 9px;min-height:36px;display:flex;align-items:center;justify-content:center;gap:6px;color:#24495c;font-size:13px;border-radius:6px}
+nav{display:flex;align-items:center;gap:4px}header nav{min-width:0;flex:none}
+nav button[aria-pressed=true]{color:#066764;background:#e7f3f2}
+nav>a,.external a{display:inline-flex;align-items:center;min-height:34px;padding:6px 9px;border-radius:6px;text-decoration:none;font-weight:600;font-size:13px}
+nav>a[aria-current=page]{background:#fff3d4;color:#674613}
 nav svg, header button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tools{margin-left:auto;display:flex;align-items:center;gap:4px}
-.tools button,dialog button{border-radius:7px}.tools button{font-size:13px}
+.tools,.external,#siteLinks{display:flex;align-items:center;gap:3px}
+.tools{margin-left:auto}
+.tools button{min-width:36px}
+#about svg,#menuToggle,#treeFocus[aria-expanded=true] .restore,#treeFocus[aria-expanded=false] .expand{display:none}
+#treeFocus[aria-expanded=false]{color:#066764;background:#d9eeec}
+dialog button{border-radius:7px}
+.external{padding-left:6px;border-left:1px solid #cedbdf}
+.external a{color:#24495c}
+.external a:hover,.external a:focus-visible,header nav>a:hover{color:#065d61;background:#e4f1ee}
+#siteLinks{order:1;min-width:0}
+#githubAuth{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px}
+#githubAccount,#githubStatus{overflow:hidden;text-overflow:ellipsis}
+#githubAccount{max-width:22ch}
+#githubStatus{max-width:29em;font-size:11px}
+#githubAuth button{flex:none}
+#picker{min-width:0;max-width:215px;min-height:32px;padding:0 22px 0 8px;border:1px solid #c5d7db;border-radius:6px;font:550 13px/1.35 system-ui;color:#185364;background:#fff;cursor:pointer}
+#picker:focus-visible{outline:2px solid teal;outline-offset:1px}
 main{flex:1;min-height:0;position:relative}iframe{display:block;border:none;width:100%;height:100%}
 #opening{text-align:center;padding:16vh 8px 0;font-size:16px;color:#476075}
 dialog{width:min(790px,94vw);padding:0;border:0;box-shadow:0 24px 110px #14203255;border-radius:14px;max-height:86vh;color:inherit}
@@ -60,39 +76,49 @@ a.tile:focus-visible{transform:scale(1.1)}
 @media(prefers-reduced-motion:reduce){.tile,.entries a{transition:none}.grid .tile:hover,.grid a.tile:focus-visible,.entries a:hover,.entries a:focus-visible,.entries a:active,.grid a.tile:active{transform:none}}
 @media(max-width:860px){.entries{grid-template-columns:repeat(2,minmax(0,1fr))}.entries a:last-child{grid-column:1/-1}.pages{padding:22px 24px 42px}.downloads{padding:17px 20px 20px}}
 @media(max-width:570px){.entries{grid-template-columns:minmax(0,1fr);gap:9px}.entries a{font-size:19px;padding:7px 4px}.downloads{padding:15px 11px}.pages h2{font-size:20px}.pages p{font-size:13px}.pages .grid{gap:14px}.pages .tile{min-height:94px}.pages{padding:15px 18px 36px}}
-@media (max-width:870px){.brand span,.extended{display:none}header{padding:0 8px;gap:4px}.brand{font-size:15px;margin-right:2px}header button{font-size:13px;padding-inline:8px}.tools{gap:0}}
-@media(max-width:650px){.brand{display:none}.tools{margin-left:auto}.tools button,nav button{font-size:12px;padding-inline:6px;gap:4px}header{gap:0;min-height:44px}nav{gap:0}.tools svg{display:none}#reset svg{display:block}.grid{grid-template-columns:1fr;gap:15px}.tile{min-height:88px}dialog .content{padding-inline:12px}h2{font-size:17px}.top{padding:11px 12px}}
-#detailInfo{font-size:13px;display:flex;align-items:center;gap:20px;padding:7px 19px;color:#17364d;background:#e8f1f3}
-#detailInfo span:last-child{margin-left:auto}
-@media(max-width:1080px){.extended{display:none}}
-@media(max-width:600px){#detailInfo{font-size:11px;justify-content:space-between;gap:2px;padding:7px 10px}nav button svg{display:none}.tools button,nav button{font-size:12px;padding-inline:5px}#about{font-size:11px}#reset{padding-inline:2px}}
-@media(max-width:368px){.tools button,nav button,#about{font-size:11px;padding-inline:3px}header{padding:0 2px}}
+@media(max-width:1170px){
+ header{gap:6px;padding:0 8px}
+ header nav{flex-shrink:1}
+ #menuToggle{display:flex;min-width:36px}
+ #menuToggle[aria-expanded=true]{background:#d9eeec}
+ #menuToggle[aria-expanded=false]+#siteLinks{display:none}
+ #siteLinks{position:absolute;top:100%;right:6px;width:min(300px,96vw);max-height:70vh;overflow:auto;padding:10px;box-shadow:0 5px 18px #10294126;border:1px solid #cedbdf;border-radius:8px;background:white;white-space:normal}
+ #siteLinks,#githubAuth,.external{flex-direction:column;align-items:stretch}
+ .external{padding:0;border:0}
+ #githubAuth{padding:6px 8px 10px;border-bottom:1px solid #d7e1e8;overflow-wrap:anywhere}
+ #githubAccount,#githubStatus{max-width:none}
+ #githubAuth button{background:#e4f1ee;color:#065d61}
+}
+@media(max-width:790px){
+ .brand span{display:none}
+ .brand{margin-right:0}
+ header nav{gap:2px}
+ header nav>a,header button{font-size:12px;padding-inline:6px}
+}
+@media(max-width:670px){
+ .brand div,#about span,header #home span{display:none}
+ #about svg{display:block}
+ header{gap:3px;padding:0 5px}
+ #picker{padding-left:4px;font-size:12px;max-width:180px}
+ .tools{gap:0}
+ .tools button,#menuToggle,header #home{padding:6px;min-width:34px}
+ header nav>a[href="../index.html"]{font-size:0}
+ header nav>a[href="../index.html"]::before{content:"Public";font-size:12px}
+ .grid{grid-template-columns:1fr;gap:15px}.tile{min-height:88px}dialog .content{padding-inline:12px}h2{font-size:17px}.top{padding:11px 12px}
+}
+@media(max-width:400px){
+ header{gap:1px;padding:0 3px}.brand img{width:23px}
+ header nav>a{padding-inline:4px;font-size:11px}
+ .tools button,#menuToggle,header #home{min-width:31px}
+}
+@media(max-width:365px){.brand{display:none}}
+@media(max-width:330px){header nav{overflow-x:auto;scrollbar-width:thin}}
 #reader[hidden]{display:block!important;position:absolute;inset:0;visibility:hidden;pointer-events:none}
-.external{display:flex;align-items:center;gap:2px;white-space:nowrap;margin-left:4px}
-.external:before{content:"";height:20px;width:1px;margin-right:8px;background:#cedbdf}
-.external a{color:#24495c;font-size:13px;display:inline-flex;align-items:center;gap:5px;border-radius:6px;text-decoration:none;font-weight:620;padding:9px 10px}
-.external a:hover,.external a:focus-visible{color:#065d61;background:#e4f1ee}
-@media(max-width:1290px){header .extended{display:none}}
-@media(max-width:1040px){header{gap:3px;padding-inline:10px}.brand{margin-right:4px;font-size:15px}.brand span{display:none}header button,.external a{padding-inline:8px}.tools{gap:1px}.external{margin-left:0}.external:before{margin-right:3px}}
-@media(max-width:900px){
- header{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 4px;padding:0 13px}
- header>.brand{display:flex;grid-column:1;grid-row:1;gap:6px}.brand img{width:28px}.brand span{display:inline}
- .external{grid-column:2;grid-row:1;justify-self:end}.external a{min-height:40px}
- .external:before{display:none}
- header>nav{grid-column:1;grid-row:2}header>.tools{grid-column:2;grid-row:2;justify-self:end}
- header>nav button,.tools button{min-height:40px;padding-top:8px;padding-bottom:7px}
-}
-@media(max-width:530px){
- header{padding:0 7px;gap:0 2px}.brand span{display:block;font-size:11px;line-height:1.05;letter-spacing:.2px}.brand{line-height:1.2}.brand img{width:24px}.external a{min-height:38px;font-size:12px;padding:6px}.external{gap:1px}
- header>nav button,.tools button{font-size:12px;padding-inline:5px}
- #about{font-size:12px}
-}
-@media(max-width:379px){header{padding:0 3px}.tools button,header>nav button,#about{padding-inline:3px;font-size:11px}.external a{padding-inline:3px}.tools{gap:0}header>nav{gap:0}}
-@media(max-width:335px){.brand{font-size:13px}}
 .pages .treeTitle{text-shadow:0 1px 3px #142533,0 1px 8px #14253385}
-#picker{align-self:center;border:1px solid #c5d7db;border-radius:7px;min-height:33px;max-width:242px;padding:5px 24px 5px 10px;font:550 13px/1.35 system-ui;color:#185364;background:#fff;cursor:pointer}
-#picker:focus-visible{outline:2px solid teal;outline-offset:1px}
-#detailInfo{flex-wrap:wrap;gap:5px 18px;min-height:32px}
+#treeBars{flex:none;max-height:53vh;overflow:auto;scrollbar-width:thin}
+#treeMeta{display:flex;flex-wrap:wrap;align-items:stretch}
+#detailInfo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:4px 14px;color:#17364d;background:#e8f1f3;font-size:12px;white-space:nowrap}
+#detailInfo .revision{overflow:hidden;text-overflow:ellipsis}
 #detailInfo .speciesCount{font-variant-numeric:tabular-nums}
 #detailInfo .revision{font-size:12px;margin-left:auto}
 #detailInfo .starIcon{color:#2469a8;-webkit-text-stroke:.5px #000;filter:drop-shadow(0 0 1px #5276a4);font-size:18px}
@@ -111,7 +137,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 #curationOpen{background:#175e60;color:white;padding:6px 12px;border-radius:6px;align-self:center}
 #curationOpen:hover{background:#134346}
 #curationDialog{max-width:620px}
-#curationDialog select{background:white;color:inherit}
+:is(#annotationDialog,#curationDialog) select{min-height:42px;max-width:100%;background:white;color:inherit;font:16px/1.4 Arial,sans-serif}
 #curationDialog ul{max-height:150px;overflow-y:auto;padding:0;list-style:none}
 #curationDialog li{padding:3px 0}
 #curationDialog #curationConfirm{width:auto;margin:0 6px 0 0}
@@ -130,35 +156,64 @@ a.tile:focus-visible{transform:scale(1.1)}
 #catalogue .curationCredit{margin-top:28px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #172637}
 #catalogue .tile small{font-size:13px;font-weight:600;letter-spacing:.05px}
 #catalogue a.tile[data-key="sadetorquevirus"]{color:#000}
-@media(max-width:1020px){#picker{max-width:176px}.brand span{display:none}}
-@media(max-width:900px){header{grid-template-columns:minmax(0,1fr) auto}header .brand span{display:inline}#picker{max-width:min(42vw,224px);min-width:0}header>nav{min-width:0;gap:3px}}
-@media(max-width:670px){#picker{padding:4px 2px;min-height:30px;font-size:12px}#detailInfo .revision{display:none}#detailInfo{gap:5px 10px}}
-@media(max-width:530px){header .brand span{display:block}header .tools button{padding-inline:4px}#picker{flex:1;max-width:190px}}
-@media(max-width:380px){header .tools button{font-size:11px;padding-inline:2px}#detailInfo{font-size:10.7px}header #about{font-size:11px}}
 #summary{display:contents}
-#groupNavigation{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:8px 19px;background:#f4f8f9;border-bottom:1px solid #d8e4e8}
+#groupNavigation{display:flex;align-items:center;gap:12px;padding:4px 14px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;background:#f4f8f9;border-bottom:1px solid #d8e4e8}
 #groupNavigation label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
 #noHitPickerLabel::before{content:"";width:10px;height:10px;transform:rotate(45deg);background:#d60078;border:1px solid white;box-shadow:0 0 2px #64033a}
-#groupNavigation select{max-width:270px;height:32px;min-height:32px;border:1px solid #bfd1d7;border-radius:6px;background:white;color:#17364d;padding:0 23px 0 8px;font:13px/1.25 system-ui;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#466375 50%),linear-gradient(135deg,#466375 50%,transparent 50%);background-position:calc(100% - 12px) 50%,calc(100% - 8px) 50%;background-size:4px 4px;background-repeat:no-repeat}
-#groupNavigation button{border:1px solid #bfd1d7;border-radius:6px;padding:6px 10px;background:white;font-size:13px}
+#noHitPickerLabel[data-has-multiple="true"]::before{background:#e87800;clip-path:polygon(50% 0,100% 100%,0 100%);transform:none;width:13px;height:13px;border:0}
+#groupNavigation select{max-width:250px;height:30px;border:1px solid #bfd1d7;border-radius:6px;background:white;color:#17364d;padding:0 23px 0 8px;font:13px/1.25 system-ui}
+#picker,#groupNavigation select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#466375 50%),linear-gradient(135deg,#466375 50%,transparent 50%);background-position:calc(100% - 12px) 50%,calc(100% - 8px) 50%;background-size:4px 4px;background-repeat:no-repeat}
+#groupNavigation button{border:1px solid #bfd1d7;border-radius:6px;padding:4px 10px;background:white;font-size:13px;min-height:30px}
 #groupNavigation :is(select,button):focus-visible{outline:2px solid teal;outline-offset:2px}
-#groupNavigation .hint{flex-basis:100%;font-size:11px;margin:0;color:#4a6173}
-@media(max-width:600px){#groupNavigation{padding:7px 10px;gap:6px 10px}#groupNavigation label{font-size:12px}#groupNavigation select{max-width:180px;font-size:12px}#groupNavigation .hint{font-size:10.5px}}
 #license{font-size:12px;color:#165775;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;padding:0}
-#previewNotice{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 10px;padding:4px 19px;background:#fff3d4;color:#674613;border-bottom:1px solid #d5b778;font-size:13px}
+#previewNotice{display:flex;align-items:flex-start;gap:7px;padding:3px 14px;background:#fff3d4;color:#674613;border-bottom:1px solid #d5b778;font-size:13px;white-space:nowrap}
+#previewNotice:has(#candidateDetails[open]){flex-basis:100%}
+#previewNotice .candidateInfo{white-space:normal}
 #candidateDetails{flex:1;min-width:0}
-#candidateDetails>summary{padding:5px 0;line-height:20px}
+#candidateDetails>summary{list-style:none;padding:5px 0;line-height:20px;overflow:hidden;text-overflow:ellipsis}
+#candidateDetails>summary::-webkit-details-marker{display:none}
+#candidateDetails>summary::before{content:"";display:inline-block;width:6px;height:6px;transform:rotate(-45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;margin:0 9px 1px 0}
+#candidateDetails[open]>summary::before{transform:rotate(45deg);margin-bottom:3px}
 #candidateDetails>summary span{padding-left:12px;text-decoration:underline;text-underline-offset:2px;font-weight:500}
 #candidateDetails>summary:focus-visible{outline:2px solid teal}
 .candidateInfo{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 0 8px;max-height:min(33vh,300px);overflow:auto;overscroll-behavior:contain}
 .candidateInfo nav{flex-wrap:wrap;gap:0 3px}
 .candidateInfo>strong{flex-basis:100%;font-size:14px}
-@media(max-width:600px){
- #previewNotice{padding:4px 9px;gap:6px;font-size:12px}
- #curationOpen{padding:6px;font-size:12px}
+@media(max-width:1060px){
+ #previewNotice{flex-basis:100%;padding-inline:9px}
+ #detailInfo{font-size:12px;padding:4px 9px}
+}
+@media(max-width:670px){
+ #previewNotice{font-size:12px}
+ #previewNotice:not(:has(#candidateDetails[open]))+#detailInfo{display:none}
+ #detailInfo{font-size:11px;gap:7px;overflow-x:auto;scrollbar-width:thin}
+ #detailInfo .revision{display:none}
+ #curationOpen{padding:6px;font-size:12px;max-width:48vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
  #candidateDetails>summary span{display:none}
+ #previewNotice:has(#candidateDetails[open]){flex-wrap:wrap}
  #candidateDetails[open]{flex-basis:100%}
- #candidateDetails[open]+#curationOpen{margin-bottom:4px}
+}
+@media(max-width:880px){
+ #groupNavigation{padding:4px 8px;gap:6px}
+ #groupNavigation label{font-size:12px;gap:5px}
+ #groupNavigation label:not(#noHitPickerLabel){font-size:0;gap:0;min-width:0}
+ #groupNavigation label:not(#noHitPickerLabel) select{min-width:0;width:100%}
+ #noHitPickerLabel{position:relative;flex:none;padding:0 7px;min-height:30px;border:1px solid #bfd1d7;background:white;border-radius:6px}
+ #noHitPickerLabel:focus-within{outline:2px solid teal;outline-offset:2px}
+ #noHitPickerLabel #noHitPicker{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+ #groupNavigation select{max-width:168px;font-size:12px}
+ #groupNavigation button{font-size:12px;padding-inline:6px;flex:none}
+}
+@media(max-width:510px){
+ #curationOpen{font-size:0;max-width:none;min-height:30px;padding-inline:10px}
+ #curationOpen::before{content:"Curate";font-size:12px}
+ #groupNavigation #fullGenus{font-size:0}
+ #groupNavigation #fullGenus::before{content:"Clear";font-size:12px}
+}
+@media(max-width:370px){
+ #groupNavigation{padding-inline:4px;gap:4px}
+ #groupNavigation select{padding-inline:4px 17px}
+ #groupNavigation #noHitPickerLabel{padding-inline:4px}
 }
 #previewNotice p{flex-basis:100%;margin:0;font-size:12px}
 #previewNotice .candidateInfo details{flex-basis:100%;font-size:12px}
@@ -172,39 +227,42 @@ a.tile:focus-visible{transform:scale(1.1)}
 #githubConnectionDialog .content{padding:16px 18px}
 #githubConnectionDialog input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:9px}
 #githubConnectionDialog p{line-height:1.45}
-#githubAuth{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
-#githubAuth p{margin:0}
-#githubStatus{max-width:28em;font-size:11px}
-@media(max-width:670px){#githubAuth{flex-basis:100%}}
 </style>
 </head>
 <body>
 <header>
 <div class="brand"><img alt="" src="blue.png"><div>SCANellome <span>Database</span></div></div>
 <nav aria-label="Phylogenies">
-<button id="home" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Catalogue</button>
+<button id="home" aria-pressed="true" title="Catalogue" aria-label="Catalogue"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Catalogue</span></button>
 <select id="picker" aria-label="Choose a tree" hidden><option value="">Choose a tree</option><option value="alphatorquevirus">Alphatorquevirus</option><option value="hetorquevirus">Hetorquevirus</option><option value="sadetorquevirus">Sadetorquevirus</option><option value="yodtorquevirus">Yodtorquevirus</option><option value="lamedtorquevirus">Lamedtorquevirus</option><option value="memtorquevirus">Memtorquevirus</option><option value="samektorquevirus">Samektorquevirus</option></select>
 <a id="candidatesNav" href="candidates/index.html">Candidates</a>
 </nav>
-
 <div class="tools">
-<button id="about" hidden>Methods</button>
+<button id="about" title="Methods" aria-label="Methods" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Methods</span></button>
 <button id="reset" hidden title="Reset tree and filters" aria-label="Reset tree and filters"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button>
+<button id="treeFocus" type="button" aria-controls="treeBars" aria-expanded="true" aria-label="Hide tree controls" title="Hide tree controls" hidden><svg viewBox="0 0 24 24"><path class="expand" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path class="restore" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button>
 </div>
+<button id="menuToggle" type="button" aria-label="Links and account" title="Links and account" aria-controls="siteLinks" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<div id="siteLinks">
+
 <div class="external">
 <a href="https://laubscher.github.io/Anelloviruses/SCANellome.html" target="_blank" rel="noopener noreferrer" title="Open the SCANellome software page in a new tab">SCANellome</a>
 <a href="https://github.com/Laubscher/Anelloviruses" target="_blank" rel="noopener noreferrer" title="Open the Anelloviruses repository in a new tab">GitHub</a>
 </div>
+</div>
 </header>
+<div id="treeBars">
+<div id="treeMeta">
 
 <div id="detailInfo" hidden><div id="summary"></div><button type="button" id="license" disabled>Source &amp; license</button></div>
+</div>
 <section id="groupNavigation" aria-label="Group and species selection" hidden>
 <label id="groupPickerLabel" for="groupPicker">Group <select id="groupPicker"><option value="">All groups</option></select></label>
 <label for="speciesPicker">Species <select id="speciesPicker"><option value="">All species</option></select></label>
-<label id="noHitPickerLabel" for="noHitPicker" hidden><span id="noHitCount">No hit</span><select id="noHitPicker" title="Locate an unassigned accession and open its details"><option value="">Locate…</option></select></label>
-<button type="button" id="fullGenus">Full genus</button>
-<p class="hint">Select a group, then an optional species. Full genus clears filters. The tree, root and mutation coordinates stay unchanged.</p>
+<label id="noHitPickerLabel" for="noHitPicker" hidden><span id="noHitCount">No hit</span><select id="noHitPicker" title="Locate a pending accession and open its details"><option value="">Locate…</option></select></label>
+<button type="button" id="fullGenus" title="Select a group, then an optional species. Full genus clears filters. The tree, root and mutation coordinates stay unchanged.">Full genus</button>
 </section>
+</div>
 <main>
 <div id="opening" role="status" hidden>Opening tree…</div>
 <iframe id="reader" title="Phylogeny in Auspice" hidden></iframe>
@@ -380,17 +438,65 @@ el('home').onclick=()=>gotoTree('');
 el('picker').onchange=()=>gotoTree(el('picker').value);
 el('license').onclick=()=>el('notices').showModal();
 el('about').onclick=()=>el('method').showModal();
+const menuToggle=el('menuToggle'),treeFocus=el('treeFocus'),treeBars=el('treeBars');
+function setMenu(open){
+ menuToggle.setAttribute('aria-expanded',String(open));
+}
+menuToggle.onclick=()=>setMenu(menuToggle.getAttribute('aria-expanded')!=='true');
+function dismissMenu(event){
+ if(!menuToggle.contains(event.target)&&!el('siteLinks').contains(event.target))setMenu(false);
+}
+addEventListener('pointerdown',dismissMenu);
+addEventListener('focusin',dismissMenu);
+addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&menuToggle.getAttribute('aria-expanded')==='true'){
+  setMenu(false);menuToggle.focus();
+ }
+});
+let barsAutoHidden=false;
+function setTreeBars(visible,auto=false){
+ treeBars.hidden=!visible;
+ barsAutoHidden=!visible&&auto;
+ treeFocus.setAttribute('aria-expanded',String(visible));
+ treeFocus.title=visible?'Hide tree controls':'Show tree controls';
+ treeFocus.setAttribute('aria-label',treeFocus.title);
+}
+treeFocus.onclick=()=>setTreeBars(treeBars.hidden);
+function followTreeScroll(doc){
+ let previous=0;
+ doc.addEventListener('scroll',event=>{
+  const panel=event.target;
+  if(panel.nodeType!==1||!panel.contains(doc.getElementById('tips')))return;
+  const top=panel.scrollTop;
+  if(top<8&&barsAutoHidden)setTreeBars(true);
+  else if(top>previous&&top>48&&!treeBars.hidden&&!el('candidateDetails')?.open)setTreeBars(false,true);
+  previous=top;
+ },{capture:true,passive:true});
+}
 function noHitAccessions(v){
  const p=v?.preview;
  return preview&&p?.whole_tree&&Array.isArray(p.no_hit_accessions)?p.no_hit_accessions:[];
 }
+function multipleAccessions(v){
+ const p=v?.preview;
+ return preview&&p?.whole_tree&&Array.isArray(p.multiple_species_accessions)?p.multiple_species_accessions:[];
+}
 function setPreviewInfo(v){
- const noHits=noHitAccessions(v);
+ const noHits=noHitAccessions(v),multiple=multipleAccessions(v),pending=noHits.length+multiple.length;
  const p=v.preview,title=escapeHTML(v.name),species=Object.keys(v.species).filter(key=>!noHits.length||key!=='Unassigned').length;
- el('noHitPickerLabel').hidden=!noHits.length;
- if(noHits.length){
-  el('noHitCount').textContent='No hit ('+noHits.length+')';
-  el('noHitPicker').replaceChildren(new Option('Locate…',''),...noHits.map(name=>new Option(name,name)));
+ const label=el('noHitPickerLabel'),picker=el('noHitPicker');
+ label.hidden=!pending;
+ if(pending){
+  label.dataset.hasMultiple=String(multiple.length>0);
+  el('noHitCount').textContent=(multiple.length?'Review':'No hit')+' ('+pending+')';
+  picker.replaceChildren(new Option('Locate…',''));
+  for(const [title,keys] of [['▲ Multiple species',multiple],['◆ No hit',noHits]]){
+   if(!keys.length)continue;
+   const group=document.createElement('optgroup');
+   group.label=title+' ('+keys.length+')';
+   group.append(...keys.map(name=>new Option(name,name)));
+   picker.append(group);
+  }
  }
  el('detailInfo').hidden=false;
  const snapshot=v.candidate_snapshot;
@@ -400,7 +506,8 @@ function setPreviewInfo(v){
  if(p.whole_tree){
   el('mt').textContent=v.name+' - Full candidate tree '+v.version;
   el('genusMethods').innerHTML='<h3>Full candidate tree</h3><p>This view uses the whole-genus tree from the candidate report. The midpoint root is for display. Filters keep the original branches and group labels.</p><p>Stars identify the '+Number(v.r)+' representatives in this tree. Group review highlights tips reported by the whole-genus check. The check covers whole species nested in a different group. The placement alone does not establish misclassification or recombination.</p><h3>Downloads</h3><p>The Newick is the original tree from the report. The Auspice JSON includes the display root and metadata. Both contain all '+Number(v.n)+' tips. Alignment and mutation details are available in the separate group views.</p>';
-  if(noHits.length)el('genusMethods').innerHTML+='<h3>No hit</h3><p>Pink diamonds mark unassigned accessions awaiting review. Choose an accession in the No hit menu to locate it and open its details. If a filter hides it, the full tree reopens.</p>';
+  if(multiple.length)el('genusMethods').innerHTML+='<h3>Multiple species</h3><p>Orange triangles mark accessions matching multiple species. Use Review to locate one, inspect the recorded 3SEQ result and choose a decision. Pending accessions are shown in the full tree only. They are excluded from the candidate FASTA and group checks.</p>';
+  if(noHits.length)el('genusMethods').innerHTML+='<h3>No hit</h3><p>Pink diamonds mark unassigned accessions awaiting review. Choose an accession to open its details. If a filter hides it, the full tree reopens.</p>';
   return;
  }
  const aligner=v.aligner?' '+escapeHTML(v.aligner):'',strategy=v.method?' ('+escapeHTML(v.method)+')':'';
@@ -529,14 +636,21 @@ function controls(loading){
 function showCatalog(){
  ++serial;current=null;view=null;reader.hidden=true;el('catalogue').hidden=false;
  document.title='SCANellome Database';el('home').setAttribute('aria-pressed','true');el('picker').value='';
- for(const id of ['picker','reset','about','detailInfo','opening','groupNavigation'])el(id).hidden=true;
+ for(const id of ['picker','reset','about','treeFocus','detailInfo','opening','groupNavigation'])el(id).hidden=true;
 }
 async function display(id,navigation={}){
  if(!Object.hasOwn(sets,id))return showCatalog();
  const ticket=++serial;
+ if(current!==id||barsAutoHidden)setTreeBars(true);
+ treeFocus.hidden=false;
  current=id;view=sets[id];
- const locate=noHitAccessions(view).includes(navigation.no_hit)?navigation.no_hit:undefined;
- const reviewable=location.protocol==='file:'?[]:noHitAccessions(view).filter(key=>Object.hasOwn(view.curation_context?.no_hits||{},key));
+ const noHits=noHitAccessions(view),multiple=multipleAccessions(view);
+ const locate=multiple.includes(navigation.multiple_species)?navigation.multiple_species:
+  noHits.includes(navigation.no_hit)?navigation.no_hit:undefined;
+ const reviewable=location.protocol==='file:'?[]:[
+  ...noHits.filter(key=>Object.hasOwn(view.curation_context?.no_hits||{},key)),
+  ...multiple.filter(key=>typeof multipleTipCase==='function'&&multipleTipCase(view,key))
+ ];
  const dataset=displayDataset(view);
  traits=treeTraits({json:dataset});
  setGroupControls(navigation.group||'',navigation.species||'');
@@ -572,6 +686,7 @@ async function display(id,navigation={}){
 reader.addEventListener('load',()=>{
  const doc=reader.contentDocument;
  if(!current||!doc?.getElementById('auspice-dataset')||reader.contentWindow.SCAN_NAME!==current)return;
+ followTreeScroll(doc);
  el('terms').textContent=doc.getElementById('auspice-licenses').textContent;
  controls(false);el('opening').hidden=true;
 });
@@ -580,8 +695,9 @@ el('fullGenus').onclick=()=>display(current);
 el('noHitPicker').onchange=()=>{
  const accession=el('noHitPicker').value;
  el('noHitPicker').value='';
- if(!noHitAccessions(view).includes(accession))return;
- if(!reader.contentWindow.scanLocateNoHit?.(accession))display(current,{no_hit:accession});
+ const multiple=multipleAccessions(view).includes(accession);
+ if(!multiple&&!noHitAccessions(view).includes(accession))return;
+ if(!reader.contentWindow.scanLocateReview?.(accession))display(current,multiple?{multiple_species:accession}:{no_hit:accession});
 };
 el('groupPicker').onchange=()=>display(current,{group:el('groupPicker').value});
 el('speciesPicker').onchange=()=>display(current,{group:lastGroupFilter,species:el('speciesPicker').value});
@@ -616,7 +732,10 @@ el('source').onclick=()=>{
 function route(){
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
  if(local){const key=location.hash.slice(1).toLowerCase();if(Object.hasOwn(sets,key))display(key);else showCatalog()}
- else if(catalog)showCatalog();else display(initial,{no_hit:new URLSearchParams(location.search).get('no_hit')})
+ else if(catalog)showCatalog();else{
+  const query=new URLSearchParams(location.search);
+  display(initial,{no_hit:query.get('no_hit'),multiple_species:query.get('multiple_species')});
+ }
 }
 if(local)addEventListener('hashchange',route);
 route();

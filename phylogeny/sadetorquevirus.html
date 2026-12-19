@@ -12,15 +12,31 @@
 *{box-sizing:border-box}html,body{height:100%;margin:0;color:#163249;font:14px/1.42 system-ui,sans-serif}body{display:flex;flex-direction:column;overflow:hidden}
 button,a{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}button:focus-visible,a:focus-visible{outline:3px solid #009d9c;outline-offset:2px}button{font-weight:560}a{color:#116497}button:disabled{opacity:.5;cursor:wait}button:hover{background:#ebf2f5}button:active{transform:translateY(1px)}
 [hidden]{display:none!important}
-header{display:flex;align-items:stretch;gap:9px;box-shadow:0 1px 0 #d7e1e8;z-index:3;min-height:52px;background:#f8fbfb;padding:0 18px;flex-wrap:wrap}
-.brand{display:flex;gap:9px;align-items:center;font-size:17px;letter-spacing:-.4px;margin-right:14px;font-weight:680}.brand span{font-weight:440}.brand img{width:34px}
-header button{padding:9px 13px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
-nav{display:flex;align-items:stretch;gap:5px}nav button{border-bottom:3px solid transparent;padding-top:12px;color:#455c6c}
-nav button[aria-pressed=true]{border-color:#087c78;color:#066764;background:#e7f3f2}
-nav>a{align-self:center;padding:8px 10px;border-radius:6px;text-decoration:none;font-weight:600;font-size:13px}nav>a[aria-current=page]{background:#fff3d4;color:#674613}
+header{position:relative;z-index:5;display:flex;align-items:center;gap:10px;flex:none;min-height:44px;padding:0 14px;white-space:nowrap;background:#f8fbfb;box-shadow:0 1px 0 #d7e1e8}
+.brand{display:flex;flex:none;gap:7px;align-items:center;font-size:16px;letter-spacing:-.4px;margin-right:6px;font-weight:680}.brand span{font-weight:440}.brand img{width:30px}
+header button{padding:6px 9px;min-height:36px;display:flex;align-items:center;justify-content:center;gap:6px;color:#24495c;font-size:13px;border-radius:6px}
+nav{display:flex;align-items:center;gap:4px}header nav{min-width:0;flex:none}
+nav button[aria-pressed=true]{color:#066764;background:#e7f3f2}
+nav>a,.external a{display:inline-flex;align-items:center;min-height:34px;padding:6px 9px;border-radius:6px;text-decoration:none;font-weight:600;font-size:13px}
+nav>a[aria-current=page]{background:#fff3d4;color:#674613}
 nav svg, header button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tools{margin-left:auto;display:flex;align-items:center;gap:4px}
-.tools button,dialog button{border-radius:7px}.tools button{font-size:13px}
+.tools,.external,#siteLinks{display:flex;align-items:center;gap:3px}
+.tools{margin-left:auto}
+.tools button{min-width:36px}
+#about svg,#menuToggle,#treeFocus[aria-expanded=true] .restore,#treeFocus[aria-expanded=false] .expand{display:none}
+#treeFocus[aria-expanded=false]{color:#066764;background:#d9eeec}
+dialog button{border-radius:7px}
+.external{padding-left:6px;border-left:1px solid #cedbdf}
+.external a{color:#24495c}
+.external a:hover,.external a:focus-visible,header nav>a:hover{color:#065d61;background:#e4f1ee}
+#siteLinks{order:1;min-width:0}
+#githubAuth{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px}
+#githubAccount,#githubStatus{overflow:hidden;text-overflow:ellipsis}
+#githubAccount{max-width:22ch}
+#githubStatus{max-width:29em;font-size:11px}
+#githubAuth button{flex:none}
+#picker{min-width:0;max-width:215px;min-height:32px;padding:0 22px 0 8px;border:1px solid #c5d7db;border-radius:6px;font:550 13px/1.35 system-ui;color:#185364;background:#fff;cursor:pointer}
+#picker:focus-visible{outline:2px solid teal;outline-offset:1px}
 main{flex:1;min-height:0;position:relative}iframe{display:block;border:none;width:100%;height:100%}
 #opening{text-align:center;padding:16vh 8px 0;font-size:16px;color:#476075}
 dialog{width:min(790px,94vw);padding:0;border:0;box-shadow:0 24px 110px #14203255;border-radius:14px;max-height:86vh;color:inherit}
@@ -59,39 +75,49 @@ a.tile:focus-visible{transform:scale(1.1)}
 @media(prefers-reduced-motion:reduce){.tile,.entries a{transition:none}.grid .tile:hover,.grid a.tile:focus-visible,.entries a:hover,.entries a:focus-visible,.entries a:active,.grid a.tile:active{transform:none}}
 @media(max-width:860px){.entries{grid-template-columns:repeat(2,minmax(0,1fr))}.entries a:last-child{grid-column:1/-1}.pages{padding:22px 24px 42px}.downloads{padding:17px 20px 20px}}
 @media(max-width:570px){.entries{grid-template-columns:minmax(0,1fr);gap:9px}.entries a{font-size:19px;padding:7px 4px}.downloads{padding:15px 11px}.pages h2{font-size:20px}.pages p{font-size:13px}.pages .grid{gap:14px}.pages .tile{min-height:94px}.pages{padding:15px 18px 36px}}
-@media (max-width:870px){.brand span,.extended{display:none}header{padding:0 8px;gap:4px}.brand{font-size:15px;margin-right:2px}header button{font-size:13px;padding-inline:8px}.tools{gap:0}}
-@media(max-width:650px){.brand{display:none}.tools{margin-left:auto}.tools button,nav button{font-size:12px;padding-inline:6px;gap:4px}header{gap:0;min-height:44px}nav{gap:0}.tools svg{display:none}#reset svg{display:block}.grid{grid-template-columns:1fr;gap:15px}.tile{min-height:88px}dialog .content{padding-inline:12px}h2{font-size:17px}.top{padding:11px 12px}}
-#detailInfo{font-size:13px;display:flex;align-items:center;gap:20px;padding:7px 19px;color:#17364d;background:#e8f1f3}
-#detailInfo span:last-child{margin-left:auto}
-@media(max-width:1080px){.extended{display:none}}
-@media(max-width:600px){#detailInfo{font-size:11px;justify-content:space-between;gap:2px;padding:7px 10px}nav button svg{display:none}.tools button,nav button{font-size:12px;padding-inline:5px}#about{font-size:11px}#reset{padding-inline:2px}}
-@media(max-width:368px){.tools button,nav button,#about{font-size:11px;padding-inline:3px}header{padding:0 2px}}
+@media(max-width:1170px){
+ header{gap:6px;padding:0 8px}
+ header nav{flex-shrink:1}
+ #menuToggle{display:flex;min-width:36px}
+ #menuToggle[aria-expanded=true]{background:#d9eeec}
+ #menuToggle[aria-expanded=false]+#siteLinks{display:none}
+ #siteLinks{position:absolute;top:100%;right:6px;width:min(300px,96vw);max-height:70vh;overflow:auto;padding:10px;box-shadow:0 5px 18px #10294126;border:1px solid #cedbdf;border-radius:8px;background:white;white-space:normal}
+ #siteLinks,#githubAuth,.external{flex-direction:column;align-items:stretch}
+ .external{padding:0;border:0}
+ #githubAuth{padding:6px 8px 10px;border-bottom:1px solid #d7e1e8;overflow-wrap:anywhere}
+ #githubAccount,#githubStatus{max-width:none}
+ #githubAuth button{background:#e4f1ee;color:#065d61}
+}
+@media(max-width:790px){
+ .brand span{display:none}
+ .brand{margin-right:0}
+ header nav{gap:2px}
+ header nav>a,header button{font-size:12px;padding-inline:6px}
+}
+@media(max-width:670px){
+ .brand div,#about span,header #home span{display:none}
+ #about svg{display:block}
+ header{gap:3px;padding:0 5px}
+ #picker{padding-left:4px;font-size:12px;max-width:180px}
+ .tools{gap:0}
+ .tools button,#menuToggle,header #home{padding:6px;min-width:34px}
+ header nav>a[href="../index.html"]{font-size:0}
+ header nav>a[href="../index.html"]::before{content:"Public";font-size:12px}
+ .grid{grid-template-columns:1fr;gap:15px}.tile{min-height:88px}dialog .content{padding-inline:12px}h2{font-size:17px}.top{padding:11px 12px}
+}
+@media(max-width:400px){
+ header{gap:1px;padding:0 3px}.brand img{width:23px}
+ header nav>a{padding-inline:4px;font-size:11px}
+ .tools button,#menuToggle,header #home{min-width:31px}
+}
+@media(max-width:365px){.brand{display:none}}
+@media(max-width:330px){header nav{overflow-x:auto;scrollbar-width:thin}}
 #reader[hidden]{display:block!important;position:absolute;inset:0;visibility:hidden;pointer-events:none}
-.external{display:flex;align-items:center;gap:2px;white-space:nowrap;margin-left:4px}
-.external:before{content:"";height:20px;width:1px;margin-right:8px;background:#cedbdf}
-.external a{color:#24495c;font-size:13px;display:inline-flex;align-items:center;gap:5px;border-radius:6px;text-decoration:none;font-weight:620;padding:9px 10px}
-.external a:hover,.external a:focus-visible{color:#065d61;background:#e4f1ee}
-@media(max-width:1290px){header .extended{display:none}}
-@media(max-width:1040px){header{gap:3px;padding-inline:10px}.brand{margin-right:4px;font-size:15px}.brand span{display:none}header button,.external a{padding-inline:8px}.tools{gap:1px}.external{margin-left:0}.external:before{margin-right:3px}}
-@media(max-width:900px){
- header{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 4px;padding:0 13px}
- header>.brand{display:flex;grid-column:1;grid-row:1;gap:6px}.brand img{width:28px}.brand span{display:inline}
- .external{grid-column:2;grid-row:1;justify-self:end}.external a{min-height:40px}
- .external:before{display:none}
- header>nav{grid-column:1;grid-row:2}header>.tools{grid-column:2;grid-row:2;justify-self:end}
- header>nav button,.tools button{min-height:40px;padding-top:8px;padding-bottom:7px}
-}
-@media(max-width:530px){
- header{padding:0 7px;gap:0 2px}.brand span{display:block;font-size:11px;line-height:1.05;letter-spacing:.2px}.brand{line-height:1.2}.brand img{width:24px}.external a{min-height:38px;font-size:12px;padding:6px}.external{gap:1px}
- header>nav button,.tools button{font-size:12px;padding-inline:5px}
- #about{font-size:12px}
-}
-@media(max-width:379px){header{padding:0 3px}.tools button,header>nav button,#about{padding-inline:3px;font-size:11px}.external a{padding-inline:3px}.tools{gap:0}header>nav{gap:0}}
-@media(max-width:335px){.brand{font-size:13px}}
 .pages .treeTitle{text-shadow:0 1px 3px #142533,0 1px 8px #14253385}
-#picker{align-self:center;border:1px solid #c5d7db;border-radius:7px;min-height:33px;max-width:242px;padding:5px 24px 5px 10px;font:550 13px/1.35 system-ui;color:#185364;background:#fff;cursor:pointer}
-#picker:focus-visible{outline:2px solid teal;outline-offset:1px}
-#detailInfo{flex-wrap:wrap;gap:5px 18px;min-height:32px}
+#treeBars{flex:none;max-height:53vh;overflow:auto;scrollbar-width:thin}
+#treeMeta{display:flex;flex-wrap:wrap;align-items:stretch}
+#detailInfo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:4px 14px;color:#17364d;background:#e8f1f3;font-size:12px;white-space:nowrap}
+#detailInfo .revision{overflow:hidden;text-overflow:ellipsis}
 #detailInfo .speciesCount{font-variant-numeric:tabular-nums}
 #detailInfo .revision{font-size:12px;margin-left:auto}
 #detailInfo .starIcon{color:#2469a8;-webkit-text-stroke:.5px #000;filter:drop-shadow(0 0 1px #5276a4);font-size:18px}
@@ -110,7 +136,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 #curationOpen{background:#175e60;color:white;padding:6px 12px;border-radius:6px;align-self:center}
 #curationOpen:hover{background:#134346}
 #curationDialog{max-width:620px}
-#curationDialog select{background:white;color:inherit}
+:is(#annotationDialog,#curationDialog) select{min-height:42px;max-width:100%;background:white;color:inherit;font:16px/1.4 Arial,sans-serif}
 #curationDialog ul{max-height:150px;overflow-y:auto;padding:0;list-style:none}
 #curationDialog li{padding:3px 0}
 #curationDialog #curationConfirm{width:auto;margin:0 6px 0 0}
@@ -129,35 +155,64 @@ a.tile:focus-visible{transform:scale(1.1)}
 #catalogue .curationCredit{margin-top:28px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #172637}
 #catalogue .tile small{font-size:13px;font-weight:600;letter-spacing:.05px}
 #catalogue a.tile[data-key="sadetorquevirus"]{color:#000}
-@media(max-width:1020px){#picker{max-width:176px}.brand span{display:none}}
-@media(max-width:900px){header{grid-template-columns:minmax(0,1fr) auto}header .brand span{display:inline}#picker{max-width:min(42vw,224px);min-width:0}header>nav{min-width:0;gap:3px}}
-@media(max-width:670px){#picker{padding:4px 2px;min-height:30px;font-size:12px}#detailInfo .revision{display:none}#detailInfo{gap:5px 10px}}
-@media(max-width:530px){header .brand span{display:block}header .tools button{padding-inline:4px}#picker{flex:1;max-width:190px}}
-@media(max-width:380px){header .tools button{font-size:11px;padding-inline:2px}#detailInfo{font-size:10.7px}header #about{font-size:11px}}
 #summary{display:contents}
-#groupNavigation{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:8px 19px;background:#f4f8f9;border-bottom:1px solid #d8e4e8}
+#groupNavigation{display:flex;align-items:center;gap:12px;padding:4px 14px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;background:#f4f8f9;border-bottom:1px solid #d8e4e8}
 #groupNavigation label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
 #noHitPickerLabel::before{content:"";width:10px;height:10px;transform:rotate(45deg);background:#d60078;border:1px solid white;box-shadow:0 0 2px #64033a}
-#groupNavigation select{max-width:270px;height:32px;min-height:32px;border:1px solid #bfd1d7;border-radius:6px;background:white;color:#17364d;padding:0 23px 0 8px;font:13px/1.25 system-ui;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#466375 50%),linear-gradient(135deg,#466375 50%,transparent 50%);background-position:calc(100% - 12px) 50%,calc(100% - 8px) 50%;background-size:4px 4px;background-repeat:no-repeat}
-#groupNavigation button{border:1px solid #bfd1d7;border-radius:6px;padding:6px 10px;background:white;font-size:13px}
+#noHitPickerLabel[data-has-multiple="true"]::before{background:#e87800;clip-path:polygon(50% 0,100% 100%,0 100%);transform:none;width:13px;height:13px;border:0}
+#groupNavigation select{max-width:250px;height:30px;border:1px solid #bfd1d7;border-radius:6px;background:white;color:#17364d;padding:0 23px 0 8px;font:13px/1.25 system-ui}
+#picker,#groupNavigation select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#466375 50%),linear-gradient(135deg,#466375 50%,transparent 50%);background-position:calc(100% - 12px) 50%,calc(100% - 8px) 50%;background-size:4px 4px;background-repeat:no-repeat}
+#groupNavigation button{border:1px solid #bfd1d7;border-radius:6px;padding:4px 10px;background:white;font-size:13px;min-height:30px}
 #groupNavigation :is(select,button):focus-visible{outline:2px solid teal;outline-offset:2px}
-#groupNavigation .hint{flex-basis:100%;font-size:11px;margin:0;color:#4a6173}
-@media(max-width:600px){#groupNavigation{padding:7px 10px;gap:6px 10px}#groupNavigation label{font-size:12px}#groupNavigation select{max-width:180px;font-size:12px}#groupNavigation .hint{font-size:10.5px}}
 #license{font-size:12px;color:#165775;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;padding:0}
-#previewNotice{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 10px;padding:4px 19px;background:#fff3d4;color:#674613;border-bottom:1px solid #d5b778;font-size:13px}
+#previewNotice{display:flex;align-items:flex-start;gap:7px;padding:3px 14px;background:#fff3d4;color:#674613;border-bottom:1px solid #d5b778;font-size:13px;white-space:nowrap}
+#previewNotice:has(#candidateDetails[open]){flex-basis:100%}
+#previewNotice .candidateInfo{white-space:normal}
 #candidateDetails{flex:1;min-width:0}
-#candidateDetails>summary{padding:5px 0;line-height:20px}
+#candidateDetails>summary{list-style:none;padding:5px 0;line-height:20px;overflow:hidden;text-overflow:ellipsis}
+#candidateDetails>summary::-webkit-details-marker{display:none}
+#candidateDetails>summary::before{content:"";display:inline-block;width:6px;height:6px;transform:rotate(-45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;margin:0 9px 1px 0}
+#candidateDetails[open]>summary::before{transform:rotate(45deg);margin-bottom:3px}
 #candidateDetails>summary span{padding-left:12px;text-decoration:underline;text-underline-offset:2px;font-weight:500}
 #candidateDetails>summary:focus-visible{outline:2px solid teal}
 .candidateInfo{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 0 8px;max-height:min(33vh,300px);overflow:auto;overscroll-behavior:contain}
 .candidateInfo nav{flex-wrap:wrap;gap:0 3px}
 .candidateInfo>strong{flex-basis:100%;font-size:14px}
-@media(max-width:600px){
- #previewNotice{padding:4px 9px;gap:6px;font-size:12px}
- #curationOpen{padding:6px;font-size:12px}
+@media(max-width:1060px){
+ #previewNotice{flex-basis:100%;padding-inline:9px}
+ #detailInfo{font-size:12px;padding:4px 9px}
+}
+@media(max-width:670px){
+ #previewNotice{font-size:12px}
+ #previewNotice:not(:has(#candidateDetails[open]))+#detailInfo{display:none}
+ #detailInfo{font-size:11px;gap:7px;overflow-x:auto;scrollbar-width:thin}
+ #detailInfo .revision{display:none}
+ #curationOpen{padding:6px;font-size:12px;max-width:48vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
  #candidateDetails>summary span{display:none}
+ #previewNotice:has(#candidateDetails[open]){flex-wrap:wrap}
  #candidateDetails[open]{flex-basis:100%}
- #candidateDetails[open]+#curationOpen{margin-bottom:4px}
+}
+@media(max-width:880px){
+ #groupNavigation{padding:4px 8px;gap:6px}
+ #groupNavigation label{font-size:12px;gap:5px}
+ #groupNavigation label:not(#noHitPickerLabel){font-size:0;gap:0;min-width:0}
+ #groupNavigation label:not(#noHitPickerLabel) select{min-width:0;width:100%}
+ #noHitPickerLabel{position:relative;flex:none;padding:0 7px;min-height:30px;border:1px solid #bfd1d7;background:white;border-radius:6px}
+ #noHitPickerLabel:focus-within{outline:2px solid teal;outline-offset:2px}
+ #noHitPickerLabel #noHitPicker{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+ #groupNavigation select{max-width:168px;font-size:12px}
+ #groupNavigation button{font-size:12px;padding-inline:6px;flex:none}
+}
+@media(max-width:510px){
+ #curationOpen{font-size:0;max-width:none;min-height:30px;padding-inline:10px}
+ #curationOpen::before{content:"Curate";font-size:12px}
+ #groupNavigation #fullGenus{font-size:0}
+ #groupNavigation #fullGenus::before{content:"Clear";font-size:12px}
+}
+@media(max-width:370px){
+ #groupNavigation{padding-inline:4px;gap:4px}
+ #groupNavigation select{padding-inline:4px 17px}
+ #groupNavigation #noHitPickerLabel{padding-inline:4px}
 }
 #previewNotice p{flex-basis:100%;margin:0;font-size:12px}
 #previewNotice .candidateInfo details{flex-basis:100%;font-size:12px}
@@ -171,39 +226,42 @@ a.tile:focus-visible{transform:scale(1.1)}
 #githubConnectionDialog .content{padding:16px 18px}
 #githubConnectionDialog input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:9px}
 #githubConnectionDialog p{line-height:1.45}
-#githubAuth{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
-#githubAuth p{margin:0}
-#githubStatus{max-width:28em;font-size:11px}
-@media(max-width:670px){#githubAuth{flex-basis:100%}}
 </style>
 </head>
 <body>
 <header>
 <div class="brand"><img alt="" src="../blue.png"><div>SCANellome <span>Database</span></div></div>
 <nav aria-label="Phylogenies">
-<button id="home" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Catalogue</button>
+<button id="home" aria-pressed="true" title="Catalogue" aria-label="Catalogue"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Catalogue</span></button>
 <select id="picker" aria-label="Choose a tree" hidden><option value="">Choose a tree</option><option value="alphatorquevirus">Alphatorquevirus</option><option value="hetorquevirus">Hetorquevirus</option><option value="sadetorquevirus">Sadetorquevirus</option><option value="yodtorquevirus">Yodtorquevirus</option><option value="lamedtorquevirus">Lamedtorquevirus</option><option value="memtorquevirus">Memtorquevirus</option><option value="samektorquevirus">Samektorquevirus</option></select>
 <a id="candidatesNav" href="../candidates/index.html">Candidates</a>
 </nav>
-
 <div class="tools">
-<button id="about" hidden>Methods</button>
+<button id="about" title="Methods" aria-label="Methods" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Methods</span></button>
 <button id="reset" hidden title="Reset tree and filters" aria-label="Reset tree and filters"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button>
+<button id="treeFocus" type="button" aria-controls="treeBars" aria-expanded="true" aria-label="Hide tree controls" title="Hide tree controls" hidden><svg viewBox="0 0 24 24"><path class="expand" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path class="restore" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button>
 </div>
+<button id="menuToggle" type="button" aria-label="Links and account" title="Links and account" aria-controls="siteLinks" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<div id="siteLinks">
+
 <div class="external">
 <a href="https://laubscher.github.io/Anelloviruses/SCANellome.html" target="_blank" rel="noopener noreferrer" title="Open the SCANellome software page in a new tab">SCANellome</a>
 <a href="https://github.com/Laubscher/Anelloviruses" target="_blank" rel="noopener noreferrer" title="Open the Anelloviruses repository in a new tab">GitHub</a>
 </div>
+</div>
 </header>
+<div id="treeBars">
+<div id="treeMeta">
 
 <div id="detailInfo" hidden><div id="summary"></div><button type="button" id="license" disabled>Source &amp; license</button></div>
+</div>
 <section id="groupNavigation" aria-label="Group and species selection" hidden>
 <label id="groupPickerLabel" for="groupPicker">Group <select id="groupPicker"><option value="">All groups</option></select></label>
 <label for="speciesPicker">Species <select id="speciesPicker"><option value="">All species</option></select></label>
-<label id="noHitPickerLabel" for="noHitPicker" hidden><span id="noHitCount">No hit</span><select id="noHitPicker" title="Locate an unassigned accession and open its details"><option value="">Locate…</option></select></label>
-<button type="button" id="fullGenus">Full genus</button>
-<p class="hint">Select a group, then an optional species. Full genus clears filters. The tree, root and mutation coordinates stay unchanged.</p>
+<label id="noHitPickerLabel" for="noHitPicker" hidden><span id="noHitCount">No hit</span><select id="noHitPicker" title="Locate a pending accession and open its details"><option value="">Locate…</option></select></label>
+<button type="button" id="fullGenus" title="Select a group, then an optional species. Full genus clears filters. The tree, root and mutation coordinates stay unchanged.">Full genus</button>
 </section>
+</div>
 <main>
 <div id="opening" role="status" hidden>Opening tree…</div>
 <iframe id="reader" title="Phylogeny in Auspice" hidden></iframe>
@@ -215,7 +273,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <h3>Nextstrain Auspice 3.2.0</h3>
 <p>Copyright 2014-2022 Trevor Bedford and Richard Neher. Modified for SCANellome Database on 16 and 18 December 2026 to load embedded trees, display representative stars, export alignments and support candidate curation.</p>
 <p>The adapted viewer is distributed under the GNU Affero General Public License, version 3 only, without warranty. You may copy, modify and redistribute it under this license.</p>
-<p><a href="viewer-source.zip?v=5046f192c68f" download>Download the adapted viewer source and license (.zip)</a></p>
+<p><a href="viewer-source.zip?v=76507f3a54e1" download>Download the adapted viewer source and license (.zip)</a></p>
 <div class="actions"><button id="source">Download viewer changes (.json)</button></div>
 <details><summary>License and third-party notices</summary><pre id="terms"></pre></details>
 </div></dialog>
@@ -243,7 +301,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <script type="text/plain" id="licenses"></script>
 <script type="application/json" id="payload">{"mode":"tree","initial":"sadetorquevirus","sets":{"sadetorquevirus":{"name":"Sadetorquevirus","version":"2026.1","n":42,"r":6,"species":{"hominid7":7,"hominid8":35},"revision":"8457df2471baec3d8602f7e579c13434a02f99ca","repVersion":"2025.3","method":"L-INS-i","aligner":"7.525","fasttree":"2.1.11","splits":39,"alternatives":0,"unique":42,"distinctAligned":42,"json":{"version":"v2","meta":{"title":"Sadetorquevirus - 2026.1","updated":"2026-12-16","colorings":[{"key":"species","title":"SCANellome species","type":"categorical","scale":[["hominid7","#2565ae"],["hominid8","#c36928"]]},{"key":"representative","title":"Representative status","type":"categorical","scale":[["Representative","#15796c"],["Other accession","#849aac"]]},{"key":"host","title":"Host","type":"categorical"},{"key":"country","title":"Country","type":"categorical"},{"key":"collection_date","title":"Collection date","type":"categorical"}],"filters":["species","representative","host","country","collection_date"],"panels":["tree"],"display_defaults":{"layout":"rect","color_by":"species","distance_measure":"div","language":"en"},"description":"**Sadetorquevirus - 2026.1** All 42 accessions in this genus are included. The star symbol marks the 6 representatives in SCANellome Database. Species labels come from the database directories. Each accession appears once, even when sequences are identical.\n\n**Methods** MAFFT 7.525 (L-INS-i) aligned ORF1 amino acids. Each aligned residue was replaced with its original codon, without the terminal stop. FastTree 2.1.11 (GTR + CAT) inferred the tree from this nucleotide alignment, midpoint-rooted for display. Branch lengths represent substitutions per site. [Source directory](https://github.com/Laubscher/Anelloviruses/tree/8457df2471baec3d8602f7e579c13434a02f99ca/src/db_Sadetorquevirus-NA)."},"tree":{"name":"NODE_00001","node_attrs":{"div":0},"children":[{"name":"NODE_00002","node_attrs":{"div":0.230733638,"species":{"value":"hominid7"}},"children":[{"name":"MN774387","node_attrs":{"div":0.441142624,"species":{"value":"hominid7"},"representative":{"value":"Representative"},"accession":"MN774387","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"genotype":{"value":"NA"},"isolate":{"value":"SAfiA-403-17"}}},{"name":"NODE_00003","node_attrs":{"div":0.446401836,"species":{"value":"hominid7"}},"children":[{"name":"MN768786","node_attrs":{"div":0.504402468,"species":{"value":"hominid7"},"representative":{"value":"Other accession"},"accession":"MN768786","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-779-30"}}},{"name":"NODE_00004","node_attrs":{"div":0.474265866,"species":{"value":"hominid7"}},"children":[{"name":"NODE_00007","node_attrs":{"div":0.475648445,"species":{"value":"hominid7"}},"children":[{"name":"MN772257","node_attrs":{"div":0.480011193,"species":{"value":"hominid7"},"representative":{"value":"Other accession"},"accession":"MN772257","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-124-58"}}},{"name":"MN772912","node_attrs":{"div":0.481765035,"species":{"value":"hominid7"},"representative":{"value":"Other accession"},"accession":"MN772912","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-455-13"}}}]},{"name":"NODE_00005","node_attrs":{"div":0.476004298,"species":{"value":"hominid7"}},"children":[{"name":"MN768665","node_attrs":{"div":0.48027428,"species":{"value":"hominid7"},"representative":{"value":"Representative"},"accession":"MN768665","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"genotype":{"value":"NA"},"isolate":{"value":"SAfiA-731-8"}}},{"name":"NODE_00006","node_attrs":{"div":0.476648581,"species":{"value":"hominid7"}},"children":[{"name":"MN771248","node_attrs":{"div":0.479100837,"species":{"value":"hominid7"},"representative":{"value":"Other accession"},"accession":"MN771248","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-410-3"}}},{"name":"MN771603","node_attrs":{"div":0.477263731,"species":{"value":"hominid7"},"representative":{"value":"Other accession"},"accession":"MN771603","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-122-17"}}}]}]}]}]}]},{"name":"NODE_00008","node_attrs":{"div":0.108061119,"species":{"value":"hominid8"}},"children":[{"name":"NODE_00009","node_attrs":{"div":0.354494485,"species":{"value":"hominid8"}},"children":[{"name":"MN772080","node_attrs":{"div":0.357555336,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN772080","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-241-32"}}},{"name":"NODE_00010","node_attrs":{"div":0.370856835,"species":{"value":"hominid8"}},"children":[{"name":"NODE_00019","node_attrs":{"div":0.384405679,"species":{"value":"hominid8"}},"children":[{"name":"MN772082","node_attrs":{"div":0.399300656,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN772082","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-263-21"}}},{"name":"NODE_00020","node_attrs":{"div":0.389998579,"species":{"value":"hominid8"}},"children":[{"name":"MN772088","node_attrs":{"div":0.397536491,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN772088","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-324-20"}}},{"name":"NODE_00021","node_attrs":{"div":0.397202423,"species":{"value":"hominid8"}},"children":[{"name":"MN772122","node_attrs":{"div":0.398430736,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN772122","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-578-21"}}},{"name":"NODE_00022","node_attrs":{"div":0.397802855,"species":{"value":"hominid8"}},"children":[{"name":"MN772143","node_attrs":{"div":0.399632026,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN772143","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-615-1022"}}},{"name":"MN772307","node_attrs":{"div":0.401443183,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN772307","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-235-64"}}}]}]}]}]},{"name":"NODE_00011","node_attrs":{"div":0.381293652,"species":{"value":"hominid8"}},"children":[{"name":"MN772135","node_attrs":{"div":0.398614362,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN772135","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-587-90"}}},{"name":"NODE_00012","node_attrs":{"div":0.385155066,"species":{"value":"hominid8"}},"children":[{"name":"MN771891","node_attrs":{"div":0.399635963,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN771891","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-609-20"}}},{"name":"NODE_00013","node_attrs":{"div":0.390928724,"species":{"value":"hominid8"}},"children":[{"name":"NODE_00014","node_attrs":{"div":0.410133769,"species":{"value":"hominid8"}},"children":[{"name":"OK574347","node_attrs":{"div":0.41772759,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"OK574347","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"USA"},"collection_date":{"value":"NA"},"isolate":{"value":"TF1YBNFC6"}}},{"name":"NODE_00015","node_attrs":{"div":0.412938215,"species":{"value":"hominid8"}},"children":[{"name":"MN769236","node_attrs":{"div":0.414741452,"species":{"value":"hominid8"},"representative":{"value":"Representative"},"accession":"MN769236","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"genotype":{"value":"NA"},"isolate":{"value":"SAfiA-349-9"}}},{"name":"MN771958","node_attrs":{"div":0.415555558,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN771958","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-77-128"}}}]}]},{"name":"NODE_00016","node_attrs":{"div":0.400034647,"species":{"value":"hominid8"}},"children":[{"name":"MN771684","node_attrs":{"div":0.414465485,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN771684","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-357-15"}}},{"name":"NODE_00017","node_attrs":{"div":0.407810604,"species":{"value":"hominid8"}},"children":[{"name":"MN772101","node_attrs":{"div":0.409633426,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN772101","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-402-39"}}},{"name":"NODE_00018","node_attrs":{"div":0.410011419,"species":{"value":"hominid8"}},"children":[{"name":"MN772164","node_attrs":{"div":0.412883406,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN772164","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-94-37"}}},{"name":"MN772570","node_attrs":{"div":0.41223016,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN772570","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-333-35"}}}]}]}]}]}]}]}]}]},{"name":"NODE_00023","node_attrs":{"div":0.222319229,"species":{"value":"hominid8"}},"children":[{"name":"NODE_00024","node_attrs":{"div":0.375772465,"species":{"value":"hominid8"}},"children":[{"name":"MN774547","node_attrs":{"div":0.388265221,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN774547","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-525-2"}}},{"name":"NODE_00025","node_attrs":{"div":0.384400919,"species":{"value":"hominid8"}},"children":[{"name":"MN771373","node_attrs":{"div":0.390487491,"species":{"value":"hominid8"},"representative":{"value":"Representative"},"accession":"MN771373","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"genotype":{"value":"NA"},"isolate":{"value":"SAfiA-61-11"}}},{"name":"MN771893","node_attrs":{"div":0.386239654,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN771893","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-611-153"}}}]}]},{"name":"NODE_00026","node_attrs":{"div":0.27587456,"species":{"value":"hominid8"}},"children":[{"name":"NODE_00027","node_attrs":{"div":0.469733749,"species":{"value":"hominid8"}},"children":[{"name":"PV859901","node_attrs":{"div":0.494597011,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"PV859901","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"China"},"collection_date":{"value":"01-Jan-2021"},"isolate":{"value":"He_L6345_2244"}}},{"name":"NODE_00028","node_attrs":{"div":0.496798723,"species":{"value":"hominid8"}},"children":[{"name":"MN774824","node_attrs":{"div":0.502885183,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN774824","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-609-19"}}},{"name":"NODE_00029","node_attrs":{"div":0.500027698,"species":{"value":"hominid8"}},"children":[{"name":"NODE_00030","node_attrs":{"div":0.501121831,"species":{"value":"hominid8"}},"children":[{"name":"MN768709","node_attrs":{"div":0.502942788,"species":{"value":"hominid8"},"representative":{"value":"Representative"},"accession":"MN768709","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"genotype":{"value":"NA"},"isolate":{"value":"SAfiA-831-14"}}},{"name":"NODE_00031","node_attrs":{"div":0.502337099,"species":{"value":"hominid8"}},"children":[{"name":"MN774172","node_attrs":{"div":0.502337104,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN774172","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-35-73"}}},{"name":"MN774833","node_attrs":{"div":0.50355097,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN774833","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-610-24"}}}]}]},{"name":"NODE_00032","node_attrs":{"div":0.500754123,"species":{"value":"hominid8"}},"children":[{"name":"MN772750","node_attrs":{"div":0.502573785,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN772750","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-377-4"}}},{"name":"NODE_00033","node_attrs":{"div":0.500754128,"species":{"value":"hominid8"}},"children":[{"name":"MN771733","node_attrs":{"div":0.501966853,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN771733","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-404-14"}}},{"name":"MN771779","node_attrs":{"div":0.504402468,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN771779","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-49-21"}}}]}]}]}]}]},{"name":"NODE_00034","node_attrs":{"div":0.426788455,"species":{"value":"hominid8"}},"children":[{"name":"MN774205","node_attrs":{"div":0.466020794,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN774205","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-366-14"}}},{"name":"NODE_00035","node_attrs":{"div":0.454697413,"species":{"value":"hominid8"}},"children":[{"name":"NODE_00036","node_attrs":{"div":0.458775953,"species":{"value":"hominid8"}},"children":[{"name":"MN772871","node_attrs":{"div":0.46187827,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN772871","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-427-15"}}},{"name":"NODE_00037","node_attrs":{"div":0.459615942,"species":{"value":"hominid8"}},"children":[{"name":"MN768947","node_attrs":{"div":0.463810697,"species":{"value":"hominid8"},"representative":{"value":"Representative"},"accession":"MN768947","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"genotype":{"value":"NA"},"isolate":{"value":"SAfiA-271-4"}}},{"name":"MN771963","node_attrs":{"div":0.461197178,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN771963","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-779-33"}}}]}]},{"name":"NODE_00038","node_attrs":{"div":0.45855658,"species":{"value":"hominid8"}},"children":[{"name":"NODE_00039","node_attrs":{"div":0.461062754,"species":{"value":"hominid8"}},"children":[{"name":"MN773941","node_attrs":{"div":0.467418623,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN773941","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-569-70"}}},{"name":"MN774082","node_attrs":{"div":0.467741276,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN774082","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-334-27"}}}]},{"name":"NODE_00040","node_attrs":{"div":0.460412395,"species":{"value":"hominid8"}},"children":[{"name":"MN773653","node_attrs":{"div":0.467013661,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN773653","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-223-8"}}},{"name":"NODE_00041","node_attrs":{"div":0.461675586,"species":{"value":"hominid8"}},"children":[{"name":"MN771974","node_attrs":{"div":0.469037643,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN771974","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-810-54"}}},{"name":"MN773626","node_attrs":{"div":0.467180178,"species":{"value":"hominid8"},"representative":{"value":"Other accession"},"accession":"MN773626","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-122-20"}}}]}]}]}]}]}]}]}]}]}},"newick":"(((MN772082:0.014894977,(MN772088:0.007537912,(MN772122:0.001228313,(MN772143:0.001829171,MN772307:0.003640328)0.739:0.000600432)0.978:0.007203844)0.283:0.005592900)0.998:0.013548844,(MN772080:0.003060851,((MN774387:0.210408986,(MN768786:0.058000632,((MN768665:0.004269982,(MN771248:0.002452256,MN771603:0.000615150)0.772:0.000644283)0.814:0.001738432,(MN772257:0.004362748,MN772912:0.006116590)0.027:0.001382579)0.975:0.027864030)1.000:0.215668198)1.000:0.338794757,((MN774547:0.012492756,(MN771373:0.006086572,MN771893:0.001838735)0.876:0.008628454)1.000:0.153453236,((PV859901:0.024863262,(MN774824:0.006086460,((MN768709:0.001820957,(MN774172:0.000000005,MN774833:0.001213871)0.871:0.001215268)0.797:0.001094133,((MN771733:0.001212725,MN771779:0.003648340)0.000:0.000000005,MN772750:0.001819662)0.742:0.000726425)0.514:0.003228975)0.995:0.027064974)1.000:0.193859189,(MN774205:0.039232339,((MN772871:0.003102317,(MN768947:0.004194755,MN771963:0.001581236)0.782:0.000839989)0.952:0.004078540,((MN773941:0.006355869,MN774082:0.006678522)0.915:0.002506174,(MN773653:0.006601266,(MN771974:0.007362057,MN773626:0.005504592)0.837:0.001263191)0.301:0.001855815)0.917:0.003859167)0.994:0.027908958)1.000:0.150913895)0.986:0.053555331)1.000:0.114258110)1.000:0.246433366)0.913:0.016362350)0.993:0.010436817,MN772135:0.017320710,(MN771891:0.014480897,((OK574347:0.007593821,(MN769236:0.001803237,MN771958:0.002617343)0.686:0.002804446)1.000:0.019205045,(MN771684:0.014430838,(MN772101:0.001822822,(MN772164:0.002871987,MN772570:0.002218741)0.929:0.002200815)0.992:0.007775957)0.973:0.009105923)0.947:0.005773658)0.845:0.003861414);\n","fasta":{"aa":{"url":"data/sadetorquevirus/aa.bin?v=bfb34d01b6bb1562","sha256":"bfb34d01b6bb156270f6bb754bfab5f06e28b653cf7d4c7b4b2eb6fe15f3cb6a"},"codons":{"url":"data/sadetorquevirus/codons.bin?v=81554f720afbe80c","sha256":"81554f720afbe80c23a6ebbca785ebb2fbda5a7126af6e75ddfc9ac1da8924fe"}}}}}</script>
 <script type="application/json" id="comparison-data">{"sadetorquevirus":{"root":"NODE_00001","columns":[[679,679],[2037,2037]],"summary":{"NODE_00002":[0,0,0,0,0],"MN774387":[0,50,171,50,171],"NODE_00003":[0,52,162,52,162],"MN768786":[0,5,52,56,215],"NODE_00004":[0,2,36,54,196],"NODE_00007":[0,0,1,54,197],"MN772257":[0,3,5,54,199],"MN772912":[0,1,7,56,204],"NODE_00005":[0,0,1,54,199],"MN768665":[0,0,5,55,203],"NODE_00006":[0,0,1,54,200],"MN771248":[0,1,3,53,200],"MN771603":[0,0,1,55,202],"NODE_00008":[0,0,0,0,0],"NODE_00009":[0,59,184,59,184],"MN772080":[0,2,7,61,198],"NODE_00010":[0,1,12,60,192],"NODE_00019":[0,5,9,63,202],"MN772082":[0,4,17,65,217],"NODE_00020":[0,3,8,63,208],"MN772088":[0,2,8,65,215],"NODE_00021":[0,0,7,63,216],"MN772122":[0,0,2,63,217],"NODE_00022":[0,0,1,63,216],"MN772143":[0,2,3,64,218],"MN772307":[0,2,6,64,220],"NODE_00011":[0,3,10,60,203],"MN772135":[0,4,24,60,220],"NODE_00012":[0,2,6,61,206],"MN771891":[0,1,19,62,218],"NODE_00013":[0,2,6,61,208],"NODE_00014":[0,2,21,61,219],"OK574347":[0,5,11,62,221],"NODE_00015":[0,0,4,61,221],"MN769236":[0,1,2,61,223],"MN771958":[0,1,2,61,223],"NODE_00016":[0,2,13,62,214],"MN771684":[0,2,18,64,228],"NODE_00017":[0,0,10,62,218],"MN772101":[0,3,3,61,219],"NODE_00018":[0,0,3,62,218],"MN772164":[0,0,4,62,222],"MN772570":[0,2,3,62,218],"NODE_00023":[0,23,84,23,84],"NODE_00024":[0,49,104,69,221],"MN774547":[0,1,15,73,238],"NODE_00025":[0,0,7,72,230],"MN771373":[0,4,7,72,234],"MN771893":[0,2,3,73,233],"NODE_00026":[0,15,47,35,131],"NODE_00027":[0,61,151,86,274],"PV859901":[0,2,29,89,306],"NODE_00028":[0,2,29,90,305],"MN774824":[0,3,8,91,308],"NODE_00029":[0,0,5,90,310],"NODE_00030":[0,1,1,90,310],"MN768709":[0,0,3,90,311],"NODE_00031":[0,0,2,90,311],"MN774172":[0,0,0,90,311],"MN774833":[0,1,2,90,312],"NODE_00032":[0,0,1,90,311],"MN772750":[0,0,3,90,312],"NODE_00033":[0,0,0,90,311],"MN771733":[0,1,2,90,311],"MN771779":[0,2,6,91,312],"NODE_00034":[0,42,115,73,243],"MN774205":[0,6,40,77,288],"NODE_00035":[0,4,32,76,273],"NODE_00036":[0,0,4,76,277],"MN772871":[0,2,5,76,280],"NODE_00037":[0,1,1,76,278],"MN768947":[0,4,5,75,278],"MN771963":[0,0,2,76,279],"NODE_00038":[0,1,3,77,278],"NODE_00039":[0,0,3,77,280],"MN773941":[0,4,10,76,280],"MN774082":[0,9,10,78,280],"NODE_00040":[0,0,3,77,280],"MN773653":[0,3,8,76,282],"NODE_00041":[0,0,1,77,281],"MN771974":[0,10,12,75,280],"MN773626":[0,3,9,76,278]},"parts":[{"url":"data/sadetorquevirus/changes-0.bin?v=ed34f9140e7b834f","sha256":"ed34f9140e7b834fd3b216b8de74de7b20984af99d8e9ea3bd0c542212c9739b"}]}}</script>
-<script src="reader.js?v=04625024dfe8"></script>
+<script src="reader.js?v=0f80b7243e3d"></script>
 <script>
 
 
@@ -369,17 +427,65 @@ el('home').onclick=()=>gotoTree('');
 el('picker').onchange=()=>gotoTree(el('picker').value);
 el('license').onclick=()=>el('notices').showModal();
 el('about').onclick=()=>el('method').showModal();
+const menuToggle=el('menuToggle'),treeFocus=el('treeFocus'),treeBars=el('treeBars');
+function setMenu(open){
+ menuToggle.setAttribute('aria-expanded',String(open));
+}
+menuToggle.onclick=()=>setMenu(menuToggle.getAttribute('aria-expanded')!=='true');
+function dismissMenu(event){
+ if(!menuToggle.contains(event.target)&&!el('siteLinks').contains(event.target))setMenu(false);
+}
+addEventListener('pointerdown',dismissMenu);
+addEventListener('focusin',dismissMenu);
+addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&menuToggle.getAttribute('aria-expanded')==='true'){
+  setMenu(false);menuToggle.focus();
+ }
+});
+let barsAutoHidden=false;
+function setTreeBars(visible,auto=false){
+ treeBars.hidden=!visible;
+ barsAutoHidden=!visible&&auto;
+ treeFocus.setAttribute('aria-expanded',String(visible));
+ treeFocus.title=visible?'Hide tree controls':'Show tree controls';
+ treeFocus.setAttribute('aria-label',treeFocus.title);
+}
+treeFocus.onclick=()=>setTreeBars(treeBars.hidden);
+function followTreeScroll(doc){
+ let previous=0;
+ doc.addEventListener('scroll',event=>{
+  const panel=event.target;
+  if(panel.nodeType!==1||!panel.contains(doc.getElementById('tips')))return;
+  const top=panel.scrollTop;
+  if(top<8&&barsAutoHidden)setTreeBars(true);
+  else if(top>previous&&top>48&&!treeBars.hidden&&!el('candidateDetails')?.open)setTreeBars(false,true);
+  previous=top;
+ },{capture:true,passive:true});
+}
 function noHitAccessions(v){
  const p=v?.preview;
  return preview&&p?.whole_tree&&Array.isArray(p.no_hit_accessions)?p.no_hit_accessions:[];
 }
+function multipleAccessions(v){
+ const p=v?.preview;
+ return preview&&p?.whole_tree&&Array.isArray(p.multiple_species_accessions)?p.multiple_species_accessions:[];
+}
 function setPreviewInfo(v){
- const noHits=noHitAccessions(v);
+ const noHits=noHitAccessions(v),multiple=multipleAccessions(v),pending=noHits.length+multiple.length;
  const p=v.preview,title=escapeHTML(v.name),species=Object.keys(v.species).filter(key=>!noHits.length||key!=='Unassigned').length;
- el('noHitPickerLabel').hidden=!noHits.length;
- if(noHits.length){
-  el('noHitCount').textContent='No hit ('+noHits.length+')';
-  el('noHitPicker').replaceChildren(new Option('Locate…',''),...noHits.map(name=>new Option(name,name)));
+ const label=el('noHitPickerLabel'),picker=el('noHitPicker');
+ label.hidden=!pending;
+ if(pending){
+  label.dataset.hasMultiple=String(multiple.length>0);
+  el('noHitCount').textContent=(multiple.length?'Review':'No hit')+' ('+pending+')';
+  picker.replaceChildren(new Option('Locate…',''));
+  for(const [title,keys] of [['▲ Multiple species',multiple],['◆ No hit',noHits]]){
+   if(!keys.length)continue;
+   const group=document.createElement('optgroup');
+   group.label=title+' ('+keys.length+')';
+   group.append(...keys.map(name=>new Option(name,name)));
+   picker.append(group);
+  }
  }
  el('detailInfo').hidden=false;
  const snapshot=v.candidate_snapshot;
@@ -389,7 +495,8 @@ function setPreviewInfo(v){
  if(p.whole_tree){
   el('mt').textContent=v.name+' - Full candidate tree '+v.version;
   el('genusMethods').innerHTML='<h3>Full candidate tree</h3><p>This view uses the whole-genus tree from the candidate report. The midpoint root is for display. Filters keep the original branches and group labels.</p><p>Stars identify the '+Number(v.r)+' representatives in this tree. Group review highlights tips reported by the whole-genus check. The check covers whole species nested in a different group. The placement alone does not establish misclassification or recombination.</p><h3>Downloads</h3><p>The Newick is the original tree from the report. The Auspice JSON includes the display root and metadata. Both contain all '+Number(v.n)+' tips. Alignment and mutation details are available in the separate group views.</p>';
-  if(noHits.length)el('genusMethods').innerHTML+='<h3>No hit</h3><p>Pink diamonds mark unassigned accessions awaiting review. Choose an accession in the No hit menu to locate it and open its details. If a filter hides it, the full tree reopens.</p>';
+  if(multiple.length)el('genusMethods').innerHTML+='<h3>Multiple species</h3><p>Orange triangles mark accessions matching multiple species. Use Review to locate one, inspect the recorded 3SEQ result and choose a decision. Pending accessions are shown in the full tree only. They are excluded from the candidate FASTA and group checks.</p>';
+  if(noHits.length)el('genusMethods').innerHTML+='<h3>No hit</h3><p>Pink diamonds mark unassigned accessions awaiting review. Choose an accession to open its details. If a filter hides it, the full tree reopens.</p>';
   return;
  }
  const aligner=v.aligner?' '+escapeHTML(v.aligner):'',strategy=v.method?' ('+escapeHTML(v.method)+')':'';
@@ -518,14 +625,21 @@ function controls(loading){
 function showCatalog(){
  ++serial;current=null;view=null;reader.hidden=true;el('catalogue').hidden=false;
  document.title='SCANellome Database';el('home').setAttribute('aria-pressed','true');el('picker').value='';
- for(const id of ['picker','reset','about','detailInfo','opening','groupNavigation'])el(id).hidden=true;
+ for(const id of ['picker','reset','about','treeFocus','detailInfo','opening','groupNavigation'])el(id).hidden=true;
 }
 async function display(id,navigation={}){
  if(!Object.hasOwn(sets,id))return showCatalog();
  const ticket=++serial;
+ if(current!==id||barsAutoHidden)setTreeBars(true);
+ treeFocus.hidden=false;
  current=id;view=sets[id];
- const locate=noHitAccessions(view).includes(navigation.no_hit)?navigation.no_hit:undefined;
- const reviewable=location.protocol==='file:'?[]:noHitAccessions(view).filter(key=>Object.hasOwn(view.curation_context?.no_hits||{},key));
+ const noHits=noHitAccessions(view),multiple=multipleAccessions(view);
+ const locate=multiple.includes(navigation.multiple_species)?navigation.multiple_species:
+  noHits.includes(navigation.no_hit)?navigation.no_hit:undefined;
+ const reviewable=location.protocol==='file:'?[]:[
+  ...noHits.filter(key=>Object.hasOwn(view.curation_context?.no_hits||{},key)),
+  ...multiple.filter(key=>typeof multipleTipCase==='function'&&multipleTipCase(view,key))
+ ];
  const dataset=displayDataset(view);
  traits=treeTraits({json:dataset});
  setGroupControls(navigation.group||'',navigation.species||'');
@@ -561,6 +675,7 @@ async function display(id,navigation={}){
 reader.addEventListener('load',()=>{
  const doc=reader.contentDocument;
  if(!current||!doc?.getElementById('auspice-dataset')||reader.contentWindow.SCAN_NAME!==current)return;
+ followTreeScroll(doc);
  el('terms').textContent=doc.getElementById('auspice-licenses').textContent;
  controls(false);el('opening').hidden=true;
 });
@@ -569,8 +684,9 @@ el('fullGenus').onclick=()=>display(current);
 el('noHitPicker').onchange=()=>{
  const accession=el('noHitPicker').value;
  el('noHitPicker').value='';
- if(!noHitAccessions(view).includes(accession))return;
- if(!reader.contentWindow.scanLocateNoHit?.(accession))display(current,{no_hit:accession});
+ const multiple=multipleAccessions(view).includes(accession);
+ if(!multiple&&!noHitAccessions(view).includes(accession))return;
+ if(!reader.contentWindow.scanLocateReview?.(accession))display(current,multiple?{multiple_species:accession}:{no_hit:accession});
 };
 el('groupPicker').onchange=()=>display(current,{group:el('groupPicker').value});
 el('speciesPicker').onchange=()=>display(current,{group:lastGroupFilter,species:el('speciesPicker').value});
@@ -605,7 +721,10 @@ el('source').onclick=()=>{
 function route(){
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
  if(local){const key=location.hash.slice(1).toLowerCase();if(Object.hasOwn(sets,key))display(key);else showCatalog()}
- else if(catalog)showCatalog();else display(initial,{no_hit:new URLSearchParams(location.search).get('no_hit')})
+ else if(catalog)showCatalog();else{
+  const query=new URLSearchParams(location.search);
+  display(initial,{no_hit:query.get('no_hit'),multiple_species:query.get('multiple_species')});
+ }
 }
 if(local)addEventListener('hashchange',route);
 route();
