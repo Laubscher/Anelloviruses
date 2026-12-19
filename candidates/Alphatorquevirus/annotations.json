@@ -1,0 +1,100 @@
+{
+  "applied": {
+    "PP255651": {
+      "group": "3",
+      "previous_genotype": "n/a",
+      "representative": "PP255651",
+      "sequence_sha256": "ba0e739f9b046796079d7a058e5623896c62a8e3a87b4ed21601c130a34b39ed",
+      "species": "Alphatorquevirus_homin13",
+      "value": "C4"
+    },
+    "PP255666": {
+      "group": "3",
+      "previous_genotype": "n/a",
+      "representative": "PP255666",
+      "sequence_sha256": "4d02b4e0d53283640597fde58eb40c40de868a601e825f169f030034fcaa8cfe",
+      "species": "Alphatorquevirus_homin13",
+      "value": "C2"
+    },
+    "PP255709": {
+      "group": "3",
+      "previous_genotype": "n/a",
+      "representative": "PP255709",
+      "sequence_sha256": "123e0042cf5aa21457c38744475e1dfcc400e94da68a56e0a6cb20926275589a",
+      "species": "Alphatorquevirus_homin13",
+      "value": "C2"
+    },
+    "PP255774": {
+      "group": "3",
+      "previous_genotype": "n/a",
+      "representative": "PP255774",
+      "sequence_sha256": "21f71ad1f1921d9b37a5b7bbbc9e04553da876e7db785508b0f94a0557576bdd",
+      "species": "Alphatorquevirus_homin13",
+      "value": "C2"
+    },
+    "PV858126": {
+      "group": "3",
+      "previous_genotype": "n/a",
+      "representative": "PV859916",
+      "sequence_sha256": "4691a62934502dd0224ce62067586fdc297af9471f36eb97ddc5e840643f55f3",
+      "species": "Alphatorquevirus_homin13",
+      "value": "C2"
+    },
+    "PV859916": {
+      "group": "3",
+      "previous_genotype": "n/a",
+      "representative": "PV859916",
+      "sequence_sha256": "7b52f232c6fa03f28ccb8e99c89ef0b0df8d694c3dba4b2ebb9bfc4b63978866",
+      "species": "Alphatorquevirus_homin13",
+      "value": "C2"
+    }
+  },
+  "conflicts": {},
+  "genus": "Alphatorquevirus",
+  "requests": {
+    "3cea27db-547d-40f4-9c12-e6cccc4d4eab": {
+      "base_state_sha256": "b54462ced1f4a05c9493ac7948c89ab9fd19c0c330d76989ded8e0359310bb62",
+      "reason": "",
+      "request_sha256": "21e053ab63702b2304c35c170eba17764cf8ba25cfb5fd03528d814bf3abd567",
+      "status": "applied"
+    }
+  },
+  "rules": {
+    "PP255651": {
+      "field": "GENOTYPE",
+      "group": "3",
+      "sequence_sha256": "ba0e739f9b046796079d7a058e5623896c62a8e3a87b4ed21601c130a34b39ed",
+      "species": "Alphatorquevirus_homin13",
+      "value": "C4"
+    },
+    "PP255666": {
+      "field": "GENOTYPE",
+      "group": "3",
+      "sequence_sha256": "4d02b4e0d53283640597fde58eb40c40de868a601e825f169f030034fcaa8cfe",
+      "species": "Alphatorquevirus_homin13",
+      "value": "C2"
+    },
+    "PP255709": {
+      "field": "GENOTYPE",
+      "group": "3",
+      "sequence_sha256": "123e0042cf5aa21457c38744475e1dfcc400e94da68a56e0a6cb20926275589a",
+      "species": "Alphatorquevirus_homin13",
+      "value": "C2"
+    },
+    "PP255774": {
+      "field": "GENOTYPE",
+      "group": "3",
+      "sequence_sha256": "21f71ad1f1921d9b37a5b7bbbc9e04553da876e7db785508b0f94a0557576bdd",
+      "species": "Alphatorquevirus_homin13",
+      "value": "C2"
+    },
+    "PV859916": {
+      "field": "GENOTYPE",
+      "group": "3",
+      "sequence_sha256": "7b52f232c6fa03f28ccb8e99c89ef0b0df8d694c3dba4b2ebb9bfc4b63978866",
+      "species": "Alphatorquevirus_homin13",
+      "value": "C2"
+    }
+  },
+  "schema": "scanellome-candidate-annotations-v1"
+}
