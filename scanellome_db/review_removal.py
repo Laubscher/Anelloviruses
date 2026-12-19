@@ -85,7 +85,8 @@ def eligible_removals(genus, bundle):
                 else:
                     continue
             elif (acc in reps or any(r.get("registry_status_at_hold") != "review" for _, r in items)
-                  or not (reason.startswith("candidate_qc:") or reason == "possible_internal_stop")):
+                  or not (reason.startswith("candidate_qc:") or reason == "possible_internal_stop"
+                          or reason == "ready_for_validation" and row.get("recheck", {}).get("species"))):
                 continue
             eligible[key] = acc
         except (KeyError, TypeError, ValueError, AttributeError):

@@ -27,7 +27,8 @@ def parse_request(text):
     return {"collect": "download", "review": "update"}.get(words[0], words[0]), words[1:]
 
 
-CURATION = {"revise_start", "correct_orf1", "withdraw", "restore", "rescreen", "exclude", "release"}
+CURATION = {"revise_start", "correct_orf1", "withdraw", "restore", "rescreen", "exclude", "release",
+            "recheck", "accept_review"}
 
 
 def pushed_request(env):
@@ -42,6 +43,9 @@ def pushed_request(env):
     fields = {"schema", "action", "request_id", "genus", "expected_state_sha256"}
     if action == "revise_start":
         fields |= {"accessions", "start_nt", "sequence_sha256"}
+    elif action in {"recheck", "accept_review"}:
+        from scanellome_db.review_edit_authority import recheck_fields
+        fields |= recheck_fields(request)
     elif action == "correct_orf1":
         from scanellome_db.review_edit import validate_correction
         validate_correction(request)
@@ -56,6 +60,7 @@ def pushed_request(env):
         fields |= {"accessions"} if action in {"withdraw", "restore"} else {"review_id", "species"}
     if (set(request) != fields or request["schema"] != "scanellome-candidate-curation-request-v1"
             or action not in CURATION or request["request_id"] != path.stem or request["genus"] != genus
+            or not isinstance(request["expected_state_sha256"], str)
             or not re.fullmatch("[0-9a-f]{64}", request["expected_state_sha256"])):
         raise ValueError("Invalid candidate review request")
     return action, genus, request
@@ -138,6 +143,8 @@ def _run():
         mode, genera, resolution = pushed_request(env)
     if mode in CURATION:
         if resolution is None:
+            if mode in {"recheck", "accept_review"}:
+                raise ValueError("Submit this decision from the current candidate review")
             if mode == "correct_orf1":
                 raise ValueError("Submit a correction from the current candidate review")
             if mode == "revise_start":

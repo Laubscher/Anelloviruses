@@ -141,7 +141,7 @@ def reference_flags(repo, refs, raw, policy):
 
 def classify_batch(
     repo, passing, refs, compare, statuses, flags, raw, stage, reports, ledger,
-    *, quality_gate=None, previous_by_genus=None, revision_paths=None,
+    *, quality_gate=None, previous_by_genus=None, revision_paths=None, recheck=None,
 ):
     previous_by_genus = previous_by_genus or {}
     species_meta = {g: prior(repo, g, previous_by_genus.get(g))[2] for g in refs.genera}
@@ -248,12 +248,19 @@ def classify_batch(
                 )
                 if issue:
                     reasons.append(issue)
+            if recheck is not None and dest == g:
+                recheck[acc] = dict(species=sp, reference=ref)
+                if host == "":
+                    # A missing host must be selected and checked at approval.
+                    reasons = [r for r in reasons if r not in {"host_code_unverified", "host_unverified"}]
             if reasons:
                 ledger.append((g, key, "deferred", "+".join(reasons)))
             elif quality_gate is not None and not (
                 quality := quality_gate.evaluate(acc, seq, sp)
             ).accepted:
                 ledger.append((g, key, "review", "candidate_qc:" + quality.status))
+            elif recheck is not None:
+                ledger.append((g, key, "review", "ready_for_validation"))
             else:
                 rel = Path("src") / db / sp / filename
                 require(

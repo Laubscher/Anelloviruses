@@ -64,6 +64,16 @@ def pushed_input(env):
             and path.stat().st_size <= 65536, "Expected a new regular review request")
     data = git(".", "show", head + ":" + name)
     require(file_digest(".", name) == hashlib.sha256(data).hexdigest(), "Review request changed after submission")
+    request = json.loads(data)
+    require(isinstance(request, dict) and isinstance(request.get("action"), str),
+            "Invalid candidate review request")
+    if request["action"] in {"recheck", "accept_review"}:
+        require(env.get("GITHUB_EVENT_NAME") == "push"
+                and git(".", "show", "-s", "--format=%P", head).decode().strip() == before
+                and git(".", "diff", "--no-renames", "--name-status", "-z", before, head)
+                == b"A\0" + name.encode() + b"\0"
+                and git(".", "ls-tree", head, "--", name).startswith(b"100644 blob "),
+                "Submit one review request in a separate push")
     return path, data
 
 

@@ -12,8 +12,8 @@ import re
 HERE = Path(__file__).parent / "visualization"
 
 
-def _refresh_review(directory, genus, catalog_entry, current_state=None, choices=None, host_rows=()):
-    """Rebuild the review HTML from the same published snapshot, never from dev."""
+def _refresh_review(directory, genus, catalog_entry, current_state=None, choices=None, host_rows=(), review_registry=None):
+    """Refresh a published snapshot, enabling actions only when its revision matches dev."""
     from .candidate_pages import render_review
 
     page = directory / "review.html"
@@ -54,6 +54,8 @@ def _refresh_review(directory, genus, catalog_entry, current_state=None, choices
     if current_state == state_raw and catalog_entry.get("state_sha256") == digest:
         bundle["state_sha256"] = digest
         bundle["review_lookup"] = {"HOST": host_rows}
+        if review_registry is not None:
+            bundle["review_registry"] = review_registry
         if choices:
             bundle["published_choices"] = choices
     multiple = catalog_entry.get("multiple_species_accessions", [])
@@ -61,7 +63,7 @@ def _refresh_review(directory, genus, catalog_entry, current_state=None, choices
     return refreshed if refreshed != previous else None
 
 
-def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=()):
+def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(), review_registry=None):
     """Replace candidate UI without changing trees, sequences or releases."""
     from .candidate_pages import _open_accessions_link, _refresh_listing_header
     from .config import GENERA
@@ -154,7 +156,7 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
         ).encode()
     for slug, name in known.items():
         updated = _refresh_review(pages / "candidates" / slug, name, entries.get(name, {}),
-                                  current_states.get(name), choices.get(slug), host_rows)
+                                  current_states.get(name), choices.get(slug), host_rows, review_registry)
         if updated is not None:
             files[f"candidates/{slug}/review.html"] = updated
     return files
@@ -165,6 +167,7 @@ def publish_pages(repo, *, token):
     from .candidate_actions import git_credentials
     from .config import GENERA
     from .publication import GitHub, Publisher
+    from .registry import parse
 
     if not token:
         raise ValueError("Set GH_TOKEN to publish the candidate interface")
@@ -172,6 +175,8 @@ def publish_pages(repo, *, token):
 
     with git_credentials(token):
         service.git("fetch", "origin", "+refs/heads/dev:refs/remotes/origin/dev")
+        registry_data = service.blob("origin/dev", "src/accessions.tsv")
+        registry = parse(registry_data) if registry_data else None
         planned_states = {}
 
         def planner(pages):
@@ -181,10 +186,12 @@ def publish_pages(repo, *, token):
             planned_states.update(states)
             hosts = (service.blob("origin/dev", "src/lookUpTable/HOST.csv") or b"").decode("utf-8-sig")
             return refresh_pages(pages, current_states=states, history=read_table(repo), web=True,
-                                 host_rows=list(csv.reader(hosts.splitlines())))
+                                 host_rows=list(csv.reader(hosts.splitlines())), review_registry=registry)
 
         def before_push(_pages):
             service.git("fetch", "origin", "+refs/heads/dev:refs/remotes/origin/dev")
+            if service.blob("origin/dev", "src/accessions.tsv") != registry_data:
+                raise ValueError("Accession registry changed. Refresh the candidate interface again.")
             for genus, state in planned_states.items():
                 if service.blob("origin/dev", "candidates/" + genus + "/state.json") != state:
                     raise ValueError("Candidate state changed; run the interface publication again")

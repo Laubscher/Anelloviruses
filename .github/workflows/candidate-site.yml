@@ -14,6 +14,8 @@ on:
       - 'scanellome_db/review_alignment.py'
       - 'scanellome_db/review_removal.py'
       - 'scanellome_db/review_edit.py'
+      - 'scanellome_db/review_reasons.py'
+      - 'scanellome_db/review_recheck.py'
       - 'scanellome_db/review_board.html'
       - 'scanellome_db/visualization/github_auth.js'
       - 'scanellome_db/visualization/annotation_client.js'

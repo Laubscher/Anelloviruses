@@ -13,6 +13,9 @@ from .core import records as fasta_records
 
 
 TITLES = {
+    "ready_for_validation": "Ready for validation",
+    "recheck_assignment_changed": "Assignment needs review",
+    "recheck_unresolved": "Recheck incomplete",
     "multiple_species": "Multiple species",
     "no_hit": "No species match",
     "no_complete_ORF": "No complete ORF1",
@@ -147,6 +150,10 @@ def reason_text(row):
 
 
 def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header, assignments=None):
+    from .review_reasons import eligible_rechecks, previous_reasons
+    from .review_recheck import normalized_bundle
+
+    bundle = normalized_bundle(bundle, bundle.get("review_registry"))
     assignments = assignments or {}
     assignable = set(assignments.get("cases", {})) | set(assignments.get("no_hits", {}).values())
     review = json.loads(bundle["files"]["review.json"])
@@ -161,6 +168,7 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
     alignments = comparisons(genus, bundle, pending)
     state_hash = bundle.get("state_sha256", "")
     removable = eligible_removals(genus, bundle) if re.fullmatch("[a-f0-9]{64}", state_hash) else {}
+    rechecks = eligible_rechecks(genus, bundle) if re.fullmatch("[a-f0-9]{64}", state_hash) else {}
     editable = eligible_corrections(genus, bundle) if removable or assignable else {}
     host_rows = bundle.get("review_lookup", {}).get("HOST", ())
     codes = Counter(row[0] for row in host_rows if len(row) == 2)
@@ -211,6 +219,9 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
         ids[tab].add(acc)
         result = entry.get("recombination", {})
         names = result.get("species", [])
+        check = entry.get("recheck", {})
+        if not names and check.get("species"):
+            names = [check["species"]]
         if not names and alignments.get(key, {}).get("species"):
             names = [alignments[key]["species"]]
         reasons = entry["reasons"]
@@ -225,8 +236,7 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
                     f'href="../{genus.lower()}-whole.html?{reason}={name}">{name}</a>')
         labels = reason_text(entry)
         note = row_note(review, entry, kind)
-        qc = [label(code) for code in reasons if code.startswith("candidate_qc:")]
-        text = qc[0] if len(qc) == 1 and len(reasons) == 2 and "missing_ictv_status" in reasons else " - ".join(labels)
+        text = " - ".join(labels)
         links = "<br>".join(fasta_link(r, bundle["files"].get(r["sequence_file"])) for _, r in pair)
         decision = entry.get("resolution", {})
         corrected = status == "superseded" and decision.get("action") == "correct_orf1"
@@ -238,7 +248,16 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
                     links = partner + links
         species = "<br>".join(escape(s.removeprefix(genus + "-").replace("%", "/")) for s in names)
         codes = "; ".join(reasons)
+        prior = "; ".join(previous_reasons(entry))
         details = []
+        if prior:
+            details.append("<span>Previous reasons</span><code>" + escape(prior) + "</code>")
+        if reason == "ready_for_validation" and status == "open" and key in needs_host:
+            details.append("<span>Host</span><code>Choose a verified host at validation</code>")
+        if check.get("reference"):
+            details.append("<span>Reference</span><code>" + escape(check["reference"]) + "</code>")
+        if check.get("issue"):
+            details.append("<span>Recheck</span><code>" + escape(check["issue"]) + "</code>")
         if corrected and decision.get("note"):
             details.append("<span>Correction</span><code>" + escape(str(decision["note"])) + "</code>")
         if linked:
@@ -252,17 +271,25 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
             if re.fullmatch("[a-f0-9]{64}", uid):
                 details.append(f'<span>{label_kind} review ID</span><code>{uid}</code>')
         if entry.get("registry_status_at_hold"):
-            details.append("<span>Registry at first flag</span><code>" +
+            details.append("<span>Registry at hold</span><code>" +
                            escape(entry["registry_status_at_hold"]) + "</code>")
         if re.fullmatch(r"[A-Za-z0-9_.-]+", acc):
             details.append(f'<a href="https://www.ncbi.nlm.nih.gov/nuccore/{escape(acc)}" '
                            f'target="_blank" rel="noopener noreferrer">GenBank ↗</a>')
-        facts = (f'<span>Recorded reasons</span><code>{escape(codes)}</code>'
+        heading = "Active reasons" if status == "open" else "Reasons at closure"
+        shown = "None - awaiting validation" if status == "open" and reason == "ready_for_validation" else codes
+        facts = (f'<span>{heading}</span><code>{escape(shown)}</code>'
                  f'<span>Observation status</span><code>{escape(status)}</code>' + "".join(details))
         attrs = dict(acc=acc, status=status, kind=kind, reason=text, codes=codes, signal=result.get("status", ""),
                      species=", ".join(names), adjusted=result.get("p_adjusted_screen", "") or "",
                      ids="; ".join(k for k, _ in pair))
         tools = ""
+        if prior:
+            attrs["previous"] = prior
+        if rechecks.get(key) == acc:
+            attrs["recheck"] = key
+            if reason == "ready_for_validation" and editable.get(key) == acc:
+                attrs["accept"] = key
         if key in assignable:
             attrs.update(assignment=key, tree="true")
         if acc in reps:
@@ -323,13 +350,13 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
     template = Path(__file__).with_name("review_board.html").read_text(encoding="utf-8")
     scripts = Path(__file__).parent / "visualization"
     client = ""
-    if removable or assignable or drafts:
+    if removable or assignable or rechecks or drafts:
         client = "\n".join((scripts / filename).read_text(encoding="utf-8") for filename in
                            ("github_auth.js", "annotation_client.js", "curation_client.js"))
     template = template.replace("@@CLIENT@@", client)
     program = template.split("<script>", 1)[1].split("</script>", 1)[0]
     policy_hash = base64.b64encode(hashlib.sha256(program.encode()).digest()).decode()
-    parts = dict(DIGEST=state_hash if removable or assignable else "",
+    parts = dict(DIGEST=state_hash if removable or assignable or rechecks else "",
                  ASSIGN=escape(json.dumps(assignments, separators=(",", ":"))), SITESTYLE=header[0], SITEHEADER=header[1], HASH=policy_hash, GENUS=escape(genus), GENERATION=str(int(bundle["state"]["generation"])),
                  OPEN=str(len(ids["open"])), HISTORY=str(len(ids["history"])),
                  CURRENT="".join(rows["open"]), PREVIOUS="".join(rows["history"]))

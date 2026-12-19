@@ -198,11 +198,16 @@ def observe_review(review, sequences, *, accession, sequence, reasons, origin, h
         file_sha256=sha(raw), status="open", reasons=[], origins=[], headers=[], kinds=[],
     ))
     if entry["status"] == "superseded" and entry.get("resolution", {}).get("action") == "retry_no_hit":
-        # An identical sequence may now have a different hold (including terminal QC).
-        prior = {field: entry.pop(field) for field in
-                 ("resolution", "reasons", "origins", "headers", "kinds", "registry_status_at_hold") if field in entry}
-        entry.setdefault("prior_holds", []).append(prior)
+        from .review_reasons import archive_hold
+        archive_hold(entry)
+        for field in ("resolution", "registry_status_at_hold", "recheck"):
+            entry.pop(field, None)
         entry.update(status="open", reasons=[], origins=[], headers=[], kinds=[])
+    if entry["status"] == "open" and entry["reasons"] and set(reasons) - set(entry["reasons"]) and any(
+            origin in prior.get("origins", ()) and set(reasons) <= set(prior.get("reasons", ()))
+            and kind in prior.get("kinds", ()) and (not header or header in prior.get("headers", ()))
+            for prior in entry.get("prior_holds", ())):
+        return key
     meaningful = fresh or not set(reasons) <= set(entry["reasons"]) or (header and header not in entry["headers"]) or kind not in entry["kinds"]
     for field, values in (("reasons", reasons), ("headers", [header] if header else []), ("kinds", [kind])):
         entry[field] = sorted(set(entry[field]) | set(values))
@@ -234,12 +239,17 @@ def supersede_no_hits(review, accessions, observations, entries):
 
 
 def review_table(review):
+    from .review_reasons import previous_reasons
+
     out = io.StringIO()
     writer = csv.writer(out, delimiter="\t", lineterminator="\n")
     columns = ["review_id", "accession", "sequence_sha256", "status", "reasons", "sequence_file"]
     screened = any("recombination" in row for row in review["records"].values())
     if screened:
         columns.extend(["3seq_status", "matching_species", "adjusted_p", "decision", "chosen_species", "reviewer"])
+    historical = any(previous_reasons(row) for row in review["records"].values())
+    if historical:
+        columns.append("previous_reasons")
     writer.writerow(columns)
     for key, row in sorted(review["records"].items()):
         values = [key, row["accession"], row["sequence_sha256"], row["status"], ";".join(row["reasons"]), row["sequence_file"]]
@@ -248,6 +258,8 @@ def review_table(review):
             values.extend([result.get("status", ""), ";".join(result.get("species", [])),
                            result.get("p_adjusted_screen", ""), decision.get("action", ""),
                            decision.get("species", ""), decision.get("actor", "")])
+        if historical:
+            values.append(";".join(previous_reasons(row)))
         writer.writerow(values)
     return out.getvalue().encode()
 

@@ -160,9 +160,17 @@ def decide(repo, genus, request, output, threads, *, changes=None):
                 for old in review.get("decisions", [])), "This request was already applied")
         entries = parse(repo.history.read_bytes())
         action = request["action"]
+        if action in {"correct_orf1", "exclude"}:
+            from .review_recheck import normalized_bundle
+            bundle = normalized_bundle(bundle, entries)
+            review = json.loads(bundle["files"]["review.json"])
         bulk = "review_ids" in request
         row = {} if bulk or action == "correct_orf1" else review["records"].get(request.get("review_id"), {})
-        if action == "correct_orf1":
+        if action in {"recheck", "accept_review"}:
+            from .review_recheck import decide_checked
+            decide_checked(repo, genus, request, bundle, review, entries, output, threads,
+                           changes if changes is not None else local)
+        elif action == "correct_orf1":
             from .review_edit import correct
             request = correct(repo, genus, request, bundle, review, entries, output, threads,
                               changes if changes is not None else local)
@@ -194,7 +202,13 @@ def verify_decision(repo, genus, request):
     if action == "correct_orf1":
         from .review_edit import verify_correction
         return verify_correction(bundle, request, review, members)
-    if "review_ids" in request:
+    if action in {"recheck", "accept_review"}:
+        require(review.get("decisions", [])[-1:] == [request], "Review decision missing")
+        selected = [review["records"][k] for k in (request.get("review_ids") or [request["review_id"]])]
+        expected = "open" if action == "recheck" else "validated"
+        require(all(row["status"] == expected for row in selected), "Review status mismatch")
+        keys = [row["accession"] for row in selected]
+    elif "review_ids" in request:
         require(review.get("decisions", [])[-1:] == [request], "Missing exclusion decision")
         keys = []
         for key in request["review_ids"]:
@@ -205,7 +219,7 @@ def verify_decision(repo, genus, request):
             keys.append(row["accession"])
     else:
         keys = request.get("accessions") or [review["records"][request["review_id"]]["accession"]]
-    eligible = action in {"release", "restore"}
+    eligible = action in {"release", "restore", "accept_review"}
     if action == "release" and review["records"][request["review_id"]]["reasons"] == ["no_hit"]:
         from .no_hit_review import verify_assignment
         verify_assignment(genus, bundle, request, review["records"][request["review_id"]])

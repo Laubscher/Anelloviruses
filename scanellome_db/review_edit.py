@@ -14,7 +14,7 @@ from .metadata import accession_filename, fields
 from .no_hit import review_sets
 from .policy import CurationPolicy
 from .registry import Entry, reason_code
-from .review_removal import _checked, _verified, eligible_removals
+from .review_removal import _checked, _verified
 from .sample_metadata import validate_samples
 from .start_revision import guard_revisions, source_file
 
@@ -133,6 +133,8 @@ def _assignment_edits(genus, bundle, members):
 
 
 def eligible_corrections(genus, bundle, allow_missing_host=False):
+    from .review_removal import eligible_removals
+
     eligible = eligible_removals(genus, bundle)
     try:
         members = json.loads(_checked(bundle["files"], bundle["state"], "members.json"))
@@ -160,38 +162,46 @@ def _source_host(repo, path):
     return candidates.pop()
 
 
-def _classify(repo, genus, acc, seq, host, original, output, threads, policy):
+def _check_records(repo, genus, queries, stage, reports, threads, policy, *, revision_paths=None, recheck=None):
     from .align import Comparator
     from .candidate_quality import CandidateQualityGate, exclude_references
     from .classify import References
     from .pipeline import classify_batch, reference_flags
     from .reference_check import check_references
 
-    hidden = set(policy.rules) | {acc}
+    hidden = set(policy.rules) | set(queries)
     baselines = {}
     for path in (repo.root / "candidates").glob("*/review.json"):
         hidden.update(key for key, _ in open_holds(json.loads(path.read_bytes())))
         baseline = path.parent / "representatives.fasta"
         if baseline.is_file():
             baselines[path.parent.name] = baseline
-    reports = output / "correction"
     reports.mkdir(exist_ok=True)
     refs = References(repo.src)
     exclude_references(refs, hidden)
     check_references(refs, reports, skip_invalid=True, allow_empty=True)
-    raw = dict(genera=[], files={genus: {"hosts": {acc: host}}}, searches={})
+    raw = dict(genera=[], files={genus: {"hosts": {acc: host for acc, (_, host) in queries.items()}}}, searches={})
     decisions = []
+    passing = [(acc, seq, genus, acc) for acc, (seq, _) in queries.items()]
+    comparator = Comparator(threads=threads)
+    try:
+        accepted = classify_batch(
+            repo, passing, refs, comparator, read_ictv(repo.src),
+            reference_flags(repo, refs, raw, policy), raw, stage, reports, decisions,
+            quality_gate=CandidateQualityGate(refs, hidden), previous_by_genus=baselines,
+            revision_paths=revision_paths, recheck=recheck)
+    finally:
+        comparator.close()
+    return accepted, decisions
+
+
+def _classify(repo, genus, acc, seq, host, original, output, threads, policy):
+    reports = output / "correction"
+    reports.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=reports) as directory:
         stage = Path(directory)
-        comparator = Comparator(threads=threads)
-        try:
-            accepted = classify_batch(
-                repo, [(acc, seq, genus, acc)], refs, comparator, read_ictv(repo.src),
-                reference_flags(repo, refs, raw, policy), raw, stage, reports, decisions,
-                quality_gate=CandidateQualityGate(refs, hidden), previous_by_genus=baselines,
-                revision_paths={acc: original} if original else None)
-        finally:
-            comparator.close()
+        accepted, decisions = _check_records(repo, genus, {acc: (seq, host)}, stage, reports, threads, policy,
+                                              revision_paths={acc: original} if original else None)
         reason = decisions[0][-1] if decisions else "incomplete classification"
         require(accepted == {acc} and decisions == [(genus, acc, "candidate", "single_species")],
                 "Correction still requires review - " + reason)

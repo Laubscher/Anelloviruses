@@ -290,6 +290,9 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
     for observation in observations:
         key = _observe(review, sequences, observation)
         review["records"][key].setdefault("registry_status_at_hold", registry.get(observation["accession"]).status if observation["accession"] in registry else None)
+    if observations:
+        from .review_reasons import normalize_review
+        normalize_review(review, registry)
     protected_path = repo.root / "candidates" / genus / "representatives.fasta" if bundle else previous(repo, genus)
     protected = annotated_records(protected_path, ictv=read_ictv(repo.src))
     for acc, row in restored.items():
@@ -603,7 +606,7 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             from .candidate_review import decide
             if resolution["action"] == "revise_start":
                 changes.enter_context(guard_revisions(repo, selected, []))
-            options = {"changes": changes} if resolution["action"] in {"release", "exclude", "correct_orf1"} else {}
+            options = {"changes": changes} if resolution["action"] in {"release", "exclude", "correct_orf1", "recheck", "accept_review"} else {}
             review_args[selected[0]] = decide(repo, selected[0], resolution, output, threads, **options)
         elif not refresh_only:
             review_args = apply_pending(repo, selected, observations, output, threads, changes)
@@ -616,9 +619,13 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                 if genus in bootstrap_errors:
                     raise ValueError("Frozen representative review could not be verified: " + bootstrap_errors[genus])
                 requested_version = version if genus in requested else None
-                item = _build_genus(repo, genus, destination, requested_version=requested_version, threads=threads,
-                                    observations=observations.get(genus, []), samples=batches.get(genus),
-                                    review_edit=review_args.get(genus), retries=retries.get(genus, ()))
+                if resolution is not None and resolution["action"] == "recheck":
+                    from .review_recheck import save_recheck
+                    item = save_recheck(repo, genus, review_args[genus], destination)
+                else:
+                    item = _build_genus(repo, genus, destination, requested_version=requested_version, threads=threads,
+                                        observations=observations.get(genus, []), samples=batches.get(genus),
+                                        review_edit=review_args.get(genus), retries=retries.get(genus, ()))
             except (ValueError, RuntimeError, OSError) as exc:
                 if genus in review_args and (resolution is None or resolution["action"] == "revise_start"):
                     raise ValueError("Start revision could not be finalized: " + str(exc)) from exc

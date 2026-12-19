@@ -19,6 +19,7 @@ from .no_hit import review_sets
 from .species_numbering import committed_names, proposals, reserved_names
 from .candidate_state import review_key
 from .publication import Publisher, read_fasta
+from .registry import parse as parse_registry
 from .visualization.comparisons import comparisons
 from .visualization.render_pages import candidate_fasta_links, render_preview
 from .visualization.tree_assets import restore_alignments
@@ -912,8 +913,12 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
         raise ValueError("Producer commit does not contain the candidate state")
     host_rows = list(csv.reader(io.StringIO(
         (service.blob(producer_commit, "src/lookUpTable/HOST.csv") or b"").decode("utf-8-sig"))))
+    registry_data = service.blob(producer_commit, "src/accessions.tsv")
+    registry = parse_registry(registry_data) if registry_data is not None else None
     for genus, bundle_state in states.items():
         bundle_state["review_lookup"] = {"HOST": host_rows}
+        if registry is not None:
+            bundle_state["review_registry"] = registry
         if genus in GROUPS and "all_sequences_sha256" in bundle_state["state"]:
             if any(row.get("status") == "open" and row.get("reasons") == ["no_hit"]
                    for row in json.loads(bundle_state["files"]["review.json"])["records"].values()):
