@@ -962,6 +962,32 @@ function reviewNoteValid(note){
 
 function curationSelection(context,selection){
  const {action}=selection;
+ if(action==='recheck'){
+  const ids=selection.review_ids;
+  if(Object.keys(selection).some(key=>key!=='action'&&key!=='review_ids')||
+     !Array.isArray(ids)||!ids.length||ids.length>100||new Set(ids).size!==ids.length){
+   throw new Error('Choose 1 to 100 distinct reviews to recheck.');
+  }
+  for(const id of ids){
+   if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||!Object.hasOwn(context.rechecks||{},id)||
+      !context.rechecks[id])throw new Error('Choose an eligible record from the current review.');
+  }
+  if(new Set(ids.map(id=>context.rechecks[id])).size!==ids.length)throw new Error('Select each accession only once.');
+  return {action,review_ids:[...ids].sort()};
+ }
+ if(action==='accept_review'){
+  const {review_id,host}=selection,record=context.accept_reviews?.[review_id];
+  if(typeof review_id!=='string'||!/^[a-f0-9]{64}$/.test(review_id)||!record?.acc||
+     Object.keys(selection).some(key=>!['action','review_id','host'].includes(key))){
+   throw new Error('Choose one eligible review to validate.');
+  }
+  if(record.needs_host){
+   if(!host||!Array.isArray(context.edit_hosts)||!context.edit_hosts.includes(host)){
+    throw new Error('Check the source and choose a host.');
+   }
+  }else if(Object.hasOwn(selection,'host'))throw new Error('This review already has a host.');
+  return {action,review_id,...(record.needs_host?{host}:{})};
+ }
  if(action==='correct_orf1'){
   const {review_id,sequence_sha256,sequence,note}=selection;
   if(Object.keys(selection).some(key=>!['action','review_id','sequence_sha256','sequence','note','host'].includes(key))){
