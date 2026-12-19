@@ -863,6 +863,40 @@ function noHitProposals(context,group){
   !context.no_hit_species.some(taken=>taken.toLowerCase()===name.toLowerCase()));
 }
 
+function populateNoHitSpecies(context,group,proposedSpecies,hintBox){
+ const labels=noHitProposals(context,group.value);
+ proposedSpecies.replaceChildren();
+ if(!labels.length)proposedSpecies.add(new Option(group.value?'No number available':'Choose a group first',''));
+ else if(labels.length>1)proposedSpecies.add(new Option('Choose a species series',''));
+ for(const label of labels)proposedSpecies.add(new Option(label,label));
+ proposedSpecies.value=labels.length===1?labels[0]:'';
+ const hint=!labels.length?'Select a group with an available species number.':
+  labels.length===1?'The next species number is assigned automatically.':
+  'Choose a series. Each option shows the next number in that series.';
+ hintBox.textContent=hint+' The new species will be marked ICTV=False.';
+}
+
+function populateNoHitFields(context,group,host,warning){
+ group.replaceChildren(new Option('Choose a group',''));
+ let supported=false;
+ for(const [folder,label] of Object.entries(context.no_hit_groups||{})){
+  const available=noHitProposals(context,folder).length>0;
+  const option=new Option(available?label:label+' (no number available)',folder);
+  option.disabled=!available;
+  group.add(option);
+  supported||=available;
+ }
+ const hosts=Array.isArray(context.no_hit_hosts)?context.no_hit_hosts:[];
+ host.replaceChildren(new Option('Choose a host',''));
+ for(const label of hosts)host.add(new Option(label.replaceAll('_',' '),label));
+ warning.textContent=!context.no_hit_next||!Array.isArray(context.no_hit_species)?
+  'Species numbering is missing from this page. Reload the current candidate to assign a species.':
+  !supported?'No species number is available for this candidate.':
+  !hosts.length?'A verified host is required to assign a new species.':'';
+ warning.hidden=!warning.textContent;
+ return warning.hidden;
+}
+
 function validateNewSpecies(context,target){
  const [group,species,host,...extra]=typeof target==='string'?target.split('/'):[];
  if(!group||!Object.hasOwn(context.no_hit_groups||{},group))throw new Error('Choose a group.');
@@ -872,8 +906,93 @@ function validateNewSpecies(context,target){
  if(extra.length||!host||!Array.isArray(context.no_hit_hosts)||!context.no_hit_hosts.includes(host))throw new Error('Choose a host.');
 }
 
+function readReviewSequence(text,accession){
+ let value=text.trim();
+ if(value.startsWith('>')){
+  const header=value.split(/[\r\n]/,1)[0];
+  const key=header.slice(1).trim().split(/[\s,]/,1)[0];
+  if(key!==accession&&key.replace(/\.\d+$/,'')!==accession)throw new Error('The FASTA header must identify '+accession+'.');
+  value=value.slice(header.length);
+ }
+ if(value.includes('>'))throw new Error('Paste only one FASTA record.');
+ value=value.replace(/\s/g,'');
+ if(!/^[ACGTRYSWKMBDHVN]+$/i.test(value))throw new Error('Enter an ORF1 using IUPAC DNA letters.');
+ return value.toUpperCase();
+}
+
+function reviewTranslation(seq){
+ const bases='TCAG',code='FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';
+ const dna={A:'A',C:'C',G:'G',T:'T',R:'AG',Y:'CT',S:'GC',W:'AT',K:'GT',M:'AC',B:'CGT',D:'AGT',H:'ACT',V:'ACG',N:'ACGT'};
+ let aa='',possible=0;
+ for(let i=0;i+2<seq.length;i+=3){
+  const options=new Set();
+  for(const x of dna[seq[i]])for(const y of dna[seq[i+1]])for(const z of dna[seq[i+2]]){
+   options.add(code[16*bases.indexOf(x)+4*bases.indexOf(y)+bases.indexOf(z)]);
+  }
+  if(!possible&&options.has('*')&&i+3<seq.length)possible=i/3+1;
+  aa+=options.size===1?[...options][0]:'X';
+ }
+ return {aa,possible};
+}
+
+function checkReviewEdit(context,edit){
+ const {review_id:id,sequence_sha256:hash,sequence:seq}=edit;
+ const record=context.review_edits?.[id];
+ if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||!record||
+    !(record.acc===context.review_removals?.[id]||reviewAssignment(context,record.acc,id))||
+    typeof hash!=='string'||!/^[a-f0-9]{64}$/.test(hash)||hash!==record.digest){
+  throw new Error('Reload the current review and check the original sequence.');
+ }
+ if(record.needs_host){
+  if(!Array.isArray(context.edit_hosts)||!context.edit_hosts.includes(edit.host)){
+   throw new Error('Check the source and choose a host.');
+  }
+ }else if(Object.hasOwn(edit,'host'))throw new Error('This correction cannot change the host.');
+ return reviewChecks(record.original,seq);
+}
+
+function reviewChecks(original,seq){
+ if(typeof seq!=='string'||!/^[ACGTRYSWKMBDHVN]+$/.test(seq))throw new Error('Enter an ORF1 using IUPAC DNA letters.');
+ if(seq===original)throw new Error('The sequence is unchanged.');
+ if(seq.length<1800||seq.length>12000)throw new Error('The sequence must contain 1,800 to 12,000 nucleotides.');
+ if(seq.length%3)throw new Error('The sequence ends with an incomplete codon.');
+ if(!/^(ATG|ACG)/.test(seq))throw new Error('The start codon is invalid.');
+ if(!/(TAA|TAG|TGA)$/.test(seq))throw new Error('A complete terminal stop is required.');
+ const ambiguity=seq.replace(/[ACGT]/g,'').length;
+ if(ambiguity*200>seq.length)throw new Error('More than 0.5% of nucleotides are ambiguous.');
+ const {aa,possible}=reviewTranslation(seq);
+ if(possible)throw new Error('Internal '+(aa[possible-1]==='*'?'stop':'possible stop')+' at codon '+possible+'.');
+ return {aa,ambiguity};
+}
+
+function reviewNoteValid(note){
+ return typeof note==='string'&&note.trim()!==''&&[...note].length<=300&&!/[\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(note);
+}
+
 function curationSelection(context,selection){
  const {action}=selection;
+ if(action==='correct_orf1'){
+  const {review_id,sequence_sha256,sequence,note}=selection;
+  if(Object.keys(selection).some(key=>!['action','review_id','sequence_sha256','sequence','note','host'].includes(key))){
+   throw new Error('Only one review can be edited at a time.');
+  }
+  checkReviewEdit(context,selection);
+  if(!reviewNoteValid(note))throw new Error('Enter a single-line source or reason of up to 300 characters.');
+  return {action,review_id,sequence_sha256,sequence,note:note.trim(),...(selection.host?{host:selection.host}:{})};
+ }
+ if(Object.hasOwn(selection,'review_ids')){
+  const {review_ids:ids,species=''}=selection;
+  if(action!=='exclude'||species!==''||Object.hasOwn(selection,'review_id')||Object.hasOwn(selection,'accessions')||
+     !Array.isArray(ids)||ids.length<2||ids.length>100)throw new Error('Select 2 to 100 quality reviews.');
+  const accessions=new Set();
+  for(const id of ids){
+   if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||!Object.hasOwn(context.batch_removals||{},id)||
+      context.batch_removals[id]!==context.review_removals?.[id])throw new Error('Choose eligible non-representative accessions.');
+   accessions.add(context.batch_removals[id]);
+  }
+  if(accessions.size!==ids.length)throw new Error('Select each accession only once.');
+  return {action,review_ids:[...ids].sort(),species};
+ }
  if(action==='revise_start'){
   const {accessions,start_nt,sequence_sha256}=selection;
   if(!Array.isArray(accessions)||accessions.length!==1||typeof accessions[0]!=='string'||
@@ -962,6 +1081,38 @@ function startInGroup(record){
  return record?.preview?.whole_tree===true&&!(record.fasta?.aa&&record.fasta?.codons);
 }
 
+function startCodons(nt,aa,grid,position,choose){
+ const cells=document.createDocumentFragment();
+ position.replaceChildren();
+ for(let i=0;i<aa.length;i++){
+  const start=i*3+1,codon=nt.slice(i*3,i*3+3);
+  const choice=i===0||codon==='ATG'||codon==='ACG';
+  const tile=document.createElement(choice?'button':'div');
+  const label='NT '+start+' - '+codon+' - '+(aa[i]==='*'?'Stop':'AA '+(i+1)+' ('+aa[i]+')');
+  tile.title=label;
+  if(choice){
+   position.add(new Option(label+(i===0?' - Original':''),String(start)));
+   tile.type='button';tile.setAttribute('aria-label',label);
+   tile.dataset.startNt=start;
+   tile.onclick=()=>choose(start,false);
+  }
+  const number=document.createElement('small'),dna=document.createElement('span'),protein=document.createElement('strong');
+  dna.textContent=codon;protein.textContent=aa[i];
+  tile.append(number,dna,protein);cells.append(tile);
+ }
+ grid.replaceChildren(cells);
+}
+
+function markStart(grid,position,start,idx,scroll){
+ position.value=String(start);
+ const selected=grid.children[idx];
+ Array.from(grid.children).forEach((tile,i)=>{
+  tile.classList.toggle('trimmed',i<idx);
+  if(tile.tagName==='BUTTON')tile.setAttribute('aria-pressed',i===idx);
+ });
+ if(scroll)grid.scrollTop+=selected.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2;
+}
+
 function mountStartEditor({el,getRecord},changed){
  const accession=el('startAccession'),position=el('startPosition'),grid=el('startGrid');
  const reset=el('startUndo'),body=el('startBody'),loading=el('startLoading');
@@ -985,25 +1136,7 @@ function mountStartEditor({el,getRecord},changed){
  }
  function render(){
   const {nt,aa}=source;
-  const cells=document.createDocumentFragment();
-  position.replaceChildren();
-  for(let i=0;i<aa.length;i++){
-   const start=i*3+1,codon=nt.slice(i*3,i*3+3);
-   const choice=i===0||codon==='ATG'||codon==='ACG';
-   const tile=document.createElement(choice?'button':'div');
-   const label='NT '+start+' - '+codon+' - '+(aa[i]==='*'?'Stop':'AA '+(i+1)+' ('+aa[i]+')');
-   tile.title=label;
-   if(choice){
-    position.add(new Option(label+(i===0?' - Original':''),String(start)));
-    tile.type='button';tile.setAttribute('aria-label',label);
-    tile.dataset.startNt=start;
-    tile.onclick=()=>choose(start,false);
-   }
-   const number=document.createElement('small'),dna=document.createElement('span'),protein=document.createElement('strong');
-   dna.textContent=codon;protein.textContent=aa[i];
-   tile.append(number,dna,protein);cells.append(tile);
-  }
-  grid.replaceChildren(cells);
+  startCodons(nt,aa,grid,position,choose);
   setMode(grid.dataset.mode);
   body.hidden=false;grid.scrollTop=0;
   choose(1,false);
@@ -1028,13 +1161,7 @@ function mountStartEditor({el,getRecord},changed){
   if(!source||blocked)return;
   const {nt,key,hash}=source;
   const idx=(start-1)/3,codon=nt.slice(start-1,start+2);
-  position.value=String(start);
-  const selected=grid.children[idx];
-  Array.from(grid.children).forEach((tile,i)=>{
-   tile.classList.toggle('trimmed',i<idx);
-   if(tile.tagName==='BUTTON')tile.setAttribute('aria-pressed',i===idx);
-  });
-  if(scroll)grid.scrollTop+=selected.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2;
+  markStart(grid,position,start,idx,scroll);
   const preview=el('startPreview'),heading=document.createElement('b');
   heading.textContent=(idx?'Proposed':'Original')+' start at NT '+start+' ('+codon+'), AA '+(idx+1)+' - '+(nt.length-start+1)+' nt'+(idx?' - '+(start-1)+' nt removed':'');
   preview.replaceChildren(heading,document.createElement('code'));
@@ -1101,16 +1228,28 @@ function mountStartEditor({el,getRecord},changed){
  return {init,disabled,load,key:()=>accession.value,selection:()=>requested};
 }
 
+function reviewAssignment(context,key,id){
+ if(!key||typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||
+    Object.hasOwn(context.eligible||{},key)||Object.hasOwn(context.review_removals||{},id))return '';
+ const cases=context.cases||{},noHits=context.no_hits||{};
+ const matches=Object.entries(cases).filter(([,item])=>item.accession===key);
+ const used=Object.values(noHits).filter(value=>value===id).length;
+ if(Object.hasOwn(noHits,key)){
+  return !matches.length&&noHits[key]===id&&used===1&&!Object.hasOwn(cases,id)?'no_hit':'';
+ }
+ return !used&&matches.length===1&&matches[0][0]===id&&Array.isArray(cases[id].species)?'multiple_species':'';
+}
+
+function matchingSpecies(context,item){
+ return (item?.species||[]).filter(label=>label.startsWith(context.genus+'-'));
+}
+
 function multipleTipCase(record,key){
  const preview=record.preview,context=record.curation_context;
  if(!key||!preview?.whole_tree||!Array.isArray(preview.multiple_species_accessions)||
-    !preview.multiple_species_accessions.includes(key)||!context||
-    Object.hasOwn(context.eligible,key)||Object.hasOwn(context.no_hits||{},key))return null;
- const matches=Object.entries(context.cases).filter(([,item])=>item.accession===key);
- if(matches.length!==1)return null;
- const [id,item]=matches[0];
- return /^[a-f0-9]{64}$/.test(id)&&Array.isArray(item.species)&&
-   !Object.values(context.no_hits||{}).includes(id)?id:null;
+    !preview.multiple_species_accessions.includes(key)||!context)return null;
+ const id=Object.keys(context.cases).find(id=>context.cases[id].accession===key);
+ return reviewAssignment(context,key,id)==='multiple_species'?id:null;
 }
 
 function mountCandidateCuration(options,annotations){
@@ -1233,45 +1372,36 @@ function mountCandidateCuration(options,annotations){
  }
  function refreshCase(){
   species.replaceChildren(new Option('Choose a species',''));
-  for(const label of context.cases[multiple||cases.value]?.species||[]){
-   if(label.startsWith(context.genus+'-'))species.add(new Option(label,label));
-  }
+  for(const label of matchingSpecies(context,context.cases[multiple||cases.value]))species.add(new Option(label,label));
   showSelection();
  }
  function refreshProposals(){
-  const labels=noHitProposals(context,group.value);
-  proposedSpecies.replaceChildren();
-  if(!labels.length)proposedSpecies.add(new Option(group.value?'No number available':'Choose a group first',''));
-  else if(labels.length>1)proposedSpecies.add(new Option('Choose a species series',''));
-  for(const label of labels)proposedSpecies.add(new Option(label,label));
-  proposedSpecies.value=labels.length===1?labels[0]:'';
-  const hint=!labels.length?'Select a group with an available species number.':
-   labels.length===1?'The next species number is assigned automatically.':
-   'Choose a series. Each option shows the next number in that series.';
-  el('noHitHint').textContent=hint+' The new species will be marked ICTV=False.';
+  populateNoHitSpecies(context,group,proposedSpecies,el('noHitHint'));
  }
  function initNoHit(){
   decision.value='';
-  group.replaceChildren(new Option('Choose a group',''));
-  let supported=false;
-  for(const [folder,label] of Object.entries(context.no_hit_groups||{})){
-   const available=noHitProposals(context,folder).length>0;
-   const option=new Option(available?label:label+' (no number available)',folder);
-   option.disabled=!available;
-   group.add(option);
-   supported||=available;
-  }
-  const hosts=Array.isArray(context.no_hit_hosts)?context.no_hit_hosts:[];
-  host.replaceChildren(new Option('Choose a host',''));
-  for(const label of hosts)host.add(new Option(label.replaceAll('_',' '),label));
-  const warning=el('noHitUnavailable');
-  warning.textContent=!context.no_hit_next||!Array.isArray(context.no_hit_species)?
-   'Species numbering is missing from this page. Reload the current candidate to assign a species.':
-   !supported?'No species number is available for this candidate.':
-   !hosts.length?'A verified host is required to assign a new species.':'';
-  warning.hidden=!warning.textContent;
-  el('noHitRelease').disabled=!warning.hidden;
+  el('noHitRelease').disabled=!populateNoHitFields(context,group,host,el('noHitUnavailable'));
   refreshProposals();
+ }
+ function reviewLinks(key){
+  const panel=el(multiple?'curationMultiple':'curationNoHit');
+  if(!panel.insertBefore)return;
+  const url='./'+context.genus.toLowerCase()+'/review.html#';
+  let links=panel.querySelector('.reviewLinks');
+  if(!links){
+   links=document.createElement('p');
+   links.className='reviewLinks';
+   panel.insertBefore(links,panel.querySelector('label'));
+  }
+  links.replaceChildren();
+  for(const [target,label] of [['aa','AA alignment'],['edit','Edit ORF1']]){
+   const link=document.createElement('a');
+   link.textContent=label;
+   link.href=url+target+'='+encodeURIComponent(key);
+   link.target='_blank';link.rel='noopener noreferrer';
+   if(links.childNodes.length)links.append(' - ');
+   links.append(link);
+  }
  }
  function open(key){
   if(!available()||busy)return;
@@ -1310,7 +1440,7 @@ function mountCandidateCuration(options,annotations){
    multipleAction.value='';
    const item=context.cases[multiple];
    el('multipleRelease').disabled=!['signal','no_signal'].includes(item.status)||
-    !item.species.some(label=>label.startsWith(context.genus+'-'));
+    !matchingSpecies(context,item).length;
    el('multipleDetails').href='./'+context.genus.toLowerCase()+'/review.html#'+encodeURIComponent(key);
   }else if(noHit){
    initNoHit();
@@ -1323,6 +1453,7 @@ function mountCandidateCuration(options,annotations){
    ids.value=[...new Set([...values(),key])].join(', ');
   }
   if(online){
+   if(multiple||noHit)reviewLinks(key);
    account();
   }
   refreshCase();dialog.showModal();dialog.scrollTop=0;

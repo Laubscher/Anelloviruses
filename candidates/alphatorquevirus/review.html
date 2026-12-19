@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fCnRpyJwU3AjuC65aBmNx+G0qNlE3NSZLFaQLLxrIBA='; img-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UjK2A7PTpkbtHIKfSH41PLCt7pYvDDyClCukLyNfGKQ='; img-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Alphatorquevirus review - SCANellome Database</title>
 <link rel="icon" type="image/png" href="../../blue.png">
 <style>
@@ -70,7 +70,7 @@ table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:13px;over
 td,th{padding:12px 11px;text-align:left;border-top:1px solid #e4ebee;vertical-align:top}
 th:first-child,td:first-child{padding-left:16px}td:last-child,th:last-child{padding-right:14px}
 thead{background:#f0f5f7;font-size:12px;color:#496575}thead th{padding-top:9px;padding-bottom:9px;vertical-align:middle}thead button{font-weight:600}.js thead button:after{content:" ↕";font-weight:400;opacity:.7}.js thead [aria-sort=ascending] button:after{content:" ↑";opacity:1}.js thead [aria-sort=descending] button:after{content:" ↓";opacity:1}
-thead th:nth-child(1){width:15%}thead th:nth-child(2){width:12%}thead th:nth-child(3){width:21%}thead th:nth-child(4){width:13%}thead th:nth-child(5){width:17%}thead th:nth-child(6){width:22%}
+thead th:nth-child(1){width:22%}thead th:nth-child(2){width:11%}thead th:nth-child(3){width:17%}thead th:nth-child(4){width:12%}thead th:nth-child(5){width:17%}thead th:nth-child(6){width:21%}
 tbody th{font-family:ui-monospace,"DejaVu Sans Mono",monospace;font-size:13px;letter-spacing:-.3px;scroll-margin-top:12px}
 tbody tr:hover{background:#f7fbfc}tbody tr:has(:target){background:#fff6dc;box-shadow:inset 3px 0 #cb8c28}td b{font-weight:600}td small,.archived,.screen span,.inspect{display:block;color:var(--soft);font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;margin-top:3px;letter-spacing:0}.archived{margin:0 0 4px}.inspect{color:var(--blue);font-weight:500}.tree{color:var(--teal);text-decoration:underline;text-underline-offset:3px}.tree:after{content:" ↗"}.badge{display:inline-flex;gap:5px;align-items:center;border-radius:5px;padding:3px 7px;font:600 11.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#486271;background:#eaf0f3}
 .badge:before{content:"";background:currentColor;border-radius:50%;width:6px;height:6px}.review{color:#8b4b09;background:#fff2d7}.queue,.superseded{color:#295ca2;background:#e6effe}.validated{color:var(--teal);background:var(--mint)}.rejected{color:#864353;background:#f8eaee}
@@ -113,13 +113,25 @@ dialog .screen summary span{display:block;margin:2px 0 0}
 dialog .screen dl{grid-template-columns:1fr 1.2fr;gap:4px 6px}}
 .rowTools,.aaButtons,.recordActions,.confirmActions,.aaHead,.aaNav{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .rowTools{margin-top:5px}
+@media(min-width:901px){tbody th .inspect{display:inline-block;margin:0 0 0 8px}tbody th .rowTools{max-width:202px}}
 .rowTools:empty{display:none}
 .rowTools button,.recordActions button,.aaNav button,.confirmActions button,.aaButtons button,#githubConnectionDialog button{font:600 12px/1.4 Arial,sans-serif;min-height:29px;padding:5px 9px;border-radius:6px;background:#e3f2ef;color:#075d59}
 .rowTools button{padding:4px 6px;min-height:26px;font-size:11.5px}
-button.remove,.confirmActions .danger{color:#962e2c;background:#fceeed}
+button.remove,button.reject,.confirmActions .danger{color:#962e2c;background:#fceeed}
 .rowTools button:hover,.recordActions button:hover,.aaNav button:hover,.confirmActions button:hover,.aaButtons button:hover,#githubConnectionDialog button:hover{box-shadow:inset 0 0 0 1px currentColor}
-dialog button:disabled,button.remove:disabled{opacity:.52;cursor:default}
+dialog button:disabled,.rowTools button:disabled{opacity:.52;cursor:default}
 .badge.hold{color:#854a0f;background:#fff0d6}
+.js input.pick.ui{display:inline-block!important;vertical-align:middle;width:17px;height:17px;margin:0 7px 0 0;padding:0;accent-color:var(--teal);cursor:pointer}
+input.pick:disabled{cursor:default}
+tbody tr:has(.pick:checked){background:#edf9f6;box-shadow:inset 3px 0 var(--teal)}
+#selectionBar{position:sticky;bottom:8px;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:fit-content;max-width:100%;margin:-36px auto 8px;padding:8px 12px;background:white;border:1px solid #a4c9c4;border-radius:9px;box-shadow:0 3px 14px #173a4c20;font-size:13px}
+#selectionCount{font-weight:600;overflow-wrap:anywhere}
+#selectionBar button{font-weight:600;border-radius:6px;padding:7px 10px}
+#clearSelected{color:var(--teal)}
+#removeSelected{background:#9a3037;color:white}
+#removeList{padding-left:24px;font:13px/1.65 ui-monospace,monospace;overflow-wrap:anywhere}
+#removeList span{font:12px/1.4 Arial,sans-serif;color:var(--soft)}
+#selectionNote{color:var(--soft);font-size:13px;margin:10px 0}
 .recordActions{margin:10px 0}
 #proteinView{padding:0;width:min(1120px,97vw);max-width:none;max-height:94vh;max-height:94dvh;overflow:hidden}
 #proteinView[open]{display:flex;flex-direction:column}
@@ -168,6 +180,58 @@ dialog button:disabled,button.remove:disabled{opacity:.52;cursor:default}
 #removeView .confirmActions,#githubConnectionDialog .top{justify-content:space-between;margin-top:13px}
 #removeMsg,#githubConnectionStatus,#accountMsg{font-size:13px;color:#39596e;overflow-wrap:anywhere}
 #removeMsg:not(:empty){margin-top:14px;padding:9px;background:var(--light);border-radius:6px}
+#editView{width:min(760px,94vw);max-width:none}
+#editView .sideTitle{gap:6px;flex-wrap:wrap}
+#editView .sideTitle a{font-size:12px;margin-left:auto}
+#editView label,#editView p,#editMsg,#editSummary{font-size:13px;line-height:1.5}
+#editView label{display:block;font-weight:600;margin-top:10px}
+#draftGrid{max-height:clamp(140px,25vh,335px);overscroll-behavior:contain;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:2px;background:#f4f8fa;border:1px solid #cbdbe1;padding:8px;border-radius:8px;font:14px/1.35 ui-monospace,monospace}
+#draftGrid>*{display:flex;flex-direction:column;text-align:center;align-items:stretch;padding:4px 0;border-radius:5px}
+#draftGrid small{font-size:10px;color:#53687a}
+#draftGrid strong{font-size:16px;color:#106c75}
+#draftGrid[data-mode=nt] strong,#draftGrid[data-mode=aa] span{display:none}
+#draftGrid button{background:#d6ede7;box-shadow:inset 0 0 0 1px #9dc9bd;color:#124e4a}
+#draftGrid button:hover{box-shadow:inset 0 0 0 2px #09756e}
+#draftGrid .trimmed :is(strong,span){text-decoration:line-through;color:#647789}
+#draftGrid .trimmed{background:#eeeef1}
+#draftGrid [aria-pressed=true]{background:#145958;box-shadow:none;color:white}
+#draftGrid [aria-pressed=true] :is(small,strong){color:inherit}
+#draftGrid [aria-pressed=true] small{font-weight:700}
+#draftStart{margin:10px 0}
+#draftStart summary{font-weight:600;cursor:pointer;color:var(--teal)}
+#draftStart .recordActions{align-items:center;flex-wrap:wrap;gap:5px;margin:8px 0}
+#draftStart select{flex:1 1 172px;max-width:100%;min-width:0}
+#draftStart [aria-pressed=true]{background:var(--teal);color:white}
+#draftStart #draftGrid button{border:0;cursor:pointer;min-width:0;font:inherit}
+#draftChange{margin-top:5px;display:block;font-size:12px;color:var(--soft)}
+#editView .editInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#editView textarea{display:block;width:100%;min-width:0;resize:vertical;margin-top:4px;border:1px solid #afc4ca;border-radius:6px;padding:8px;overflow-wrap:anywhere;white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;color:var(--ink)}
+#editView textarea[readonly]{background:var(--light)}
+#editView #editNote{font-family:inherit}
+#editView .confirmActions{justify-content:flex-end;margin-top:10px}
+#editView #cancelEdit{margin-right:auto}
+#editView #submitEdit{background:var(--teal);color:white}
+#editView .agree{display:flex;gap:8px;align-items:center}
+#agreeEdit{flex:none;width:17px;height:17px;accent-color:var(--teal);margin:0}
+#editPreview,#editMsg:not(:empty){margin-top:10px;padding:9px 12px;background:var(--light);border-radius:6px;overflow-wrap:anywhere}
+#editMsg[role=alert]{background:#fff2e3;color:#73390e}
+#editDiff{font:13px/1.5 ui-monospace,monospace;max-height:32vh;overflow:auto}
+#editDiff div{white-space:pre-wrap;overflow-wrap:anywhere}
+#editDiff b{display:block;margin-top:8px;font:600 12px/1.5 Arial,sans-serif;color:var(--soft)}
+#editDiff mark{background:#ffe5c2;color:#79410a}
+#editDiff .proposed mark{background:#c7eee4;color:#005c52}
+#editView .editHelp{color:var(--soft);margin:8px 0 0}
+#assignmentView{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#assignmentView label{display:block;font-weight:600;margin-top:10px}
+#assignmentView select{width:100%;max-width:100%;border:1px solid #afc4ca;border-radius:6px;margin-top:3px;padding:7px;background:white;color:var(--ink);font:inherit}
+#assignmentView .agree{display:flex;align-items:center;gap:8px}
+#agreeAssignment{width:17px;height:17px;flex:none;accent-color:var(--teal)}
+#assignmentView .confirmActions{margin-top:12px;justify-content:flex-end}
+#assignmentHint,#assignmentScope{color:var(--soft)}
+#assignmentWarning,#assignmentMsg:not(:empty){margin-top:8px;padding:9px;background:var(--light);border-radius:6px}
+#cancelAssignment{margin-right:auto}
+#submitAssignment{background:var(--teal);color:white}
+#submitAssignment.danger{background:#9a3037}
 #githubConnectionDialog .top{display:flex;margin:0 0 10px}
 #githubConnectionDialog .hint{padding-left:0}
 #githubConnectionDialog input{width:100%;border:1px solid #9bafb8;padding:10px;font-size:16px;border-radius:6px}
@@ -177,6 +241,16 @@ dialog button:disabled,button.remove:disabled{opacity:.52;cursor:default}
  .rowTools button{font-size:12px;min-height:31px;padding-inline:10px}
 }
 @media(max-width:600px){
+ #editView .editInputs{grid-template-columns:1fr;gap:0}
+ #editView textarea{font-size:16px}
+ #editOriginal{height:70px}
+ #editSequence{height:110px}
+ #editView .sideTitle h2{font-size:16px}
+ #editView .confirmActions button{font-size:12px;padding:6px}
+ #draftStart select{flex:1 1 100%}
+ .js input.pick.ui{margin:0;height:20px;width:20px}
+ #selectionBar{justify-content:space-between;padding:6px 9px;gap:3px}
+ #selectionCount{flex:1 0 100%;font-size:12px}
  #proteinView{max-height:97dvh;width:98vw}
  .aaHead{padding:10px 10px 4px}
  .aaHead h2{font-size:16px}
@@ -203,7 +277,7 @@ dialog button:disabled,button.remove:disabled{opacity:.52;cursor:default}
 <a href="https://laubscher.github.io/Anelloviruses/SCANellome.html" target="_blank" rel="noopener noreferrer" title="Open the SCANellome software page in a new tab">SCANellome</a>
 <a href="https://github.com/Laubscher/Anelloviruses" target="_blank" rel="noopener noreferrer" title="Open the Anelloviruses repository in a new tab">GitHub</a>
 </div></div></header>
-<main class="wrap" data-genus="Alphatorquevirus" data-digest="54e67bc3357e0ed2e078c11e2548a3cb9c743c7a45d0784215ab1c0857f2ed2b">
+<main class="wrap" data-genus="Alphatorquevirus" data-digest="54e67bc3357e0ed2e078c11e2548a3cb9c743c7a45d0784215ab1c0857f2ed2b" data-assign="{}">
 <div class="tops"><div class="flex"><h1>Alphatorquevirus <span>review</span></h1><span class="generation">Generation 5</span></div>
 <div class="downloads"><span>Full review</span><a download href="review.tsv">TSV ↓</a><a download href="review.json">JSON ↓</a></div></div>
 <div class="tabs ui" role="group" aria-label="Review status">
@@ -223,10 +297,15 @@ dialog button:disabled,button.remove:disabled{opacity:.52;cursor:default}
 <button type="button" id="others" class="otherResults" hidden></button>
 <table>
 <thead><tr><th><button data-sort="acc">Accession</button></th><th><button data-sort="kind">Status</button></th><th><button data-sort="reason">Reason</button></th><th><button data-sort="species">Species</button></th><th><button data-sort="signal">3SEQ</button></th><th>FASTA</th></tr></thead>
-<tbody class="open"><tr><th scope="row" data-label="Accession" id="AF371370" data-acc="AF371370" data-status="open" data-kind="review" data-reason="Invalid ORF1" data-codes="terminal_qc:invalid_orf" data-signal="" data-species="" data-adjusted="" data-ids="46f09976813841a4b8c79bcccd764cf1cd67d9cad1f429a4b99445bb1ece641b" data-alignment="{&quot;rows&quot;:[{&quot;acc&quot;:&quot;AF371370&quot;,&quot;aligned&quot;:&quot;MAWSWWWRRRKRWWPRRRRRWRRLRTRRTGRAVPRRRRRRRVRRRRWGRRPRRRRVYYKRRRRKTGRLYRKPKKKLVLTQWHPTTVRNCSIRGLVPLVLCGHTQGGRNFALRSDDYPKQGTPYGGSFSTTTWNLRVLFDEHQKHHNTWSYPSNQLDLARFRGSIFYFTETKKLTT**TFRERAPLR*TSTAVPWHTRA**C*AK*KY*YPVLTPDRGADAE*KLK*DPRPF*KTSGTLSKI*RPLILCHLWFLRLASYIR-----LANHKRTTFAQLFRC*KTCTMTA*ELVPL*TTNIKNYFKNYTLNAATLKHFKQ*PS*TPALNLLKKLQLAPVRKLPH*ATQLHN*KTNTVVFILETIVLLAAVHITPLKK*VKQQMSGSGTN*LQQSQTH*DSTDVPQL--STLNITQDYTVPYF*VH*GA-T*N-FLQHTR----M*HTIH*QT*A*ATESGT--------NTVPSQTL-------HLTK-------------------------------HSANVY*LTCP-C-------GPCFMDT*TL*SQS*A*AQRYTTLA*FA------FSAHTPFH------PCSTSLSQTRATY-FMT-PFLVTERCQTVPD--TY-----LPTGS-------------RDG-------GQDLASRDK*CMTLF*L--DLLVTKMTL**LD*QQATSLN-------SHGAVI*SPNRSLKTPTEVTDANPPIPIDSAATYKLLTLAPWGPN------GYSTPLTTGGDYLERTLLNECQKNRQILTTLQHLTKNRGFSPQQQEKKDCKKKTTLYRRKETRSRQKRGRRGRKSSSSRSSSRSSSSSRSSGTSSDSSSGKCSKPKRVYT*TPAHFKSC-&quot;},{&quot;acc&quot;:&quot;PQ581005&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:945,&quot;aligned&quot;:&quot;MAWSWWWRRRKRWWPRRRRRWRRLRARRTRRAVPRRRRRRRVRRRRWGRRPRRRRVYYKRRRRKTGRLYRKPKKKLVLTQWHPTTVRNCSIRGLVPLVLCGHTQGGRNFALRSDDYPKQGTPYGGSFSTTTWNLRVLFDEHQKHHNTWSYPNNQLDLARFRGSIFYFYRDKKTDYIVNFQRKGPFKINKYSSPMAHPGMMMLSKMKILVPSFDTRPGGRRRIKVKIRPPALLEDKWYTQQDLAPVNLVSL-VVSAASFIHPFSQPQTNNICTTFQVLKDMYYDCIGVNSSL----QEKYEQLFTKLYSKCCYFETFQTIAQLNPGFKAAKKTENTSGNLAATLGDAVPQLKNQNPSFYTGNNSTFGCCTYRPTK-----DIGRKANEWFWNQLTTTDSDTLGQY--GRA------TIKYFEYHTGLYSSM-FLSPLR------SNLEFPT---AYQDVTY-------NPLTDRAIGNRIWYQYSTK-------------------------------ENTTFNETQCK-C-------VLTNLPLWSL-------FYGYIDFIESE------LGISAEIH------NFGIVCVQCPYTYPPMF-DKSKPDKGYVFYD--TLFGNGKMPDGSGHVPTYWQQRWWPRFS-------FQRQVMHDIILTGPFSYKDDSVMTGLTA-----GYKFKFT-------WGGDMI--SEQVIKNPDRGDGRESSYPDRQRRDLQVVDPRSMGPQWVFHTFDYRRGL-FGKDAIKR--VSEKPTDPDYFTT--PYKKPRFFPPTAGEERLQEEDYSLQEKRDPFSPEERPQRTQVLQQQVLQS-ELQQQQELGDQLRFLLREMLKTQAGIHMNPRAFQEL*&quot;},{&quot;acc&quot;:&quot;PV859296&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:913,&quot;aligned&quot;:&quot;MAWSWWWRRRKRWWPRRRRRWRRLRARRTRRAVPRRRRRRRVRRRRWGRRPRRRRVLYKRRRRKTGRLYKKPKKKLVLTQWHPTTVRNCSIRGLVPLVLCGHTQAGRNFALRSDDYPKQGTPYGGSFSTTTWNLRVLFDEHQKHHNTWSYPNSQLDLGRYRGCMFYFYRDKKIDYIVKFQRRGPFKINKYSSPMAHPGIMMLDKMKILVPSFDTRPGGRRRIRVKIRPPALLEDKWYTQQDLAPVNLVSL-VVSAASFIHPFSQPQTNNICTTFQVLKDMYYDCIGVSSSL----QSKYQALFDKLYSKCCYFETFQTIAQLNPGFKAAKKATNTTYATLGDAVPELKN--TNG-AFHTGNNSTFGCCTYKPTK-----EIGEKANNWFWTQLTQTDSDTLGQY--GRASI------QYFEYHTGI-YSSIFLSPLRSNLEFPTAYQDVTYNPLTDRGIGNRIWYQYSTKPDTTF-------NDTQCKCVLVDLPLWSLFYGYVDFIESELGISAEIHNFGIVCVQCPYT-------FPPMFDK----SKPDKGYVFYDTL--FGNGKMSDGSGHVPTYWQQRWWPRFSFQRQVMHDI-ILTGPF-------SYKD--DS-----VMTGI-------------TAGYKFKFTWGGDMISEQ-------------------------------------------VIKNPDRGDGRDSSYTDR-------QRRDLQVVDPRSMGPQWVFHTFDYRRGL-FGKDAIKR--VSEKPTDPDYFTT--PYKKPRFFPPTAGEERLQEEDYTLQEKRDPLSSEERPQRTQIVQQQVLQS-ELQQQQELGDQLRFLVREMLKTQAGIHMNPRAFQEL*&quot;},{&quot;acc&quot;:&quot;MN765600&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:903,&quot;aligned&quot;:&quot;MAWSWWWRRRKRWWPRRRRRWRRLRARRTRRAVPRRGRRRRVRRRRWGRRRRRRRVFYKRRRRKTGRLYRKPKKKLVLTQWHPTTVRNCSIRGLVPLVLCGHTQGGRNFALRSDDYPKQGSPYGGSFSTTTWNLRVLFDEHQKHHNTWSYPNNQLDLGRYKGCTFYFYRDKKTDYIVKFQRRGPFKINKYSSPMAHPGMMMLEKMKILVPSFDTRPGGRRRVKVTIRPPTLLEDKWYTQQDLAPVNLVSL-VVSAASFIHPFSQPQTNNICTTFQVLKDMYYDCIGVNSSL----TTKYETLFQKLYSKCCYFETFQTIAQLNPGFKAAKKTTTTSGNNAATLGDAVPELKNQSGAFYTGNNSTFGCCTYQPTK-----EIGNKANNWFWHQLTNTESDTLGQYGRASIQYMEYHTGIYSSIFLSP-LRS-NLEFPT----AYQDV---TYNPLTDRGIG-------NRIWYQ---------YSTK-------------------------------ENTEFNETQCK-CVLTDLPLWSMFYGYIDFLESELGISAEIHNFGIVC------VQCPYTFP------PMFDKAKPNKGYV-FYD-TLFGNGK---MPDGSGH-----VPTYW-------------QQR-------WWPRFSFQRQVMH------DIILTG-PFSYKDDSVMTGITAGYKFRFSWGGDMIS-EQVIKNPDRADGRDSTYPGRQRRDLQVVDPRSMGPQWVFHTFDYRRGL-FGKDAIKR--VSEKPTDPDYYTT--PYKKPRFFPPTAGEEKRQEEDYTLQEKRGPLSPEE-GQTRTQVLQQQVLQSELQQQQELGEQLRFLLREMFKTQAGIHMNPRAFQEL*&quot;}],&quot;checked&quot;:687,&quot;length&quot;:2243,&quot;tail&quot;:&quot;AA&quot;,&quot;terminal&quot;:false}" data-hold="true" data-remove="46f09976813841a4b8c79bcccd764cf1cd67d9cad1f429a4b99445bb1ece641b">AF371370<button type="button" class="inspect ui" aria-label="Details for AF371370">Details</button><div class="rowTools"><button type="button" class="compare ui">AA alignment</button><button type="button" class="remove ui">Remove</button></div></th><td data-label="Status"><span class="badge hold">QC hold</span></td><td data-label="Reason"><b>Invalid ORF1</b><small>2,243 nt - incomplete final codon - 42 internal stops</small><div class="facts"><span>Recorded reasons</span><code>terminal_qc:invalid_orf</code><span>Observation status</span><code>open</code><span>ORF1 review ID</span><code>46f09976813841a4b8c79bcccd764cf1cd67d9cad1f429a4b99445bb1ece641b</code><span>Registry at first flag</span><code>integrated</code><a href="https://www.ncbi.nlm.nih.gov/nuccore/AF371370" target="_blank" rel="noopener noreferrer">GenBank ↗</a></div></td><td data-label="Species"></td><td data-label="3SEQ"></td><td data-label="FASTA"><a download="AF371370_ORF1.fasta" href="sequences/a6de9c701d79dd242272818b85fe732378dd7c27b601c73abda1be90b0f09c78.fasta">Extracted ORF1 (2,243 nt)</a></td></tr><tr><th scope="row" data-label="Accession" id="AX025838" data-acc="AX025838" data-status="open" data-kind="review" data-reason="Invalid ORF1" data-codes="terminal_qc:invalid_orf" data-signal="" data-species="" data-adjusted="" data-ids="3e3adfd0ea59db6aaa86eeb1d522194a36b39f05c06ba76ab6f4747790f4498c" data-alignment="{&quot;rows&quot;:[{&quot;acc&quot;:&quot;AX025838&quot;,&quot;aligned&quot;:&quot;MAWWGRWRRWRWRPRRWRRRRRRRIPRRRAQRPVRRRRARRVRRRRWGRRRWRRGYRRRLRLRRRRRRKRKIVLTQWNPAKVRRCTIKGVLPMILCGAGRSGFNYGLHSDDYTVQKPLGQNPHGGGMSTVTFSLQVLYDQYQRFMNKWSYSNDQLDLARYFGCTFWFYRHPEVDFVAQFDNVPPMKMDENTAPNTHPSFLLQNKHRVKIPSFKTKPFGRKKVRVTVGPPKLFEDKWYSQHDLCKVPLVSWRLTAADFRFPFCSPQTDNPCYTFQVLHEEYYPVIGTSALE-QGSNYSKANIDKLESFLYGKCTHYQTFATDTRLNPQRP-ISNNQQQTYNPSGSAETIIWSQSDFTELKKHTDSNYGYCTYCPTSKLIEKIKKYRDRRFEWLTEIPQTNVCHINPTYARAKIKEWEYHLGWYSNIFIGNLRHNLAFRTAYIDITYNPITDKGEGNIGWFQYATKPTTQYIESQAKCTIRDIPLYAAFYGYEDYIQRTLGPYQDVETLGIICVKCAYTDPPLVHKSADKKDWGYVFYDAHFGNGKTPEGLGQVHPYWMQRWRPYVQFQKDTMNKIARTGPFSYRDETPSITLTAGYKFRFNWGGDSIFPQIIKNPCPDSGVRPSSSRERRSVQVVSPLTMGPEYIFHRWDWRRGFFNQKALKRMLEKSINDGEYSTGPKVPRWFXPLDYQEQENASDSEQTTSQSSQEEAAQEALQEVQEASLQQHLLQQYREQRRIGKQLQLVMLQLTKTQSNLHI---------&quot;},{&quot;acc&quot;:&quot;PP856858&quot;,&quot;species&quot;:&quot;homin18&quot;,&quot;score&quot;:3880,&quot;aligned&quot;:&quot;MAWWGRWRRWRWRPRRWRRRRRRRLPRRRAQRPVRRRRARRVRRRQWGRRRWRRGYRRRLRLRRRRRRK-KIRLTQWNPAKVRRCTIKGVLPMILCGAGRSGFNYGLHSDDYTIQKPLGHNPHGGGMSTVTFSLQVLYDQYQRFMNKWSYSNDQLDLARYFGCTFWFYRHPEVDFVAQFDNVPPMKMDENTAPNTHPSFLLQNKHRVKIPSFKTKPFGRKKVRVTVGPPKLFEDKWYSQHDLCKVPLVSWRLTAADFRFPFCSPQTDNPCYTFQVLHEEYYPVIGTSALEKQGSNYNETAINALEKFLYGKCTHYQTFATDTRLNPQRP-ISNSNTNTYNPSGAPEQILWSITDFNDFKKHTDSNYGYCTYCPTESLIEKIKKYRDKRFQWLTEMPQTNTCHINATYARGKIKEWEYHLGWYSNIFIGNLRHNLAFRTAYIDITYNPITDKGEGNIVWFQYATKPTTQYIESQAKCTITNIPLYAAFYGYEDYIQRTLGPYQDVETLGIICVKCAYTDPPLVHKDKSKSDWGYVFYDVHFGNGKTPEGLGQVHPYWMQRWRPYVQFQKDTMNKIARTGPFSYRDETPSITLTAGYKFRFNWGGDSIFPQIIKNPCPDSGVRPSTSRERRSVQVVSPLTMGPEYIFHRWDWRRGFFNTKTLKRMLEKSINDEEYPTGPKVPRWFPPLDNQEQEGVSDTETTTSQSSQEEAAQEALQEVQEASLQQHLLNQYREQRRIGKQLQLVMLQLTKTQSNLHINPRVLGHA*&quot;},{&quot;acc&quot;:&quot;PP856855&quot;,&quot;species&quot;:&quot;homin18&quot;,&quot;score&quot;:3845,&quot;aligned&quot;:&quot;MAWWGRWRRWRWGPRRWRRRRRRRVPRRRAQRPVRRRRARRVRRRRWGRRRWRRGYRRRLRLRRRRRRKRKIVLTQWNPPKTRRCTIKGVLPMILCGAGRSGFNYGLHSDDCTVQKPLGQNPHGGGMSTVTFSLQVLYDQYQRFMNKWSYSNDQLDLARYFGCTFWFYRHPEVDFIAQFDNVPPMKMDENTAPNTHPSFLLQNKHRVKIPSFKTRPFGKKKVKVKVGPPKLFEDKWYSQHDLCKVPLVSWRLTAADFRFPFCSPQTDNPCYTFQVLHEEYYPVIGTSALE-NGSNHNQTAITTLEKFLYEKCTHYQTFATDTRLNPQRPALSSNNKQTYNPSGSLEPMVWTQEDFNQFKKHTDSNYGYCSYCPTSSLAQKIKNYRDKRFEWLTKMPETNTCHINATFARGKIKEWEYHLGWFSNIFIGNLRHNLAFRPAYIDITYNPITDKGEGNIIWFQYLTKPTTQYIEAQAKCTITNIPLYAAFYGYEDYLQRTLGPYQDVETLGIICIKCPYTDPPLVHNSADKKDWGYVFYDVHFGNGKTPEGLGQVHPYWMQRWRPYVQFQKDTMNKIARTGPFSYRDEMPSITLTAGYKFRFNWGGDSIFPQIIKNPCPDSGVRPSSSRERRSVQVVSPLTMGPEYIFHRWDWRRGFFNQKALKRMLEKSINDREYPTGPKVPRWFPPLDNQEQEGASDSEETTSQSSQEEVAQEALQEVQEASLQQHLLQQYREQRRLGKQLQLVMLQLTKTQSNLHINPRLLGHA*&quot;},{&quot;acc&quot;:&quot;PV858466&quot;,&quot;species&quot;:&quot;homin18&quot;,&quot;score&quot;:3833,&quot;aligned&quot;:&quot;MAWWGRWRRWRWRPRRWRRRRRRRVPRRRAQRPVRRRRARRVRRRRWGRRRWRRGYRRRLRLRRRRRRKRKIVLTQWNPAKTRRCTIKGVLPMILCGAGRSGFNYGLHSDDYTVQKPLGQNPHGGGMSTVTFSLQVLYDQYQRFMNKWSYSNDQLDLARYFGCTFYFYRHPEIDFVAQYDNVPPMKMDENTAPNTHPAFLLQNKHRVKIPSFKTKPFGRKKVKVTVGPPKLFEDKWYSQHDLCKVPLVSWRLTASDFRFPFCSPQTDNPCYTFQVLHEEYYPVIGTSALE-NGTNHNESAITALENFLYNKCTHYQTFATDTRLNPQRP-ISSNQNQTYNPSGSIETIVWGQSDFNSFKKHTDSNYGYCTYCPTDSLVEKIKKYRNQRFTWLTEIPQKNTCHINATYARGKIEYWEYHLGWYSNIFIGNLRHNLAFRAAYIDITYNPITDKGDGNIIWFQYLTKPTTEYIEAQAKCTITNIPLYAAFFGYEDYLQRTLGPYQDVETLGIICVKCPYTDPPLVHKDKSKANWGYVFYDVHFGNGKTPEGLGQVHPYWMQRWRPYVQFQKDTMNKIARTGPFSYRDETPSITLTAAYKFRFNWGGDSIFPQIIKNPCPDSGVRPGANRERRSVQVVSPLTMGPQYIFHSWDWRRGFFNPKTLKRMLEKPINDEEYSTGPKVPRWFPPLNNQEQENASDSEQTSSQSSQEEAAQEALQEVQEATLQQHLLQQYREQRRIGKQLQLVMLQLTKTQSNLHINPRVLGHA*&quot;}],&quot;checked&quot;:687,&quot;length&quot;:2263,&quot;tail&quot;:&quot;A&quot;,&quot;terminal&quot;:false}" data-hold="true" data-remove="3e3adfd0ea59db6aaa86eeb1d522194a36b39f05c06ba76ab6f4747790f4498c">AX025838<button type="button" class="inspect ui" aria-label="Details for AX025838">Details</button><div class="rowTools"><button type="button" class="compare ui">AA alignment</button><button type="button" class="remove ui">Remove</button></div></th><td data-label="Status"><span class="badge hold">QC hold</span></td><td data-label="Reason"><b>Invalid ORF1</b><small>2,263 nt - incomplete final codon</small><div class="facts"><span>Recorded reasons</span><code>terminal_qc:invalid_orf</code><span>Observation status</span><code>open</code><span>ORF1 review ID</span><code>3e3adfd0ea59db6aaa86eeb1d522194a36b39f05c06ba76ab6f4747790f4498c</code><span>Registry at first flag</span><code>integrated</code><a href="https://www.ncbi.nlm.nih.gov/nuccore/AX025838" target="_blank" rel="noopener noreferrer">GenBank ↗</a></div></td><td data-label="Species"></td><td data-label="3SEQ"></td><td data-label="FASTA"><a download="AX025838_ORF1.fasta" href="sequences/99dc2483e75d9efbd3213295e9d2c6b6e4187c84cc0658f4336ed6086e0bcef6.fasta">Extracted ORF1 (2,263 nt)</a></td></tr><tr><th scope="row" data-label="Accession" id="FR751489" data-acc="FR751489" data-status="open" data-kind="review" data-reason="Invalid ORF1" data-codes="terminal_qc:invalid_orf" data-signal="" data-species="" data-adjusted="" data-ids="f6909606f025feec32f49cdae6f262f833c6196314c5bf1abfa07c6fce1390fe" data-alignment="{&quot;rows&quot;:[{&quot;acc&quot;:&quot;FR751489&quot;,&quot;aligned&quot;:&quot;MAWSWWWQRWRRRRWKPRRRRWRRLRRRRPRRPLRRRRRGRRVRRRRWGRRRGRRRRYATRRKRRTKGRSFKKKLVLTQWHPSSIRRCLIKGIVPLVICGHTRWNWNYALHSEDYTEEGRYAHGGSLSTTTWSLKVLYDEFLKHHNFWGYPNNQLDLARYKGAKFTFYRQKKTDFIVFFNRKPPFKLNKYSCASYHPGMLMQQKHKVLIPSYDTKPKGRPKITVRIKPPTLLEDKWYTQQDLCDVNLLQLVVTAADFQHPFCSPQTNTPTTTFQVLKDIYYNTMSISEPPEAYTNVNKPSESKVFNAYSHELEQIIYTRGSYWNSFHALEYLNPGISGSYNSKIFNSTSTSLINWLTGKGPNKFQTGNSTQFGHNSYKPTENNITEARKAYWTALNQPNDLTVNIAQAKAERFEYHLGWYSPILLSNHRSNLNFARAYQDVTYNPNCDRGVKNRVWVQPLTKPTTEFDEKRCKCVVENLPLWAAFYCYHNFVEEELGISSEIYNSCIVVVQCPYTFPPLYDKKLPNKGYIFYDTLFGNGKMPDGRGQIDVFWQQRWYPRMATQTQVMHDITMTGPFSYHDELVSTQLTAKYTFDFMWGGNMISTQIIKNPCKDSGLEPAYPGRQRRDLQIVDPHSMGPQFSFHNWDYRRGLFGQDAIDRVSKEPRDAPEYPNPYKRPRYLPPTDRADQEQEKDFNFQEESGASSSEESD*EVLQETQVLQFKPEQQQQLHLQLAQQQRLGEQLRFLLHQMLKTQANLHLNPYTYTQL*&quot;},{&quot;acc&quot;:&quot;MN765861&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:4027,&quot;aligned&quot;:&quot;MAWSWWWQRWRRRRWKPRRRRWRRLRRRRPRRPLRRRRRGRRVRRRRWGRRRGRRRRYATRRKRRTRGRNFKKKLVLTQWHPSSIRRCLIKGIVPLVICGHTRWNWNYALHSEDYTEEGRYAHGGSLSTTTWSLKVLYDEFLKHHNFWGYPNNQLDLARYKGAKFTFYRHKKTDFIVYFNRKPPFKLNKYSCASYHPGMLMQQKHKVLIPSYDTKPKGRPKITVRIKPPTLLEDKWYTQQDLCDVNLLQLVVTAADFQHPFCSPQTNTATTTFQVLKDIYYNTMSISEPPETYTNVNNPSQSKTFSVYSQELEQILYERGSYWNSFHALEYLNPGISDIHNSKIFNNTSTPLITWLTGKGTDKFQTGDSTQFGHNSYKPSKDNIIAARKAYWTALNKPNDLSVNIAQAKAERFEYHLGWYSPILLSNHRSNLNFARAYQDVTYNPNCDRGVKNRIWVQPLTKPTTEFDEKRCKCVVENLPLWSALYCYHNFVEEELGISSEIYNCCIVVVQCPYTFPPMYDKKLPNKGYIFYDPLFGNGKMPDGRGQIDVYWQQRWYPRMGTQTQVMHDITMTGPFSYHDQLVSTQLTAKYTFDFMWGGNMISTQIIKNPCKDSGLEPAYPSRQRRDLQIVDPHSMGPQFSFHNWDYRRGLFGQDAIDRVSKEPRDAPEYPNPYKRPRYFPPTDRADQEQEKDFNFQEESGASSSEESDQEVLQETQVLQFQPEQQQQLHLQLAQQQRLGEQLRFLLHQMFKTQANLHLNPYTYTQL*&quot;},{&quot;acc&quot;:&quot;BK069550&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:3542,&quot;aligned&quot;:&quot;MAWSWWWQRWRRRRWKPRRRRWRRLRWRRPRRAVRRRRRGRRVRRRRWARRRGRRRRYATRRKRRFRGRRFKKKLILTQWHPSTIRRCQIKGIVPLIICGHTRWNYNYALHSEDYTEEGRYAHGGSMSTTTWSLKVLYDEHLKHHNFWGYPNNQLDLARYKGAKFTFYRHKKTDFIVFFSRKPPFKLNKYSSASYHPGMLMQQRHKILIPSYETKPKGRPKITVRIKPPTLLEDKWYTQQDLCNVNLLQLVVTAADFRYPFCSPQTNTPTTTFQVLKQIYYNTLCIQETTESYPNVNNPSESKTFTEYSNILESILYSRGSFWNSFHSMEYMNPNIITQKSTKLI--TDPDLKSWIETKGNNKFQTGSNTQFGYNTYKPETQKIKQVRKLYWEELQKPNDLATNLGQAKSERFEYHLGWYSPIFLSRHRSNMNFARAYQDVTYNPNCDRGVKNRVWVQSLTKPTTEFDETRCKCVVENLPLWSALYGYQDFIEEELGPSSEILNACILIVQCPYTYPPLYDKDNPNKGFVFYDPLFGDGKMPDGRGQVDTFWQQRWYPRLSCQTQVMHDITMTGPFSYHDELVSTQLTAKYTFEFMWGGNMISTQIIKNPCKDSGLEPAYPGRQRRDLQIVDPHSMGPQFSFHNWDYRHGLFGQDAIDRVSKQPKDASDYPNPYKRPRYFPPTDQAAQEQEEDFNILETT-QSASEETDQEVLKETQVLRFQPEQHKQLHLQLAEQQRLGEQLRFLLHQMLKTQANLHLNPYTYTQL*&quot;},{&quot;acc&quot;:&quot;PP856814&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:3531,&quot;aligned&quot;:&quot;MAWSWWWQRWRRRRWKPRRRRWRRLRWRRPRRAVRRRRRGRRVRRRRWARRRGRRRRYTTRRKRRFRGRRFRKKLVLTQWHPSTMRRCLIRGIVPLVICGHTRWSHNYALHSEDYTEEGRYPHGGSLSTTTWSLKVLYDEFLKHHNFWGYPNNQLDLARYKGAKFTFYRHKKTDFIVFFNRKPPFKLNKYSCASYHPGMLMQQKHKILIPSYDTKPKGRPKITVRIKPPTLLEDKWYTQQDLCDVNLLQLVVTAANFQHPFCSPQTNTPTTTFQVLKDIYYDTMSISDPTDNYTSVNNLNETNNFTHYSNKLEKILYTRASYWNSFHATEYVNPNIIYKNGEKLFKEYN-ELSTWMTNTSNTGFLTKNNTAFGNNSYRPDETKIKLARSIYWKALVGQNDLATNIGQARAERFEYHLGWYSPIFLSRHRSNMNFARAYQDVTYNPNCDRGVKNRVWVQSLTKPTTEFDEKRCKCVVENLPLWSALYCYQDFVEEELGTSSEILNSCLLVVQCPYTFPPMYDKKLPNKGFVFYDSLFGDGKMSDGRGQVDIFWQQRWYPRLGTQIQVMHDITITGPFSYRDELVATQLTAKYTFDFMWGGNMISTQIIKNPCKDSGLEPAYPGRLRRDLQIVDPYSMGPQFSFHNWDYRHGLFGQDAIDRVSKQPKDAADYPNPYKRPRYFPPTDQAAQEQEEDFNIL-KTGPSSSEESDQEVLQEAQVLQFQPEQHKQLHLQLAEQQRIGEQLRFLLHQMFKTQANLHLNPYTYTQL*&quot;}],&quot;checked&quot;:687,&quot;length&quot;:2304,&quot;tail&quot;:&quot;&quot;,&quot;terminal&quot;:true}" data-hold="true" data-remove="f6909606f025feec32f49cdae6f262f833c6196314c5bf1abfa07c6fce1390fe">FR751489<button type="button" class="inspect ui" aria-label="Details for FR751489">Details</button><div class="rowTools"><button type="button" class="compare ui">AA alignment</button><button type="button" class="remove ui">Remove</button></div></th><td data-label="Status"><span class="badge hold">QC hold</span></td><td data-label="Reason"><b>Invalid ORF1</b><small>1 internal stop</small><div class="facts"><span>Recorded reasons</span><code>terminal_qc:invalid_orf</code><span>Observation status</span><code>open</code><span>ORF1 review ID</span><code>f6909606f025feec32f49cdae6f262f833c6196314c5bf1abfa07c6fce1390fe</code><span>Registry at first flag</span><code>integrated</code><a href="https://www.ncbi.nlm.nih.gov/nuccore/FR751489" target="_blank" rel="noopener noreferrer">GenBank ↗</a></div></td><td data-label="Species"></td><td data-label="3SEQ"></td><td data-label="FASTA"><a download="FR751489_ORF1.fasta" href="sequences/f2d96e411872248224402c66b3c2b05a778a4421058012ce3bb57206c4f07b6f.fasta">Extracted ORF1 (2,304 nt)</a></td></tr><tr><th scope="row" data-label="Accession" id="MK820644" data-acc="MK820644" data-status="open" data-kind="review" data-reason="Invalid ORF1" data-codes="terminal_qc:invalid_orf" data-signal="" data-species="" data-adjusted="" data-ids="1f3f5a3154227d94c6bd1559f3cbdb7abae425cdc71a47c27b482d2a82bae047" data-alignment="{&quot;rows&quot;:[{&quot;acc&quot;:&quot;MK820644&quot;,&quot;aligned&quot;:&quot;MAYGWWRRRRGRWRRRPWRRRWRTRRRRRRRPRRAFRRRRRVRRRRGRWRRAFRRWKKRGRRRRHKKKLVLRQWQPAFVRKCYIIGYMPLIYCGENVFSKDYASHSDDIQCRDPYGGGMTVTKFNLRILYDEFQRGLNFWTGSNVDLDLARFLGWTMTIFRHPEVDFIVTVRTSPPFKDTDYTAAFTHPGVLMMQKKKILVPSLKSRPSRKHTIRIRMGAPKLFEDRWYPQVDLCDVTLAVVTATAADFQYPFGSPLTANFCVNFQVLGSAYNNLLSNLPEKLRDNTSKIKENIYQKLQFYNTKQTEAQLTMFLSETHKLKPSSGNSTALTKNNAEQITFPLNDKDPTHRDTLYGGSPYNKTIFTAAENAREAYTAAAKKIITPWVFGL-QNNFKDNHLEYHAGMYSSIFLGPGRSNWEQQGPYTDICYNPYMDKGKGNHVWLDWISKNDSMLEEKRAKVHIADIPLWQALFGYTEYAKKVLGSETIEDDARLTLICPYSKPMLYN*QNPQQGFIPYGRNFGLGRMPNGDSVPPIRMRVAWYPSLRHQQQVIEAITQSGPFAYHCDYKSATLNIKYRFKWLWGGNPVSHQIVRNPCKDGQGYAPGRKPRSIQVTDPKYNAPEYTIHSWDYRRGFYGEAVIKRMLQQPTPNELYPSAPKRPKKETEPELPGEEPENVSDFQRLRVHLEQQPWLDSSQEVQALQNQQKEQEEAQSLQERLQQQQLLGFQLRCLAYQLQRCREGAQINPLLLSQA*&quot;},{&quot;acc&quot;:&quot;PP856925&quot;,&quot;species&quot;:&quot;homin47&quot;,&quot;score&quot;:3788,&quot;aligned&quot;:&quot;MAYGWWRRRRGRWRRRPWRRRWRTRRRRRRRPRRAFRRRRRVRRRRGRWRRAFRRWKKRGRRRRHKKKLVLRQWQPAFVRKCLIIGYMPLIYCGDNVFSKDYASHSDDIQCRDPYGGGMTVTKFNLRILYDEFQRGLNFWTGSNVDLDLARFLGWTMTIFRHPDVDFIVTVRTSPPFKDTDYTAPFTHPGVLIMQKKKILVPSLKSRPSRKHTIRIRMGAPKLFEDRWYPQVDLCDVTLAVVTATAADFQHPFGSPLTANFCVNFQVLGSAYNGLLSNLPDSLKTNTQKIEQNIYKKLQFYNTKQTEAQLNMFISDNDKFKGTNGN-TALTEENADKIKFPLDTTDPQHRDTLYGGSPYTHSIFNAAQKAREAYTTAAKKIVTPWVFGLQQSQFKNNHLEYHGGMYSSIFLGPGRSNWEQKGPYTDICYNPYMDKGKGNHVWLDWISKADSILEEKRAKVHIENIPLWQALFGYTEYAKKVLGSETVEDDARLTLICPYCKPMLYNWQNPLQGFIPYGRNFGLGRMPNGDTVPPIRMRVAWYPSLRHQQQVIEAITQSGPFAYHCDYKSATLNIKYKFKWLWGGNPVSHQIVRNPCKDGQGYAPGRKPRSIQVTDPKYNAPEYTIHSWDYRRGFYGEAVIKRMLQQPTPNELYPSAPKRPKKETEPELQGEEPENVSDFQRLRVHLEQQPWLDSSQELQALQNQQKEQEEAQSLQERLQQQQLLGFQLRCLAYQLQRCREGAQINPLLLSQA*&quot;},{&quot;acc&quot;:&quot;MN765855&quot;,&quot;species&quot;:&quot;homin47&quot;,&quot;score&quot;:3757,&quot;aligned&quot;:&quot;MAYGWWRRRRGRWRRRPWRRRWRTRRRRRRRPRRAFRRRRRVRRRRGRWRRAVRRWRRRGRRRRHKKKLVLRQWQPSFIRKCLIIGYMPLIYCGENVFSKDYACHSDDIQCRDPYGGGMTVTKFNLRILYDEFQRGLNFWTGSNVDLDLARFLGWTMTIFRHPEVDFIVTVRTSPPFKDTDYTAAFTHPGVLMMQKKKILVPSLKSRPSRKHTIRIKLGAPKLFEDRWYPQVDLCDVTLAVVTATAADFKYPFGSPLTANFCVNFQVLGSAYNGLLSNLPDKLRTNTTNIETNIYQKLQFYNTKQTEAQLNMFIATSHKFINTSSNSTALTENTAKSMTFPLNNKNPTHRDTLYGGSPYTSNIFNAAKQARKAYTIAARKIITPWIFG----TVDDNHLEYHAGMYSSIFLGPGRSNWEQKGPYTDICYNPYMDKGKGNHVWLDWISKDDSNLEEKRAKVHIADIPLWQALFGYTEYAKKVTGDESLEDNARLTLICPYSKPMLYNWQNPQQGFIPYGRNFGLGRMPNGDTVPPIRLRVAWYPSLRHQQQVIEALTQSGPFAYHCDYKSATLNIKYKFKWLWGGNPISHQIVRNPCKDGQGYAPGRKPRSIQVTDPKYNAPEYTLHSWDYRRGFYGEAVIKRMLQQPTPNELYPSAPKRPKKETEPDLQGEEPENVSDFQRLRVHLEQQPWLDSSQEIQAVQNQQKEQEQAQSLQERLQQQQLLGFQLRCLAYQLQRCQEGAQINPLLLSHA*&quot;},{&quot;acc&quot;:&quot;PP856747&quot;,&quot;species&quot;:&quot;homin47&quot;,&quot;score&quot;:3714,&quot;aligned&quot;:&quot;MAYGWWRRRRGRWRRRPWRRRWRTRRRRRRRPRRAFRRRRRVRRRRGRWRRAVRRWRKRGRRRRHRKKLTLRQWQPAFIRRCYIIGYMPLIYCGENVFSKDYASHSDDIQCRDSYGGGMTVTKFNLRILYDEYQRGLNFWTGSNVDLDLARYQGCSLTIFRHPEVDFIMTVRTSPPFKDTDFTAAFTHPGVLMMQKKKILVPSLKSRPSRKHTIRIRVGAPKLFEDRWYPQVDLCDVTLAVVTATAADFQYPFGSPLTANFCVNFQVLGSAYNGLLSNLPEKLKSNTDTIETNIYKKLQFYNTKQTEAQLTMFINDTHKIQPNNG-STALNENNAGSFTFPLDNKSPTHRDTLYGGSPYNINIFNAAQNARKAYTLAAKKIITPWIFSI--NDPKDNHLEYHAGMYSSIFLGPGRSNWEQKGPYTDICYNPYMDKGKGNHVWLDWISKDDSVLEEKRAKVHIADIPLWQALFGYTEYAKKVIGSESLEDDARLTLICPYTKPMLYDWQKPQKGFVPYGRNFGLGRMPNGDTVPPIRLRVAWYPSLRHQQQVIEAITQSGPFAYHCDYKSATLNIKYKFKWLWGGNPISHQIVRNPCKDGQGYTTGRKPRSIQVTDPKYNAPEFTIHSWDQRRGFYGEAVIKRMLQQPTPNELYPSAPKRPKKETEPDLQGEEPESVSDFQRLRAHLEQQPWLDSSQEIQAVQNQQKEQEEAQSLQQRLQQQQLLGFQLRCLAYQLKRCQEGAQINPLLLSQA*&quot;}],&quot;checked&quot;:687,&quot;length&quot;:2256,&quot;tail&quot;:&quot;&quot;,&quot;terminal&quot;:true}" data-hold="true" data-remove="1f3f5a3154227d94c6bd1559f3cbdb7abae425cdc71a47c27b482d2a82bae047">MK820644<button type="button" class="inspect ui" aria-label="Details for MK820644">Details</button><div class="rowTools"><button type="button" class="compare ui">AA alignment</button><button type="button" class="remove ui">Remove</button></div></th><td data-label="Status"><span class="badge hold">QC hold</span></td><td data-label="Reason"><b>Invalid ORF1</b><small>1 internal stop</small><div class="facts"><span>Recorded reasons</span><code>terminal_qc:invalid_orf</code><span>Observation status</span><code>open</code><span>ORF1 review ID</span><code>1f3f5a3154227d94c6bd1559f3cbdb7abae425cdc71a47c27b482d2a82bae047</code><span>Registry at first flag</span><code>integrated</code><a href="https://www.ncbi.nlm.nih.gov/nuccore/MK820644" target="_blank" rel="noopener noreferrer">GenBank ↗</a></div></td><td data-label="Species"></td><td data-label="3SEQ"></td><td data-label="FASTA"><a download="MK820644_ORF1.fasta" href="sequences/0cbce30f026cde107c2b40029d2d1d42f80a6488b51a9782bafe20e2977fa37f.fasta">Extracted ORF1 (2,256 nt)</a></td></tr><tr><th scope="row" data-label="Accession" id="OZ258630" data-acc="OZ258630" data-status="open" data-kind="review" data-reason="Invalid ORF1" data-codes="terminal_qc:invalid_orf" data-signal="" data-species="" data-adjusted="" data-ids="663116271981e795bccbe5a41e00cd98d0fb30013f7ecf98cafd9874f80b1b2d" data-alignment="{&quot;rows&quot;:[{&quot;acc&quot;:&quot;OZ258630&quot;,&quot;aligned&quot;:&quot;MGL--------------------AMVVAEKMAPPPV---------------------------APQ----------TVETPTTP-----------ET*TTCSPPSKK--------SNSKEAEVEGQTWATHIHPTRG-------QTQTQTQKETRTDSVEP--------PD-SQKL-LHQGHSAHGNMRTHQSR*EL----CYPQR-----R----LHLS-----DKTPRR*LQHDHLVPKS-TLGRTPKVH--------EPVVVPQYSTRPSQIQGSHLLV-----------L*RPENRLY--------------------ST-VE*KS-------------------PF---------*TKQVQQCHVPP--------------------RHDDAG-----------KKETNCT*LPD---KTQGKKEIQG-NNKTP----------QH---------VC*QVVHSRGPLSGTSCANCGFCGEPVTSVLLTTNE------QPL--HHLPGFE--RDL*QMYRS*LFRQHTIFNTSRHTIHNLHIL*NITSVS-------------TIVSILSTCPKSHQDST*TRRYFNN-------TRQL*TTAKISNRFISHRL*SSVWHV*IQTYQRNNVKCKQLVLGQFNAYQ*LTLKLWQSKLKMYGVPHRHI*LHISK-STK-----------VTRIPSSIPRRNL--------*PQL*QSNRKQSMVPIQH-KNGHR-LSCNQM*MCNTRHTPMGSF*WLP*LHRTGAQYKCRNS-------QLW-------NSMLSMS---LH---LS----------------PLL*QRETRKRVCVL*HHL--WQWQDARRVRTHTHLLAAEM--------VYQTSLSSPGHARLCPLRPFQLQR*PS*QHTNSQIQI*I*MGR*YHPRTDYQEPV------SQRAVPRFLPR*T-TSRPTSC*P--INHGPDLHLPHMGLATGAFWCRCYPESVTKTGRCSPL-YKPFQ-ETQISSPDRQRRLPTRRRLRFTGKKKAHIHRRNPGPGEPP-AKRAAPTAAAAAAAALTPARGAAATRSPTQIHPPRSPQNASGSAPKPPIIRPATNKVYLFEPPRGLLPI------&quot;},{&quot;acc&quot;:&quot;MN766383&quot;,&quot;species&quot;:&quot;homin20&quot;,&quot;score&quot;:66,&quot;aligned&quot;:&quot;MAYWGWWRRRWPRRRWRRWRRRRRRRLPKRRPRRPIRRYRRRYTVRRRRRRGWRGRRRRRLYRRRY----------VVRRKRKK-----------LTLKVWQP------------ANIRKCRIRGMLPMLICGYGRGANNYAIHSDDTVPQRQAFGGALST--------VSFSLQV-LYDQH-LRGLNRWSTSN-DI----LDLAR-----Y----LGCTFWFYRDKHTDYIVQYDISAPFSIDKDSSPSYHPGTLMQSKHKILVPSYDTHP---KGKAKVK-----------ITIPPPKLFVDKWYAQEDL----------CT-VTLVSFAVSLASFTHPFCPPLTDNPC---------TTFQVLQNFYNPIIGHSIYLTDEKVNKVFEEHLYKEAGYYQQVLVQSFIKKITS---NPD------GSTTIQG-PNGKP----------SSDDMTDFNNWVSGQGQYQTCTPSSAGTTKCRFF-HPGTSV----HY------NFC--TYIPAADQLKKLRQYY----FEWETAQSTATKPFHAVHIPQTHTRPSKDWWEYRIGLYSPIFLSPYRTSPIEHWPLAYRDISYN----------------PLNDKAVGNKM----WY---QSLSKQDT--------QYSSTS--SIYLLEDK-PLWAMAYGYI-----D-FIK-----------SVREHQDIDFDGLVIIICPYTEPPLFEKNNPQMGFVVYD-SN-------------------FGNGKWLDGTGFIPVEMQCR-----------W-------RPCAAFQKQVLHDISLC----------------GPFSYKDDVKNTCIQAKYR--FNFK-----------WGGNM--------LYQQTIRNP-----C----------KEGQASDSHRQ----------PR-DVQVTD------PATVGPRF-----------------VFHQWD-------------WRRGW---LSDRALKRML-QKPLDYEAYTITPKRPRLFPPTEP---AGAQRQERDSGSEGESEPSLQEEAIPTEA-------------------IQVHLRKQLREQRDLRLQ---LKHLLQQVLKTQAGLHLNPLLFNHQ*&quot;},{&quot;acc&quot;:&quot;MN766394&quot;,&quot;species&quot;:&quot;homin20&quot;,&quot;score&quot;:62,&quot;aligned&quot;:&quot;MAYWGWWRRRWPRRRWR------RWRTRRRRRLPKR---------------------------RPRRPVRRYRRRYTVRRRKRRGWRGRRRRRLYRRRYVVRRKRKKLIIKQWQPANIRKCRIRGMLPMLICGYGRG-------ANNYAIHSDDTVPQRQPFGGALSTVSF-SLKV-LYDQH-LRGLNRWSVSNDIL----DLARY-----TGCTFWFYR-----DKHADYIVQYDISAPFSIDKDSSPSYHPGTLMQSKHKILVPSYDTHP---RGKAKVK-----------IRIPPPKLFVDKWYAQEDLCSVNLVTFAVSL-ASFTH-------------------PFCPPLTDNPCTTFQVLQNFYNPIIGHSIYLTDEKVEKVFSEHLYKEAGYYQQV------LVQSFIKKISS---NPDGSTTIAGPNNKPT----------QDQMADFNNW-VSGQGDYQTCTPSSAGTTKCRFF-HPGTSV----HY------NFC--TYMPAADQLKTLRQYY----FEWETAQSTATKPFHAVHIPQTHTRPSKDWWEYRIGLYSPIFLSPYRTSPIEHWPLAYRDISYN----------------PLNDKAVGNKM----WY---QSLSKQDT--------QYSSTS--SIYLLEDK-PLWAMAYGYI--DFIK-SVREHQDIDFDGLVIIICPYTEP-------------PLFEKTNPQMGFV-VYD-SN-------------------FGNGKWLDGTGFIPVEMQCR-----------W-------RPCAAFQRQVLHDISLC----------------GPFSYKDDVKNTCIQAKYR--FNFR-----------WGGNM--------LYQQTIRNP-----CKEE----------QASDSHRQ----------PR-DVQ-----------------------VTDPTTV-------GPRFVFHHWDWRRGWLSDRALKRMLQK-----PLDYEAYR-IT----PKRPRLFPPTEP---AGAQRQERDSDSEGESEPS-LQEEAIQTEALQVHLRKQLRDQRDLRLQLKHLLQQVLKTQAGLHLNP----------LLFNQ-----Q*------&quot;},{&quot;acc&quot;:&quot;BK069184&quot;,&quot;species&quot;:&quot;homin20&quot;,&quot;score&quot;:60,&quot;aligned&quot;:&quot;M----------------------AYWGWWRRRWPRR---------------------------RWR----------RWRTRRRR-----------RL-------PKR--------RPRRPVRRYRRRYTVRRRRRRG-------WRGRRRRRLYRRRYIVR--------RK-RKKLIIKQWQPA--NIRKCRIRGMLPMLICGYGRGANNYA----IHSD-----DTVPQR-------QPFG-GALSTVSFS--------LQVLYDQHLRGLNRWSTSNDILDLARYMGCTFWFYRDKHTDY--------------------IVQYDISA-------------------PF------------SIDKDSSPS--------------------YHPGIL-----------MQSKHKILVPSYDTHPRGKAKIKV-RIPPPKLFVDKWYAQED---------LC-SVTLVSFAVSLASFTH-PFC-PPLTDNPCTTFQVLQNFYNPIIGHSINLTE--EKVQKVFSEHLYKEAGFYQQVLVQSFIKKLSSNPDGST-------------TIQG-----PNSKPSST-EMMEFNNWVSGQGQYQQCTPSAGGITKCRFFHPGTSV-HYNFCTYIPN---CEQLTRLRQYYFE------WETAQSTATKPFHAV--HIPQIHTR-----------PTKDWWEY-RVGL--------FSPIFLSPYRTS--PIEHWPLAYRDISYNAL-----NDKAVGNKMWYQSLSKQDTQYSTTSSIYVLEDKPLWAMAYGYIDFIKSVR---EH---QDIDFDGLVIIICPYTEPPLFEKNNPQMGFVVYDSNFGNGKWLDG------TGFIPVEMQCRWRPCAAFQTQVLH--DISLC--GPFSYKD----DVKNTCIQAKYRFNFKWGGNMLYQQTIRNPCKEGQASDSHRQPRDVQVTDPTTVGPRFVFHQWD-------------WRRGW---LSDRALKRML-QKPLDYEAYTITPKRPRLFPPTEP---AGVQRQERDSDSEGESEGSLQEEAIPTEA-------------------IQVHLRKQLRDQRDLRLQ---LKQLLHQVLKTQAGLHLNPLLFNHQ*&quot;}],&quot;checked&quot;:687,&quot;length&quot;:2308,&quot;tail&quot;:&quot;A&quot;,&quot;terminal&quot;:false}" data-hold="true" data-remove="663116271981e795bccbe5a41e00cd98d0fb30013f7ecf98cafd9874f80b1b2d">OZ258630<button type="button" class="inspect ui" aria-label="Details for OZ258630">Details</button><div class="rowTools"><button type="button" class="compare ui">AA alignment</button><button type="button" class="remove ui">Remove</button></div></th><td data-label="Status"><span class="badge hold">QC hold</span></td><td data-label="Reason"><b>Invalid ORF1</b><small>2,308 nt - incomplete final codon - 31 internal stops</small><div class="facts"><span>Recorded reasons</span><code>terminal_qc:invalid_orf</code><span>Observation status</span><code>open</code><span>ORF1 review ID</span><code>663116271981e795bccbe5a41e00cd98d0fb30013f7ecf98cafd9874f80b1b2d</code><span>Registry at first flag</span><code>integrated</code><a href="https://www.ncbi.nlm.nih.gov/nuccore/OZ258630" target="_blank" rel="noopener noreferrer">GenBank ↗</a></div></td><td data-label="Species"></td><td data-label="3SEQ"></td><td data-label="FASTA"><a download="OZ258630_ORF1.fasta" href="sequences/438460ec4345876964f3366b9cbfce56d2fabbe9831e1c63a108d899c1becf78.fasta">Extracted ORF1 (2,308 nt)</a></td></tr><tr><th scope="row" data-label="Accession" id="AB049607" data-acc="AB049607" data-status="open" data-kind="review" data-reason="ORF1 reading frame" data-codes="candidate_tree:orf1_frame" data-signal="" data-species="" data-adjusted="" data-ids="d8d623f2a0a368d60a9b4934808f1f3acfa271d240d2b1e861af2ea70c26b799" data-alignment="{&quot;rows&quot;:[{&quot;acc&quot;:&quot;AB049607&quot;,&quot;aligned&quot;:&quot;MARWRRWRR-RRPWWWKRRRRRWRRVRPRRARRTVRRRRRRYTV-RRRRWGRRRGRLRRTRWR--RTRRRRKRKTLILRQWNPATVRSCRIKGLVPMVICGHTRAGRNYAMHSEDYPEQGRYPFGGSLSTTTWSLKVLFDEHQKFHNRWSRSNQDLDLARYLGCRFTFYRDKKTDYIVTYRNKPPFKINKLDSPMSHPGMLMQQKQKIIIPSYDTRPGGPQKITVKIRPPKLFQDKWYTQTDLCEVNLVSFVVSACSLTHPFCPPLTNNPCVTFQVLKDFYY---GNLNIAEKTNS-K-NIFETL--KKHPGYYENFLTQTLLLGDVKPA-KYNDTN---GS----LKSTIT----NASIKTNNNGQFGMYVYDKDKLGAALQKAVEWYHQQYQTHNDVHSIYGKPTNE-YLGYHTGIYSPMVLSPMRSNLDMERAFQDVTYNPNADRGKGNIVWFQYSTRNDTTFDEKQYKCVLQDLPIWAALYGYSDFVEAELGISAEIHNSGVIVVVC----P-------TL---STNEKGTIGAQIQGYIFYDTLFGQGEMPDGRGHIPIYWQSRWYPRSSFQQQVIHDPVLSGPFSYKDDLVSTTLTAAYSFKFLWGGDTISEQVVRNPCRADAPAPSYPHRQPRDVQVIDPRLVGPQWVFHTWDWRRGLFGKKAIKRVSQKPDDDEDFTAPYKIPRYFPPPDREGAREEDSASESEDQ-----GSNFIPEEEEALEAGLQGSQLQQHRVQRVYILQQLREQRRMGQQLQHLTRELLK-RRR-LQYKPR------&quot;},{&quot;acc&quot;:&quot;ON706339&quot;,&quot;species&quot;:&quot;homin23&quot;,&quot;score&quot;:2470,&quot;aligned&quot;:&quot;MARWRRWRRWRRPWWRRRRRTRRRRLWRRRPRRPLRRRRRRRTVRRRRRWGRRRGRL--TYRR--RFRRRRKRKRLVLTQWNPATVRRCLIKGIAPLLICGHTRWNRNFALHSEDYPEQGRYPYGGSLSTTTWSLQVLFDEHQKFLNRWTSSNEDLDLARYKGCRFTFYRDPKTDYIVTYNNVPPMKNTLLTGPMSHPGMMMQAKHKILIPSFQTHPGGPVKISVRISPPTLFDDKWYTQQDLCEVPLVSITATAASFLHPFCPPLTNNPCVTFQVLKQMYN---ENIAATDET-A-K-TLWETL--IQNPAYFETFLTQSLLLGKTKAG-KKNDTN---AD----LDDF-------NHVKTGNNSQFGFHTYDKTKLSEAMKKAREWYNTQYKQQNDLHSQYGKPQGEGYLGYAVGAYSPIFLCSSRSNLEFERAYQDVTYNPLADRGKGNMVWFQYSTKPTTEFNETQCKCVIQDLPLWAALHGYPDYVESSLGISSEIHNFGIVCIYC----P-------YTFPPMTAKSKTEPNNKMGFVVYDTMFGNGKMPDGRGHIPIYWQSRWFVRMAFQVQVLHDITMTGPFSYKDDLVSTTLTVKYSFKFLWGGNAISTQTVKNPCRHDPQDAAFPGRKPRSVQVVDPRTVGPQWVFHTWDWRRGLFGKAAIKRMSQKPTDDDEHTAPYKKPRYFPPADQAG-QESDSGTQATTRIPWTPPGRGQPHSPASLDRG----------VERRLLRDRLREQQLMGEQLRELLHQMFKTQSN-LHVNPMFFQEL*&quot;},{&quot;acc&quot;:&quot;MN765542&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:2166,&quot;aligned&quot;:&quot;MA-WRWWWQ-RRRRWWPRRRRRWRRLRTRRPRRPVRRRRRRATV-RRRRWGRRRGRRTYTRRR--ARRRRRPRKKLLLSIWQPQTIRRCTIRGFTSLVICGNSKSGRNYALHSEDYTTQ-IDPFGGSFSTTTWSLKVLFDEHQKFLNKWSYPNTQLDLARYKGCTFYFYRDLKTDYIVTWSRNPPFKLNKYSSPMLHPGMMMQRKKKLIVPSFQTRPKGKKRYRVRIRPPNMFEDKWYTQEDLCPVNLVSLAVSAATLTHPFCPPLTNNPCITFQVLKDFYY---KAIGINSSLSS-QYTELETILYERNCTYYQTGQVLAQLNPNFKPA-QNGGTNQDLGTHVTWLKQTSA----TNGFLTKNNPVFGMCSYKPKK--DELKKVRKWYWTQQNTENDLHGTYGKATLE-EFEYHIGFYSSVFLSPQR-DLQFPAAYQDVTYNPNCDRAVGNMVWFQYSTKPTTEFDDTQCKCVLKDIPLWSAFYGYSDFIIQELSISTEIYNIGLVCVICPYTFP-------PM---YNKTKPT-----WGYVFYDTTFGNGKMPNGSGHIPVYWQQRWWPRMAFQQQVMHDFTLTGPFSYKDDYANTTFTAKYKFDFLWGGNMISEQVIKNPCKSENEYASYPHRVSRDLQIVDPATMGPQYIFHTWDWRRGLFGRDALKRVSEKPTDAFEFTNPYKRPRYLPPTDQEEAEQEKDFS-SPGQ-----RLRYSSEENQETSPP-QSEQLR----ERVLSL-QLTEQQRVGEQLRFLLQQVLK-TQAGLHLNPQLFQKL*&quot;},{&quot;acc&quot;:&quot;MN765591&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:2153,&quot;aligned&quot;:&quot;MA-WRWWWQ-RRRRWWPRRRRRWRRLRTRRPGRPVRRRRRRRRV-RRRRWGRRRGRRTYTRRRAVRRRRRRPRKKLILTQWQPTTIRHCRIRGIAPLIICGHTRSSRNYALHSEDYTSQIK-PFGGSFSTTTWSLKVLWDEHQKFLNKWSYPNTELDLSRYKGCTFWFYRDQKTDYVVTWNRNPPFKLNKYSSAFMHPGMIMQAKHKLIVPSFATRPKGRKRYRVRIRPPNMFEDKWYTQEDLCSVGLVSLAVSAASLTHPFCPPLTNNPCITFQVLKDIYYECIGVNSLAENTEKYK-NLQNTL--YSTCTFFETGQVLAQLNPNFRPAQKSNSNN---KL----LGDHVTELKSNGSFYTGNNPVFGMCTYNPS--DNVLQKANNWFWNQLQTENNLHSKYGKASLQ-CMEYHTGIYSSIFLSPQRS-LEFPAAYLDVTYNPNCDRGVGNMIWFQYSTKMDTTFNKQQCKCVLSDIPLWAAFHGYADFIEQELSISAEIHNFGIVCFRC----PYTFPPCYSK---STPDK--------GYVFYDTMFGNGKMPDGSGHIPIYWQQRWFVRLAFQLQVMHDIVMCGPFSYKDDLANTTFTCKYKFDFLWGGNMISKQVLKNPCNRGEELTTYPHRVKRDVQIVDPTSMGPQYIFHTFDWRRGLFGTEAIKRVSEKPTNAAIFTNPFKRPRYLPPTDL-AERQQEEGSSSQEE-----RARLHAEGFQVPTSPPQSEQLQQQQ-----LALQLADQQQIGHQLRFIMQQVLK-TQAGLQLNPLLFQEL*&quot;}],&quot;checked&quot;:687,&quot;length&quot;:2219,&quot;tail&quot;:&quot;AA&quot;,&quot;terminal&quot;:false}" data-rep="true" data-remove="d8d623f2a0a368d60a9b4934808f1f3acfa271d240d2b1e861af2ea70c26b799">AB049607<button type="button" class="inspect ui" aria-label="Details for AB049607">Details</button><div class="rowTools"><button type="button" class="compare ui">AA alignment</button><button type="button" class="remove ui">Remove</button></div></th><td data-label="Status"><span class="badge review">Review</span></td><td data-label="Reason"><b>ORF1 reading frame</b><small>Current representative - 2,219 nt - incomplete final codon</small><div class="facts"><span>Recorded reasons</span><code>candidate_tree:orf1_frame</code><span>Observation status</span><code>open</code><span>ORF1 review ID</span><code>d8d623f2a0a368d60a9b4934808f1f3acfa271d240d2b1e861af2ea70c26b799</code><a href="https://www.ncbi.nlm.nih.gov/nuccore/AB049607" target="_blank" rel="noopener noreferrer">GenBank ↗</a></div></td><td data-label="Species"></td><td data-label="3SEQ"></td><td data-label="FASTA"><a download="AB049607_ORF1.fasta" href="sequences/c8116d4595e75b1620fd8b08e0074dcf31f3a0e706a87ea1dad7db3dbe6a2340.fasta">Extracted ORF1 (2,219 nt)</a></td></tr></tbody><tbody class="history"><tr><th scope="row" data-label="Accession" id="AF122921" data-acc="AF122921" data-status="rejected" data-kind="rejected" data-reason="Invalid ORF1" data-codes="terminal_qc:invalid_orf" data-signal="" data-species="" data-adjusted="" data-ids="bb72ccfdc8f458dd73535f3198de63a1a337f2c92f22172d280d2884c3fcac99">AF122921<button type="button" class="inspect ui" aria-label="Details for AF122921">Details</button><div class="rowTools"></div></th><td data-label="Status"><span class="badge rejected">Rejected</span></td><td data-label="Reason"><b>Invalid ORF1</b><div class="facts"><span>Recorded reasons</span><code>terminal_qc:invalid_orf</code><span>Observation status</span><code>rejected</code><span>ORF1 review ID</span><code>bb72ccfdc8f458dd73535f3198de63a1a337f2c92f22172d280d2884c3fcac99</code><span>Registry at first flag</span><code>integrated</code><a href="https://www.ncbi.nlm.nih.gov/nuccore/AF122921" target="_blank" rel="noopener noreferrer">GenBank ↗</a></div></td><td data-label="Species"></td><td data-label="3SEQ"></td><td data-label="FASTA"><a download="AF122921_ORF1.fasta" href="sequences/d26589b8a933f6142e04a067483a8e68eaf72f2c05bae39a5e5cc206b91777e9.fasta">Extracted ORF1 (2,304 nt)</a></td></tr></tbody>
+<tbody class="open"><tr><th scope="row" data-label="Accession" id="AF371370" data-acc="AF371370" data-status="open" data-kind="review" data-reason="Invalid ORF1" data-codes="terminal_qc:invalid_orf" data-signal="" data-species="homin21/24" data-adjusted="" data-ids="46f09976813841a4b8c79bcccd764cf1cd67d9cad1f429a4b99445bb1ece641b" data-alignment="{&quot;rows&quot;:[{&quot;acc&quot;:&quot;AF371370&quot;,&quot;aligned&quot;:&quot;MAWSWWWRRRKRWWPRRRRRWRRLRTRRTGRAVPRRRRRRRVRRRRWGRRPRRRRVYYKRRRRKTGRLYRKPKKKLVLTQWHPTTVRNCSIRGLVPLVLCGHTQGGRNFALRSDDYPKQGTPYGGSFSTTTWNLRVLFDEHQKHHNTWSYPSNQLDLARFRGSIFYFTETKKLTT**TFRERAPLR*TSTAVPWHTRA**C*AK*KY*YPVLTPDRGADAE*KLK*DPRPF*KTSGTLSKI*RPLILCHLWFLRLASYIR-----LANHKRTTFAQLFRC*KTCTMTA*ELVPL*TTNIKNYFKNYTLNAATLKHFKQ*PS*TPALNLLKKLQLAPVRKLPH*ATQLHN*KTNTVVFILETIVLLAAVHITPLKK*VKQQMSGSGTN*LQQSQTH*DSTDVPQL--STLNITQDYTVPYF*VH*GA-T*N-FLQHTR----M*HTIH*QT*A*ATESGT--------NTVPSQTL-------HLTK-------------------------------HSANVY*LTCP-C-------GPCFMDT*TL*SQS*A*AQRYTTLA*FA------FSAHTPFH------PCSTSLSQTRATY-FMT-PFLVTERCQTVPD--TY-----LPTGS-------------RDG-------GQDLASRDK*CMTLF*L--DLLVTKMTL**LD*QQATSLN-------SHGAVI*SPNRSLKTPTEVTDANPPIPIDSAATYKLLTLAPWGPN------GYSTPLTTGGDYLERTLLNECQKNRQILTTLQHLTKNRGFSPQQQEKKDCKKKTTLYRRKETRSRQKRGRRGRKSSSSRSSSRSSSSSRSSGTSSDSSSGKCSKPKRVYT*TPAHFKSC-&quot;},{&quot;acc&quot;:&quot;PQ581005&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:945,&quot;aligned&quot;:&quot;MAWSWWWRRRKRWWPRRRRRWRRLRARRTRRAVPRRRRRRRVRRRRWGRRPRRRRVYYKRRRRKTGRLYRKPKKKLVLTQWHPTTVRNCSIRGLVPLVLCGHTQGGRNFALRSDDYPKQGTPYGGSFSTTTWNLRVLFDEHQKHHNTWSYPNNQLDLARFRGSIFYFYRDKKTDYIVNFQRKGPFKINKYSSPMAHPGMMMLSKMKILVPSFDTRPGGRRRIKVKIRPPALLEDKWYTQQDLAPVNLVSL-VVSAASFIHPFSQPQTNNICTTFQVLKDMYYDCIGVNSSL----QEKYEQLFTKLYSKCCYFETFQTIAQLNPGFKAAKKTENTSGNLAATLGDAVPQLKNQNPSFYTGNNSTFGCCTYRPTK-----DIGRKANEWFWNQLTTTDSDTLGQY--GRA------TIKYFEYHTGLYSSM-FLSPLR------SNLEFPT---AYQDVTY-------NPLTDRAIGNRIWYQYSTK-------------------------------ENTTFNETQCK-C-------VLTNLPLWSL-------FYGYIDFIESE------LGISAEIH------NFGIVCVQCPYTYPPMF-DKSKPDKGYVFYD--TLFGNGKMPDGSGHVPTYWQQRWWPRFS-------FQRQVMHDIILTGPFSYKDDSVMTGLTA-----GYKFKFT-------WGGDMI--SEQVIKNPDRGDGRESSYPDRQRRDLQVVDPRSMGPQWVFHTFDYRRGL-FGKDAIKR--VSEKPTDPDYFTT--PYKKPRFFPPTAGEERLQEEDYSLQEKRDPFSPEERPQRTQVLQQQVLQS-ELQQQQELGDQLRFLLREMLKTQAGIHMNPRAFQEL*&quot;},{&quot;acc&quot;:&quot;PV859296&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:913,&quot;aligned&quot;:&quot;MAWSWWWRRRKRWWPRRRRRWRRLRARRTRRAVPRRRRRRRVRRRRWGRRPRRRRVLYKRRRRKTGRLYKKPKKKLVLTQWHPTTVRNCSIRGLVPLVLCGHTQAGRNFALRSDDYPKQGTPYGGSFSTTTWNLRVLFDEHQKHHNTWSYPNSQLDLGRYRGCMFYFYRDKKIDYIVKFQRRGPFKINKYSSPMAHPGIMMLDKMKILVPSFDTRPGGRRRIRVKIRPPALLEDKWYTQQDLAPVNLVSL-VVSAASFIHPFSQPQTNNICTTFQVLKDMYYDCIGVSSSL----QSKYQALFDKLYSKCCYFETFQTIAQLNPGFKAAKKATNTTYATLGDAVPELKN--TNG-AFHTGNNSTFGCCTYKPTK-----EIGEKANNWFWTQLTQTDSDTLGQY--GRASI------QYFEYHTGI-YSSIFLSPLRSNLEFPTAYQDVTYNPLTDRGIGNRIWYQYSTKPDTTF-------NDTQCKCVLVDLPLWSLFYGYVDFIESELGISAEIHNFGIVCVQCPYT-------FPPMFDK----SKPDKGYVFYDTL--FGNGKMSDGSGHVPTYWQQRWWPRFSFQRQVMHDI-ILTGPF-------SYKD--DS-----VMTGI-------------TAGYKFKFTWGGDMISEQ-------------------------------------------VIKNPDRGDGRDSSYTDR-------QRRDLQVVDPRSMGPQWVFHTFDYRRGL-FGKDAIKR--VSEKPTDPDYFTT--PYKKPRFFPPTAGEERLQEEDYTLQEKRDPLSSEERPQRTQIVQQQVLQS-ELQQQQELGDQLRFLVREMLKTQAGIHMNPRAFQEL*&quot;},{&quot;acc&quot;:&quot;MN765600&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:903,&quot;aligned&quot;:&quot;MAWSWWWRRRKRWWPRRRRRWRRLRARRTRRAVPRRGRRRRVRRRRWGRRRRRRRVFYKRRRRKTGRLYRKPKKKLVLTQWHPTTVRNCSIRGLVPLVLCGHTQGGRNFALRSDDYPKQGSPYGGSFSTTTWNLRVLFDEHQKHHNTWSYPNNQLDLGRYKGCTFYFYRDKKTDYIVKFQRRGPFKINKYSSPMAHPGMMMLEKMKILVPSFDTRPGGRRRVKVTIRPPTLLEDKWYTQQDLAPVNLVSL-VVSAASFIHPFSQPQTNNICTTFQVLKDMYYDCIGVNSSL----TTKYETLFQKLYSKCCYFETFQTIAQLNPGFKAAKKTTTTSGNNAATLGDAVPELKNQSGAFYTGNNSTFGCCTYQPTK-----EIGNKANNWFWHQLTNTESDTLGQYGRASIQYMEYHTGIYSSIFLSP-LRS-NLEFPT----AYQDV---TYNPLTDRGIG-------NRIWYQ---------YSTK-------------------------------ENTEFNETQCK-CVLTDLPLWSMFYGYIDFLESELGISAEIHNFGIVC------VQCPYTFP------PMFDKAKPNKGYV-FYD-TLFGNGK---MPDGSGH-----VPTYW-------------QQR-------WWPRFSFQRQVMH------DIILTG-PFSYKDDSVMTGITAGYKFRFSWGGDMIS-EQVIKNPDRADGRDSTYPGRQRRDLQVVDPRSMGPQWVFHTFDYRRGL-FGKDAIKR--VSEKPTDPDYYTT--PYKKPRFFPPTAGEEKRQEEDYTLQEKRGPLSPEE-GQTRTQVLQQQVLQSELQQQQELGEQLRFLLREMFKTQAGIHMNPRAFQEL*&quot;}],&quot;checked&quot;:687,&quot;length&quot;:2243,&quot;tail&quot;:&quot;AA&quot;,&quot;terminal&quot;:false,&quot;species&quot;:&quot;homin21/24&quot;,&quot;peer_count&quot;:1074}" data-hold="true" data-original="ATGGCGTGGTCGTGGTGGTGGAGGCGAAGGAAACGCTGGTGGCCGCGCAGAAGGAGGCGATGGAGAAGGCTACGAACCCGAAGAACTGGAAGAGCTGTTCCGCGCCGCCGCCGCCGACGACGAGTAAGGAGGCGCCGGTGGGGGAGGCGACCGCGTAGGAGACGGGTGTACTATAAGAGACGCAGACGAAAGACTGGCAGACTGTATAGAAAGCCTAAAAAAAAACTAGTACTGACTCAATGGCACCCCACTACAGTTAGAAACTGCTCCATACGGGGCTTAGTGCCCCTAGTCCTCTGCGGACACACACAGGGAGGCAGAAACTTTGCTTTGAGGAGCGATGACTACCCCAAACAAGGCACCCCATACGGGGGCAGCTTCAGCACTACAACCTGGAACCTCAGGGTGCTTTTCGACGAGCACCAAAAACACCACAATACGTGGAGCTATCCAAGCAATCAACTAGACCTAGCCAGATTTAGAGGCAGCATATTTTACTTTACAGAGACAAAAAAACTGACTACATAGTAAACTTTCAGAGAAAGGGCCCCTTTAAGATAAACAAGTACAGCAGTCCCATGGCACACCCGGGCATGATGATGCTAAGCAAAATGAAAATACTAGTACCCAGTTCTGACACCAGACCGGGGGGCAGACGCAGAGTAAAAGTTAAAATAAGACCCCCGGCCCTTTTAGAAGACAAGTGGTACACTCAGCAAGATCTAGCGCCCGTTAATCTTGTGTCACTTGTGGTTTCTGCGACTAGCTTCATACATCCGTTTAGCCAACCACAAACGAACAACATTTGCACAACTTTTCAGGTGTTGAAAGACATGTACTATGACTGCATAGGAGTTAGTTCCACTTTAGACGACAAATATAAAAAATTATTTCAAAAATTATACACTAAATGCTGCTACTTTGAAACATTTCAAACAATAGCCCAGCTAAACCCCGGCTTTAAATCTGCTAAAAAAACTACAACTGGCTCCGGTAAGGAAGCTGCCACACTAGGCGACGCAGTTACACAATTAAAAAACCAACACGGTAGTTTTTATACTGGAAACAATAGTACTTTTGGCTGCTGTACATATAACCCCACTGAAGAAATAGGTAAAGCAGCAAATGAGTGGTTCTGGAACCAATTAACTGCAACAGAGTCAGACACACTAGGACAGTACGGACGTGCCTCAATTAAGTACTTTGAATATCACACAGGACTATACAGTTCCATATTTTTAAGTCCACTAAGGAGCAACCTAGAATTTTCTACAGCATACCAGGATGTAACATACAATCCACTGACAGACCTAGGCATAGGCAACAGAATCTGGTACCAATACAGTACCAAGCCAGACACTACATTTAACGAAACACAGTGCAAATGTGTACTAACTGACCTGCCCCTGTGGTCCCTGTTTTATGGATACGTAGACTTTATAGAGTCAGAGCTAGGCATAAGCGCAGAGATACACAACTTTGGCATAGTTTGCGTTCAGTGCCCATACACCTTTCCACCCATGTTCGACAAGTCTAAGCCAGACAAGGGCTACGTATTTTATGACACCCTTTTTGGTAACGGAAAGATGCCAGACGGTTCCGGACACGTACCTACCTACTGGCAGCAGAGATGGTGGCCAAGATTTAGCTTCCAGAGACAAGTAATGCATGACATTATTCTGACTGGACCTTTTAGTTACAAAGATGACTCTGTAATGACTGGACTAACAGCAGGCTACAAGTTTAAATTCACATGGGGCGGTGATATGATCTCCGAACAGGTCATTAAAAACCCCGACAGAGGTGACGGACGCGAATCCTCCTATCCCGATAGACAGCGCCGCGACCTACAAGTTGTTGACCCTCGCTCCATGGGGCCCCAATGGGTATTCCACACCTTTGACTACAGGAGGGGACTATTTGGAAAGGACGCTATTAAACGAGTGTCAGAAAAACCGACAGATCCTGACTACTTTACAACACCTTACAAAAAACCGAGGTTTTTCCCCCCAACAGCAGGAGAAGAAAGACTGCAAGAAGAAAACTACACTTTACAGGAGAAAAGAGACCCGTTCTCGTCAGAAGAGGGGCCGCAGAGGACGCAAGTCCTCCAGCAGCAGGTCCTCCAGTCGGAGCTCCAGCAGCAGCAGGAGCTCGGGGACCAGCTCAGATTCCTCCTCAGGGAAATGTTCAAAACCCAAGCGGGTATACACATGAACCCCCGCGCATTTCAAGAGCTGTAA" data-digest="a6de9c701d79dd242272818b85fe732378dd7c27b601c73abda1be90b0f09c78" data-remove="46f09976813841a4b8c79bcccd764cf1cd67d9cad1f429a4b99445bb1ece641b"><input class="pick ui" type="checkbox" aria-label="Select AF371370 for removal" autocomplete="off">AF371370<button type="button" class="inspect ui" aria-label="Details for AF371370">Details</button><div class="rowTools"><button type="button" class="compare ui">AA alignment</button><button type="button" class="edit ui">Edit ORF1</button><button type="button" class="remove ui">Remove</button></div></th><td data-label="Status"><span class="badge hold">QC hold</span></td><td data-label="Reason"><b>Invalid ORF1</b><small>2,243 nt - incomplete final codon - 42 internal stops</small><div class="facts"><span>Recorded reasons</span><code>terminal_qc:invalid_orf</code><span>Observation status</span><code>open</code><span>Full tree</span><code>Held outside the tree</code><span>ORF1 review ID</span><code>46f09976813841a4b8c79bcccd764cf1cd67d9cad1f429a4b99445bb1ece641b</code><span>Registry at first flag</span><code>integrated</code><a href="https://www.ncbi.nlm.nih.gov/nuccore/AF371370" target="_blank" rel="noopener noreferrer">GenBank ↗</a></div></td><td data-label="Species">homin21/24</td><td data-label="3SEQ"></td><td data-label="FASTA"><a download="AF371370_ORF1.fasta" href="sequences/a6de9c701d79dd242272818b85fe732378dd7c27b601c73abda1be90b0f09c78.fasta">Extracted ORF1 (2,243 nt)</a></td></tr><tr><th scope="row" data-label="Accession" id="AX025838" data-acc="AX025838" data-status="open" data-kind="review" data-reason="Invalid ORF1" data-codes="terminal_qc:invalid_orf" data-signal="" data-species="homin18" data-adjusted="" data-ids="3e3adfd0ea59db6aaa86eeb1d522194a36b39f05c06ba76ab6f4747790f4498c" data-alignment="{&quot;rows&quot;:[{&quot;acc&quot;:&quot;AX025838&quot;,&quot;aligned&quot;:&quot;MAWWGRWRRWRWRPRRWRRRRRRRIPRRRAQRPVRRRRARRVRRRRWGRRRWRRGYRRRLRLRRRRRRKRKIVLTQWNPAKVRRCTIKGVLPMILCGAGRSGFNYGLHSDDYTVQKPLGQNPHGGGMSTVTFSLQVLYDQYQRFMNKWSYSNDQLDLARYFGCTFWFYRHPEVDFVAQFDNVPPMKMDENTAPNTHPSFLLQNKHRVKIPSFKTKPFGRKKVRVTVGPPKLFEDKWYSQHDLCKVPLVSWRLTAADFRFPFCSPQTDNPCYTFQVLHEEYYPVIGTSALE-QGSNYSKANIDKLESFLYGKCTHYQTFATDTRLNPQRP-ISNNQQQTYNPSGSAETIIWSQSDFTELKKHTDSNYGYCTYCPTSKLIEKIKKYRDRRFEWLTEIPQTNVCHINPTYARAKIKEWEYHLGWYSNIFIGNLRHNLAFRTAYIDITYNPITDKGEGNIGWFQYATKPTTQYIESQAKCTIRDIPLYAAFYGYEDYIQRTLGPYQDVETLGIICVKCAYTDPPLVHKSADKKDWGYVFYDAHFGNGKTPEGLGQVHPYWMQRWRPYVQFQKDTMNKIARTGPFSYRDETPSITLTAGYKFRFNWGGDSIFPQIIKNPCPDSGVRPSSSRERRSVQVVSPLTMGPEYIFHRWDWRRGFFNQKALKRMLEKSINDGEYSTGPKVPRWFXPLDYQEQENASDSEQTTSQSSQEEAAQEALQEVQEASLQQHLLQQYREQRRIGKQLQLVMLQLTKTQSNLHI---------&quot;},{&quot;acc&quot;:&quot;PP856858&quot;,&quot;species&quot;:&quot;homin18&quot;,&quot;score&quot;:3880,&quot;aligned&quot;:&quot;MAWWGRWRRWRWRPRRWRRRRRRRLPRRRAQRPVRRRRARRVRRRQWGRRRWRRGYRRRLRLRRRRRRK-KIRLTQWNPAKVRRCTIKGVLPMILCGAGRSGFNYGLHSDDYTIQKPLGHNPHGGGMSTVTFSLQVLYDQYQRFMNKWSYSNDQLDLARYFGCTFWFYRHPEVDFVAQFDNVPPMKMDENTAPNTHPSFLLQNKHRVKIPSFKTKPFGRKKVRVTVGPPKLFEDKWYSQHDLCKVPLVSWRLTAADFRFPFCSPQTDNPCYTFQVLHEEYYPVIGTSALEKQGSNYNETAINALEKFLYGKCTHYQTFATDTRLNPQRP-ISNSNTNTYNPSGAPEQILWSITDFNDFKKHTDSNYGYCTYCPTESLIEKIKKYRDKRFQWLTEMPQTNTCHINATYARGKIKEWEYHLGWYSNIFIGNLRHNLAFRTAYIDITYNPITDKGEGNIVWFQYATKPTTQYIESQAKCTITNIPLYAAFYGYEDYIQRTLGPYQDVETLGIICVKCAYTDPPLVHKDKSKSDWGYVFYDVHFGNGKTPEGLGQVHPYWMQRWRPYVQFQKDTMNKIARTGPFSYRDETPSITLTAGYKFRFNWGGDSIFPQIIKNPCPDSGVRPSTSRERRSVQVVSPLTMGPEYIFHRWDWRRGFFNTKTLKRMLEKSINDEEYPTGPKVPRWFPPLDNQEQEGVSDTETTTSQSSQEEAAQEALQEVQEASLQQHLLNQYREQRRIGKQLQLVMLQLTKTQSNLHINPRVLGHA*&quot;},{&quot;acc&quot;:&quot;PP856855&quot;,&quot;species&quot;:&quot;homin18&quot;,&quot;score&quot;:3845,&quot;aligned&quot;:&quot;MAWWGRWRRWRWGPRRWRRRRRRRVPRRRAQRPVRRRRARRVRRRRWGRRRWRRGYRRRLRLRRRRRRKRKIVLTQWNPPKTRRCTIKGVLPMILCGAGRSGFNYGLHSDDCTVQKPLGQNPHGGGMSTVTFSLQVLYDQYQRFMNKWSYSNDQLDLARYFGCTFWFYRHPEVDFIAQFDNVPPMKMDENTAPNTHPSFLLQNKHRVKIPSFKTRPFGKKKVKVKVGPPKLFEDKWYSQHDLCKVPLVSWRLTAADFRFPFCSPQTDNPCYTFQVLHEEYYPVIGTSALE-NGSNHNQTAITTLEKFLYEKCTHYQTFATDTRLNPQRPALSSNNKQTYNPSGSLEPMVWTQEDFNQFKKHTDSNYGYCSYCPTSSLAQKIKNYRDKRFEWLTKMPETNTCHINATFARGKIKEWEYHLGWFSNIFIGNLRHNLAFRPAYIDITYNPITDKGEGNIIWFQYLTKPTTQYIEAQAKCTITNIPLYAAFYGYEDYLQRTLGPYQDVETLGIICIKCPYTDPPLVHNSADKKDWGYVFYDVHFGNGKTPEGLGQVHPYWMQRWRPYVQFQKDTMNKIARTGPFSYRDEMPSITLTAGYKFRFNWGGDSIFPQIIKNPCPDSGVRPSSSRERRSVQVVSPLTMGPEYIFHRWDWRRGFFNQKALKRMLEKSINDREYPTGPKVPRWFPPLDNQEQEGASDSEETTSQSSQEEVAQEALQEVQEASLQQHLLQQYREQRRLGKQLQLVMLQLTKTQSNLHINPRLLGHA*&quot;},{&quot;acc&quot;:&quot;PV858466&quot;,&quot;species&quot;:&quot;homin18&quot;,&quot;score&quot;:3833,&quot;aligned&quot;:&quot;MAWWGRWRRWRWRPRRWRRRRRRRVPRRRAQRPVRRRRARRVRRRRWGRRRWRRGYRRRLRLRRRRRRKRKIVLTQWNPAKTRRCTIKGVLPMILCGAGRSGFNYGLHSDDYTVQKPLGQNPHGGGMSTVTFSLQVLYDQYQRFMNKWSYSNDQLDLARYFGCTFYFYRHPEIDFVAQYDNVPPMKMDENTAPNTHPAFLLQNKHRVKIPSFKTKPFGRKKVKVTVGPPKLFEDKWYSQHDLCKVPLVSWRLTASDFRFPFCSPQTDNPCYTFQVLHEEYYPVIGTSALE-NGTNHNESAITALENFLYNKCTHYQTFATDTRLNPQRP-ISSNQNQTYNPSGSIETIVWGQSDFNSFKKHTDSNYGYCTYCPTDSLVEKIKKYRNQRFTWLTEIPQKNTCHINATYARGKIEYWEYHLGWYSNIFIGNLRHNLAFRAAYIDITYNPITDKGDGNIIWFQYLTKPTTEYIEAQAKCTITNIPLYAAFFGYEDYLQRTLGPYQDVETLGIICVKCPYTDPPLVHKDKSKANWGYVFYDVHFGNGKTPEGLGQVHPYWMQRWRPYVQFQKDTMNKIARTGPFSYRDETPSITLTAAYKFRFNWGGDSIFPQIIKNPCPDSGVRPGANRERRSVQVVSPLTMGPQYIFHSWDWRRGFFNPKTLKRMLEKPINDEEYSTGPKVPRWFPPLNNQEQENASDSEQTSSQSSQEEAAQEALQEVQEATLQQHLLQQYREQRRIGKQLQLVMLQLTKTQSNLHINPRVLGHA*&quot;}],&quot;checked&quot;:687,&quot;length&quot;:2263,&quot;tail&quot;:&quot;A&quot;,&quot;terminal&quot;:false,&quot;species&quot;:&quot;homin18&quot;,&quot;peer_count&quot;:550}" data-hold="true" data-original="ATGGCCTGGTGGGGACGGTGGAGAAGATGGCGCTGGAGGCCCCGCCGCTGGCGGCGCCGTCGCAGACGCAGAATACCAAGAAGACGAGCTCAACGCCCTGTTCGACGCCGTCGAGCAAGAAGAGTAAGGAGAAGGCGATGGGGGAGGCGGAGGTGGAGACGGGGGTACAGACGCAGACTGAGACTCAGACGCAGACGCAGACGAAAGCGAAAGATAGTACTGACTCAGTGGAACCCAGCTAAAGTTAGGAGATGTACCATTAAAGGGGTACTCCCCATGATCTTGTGCGGGGCAGGACGCTCTGGGTTCAATTACGGACTGCACAGCGACGACTACACGGTACAAAAACCCCTTGGCCAAAACCCCCACGGGGGCGGCATGAGCACAGTGACTTTTAGCCTACAGGTGCTCTATGACCAGTACCAGAGGTTTATGAACAAGTGGTCGTACTCCAACGACCAACTAGACCTAGCCAGATACTTTGGCTGCACCTTCTGGTTCTACAGACACCCAGAGGTGGATTTTGTAGCTCAATTTGACAACGTTCCCCCAATGAAAATGGACGAGAACACAGCCCCTAACACTCACCCATCATTTCTACTACAAAACAAACACAGGGTTAAAATCCCCAGCTTTAAAACCAAGCCTTTTGGCAGAAAAAAAGTTAGAGTAACAGTGGGGCCCCCGAAACTGTTTGAAGACAAGTGGTACAGCCAGCATGACTTGTGTAAGGTTCCCCTAGTCAGTTGGCGGTTAACCGCAGCTGACTTCAGGTTTCCGTTCTGCTCACCACAAACTGACAACCCTTGCTACACCTTCCAGGTATTGCATGAAGAATATTACCCAGTAATAGGCACTTCTGCTTTAGAACAGGGAAGTAATTACAGTAAAGCAAACATAGACAAATTAGAAAGTTTTTTATATGGCAAATGTACCCACTATCAAACATTTGCCACAGACACAAGACTAAACCCTCAGAGACCCATATCAAACAACCAGCAACAAACATATAATCCTAGTGGAAGTGCTGAAACAATTATATGGAGTCAAAGTGACTTTACCGAACTTAAAAAGCACACAGACAGCAACTATGGCTACTGCACCTACTGTCCTACTAGTAAATTAATTGAGAAAATTAAAAAGTACAGAGACAGAAGATTCGAGTGGCTAACTGAAATACCACAAACAAACGTCTGCCACATAAATCCTACCTACGCCCGAGCAAAAATTAAAGAGTGGGAATATCACCTAGGCTGGTACTCAAATATATTTATAGGCAACCTCAGACACAACCTAGCATTCCGAACAGCATACATTGACATTACCTACAACCCCATTACAGACAAAGGAGAAGGTAACATAGGGTGGTTCCAATATGCCACCAAACCTACCACACAGTACATAGAAAGCCAGGCAAAATGCACTATCAGAGACATACCCCTATATGCTGCTTTTTATGGCTACGAAGACTACATCCAAAGAACACTAGGCCCCTACCAAGATGTAGAAACTCTGGGTATAATTTGTGTTAAGTGTGCCTACACAGATCCCCCTCTAGTTCACAAATCTGCAGATAAAAAAGACTGGGGCTATGTATTCTACGACGCTCACTTTGGCAACGGAAAGACCCCAGAGGGACTGGGACAAGTGCACCCTTACTGGATGCAAAGATGGAGACCTTATGTACAGTTCCAAAAAGACACTATGAACAAGATAGCCAGAACCGGACCGTTCAGCTACAGAGACGAGACGCCTTCCATCACTCTGACTGCCGGGTACAAGTTTCGTTTTAACTGGGGGGGCGACTCTATATTTCCACAGATTATTAAAAACCCCTGCCCAGACAGTGGGGTACGACCTTCATCCAGTAGAGAGCGTCGCTCAGTACAAGTCGTTAGCCCGCTCACAATGGGGCCAGAATACATATTCCACCGGTGGGACTGGCGACGGGGGTTCTTTAATCAAAAAGCTCTCAAAAGAATGCTTGAAAAATCAATTAATGATGGAGAGTATTCAACAGGCCCAAAAGTCCCTCGATGGTTTMCCCCACTCGACTACCAAGAGCAAGAAAACGCCTCAGATTCGGAGCAGACAACCTCGCAGTCCTCGCAAGAAGAAGCCGCTCAAGAAGCCCTCCAAGAAGTCCAAGAGGCGTCGCTACAGCAGCACCTCCTCCAGCAGTACCGAGAGCAGCGACGAATCGGAAAGCAACTCCAACTCGTCATGCTCCAACTCACCAAGACGCAGAGCAACCTGCACATAA" data-digest="99dc2483e75d9efbd3213295e9d2c6b6e4187c84cc0658f4336ed6086e0bcef6" data-remove="3e3adfd0ea59db6aaa86eeb1d522194a36b39f05c06ba76ab6f4747790f4498c"><input class="pick ui" type="checkbox" aria-label="Select AX025838 for removal" autocomplete="off">AX025838<button type="button" class="inspect ui" aria-label="Details for AX025838">Details</button><div class="rowTools"><button type="button" class="compare ui">AA alignment</button><button type="button" class="edit ui">Edit ORF1</button><button type="button" class="remove ui">Remove</button></div></th><td data-label="Status"><span class="badge hold">QC hold</span></td><td data-label="Reason"><b>Invalid ORF1</b><small>2,263 nt - incomplete final codon</small><div class="facts"><span>Recorded reasons</span><code>terminal_qc:invalid_orf</code><span>Observation status</span><code>open</code><span>Full tree</span><code>Held outside the tree</code><span>ORF1 review ID</span><code>3e3adfd0ea59db6aaa86eeb1d522194a36b39f05c06ba76ab6f4747790f4498c</code><span>Registry at first flag</span><code>integrated</code><a href="https://www.ncbi.nlm.nih.gov/nuccore/AX025838" target="_blank" rel="noopener noreferrer">GenBank ↗</a></div></td><td data-label="Species">homin18</td><td data-label="3SEQ"></td><td data-label="FASTA"><a download="AX025838_ORF1.fasta" href="sequences/99dc2483e75d9efbd3213295e9d2c6b6e4187c84cc0658f4336ed6086e0bcef6.fasta">Extracted ORF1 (2,263 nt)</a></td></tr><tr><th scope="row" data-label="Accession" id="FR751489" data-acc="FR751489" data-status="open" data-kind="review" data-reason="Invalid ORF1" data-codes="terminal_qc:invalid_orf" data-signal="" data-species="homin21/24" data-adjusted="" data-ids="f6909606f025feec32f49cdae6f262f833c6196314c5bf1abfa07c6fce1390fe" data-alignment="{&quot;rows&quot;:[{&quot;acc&quot;:&quot;FR751489&quot;,&quot;aligned&quot;:&quot;MAWSWWWQRWRRRRWKPRRRRWRRLRRRRPRRPLRRRRRGRRVRRRRWGRRRGRRRRYATRRKRRTKGRSFKKKLVLTQWHPSSIRRCLIKGIVPLVICGHTRWNWNYALHSEDYTEEGRYAHGGSLSTTTWSLKVLYDEFLKHHNFWGYPNNQLDLARYKGAKFTFYRQKKTDFIVFFNRKPPFKLNKYSCASYHPGMLMQQKHKVLIPSYDTKPKGRPKITVRIKPPTLLEDKWYTQQDLCDVNLLQLVVTAADFQHPFCSPQTNTPTTTFQVLKDIYYNTMSISEPPEAYTNVNKPSESKVFNAYSHELEQIIYTRGSYWNSFHALEYLNPGISGSYNSKIFNSTSTSLINWLTGKGPNKFQTGNSTQFGHNSYKPTENNITEARKAYWTALNQPNDLTVNIAQAKAERFEYHLGWYSPILLSNHRSNLNFARAYQDVTYNPNCDRGVKNRVWVQPLTKPTTEFDEKRCKCVVENLPLWAAFYCYHNFVEEELGISSEIYNSCIVVVQCPYTFPPLYDKKLPNKGYIFYDTLFGNGKMPDGRGQIDVFWQQRWYPRMATQTQVMHDITMTGPFSYHDELVSTQLTAKYTFDFMWGGNMISTQIIKNPCKDSGLEPAYPGRQRRDLQIVDPHSMGPQFSFHNWDYRRGLFGQDAIDRVSKEPRDAPEYPNPYKRPRYLPPTDRADQEQEKDFNFQEESGASSSEESD*EVLQETQVLQFKPEQQQQLHLQLAQQQRLGEQLRFLLHQMLKTQANLHLNPYTYTQL*&quot;},{&quot;acc&quot;:&quot;MN765861&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:4027,&quot;aligned&quot;:&quot;MAWSWWWQRWRRRRWKPRRRRWRRLRRRRPRRPLRRRRRGRRVRRRRWGRRRGRRRRYATRRKRRTRGRNFKKKLVLTQWHPSSIRRCLIKGIVPLVICGHTRWNWNYALHSEDYTEEGRYAHGGSLSTTTWSLKVLYDEFLKHHNFWGYPNNQLDLARYKGAKFTFYRHKKTDFIVYFNRKPPFKLNKYSCASYHPGMLMQQKHKVLIPSYDTKPKGRPKITVRIKPPTLLEDKWYTQQDLCDVNLLQLVVTAADFQHPFCSPQTNTATTTFQVLKDIYYNTMSISEPPETYTNVNNPSQSKTFSVYSQELEQILYERGSYWNSFHALEYLNPGISDIHNSKIFNNTSTPLITWLTGKGTDKFQTGDSTQFGHNSYKPSKDNIIAARKAYWTALNKPNDLSVNIAQAKAERFEYHLGWYSPILLSNHRSNLNFARAYQDVTYNPNCDRGVKNRIWVQPLTKPTTEFDEKRCKCVVENLPLWSALYCYHNFVEEELGISSEIYNCCIVVVQCPYTFPPMYDKKLPNKGYIFYDPLFGNGKMPDGRGQIDVYWQQRWYPRMGTQTQVMHDITMTGPFSYHDQLVSTQLTAKYTFDFMWGGNMISTQIIKNPCKDSGLEPAYPSRQRRDLQIVDPHSMGPQFSFHNWDYRRGLFGQDAIDRVSKEPRDAPEYPNPYKRPRYFPPTDRADQEQEKDFNFQEESGASSSEESDQEVLQETQVLQFQPEQQQQLHLQLAQQQRLGEQLRFLLHQMFKTQANLHLNPYTYTQL*&quot;},{&quot;acc&quot;:&quot;BK069550&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:3542,&quot;aligned&quot;:&quot;MAWSWWWQRWRRRRWKPRRRRWRRLRWRRPRRAVRRRRRGRRVRRRRWARRRGRRRRYATRRKRRFRGRRFKKKLILTQWHPSTIRRCQIKGIVPLIICGHTRWNYNYALHSEDYTEEGRYAHGGSMSTTTWSLKVLYDEHLKHHNFWGYPNNQLDLARYKGAKFTFYRHKKTDFIVFFSRKPPFKLNKYSSASYHPGMLMQQRHKILIPSYETKPKGRPKITVRIKPPTLLEDKWYTQQDLCNVNLLQLVVTAADFRYPFCSPQTNTPTTTFQVLKQIYYNTLCIQETTESYPNVNNPSESKTFTEYSNILESILYSRGSFWNSFHSMEYMNPNIITQKSTKLI--TDPDLKSWIETKGNNKFQTGSNTQFGYNTYKPETQKIKQVRKLYWEELQKPNDLATNLGQAKSERFEYHLGWYSPIFLSRHRSNMNFARAYQDVTYNPNCDRGVKNRVWVQSLTKPTTEFDETRCKCVVENLPLWSALYGYQDFIEEELGPSSEILNACILIVQCPYTYPPLYDKDNPNKGFVFYDPLFGDGKMPDGRGQVDTFWQQRWYPRLSCQTQVMHDITMTGPFSYHDELVSTQLTAKYTFEFMWGGNMISTQIIKNPCKDSGLEPAYPGRQRRDLQIVDPHSMGPQFSFHNWDYRHGLFGQDAIDRVSKQPKDASDYPNPYKRPRYFPPTDQAAQEQEEDFNILETT-QSASEETDQEVLKETQVLRFQPEQHKQLHLQLAEQQRLGEQLRFLLHQMLKTQANLHLNPYTYTQL*&quot;},{&quot;acc&quot;:&quot;PP856814&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:3531,&quot;aligned&quot;:&quot;MAWSWWWQRWRRRRWKPRRRRWRRLRWRRPRRAVRRRRRGRRVRRRRWARRRGRRRRYTTRRKRRFRGRRFRKKLVLTQWHPSTMRRCLIRGIVPLVICGHTRWSHNYALHSEDYTEEGRYPHGGSLSTTTWSLKVLYDEFLKHHNFWGYPNNQLDLARYKGAKFTFYRHKKTDFIVFFNRKPPFKLNKYSCASYHPGMLMQQKHKILIPSYDTKPKGRPKITVRIKPPTLLEDKWYTQQDLCDVNLLQLVVTAANFQHPFCSPQTNTPTTTFQVLKDIYYDTMSISDPTDNYTSVNNLNETNNFTHYSNKLEKILYTRASYWNSFHATEYVNPNIIYKNGEKLFKEYN-ELSTWMTNTSNTGFLTKNNTAFGNNSYRPDETKIKLARSIYWKALVGQNDLATNIGQARAERFEYHLGWYSPIFLSRHRSNMNFARAYQDVTYNPNCDRGVKNRVWVQSLTKPTTEFDEKRCKCVVENLPLWSALYCYQDFVEEELGTSSEILNSCLLVVQCPYTFPPMYDKKLPNKGFVFYDSLFGDGKMSDGRGQVDIFWQQRWYPRLGTQIQVMHDITITGPFSYRDELVATQLTAKYTFDFMWGGNMISTQIIKNPCKDSGLEPAYPGRLRRDLQIVDPYSMGPQFSFHNWDYRHGLFGQDAIDRVSKQPKDAADYPNPYKRPRYFPPTDQAAQEQEEDFNIL-KTGPSSSEESDQEVLQEAQVLQFQPEQHKQLHLQLAEQQRIGEQLRFLLHQMFKTQANLHLNPYTYTQL*&quot;}],&quot;checked&quot;:687,&quot;length&quot;:2304,&quot;tail&quot;:&quot;&quot;,&quot;terminal&quot;:true,&quot;species&quot;:&quot;homin21/24&quot;,&quot;peer_count&quot;:1074}" data-hold="true" data-original="ATGGCGTGGAGCTGGTGGTGGCAACGATGGAGGCGCCGCCGTTGGAAACCCAGGCGCCGCCGCTGGAGACGCCTACGACGGAGACGACCTAGACGCCCTCTTCGCCGCCGTCGCCGAGGACGCAGAGTAAGGAGGCGGAGGTGGGGCAGGAGACGGGGGCGACGCAGACGGTACGCCACCAGACGAAAGAGACGCACCAAGGGTCGCAGCTTTAAAAAAAAACTAGTACTGACTCAGTGGCACCCCTCTAGCATAAGGCGCTGCTTAATTAAGGGCATAGTCCCCCTGGTGATATGCGGACACACCAGGTGGAACTGGAACTACGCCCTACATAGCGAGGACTATACTGAAGAGGGTCGCTATGCCCACGGGGGGTCCCTCAGCACCACTACGTGGTCGCTTAAGGTGCTGTACGACGAATTCTTAAAGCATCACAACTTCTGGGGCTATCCCAACAACCAGCTAGACCTGGCCAGGTACAAGGGGGCAAAATTTACATTTTACAGACAGAAAAAGACTGACTTTATAGTGTTCTTTAACAGAAAGCCTCCCTTTAAGCTAAACAAATACAGCTGCGCCTCTTACCATCCTGGCATGCTCATGCAGCAAAAACACAAGGTGCTAATACCCAGCTACGACACTAAACCAAAGGGCAGGCCAAAAATAACTGTTAGAATAAAGCCCCCCACTCTGTTAGAGGACAAGTGGTACACTCAGCAGGACCTGTGCGACGTTAACCTGTTGCAACTTGTGGTTACTGCGGCTGACTTTCAACATCCGTTCTGCTCACCACAAACGAACACTCCAACCACAACGTTCCAAGTGTTGAAAGACATTTATTACAACACTATGAGCATCTCTGAGCCTCCAGAGGCCTACACTAATGTTAATAAGCCTTCTGAATCCAAAGTTTTTAATGCATACTCACATGAACTAGAGCAAATAATATACACAAGGGGCTCCTACTGGAACTCTTTTCACGCCCTTGAGTACCTTAATCCAGGAATATCTGGCAGTTACAACTCAAAGATTTTTAACTCTACATCCACATCACTAATAAATTGGCTTACTGGAAAAGGCCCAAACAAATTTCAAACTGGAAACAGCACTCAATTTGGCCATAACAGCTACAAACCCACAGAAAACAATATTACTGAAGCAAGAAAAGCATACTGGACTGCGTTAAACCAACCTAATGACCTGACTGTTAACATAGCACAGGCAAAGGCAGAGAGATTCGAGTACCACCTAGGCTGGTACTCTCCCATACTACTGAGCAACCACAGAAGCAACTTAAACTTTGCCAGGGCCTACCAAGATGTTACTTATAACCCTAACTGTGACAGAGGAGTTAAAAACAGAGTGTGGGTTCAGCCTCTCACTAAACCCACCACAGAGTTTGATGAAAAGAGATGCAAGTGCGTGGTAGAGAACCTGCCCCTGTGGGCAGCCTTCTACTGCTACCACAACTTTGTAGAAGAGGAGCTAGGCATCTCCTCTGAAATCTACAACTCCTGCATAGTAGTAGTGCAGTGTCCTTATACCTTTCCTCCTCTTTATGACAAAAAACTACCCAACAAGGGGTACATATTCTATGACACCCTGTTTGGCAACGGCAAAATGCCCGACGGACGCGGACAGATAGACGTCTTCTGGCAACAGCGGTGGTACCCCCGCATGGCCACGCAGACTCAGGTGATGCATGACATTACCATGACAGGCCCCTTCTCCTACCACGACGAGCTAGTAAGCACACAACTGACTGCCAAGTACACCTTTGACTTTATGTGGGGCGGAAATATGATCTCCACACAGATCATCAAGAACCCCTGCAAAGACAGTGGACTGGAACCCGCCTATCCCGGTAGACAGCGTCGCGACTTACAAATTGTTGACCCACACTCCATGGGCCCGCAATTCTCGTTCCACAACTGGGACTACAGACGGGGCCTATTTGGCCAAGACGCTATCGACAGAGTGTCAAAAGAACCAAGAGATGCTCCAGAGTATCCTAACCCATACAAAAGGCCTAGATATCTTCCGCCCACAGACCGCGCAGACCAAGAGCAAGAAAAAGACTTCAATTTCCAGGAAGAAAGCGGGGCGTCCTCGTCAGAAGAGAGCGATTAAGAAGTCCTCCAAGAGACGCAAGTACTCCAGTTCAAGCCAGAGCAGCAGCAGCAACTCCACCTGCAGCTCGCGCAGCAGCAGCGACTCGGAGAGCAACTCCGATTCCTACTCCACCAGATGCTCAAAACCCAAGCCAATCTGCACCTAAACCCATATACATACACCCAGCTATAA" data-digest="f2d96e411872248224402c66b3c2b05a778a4421058012ce3bb57206c4f07b6f" data-remove="f6909606f025feec32f49cdae6f262f833c6196314c5bf1abfa07c6fce1390fe"><input class="pick ui" type="checkbox" aria-label="Select FR751489 for removal" autocomplete="off">FR751489<button type="button" class="inspect ui" aria-label="Details for FR751489">Details</button><div class="rowTools"><button type="button" class="compare ui">AA alignment</button><button type="button" class="edit ui">Edit ORF1</button><button type="button" class="remove ui">Remove</button></div></th><td data-label="Status"><span class="badge hold">QC hold</span></td><td data-label="Reason"><b>Invalid ORF1</b><small>1 internal stop</small><div class="facts"><span>Recorded reasons</span><code>terminal_qc:invalid_orf</code><span>Observation status</span><code>open</code><span>Full tree</span><code>Held outside the tree</code><span>ORF1 review ID</span><code>f6909606f025feec32f49cdae6f262f833c6196314c5bf1abfa07c6fce1390fe</code><span>Registry at first flag</span><code>integrated</code><a href="https://www.ncbi.nlm.nih.gov/nuccore/FR751489" target="_blank" rel="noopener noreferrer">GenBank ↗</a></div></td><td data-label="Species">homin21/24</td><td data-label="3SEQ"></td><td data-label="FASTA"><a download="FR751489_ORF1.fasta" href="sequences/f2d96e411872248224402c66b3c2b05a778a4421058012ce3bb57206c4f07b6f.fasta">Extracted ORF1 (2,304 nt)</a></td></tr><tr><th scope="row" data-label="Accession" id="MK820644" data-acc="MK820644" data-status="open" data-kind="review" data-reason="Invalid ORF1" data-codes="terminal_qc:invalid_orf" data-signal="" data-species="homin47" data-adjusted="" data-ids="1f3f5a3154227d94c6bd1559f3cbdb7abae425cdc71a47c27b482d2a82bae047" data-alignment="{&quot;rows&quot;:[{&quot;acc&quot;:&quot;MK820644&quot;,&quot;aligned&quot;:&quot;MAYGWWRRRRGRWRRRPWRRRWRTRRRRRRRPRRAFRRRRRVRRRRGRWRRAFRRWKKRGRRRRHKKKLVLRQWQPAFVRKCYIIGYMPLIYCGENVFSKDYASHSDDIQCRDPYGGGMTVTKFNLRILYDEFQRGLNFWTGSNVDLDLARFLGWTMTIFRHPEVDFIVTVRTSPPFKDTDYTAAFTHPGVLMMQKKKILVPSLKSRPSRKHTIRIRMGAPKLFEDRWYPQVDLCDVTLAVVTATAADFQYPFGSPLTANFCVNFQVLGSAYNNLLSNLPEKLRDNTSKIKENIYQKLQFYNTKQTEAQLTMFLSETHKLKPSSGNSTALTKNNAEQITFPLNDKDPTHRDTLYGGSPYNKTIFTAAENAREAYTAAAKKIITPWVFGL-QNNFKDNHLEYHAGMYSSIFLGPGRSNWEQQGPYTDICYNPYMDKGKGNHVWLDWISKNDSMLEEKRAKVHIADIPLWQALFGYTEYAKKVLGSETIEDDARLTLICPYSKPMLYN*QNPQQGFIPYGRNFGLGRMPNGDSVPPIRMRVAWYPSLRHQQQVIEAITQSGPFAYHCDYKSATLNIKYRFKWLWGGNPVSHQIVRNPCKDGQGYAPGRKPRSIQVTDPKYNAPEYTIHSWDYRRGFYGEAVIKRMLQQPTPNELYPSAPKRPKKETEPELPGEEPENVSDFQRLRVHLEQQPWLDSSQEVQALQNQQKEQEEAQSLQERLQQQQLLGFQLRCLAYQLQRCREGAQINPLLLSQA*&quot;},{&quot;acc&quot;:&quot;PP856925&quot;,&quot;species&quot;:&quot;homin47&quot;,&quot;score&quot;:3788,&quot;aligned&quot;:&quot;MAYGWWRRRRGRWRRRPWRRRWRTRRRRRRRPRRAFRRRRRVRRRRGRWRRAFRRWKKRGRRRRHKKKLVLRQWQPAFVRKCLIIGYMPLIYCGDNVFSKDYASHSDDIQCRDPYGGGMTVTKFNLRILYDEFQRGLNFWTGSNVDLDLARFLGWTMTIFRHPDVDFIVTVRTSPPFKDTDYTAPFTHPGVLIMQKKKILVPSLKSRPSRKHTIRIRMGAPKLFEDRWYPQVDLCDVTLAVVTATAADFQHPFGSPLTANFCVNFQVLGSAYNGLLSNLPDSLKTNTQKIEQNIYKKLQFYNTKQTEAQLNMFISDNDKFKGTNGN-TALTEENADKIKFPLDTTDPQHRDTLYGGSPYTHSIFNAAQKAREAYTTAAKKIVTPWVFGLQQSQFKNNHLEYHGGMYSSIFLGPGRSNWEQKGPYTDICYNPYMDKGKGNHVWLDWISKADSILEEKRAKVHIENIPLWQALFGYTEYAKKVLGSETVEDDARLTLICPYCKPMLYNWQNPLQGFIPYGRNFGLGRMPNGDTVPPIRMRVAWYPSLRHQQQVIEAITQSGPFAYHCDYKSATLNIKYKFKWLWGGNPVSHQIVRNPCKDGQGYAPGRKPRSIQVTDPKYNAPEYTIHSWDYRRGFYGEAVIKRMLQQPTPNELYPSAPKRPKKETEPELQGEEPENVSDFQRLRVHLEQQPWLDSSQELQALQNQQKEQEEAQSLQERLQQQQLLGFQLRCLAYQLQRCREGAQINPLLLSQA*&quot;},{&quot;acc&quot;:&quot;MN765855&quot;,&quot;species&quot;:&quot;homin47&quot;,&quot;score&quot;:3757,&quot;aligned&quot;:&quot;MAYGWWRRRRGRWRRRPWRRRWRTRRRRRRRPRRAFRRRRRVRRRRGRWRRAVRRWRRRGRRRRHKKKLVLRQWQPSFIRKCLIIGYMPLIYCGENVFSKDYACHSDDIQCRDPYGGGMTVTKFNLRILYDEFQRGLNFWTGSNVDLDLARFLGWTMTIFRHPEVDFIVTVRTSPPFKDTDYTAAFTHPGVLMMQKKKILVPSLKSRPSRKHTIRIKLGAPKLFEDRWYPQVDLCDVTLAVVTATAADFKYPFGSPLTANFCVNFQVLGSAYNGLLSNLPDKLRTNTTNIETNIYQKLQFYNTKQTEAQLNMFIATSHKFINTSSNSTALTENTAKSMTFPLNNKNPTHRDTLYGGSPYTSNIFNAAKQARKAYTIAARKIITPWIFG----TVDDNHLEYHAGMYSSIFLGPGRSNWEQKGPYTDICYNPYMDKGKGNHVWLDWISKDDSNLEEKRAKVHIADIPLWQALFGYTEYAKKVTGDESLEDNARLTLICPYSKPMLYNWQNPQQGFIPYGRNFGLGRMPNGDTVPPIRLRVAWYPSLRHQQQVIEALTQSGPFAYHCDYKSATLNIKYKFKWLWGGNPISHQIVRNPCKDGQGYAPGRKPRSIQVTDPKYNAPEYTLHSWDYRRGFYGEAVIKRMLQQPTPNELYPSAPKRPKKETEPDLQGEEPENVSDFQRLRVHLEQQPWLDSSQEIQAVQNQQKEQEQAQSLQERLQQQQLLGFQLRCLAYQLQRCQEGAQINPLLLSHA*&quot;},{&quot;acc&quot;:&quot;PP856747&quot;,&quot;species&quot;:&quot;homin47&quot;,&quot;score&quot;:3714,&quot;aligned&quot;:&quot;MAYGWWRRRRGRWRRRPWRRRWRTRRRRRRRPRRAFRRRRRVRRRRGRWRRAVRRWRKRGRRRRHRKKLTLRQWQPAFIRRCYIIGYMPLIYCGENVFSKDYASHSDDIQCRDSYGGGMTVTKFNLRILYDEYQRGLNFWTGSNVDLDLARYQGCSLTIFRHPEVDFIMTVRTSPPFKDTDFTAAFTHPGVLMMQKKKILVPSLKSRPSRKHTIRIRVGAPKLFEDRWYPQVDLCDVTLAVVTATAADFQYPFGSPLTANFCVNFQVLGSAYNGLLSNLPEKLKSNTDTIETNIYKKLQFYNTKQTEAQLTMFINDTHKIQPNNG-STALNENNAGSFTFPLDNKSPTHRDTLYGGSPYNINIFNAAQNARKAYTLAAKKIITPWIFSI--NDPKDNHLEYHAGMYSSIFLGPGRSNWEQKGPYTDICYNPYMDKGKGNHVWLDWISKDDSVLEEKRAKVHIADIPLWQALFGYTEYAKKVIGSESLEDDARLTLICPYTKPMLYDWQKPQKGFVPYGRNFGLGRMPNGDTVPPIRLRVAWYPSLRHQQQVIEAITQSGPFAYHCDYKSATLNIKYKFKWLWGGNPISHQIVRNPCKDGQGYTTGRKPRSIQVTDPKYNAPEFTIHSWDQRRGFYGEAVIKRMLQQPTPNELYPSAPKRPKKETEPDLQGEEPESVSDFQRLRAHLEQQPWLDSSQEIQAVQNQQKEQEEAQSLQQRLQQQQLLGFQLRCLAYQLKRCQEGAQINPLLLSQA*&quot;}],&quot;checked&quot;:687,&quot;length&quot;:2256,&quot;tail&quot;:&quot;&quot;,&quot;terminal&quot;:true,&quot;species&quot;:&quot;homin47&quot;,&quot;peer_count&quot;:15}" data-hold="true" data-original="ATGGCCTATGGCTGGTGGAGGAGACGGAGGGGACGCTGGAGGAGGCGACCGTGGCGCCGCCGATGGAGGACCCGTCGCCGCCGACGACGAAGACCTCGACGCGCTTTTCGCCGCCGCAGACGAGTAAGGAGGCGCCGGGGTCGGTGGAGGAGGGCGTTCAGGAGGTGGAAAAAGAGAGGGAGGAGGCGCAGGCACAAAAAGAAACTGGTTCTCAGACAGTGGCAGCCTGCCTTTGTGAGAAAATGCTACATAATAGGCTACATGCCCCTCATATACTGTGGGGAGAACGTGTTCTCCAAAGACTATGCCTCCCACTCGGACGATATACAGTGCAGAGACCCCTATGGGGGGGGAATGACCGTGACTAAGTTTAACCTGAGAATACTGTACGACGAGTTTCAGAGGGGACTTAACTTCTGGACTGGTAGCAACGTTGACCTGGACCTTGCCAGGTTCCTGGGGTGGACAATGACTATTTTCAGACACCCTGAGGTGGACTTTATAGTCACTGTTAGGACCAGTCCCCCCTTCAAAGACACAGACTACACCGCGGCATTTACACACCCGGGGGTACTAATGATGCAGAAAAAAAAGATCCTGGTACCCAGCCTTAAGAGCAGGCCCAGCAGAAAGCACACAATAAGGATAAGGATGGGGGCCCCCAAGCTGTTCGAAGACAGATGGTACCCCCAGGTGGACCTCTGTGACGTCACACTGGCAGTTGTGACCGCAACCGCAGCGGATTTCCAATATCCGTTCGGCTCACCACTAACTGCCAACTTTTGCGTAAACTTCCAAGTTTTAGGAAGTGCCTACAACAATCTCTTAAGTAACTTACCAGAAAAACTAAGAGACAATACTAGTAAAATTAAGGAAAACATTTATCAAAAACTTCAGTTTTATAACACAAAGCAGACAGAGGCTCAGCTAACCATGTTTTTGTCAGAGACTCACAAACTTAAACCTAGTAGTGGTAATAGTACAGCATTAACAAAAAACAACGCAGAACAAATTACATTTCCATTAAATGATAAGGACCCAACACACAGAGACACTCTTTATGGAGGCAGCCCATATAATAAGACCATATTTACAGCTGCTGAAAACGCCAGAGAAGCATACACAGCAGCAGCCAAAAAAATAATTACACCCTGGGTATTTGGCCTTCAGAACAATTTTAAAGATAACCACCTAGAGTACCACGCAGGCATGTACAGCAGCATATTCCTAGGGCCAGGCAGGAGCAACTGGGAGCAGCAAGGGCCCTACACTGATATATGCTACAACCCATACATGGACAAGGGCAAAGGCAACCACGTGTGGCTAGACTGGATCAGCAAAAATGACTCTATGCTAGAGGAAAAAAGGGCCAAGGTACACATAGCAGACATCCCCCTGTGGCAAGCCCTGTTTGGCTACACAGAGTACGCCAAAAAAGTGTTAGGCAGCGAAACTATAGAGGACGACGCCCGACTGACACTAATCTGTCCCTACAGCAAGCCCATGCTGTACAACTGACAAAACCCACAGCAGGGCTTTATTCCCTACGGACGCAACTTTGGACTGGGGCGCATGCCCAACGGAGACTCGGTGCCCCCCATCAGAATGAGAGTGGCCTGGTACCCCAGTCTCAGACACCAGCAGCAGGTCATAGAGGCCATCACTCAGAGCGGGCCCTTTGCCTACCACTGCGACTATAAGAGCGCCACTCTAAACATAAAATACAGATTTAAGTGGCTCTGGGGTGGCAACCCCGTCTCTCACCAGATTGTCAGAAACCCCTGTAAAGACGGACAAGGGTATGCGCCCGGTAGAAAGCCTCGCTCAATACAAGTCACTGACCCGAAATACAACGCCCCGGAGTACACCATACACTCCTGGGACTACAGACGTGGCTTCTATGGAGAGGCAGTTATTAAGAGAATGCTCCAACAACCTACACCTAATGAACTTTATCCGTCAGCACCCAAGAGGCCCAAGAAAGAAACAGAGCCGGAGCTGCCAGGGGAAGAGCCAGAAAACGTCTCAGATTTCCAGCGACTCCGAGTCCACCTCGAGCAGCAGCCGTGGCTCGACTCCAGCCAAGAGGTACAAGCACTCCAAAACCAGCAAAAAGAGCAAGAAGAGGCGCAGAGTCTCCAGGAGAGACTCCAGCAGCAGCAGCTCCTCGGGTTCCAACTCCGATGCCTCGCCTATCAGCTCCAAAGGTGTCGGGAGGGGGCCCAAATCAACCCCCTTTTACTATCCCAGGCCTAG" data-digest="0cbce30f026cde107c2b40029d2d1d42f80a6488b51a9782bafe20e2977fa37f" data-remove="1f3f5a3154227d94c6bd1559f3cbdb7abae425cdc71a47c27b482d2a82bae047"><input class="pick ui" type="checkbox" aria-label="Select MK820644 for removal" autocomplete="off">MK820644<button type="button" class="inspect ui" aria-label="Details for MK820644">Details</button><div class="rowTools"><button type="button" class="compare ui">AA alignment</button><button type="button" class="edit ui">Edit ORF1</button><button type="button" class="remove ui">Remove</button></div></th><td data-label="Status"><span class="badge hold">QC hold</span></td><td data-label="Reason"><b>Invalid ORF1</b><small>1 internal stop</small><div class="facts"><span>Recorded reasons</span><code>terminal_qc:invalid_orf</code><span>Observation status</span><code>open</code><span>Full tree</span><code>Held outside the tree</code><span>ORF1 review ID</span><code>1f3f5a3154227d94c6bd1559f3cbdb7abae425cdc71a47c27b482d2a82bae047</code><span>Registry at first flag</span><code>integrated</code><a href="https://www.ncbi.nlm.nih.gov/nuccore/MK820644" target="_blank" rel="noopener noreferrer">GenBank ↗</a></div></td><td data-label="Species">homin47</td><td data-label="3SEQ"></td><td data-label="FASTA"><a download="MK820644_ORF1.fasta" href="sequences/0cbce30f026cde107c2b40029d2d1d42f80a6488b51a9782bafe20e2977fa37f.fasta">Extracted ORF1 (2,256 nt)</a></td></tr><tr><th scope="row" data-label="Accession" id="OZ258630" data-acc="OZ258630" data-status="open" data-kind="review" data-reason="Invalid ORF1" data-codes="terminal_qc:invalid_orf" data-signal="" data-species="homin21/24" data-adjusted="" data-ids="663116271981e795bccbe5a41e00cd98d0fb30013f7ecf98cafd9874f80b1b2d" data-alignment="{&quot;rows&quot;:[{&quot;acc&quot;:&quot;OZ258630&quot;,&quot;aligned&quot;:&quot;MGL--------------------AMVVAEKMAPPPV---------------------------APQ----------TVETPTTP-----------ET*TTCSPPSKK--------SNSKEAEVEGQTWATHIHPTRG-------QTQTQTQKETRTDSVEP--------PD-SQKL-LHQGHSAHGNMRTHQSR*EL----CYPQR-----R----LHLS-----DKTPRR*LQHDHLVPKS-TLGRTPKVH--------EPVVVPQYSTRPSQIQGSHLLV-----------L*RPENRLY--------------------ST-VE*KS-------------------PF---------*TKQVQQCHVPP--------------------RHDDAG-----------KKETNCT*LPD---KTQGKKEIQG-NNKTP----------QH---------VC*QVVHSRGPLSGTSCANCGFCGEPVTSVLLTTNE------QPL--HHLPGFE--RDL*QMYRS*LFRQHTIFNTSRHTIHNLHIL*NITSVS-------------TIVSILSTCPKSHQDST*TRRYFNN-------TRQL*TTAKISNRFISHRL*SSVWHV*IQTYQRNNVKCKQLVLGQFNAYQ*LTLKLWQSKLKMYGVPHRHI*LHISK-STK-----------VTRIPSSIPRRNL--------*PQL*QSNRKQSMVPIQH-KNGHR-LSCNQM*MCNTRHTPMGSF*WLP*LHRTGAQYKCRNS-------QLW-------NSMLSMS---LH---LS----------------PLL*QRETRKRVCVL*HHL--WQWQDARRVRTHTHLLAAEM--------VYQTSLSSPGHARLCPLRPFQLQR*PS*QHTNSQIQI*I*MGR*YHPRTDYQEPV------SQRAVPRFLPR*T-TSRPTSC*P--INHGPDLHLPHMGLATGAFWCRCYPESVTKTGRCSPL-YKPFQ-ETQISSPDRQRRLPTRRRLRFTGKKKAHIHRRNPGPGEPP-AKRAAPTAAAAAAAALTPARGAAATRSPTQIHPPRSPQNASGSAPKPPIIRPATNKVYLFEPPRGLLPI------&quot;},{&quot;acc&quot;:&quot;MN766383&quot;,&quot;species&quot;:&quot;homin20&quot;,&quot;score&quot;:66,&quot;aligned&quot;:&quot;MAYWGWWRRRWPRRRWRRWRRRRRRRLPKRRPRRPIRRYRRRYTVRRRRRRGWRGRRRRRLYRRRY----------VVRRKRKK-----------LTLKVWQP------------ANIRKCRIRGMLPMLICGYGRGANNYAIHSDDTVPQRQAFGGALST--------VSFSLQV-LYDQH-LRGLNRWSTSN-DI----LDLAR-----Y----LGCTFWFYRDKHTDYIVQYDISAPFSIDKDSSPSYHPGTLMQSKHKILVPSYDTHP---KGKAKVK-----------ITIPPPKLFVDKWYAQEDL----------CT-VTLVSFAVSLASFTHPFCPPLTDNPC---------TTFQVLQNFYNPIIGHSIYLTDEKVNKVFEEHLYKEAGYYQQVLVQSFIKKITS---NPD------GSTTIQG-PNGKP----------SSDDMTDFNNWVSGQGQYQTCTPSSAGTTKCRFF-HPGTSV----HY------NFC--TYIPAADQLKKLRQYY----FEWETAQSTATKPFHAVHIPQTHTRPSKDWWEYRIGLYSPIFLSPYRTSPIEHWPLAYRDISYN----------------PLNDKAVGNKM----WY---QSLSKQDT--------QYSSTS--SIYLLEDK-PLWAMAYGYI-----D-FIK-----------SVREHQDIDFDGLVIIICPYTEPPLFEKNNPQMGFVVYD-SN-------------------FGNGKWLDGTGFIPVEMQCR-----------W-------RPCAAFQKQVLHDISLC----------------GPFSYKDDVKNTCIQAKYR--FNFK-----------WGGNM--------LYQQTIRNP-----C----------KEGQASDSHRQ----------PR-DVQVTD------PATVGPRF-----------------VFHQWD-------------WRRGW---LSDRALKRML-QKPLDYEAYTITPKRPRLFPPTEP---AGAQRQERDSGSEGESEPSLQEEAIPTEA-------------------IQVHLRKQLREQRDLRLQ---LKHLLQQVLKTQAGLHLNPLLFNHQ*&quot;},{&quot;acc&quot;:&quot;MN766394&quot;,&quot;species&quot;:&quot;homin20&quot;,&quot;score&quot;:62,&quot;aligned&quot;:&quot;MAYWGWWRRRWPRRRWR------RWRTRRRRRLPKR---------------------------RPRRPVRRYRRRYTVRRRKRRGWRGRRRRRLYRRRYVVRRKRKKLIIKQWQPANIRKCRIRGMLPMLICGYGRG-------ANNYAIHSDDTVPQRQPFGGALSTVSF-SLKV-LYDQH-LRGLNRWSVSNDIL----DLARY-----TGCTFWFYR-----DKHADYIVQYDISAPFSIDKDSSPSYHPGTLMQSKHKILVPSYDTHP---RGKAKVK-----------IRIPPPKLFVDKWYAQEDLCSVNLVTFAVSL-ASFTH-------------------PFCPPLTDNPCTTFQVLQNFYNPIIGHSIYLTDEKVEKVFSEHLYKEAGYYQQV------LVQSFIKKISS---NPDGSTTIAGPNNKPT----------QDQMADFNNW-VSGQGDYQTCTPSSAGTTKCRFF-HPGTSV----HY------NFC--TYMPAADQLKTLRQYY----FEWETAQSTATKPFHAVHIPQTHTRPSKDWWEYRIGLYSPIFLSPYRTSPIEHWPLAYRDISYN----------------PLNDKAVGNKM----WY---QSLSKQDT--------QYSSTS--SIYLLEDK-PLWAMAYGYI--DFIK-SVREHQDIDFDGLVIIICPYTEP-------------PLFEKTNPQMGFV-VYD-SN-------------------FGNGKWLDGTGFIPVEMQCR-----------W-------RPCAAFQRQVLHDISLC----------------GPFSYKDDVKNTCIQAKYR--FNFR-----------WGGNM--------LYQQTIRNP-----CKEE----------QASDSHRQ----------PR-DVQ-----------------------VTDPTTV-------GPRFVFHHWDWRRGWLSDRALKRMLQK-----PLDYEAYR-IT----PKRPRLFPPTEP---AGAQRQERDSDSEGESEPS-LQEEAIQTEALQVHLRKQLRDQRDLRLQLKHLLQQVLKTQAGLHLNP----------LLFNQ-----Q*------&quot;},{&quot;acc&quot;:&quot;BK069184&quot;,&quot;species&quot;:&quot;homin20&quot;,&quot;score&quot;:60,&quot;aligned&quot;:&quot;M----------------------AYWGWWRRRWPRR---------------------------RWR----------RWRTRRRR-----------RL-------PKR--------RPRRPVRRYRRRYTVRRRRRRG-------WRGRRRRRLYRRRYIVR--------RK-RKKLIIKQWQPA--NIRKCRIRGMLPMLICGYGRGANNYA----IHSD-----DTVPQR-------QPFG-GALSTVSFS--------LQVLYDQHLRGLNRWSTSNDILDLARYMGCTFWFYRDKHTDY--------------------IVQYDISA-------------------PF------------SIDKDSSPS--------------------YHPGIL-----------MQSKHKILVPSYDTHPRGKAKIKV-RIPPPKLFVDKWYAQED---------LC-SVTLVSFAVSLASFTH-PFC-PPLTDNPCTTFQVLQNFYNPIIGHSINLTE--EKVQKVFSEHLYKEAGFYQQVLVQSFIKKLSSNPDGST-------------TIQG-----PNSKPSST-EMMEFNNWVSGQGQYQQCTPSAGGITKCRFFHPGTSV-HYNFCTYIPN---CEQLTRLRQYYFE------WETAQSTATKPFHAV--HIPQIHTR-----------PTKDWWEY-RVGL--------FSPIFLSPYRTS--PIEHWPLAYRDISYNAL-----NDKAVGNKMWYQSLSKQDTQYSTTSSIYVLEDKPLWAMAYGYIDFIKSVR---EH---QDIDFDGLVIIICPYTEPPLFEKNNPQMGFVVYDSNFGNGKWLDG------TGFIPVEMQCRWRPCAAFQTQVLH--DISLC--GPFSYKD----DVKNTCIQAKYRFNFKWGGNMLYQQTIRNPCKEGQASDSHRQPRDVQVTDPTTVGPRFVFHQWD-------------WRRGW---LSDRALKRML-QKPLDYEAYTITPKRPRLFPPTEP---AGVQRQERDSDSEGESEGSLQEEAIPTEA-------------------IQVHLRKQLRDQRDLRLQ---LKQLLHQVLKTQAGLHLNPLLFNHQ*&quot;}],&quot;checked&quot;:687,&quot;length&quot;:2308,&quot;tail&quot;:&quot;A&quot;,&quot;terminal&quot;:false,&quot;species&quot;:&quot;homin21/24&quot;,&quot;peer_count&quot;:1074}" data-hold="true" data-original="ATGGGCCTGGCGATGGTGGTGGCAGAGAAGATGGCGCCGCCGCCCGTGGCCCCGCAGACGGTGGAGACGCCTACGACGCCGGAGACCTAGACGACCTGTTCGCCGCCGTCGAAGAAGAGCAACAGTAAGGAGGCGGAGGTGGAGGGGCAGACGTGGGCGACGCACATACACCCGACGCGCGGTCAGACGCAGACGCAGACCCAAAAAGAAACTCGTACTGACTCAGTGGAGCCCCCAGACAGTCAGAAACTGCTCCATCAGGGGCATAGTGCCCATGGTAATATGCGGACACACCAGAGCAGGTAGGAACTTTGCTATCCACAGCGAAGACTTCACCTCTCAGATAAAACCCCACGGAGGTAGCTTCAGCACGACCACCTGGTCCCTAAAAGTACTCTGGGACGAACACCAAAAGTTCATGAACCGGTGGTCGTACCCCAATACTCAACTAGACCTAGCCAGATACAGGGGAGTCACCTTCTGGTTCTATAGAGACCAGAAAACAGACTATATAGTACAGTGGAGTAGAAATCCCCCTTTTAAACTAAACAAGTACAGCAGTGCCATGTACCACCCAGGCATGATGATGCAGGCAAAAAAGAAACTAATTGTACCTAGCTTCCAGACAAGACCCAAGGGAAGAAAGAGATACAAGGTAACAATAAGACCCCCCAACATGTTTGCTGACAAGTGGTACACTCAAGAGGACCTCTGTCCGGTACCTCTTGTGCAAATTGTGGTTTCTGCGGCGAGCCTGTTACATCCGTTCTGCTCACCACAAACGAACAACCCTTGCATCACCTTCCAGGTTTTGAAAGAGATCTATGACAAATGTATAGGAGTTAACTCTTCAGACAACACACCATATTCAACACTTCAAGACACACTATACACAACCTGCACATACTATGAAACATCACAAGTGTTAGCACAATTGTCTCCATCCTTTCAACCTGCCCTAAAAGCCACCAAGACAGCACATAAACAAGACGCTACTTCAACAACACTAGGCAACTATGAACCACAGCTAAAATATCAAACAGGTTCATTTCACACAGGCTATAATCCAGTGTTTGGCATGTGTAAATACAAACCTACCAAAGAAATAATGTCAAATGCAAACAACTGGTTCTGGGACAATTTAATGCATACCAATAACTTACACTCAAGCTATGGCAAAGCAAACTTAAAATGTATGGAGTACCACACAGGCATATATAGCTCCATATTTCTAAGTCCACAAAGGTCACTAGAATTCCCAGCAGCATACCAAGACGTAACCTATAACCCCAACTGTGACAGAGCAATAGGAAACAAAGTATGGTTCCAATACAGCACAAAAATGGACACAGACTTTCATGCAACCAAATGTAAATGTGTAATACAAGACATACCCCTATGGGCAGCTTTTAATGGCTACCCTGACTTCATAGAACAGGAGCTCAGTATAAGTGCAGAAATTCACAACTTTGGAATAGTATGCTTTCAATGTCCCTACACCTTTCCCCCCTGCTTTAACAAAGAGAAACCAGAAAAAGGGTATGTGTTCTATGACACCACCTTTGGCAATGGCAAGATGCCAGACGGGTCCGGACACATACCCATCTATTGGCAGCAGAGATGGTATATCAGACTAGCCTTTCAAGTCCAGGTCATGCACGACTTTGTCCTCTGCGGCCCTTTCAGCTACAAAGATGACCTAGCTAACAGCACACTAACAGCCAGATACAAATTTAGATTTAAATGGGGCGGTAATATCATCCCCGAACAGATTATCAAGAACCCGTGTCACAGAGAGCAGTCCCTCGCTTCCTACCCCGATAGACAACGTCGCGACCTACAAGTTGTTGACCCATCAACCATGGGCCCGATCTACACCTTCCACACATGGGACTGGCGACGGGGGCTTTTTGGTGCAGATGCTATCCAGAGAGTGTCACAAAAACCGGGAGATGCTCTCCGCTTTACAAACCCTTTCAAGAGACCCAGATATCTTCCCCCGACAGACAGAGAAGACTACCGACAAGAAGAAGACTTCGCTTTACAGGAAAAAAGAAGGCGCACATCCACAGAAGAAATCCAGGACCCGGAGAGCCCCCCGCAAAGCGCGCCGCTCCTACAGCAGCAGCAGCAGCAGCGGCAGCTCTCACTCCAGCTCGCGGAGCAGCAGCGACTCGGAGTCCAACTCAGATACATCCTCCAAGAAGTCCTCAAAACGCAAGCGGGTCTGCACCTAAACCCCCTATTATTAGGCCCGCCACAAACAAGGTCTATCTCTTTGAGCCCCCCAGAGGCCTCCTCCCTATAA" data-digest="438460ec4345876964f3366b9cbfce56d2fabbe9831e1c63a108d899c1becf78" data-remove="663116271981e795bccbe5a41e00cd98d0fb30013f7ecf98cafd9874f80b1b2d"><input class="pick ui" type="checkbox" aria-label="Select OZ258630 for removal" autocomplete="off">OZ258630<button type="button" class="inspect ui" aria-label="Details for OZ258630">Details</button><div class="rowTools"><button type="button" class="compare ui">AA alignment</button><button type="button" class="edit ui">Edit ORF1</button><button type="button" class="remove ui">Remove</button></div></th><td data-label="Status"><span class="badge hold">QC hold</span></td><td data-label="Reason"><b>Invalid ORF1</b><small>2,308 nt - incomplete final codon - 31 internal stops</small><div class="facts"><span>Recorded reasons</span><code>terminal_qc:invalid_orf</code><span>Observation status</span><code>open</code><span>Full tree</span><code>Held outside the tree</code><span>ORF1 review ID</span><code>663116271981e795bccbe5a41e00cd98d0fb30013f7ecf98cafd9874f80b1b2d</code><span>Registry at first flag</span><code>integrated</code><a href="https://www.ncbi.nlm.nih.gov/nuccore/OZ258630" target="_blank" rel="noopener noreferrer">GenBank ↗</a></div></td><td data-label="Species">homin21/24</td><td data-label="3SEQ"></td><td data-label="FASTA"><a download="OZ258630_ORF1.fasta" href="sequences/438460ec4345876964f3366b9cbfce56d2fabbe9831e1c63a108d899c1becf78.fasta">Extracted ORF1 (2,308 nt)</a></td></tr><tr><th scope="row" data-label="Accession" id="AB049607" data-acc="AB049607" data-status="open" data-kind="review" data-reason="ORF1 reading frame" data-codes="candidate_tree:orf1_frame" data-signal="" data-species="homin23" data-adjusted="" data-ids="d8d623f2a0a368d60a9b4934808f1f3acfa271d240d2b1e861af2ea70c26b799" data-rep="true" data-alignment="{&quot;rows&quot;:[{&quot;acc&quot;:&quot;AB049607&quot;,&quot;aligned&quot;:&quot;MARWRRWRR-RRPWWWKRRRRRWRRVRPRRARRTVRRRRRRYTV-RRRRWGRRRGRLRRTRWR--RTRRRRKRKTLILRQWNPATVRSCRIKGLVPMVICGHTRAGRNYAMHSEDYPEQGRYPFGGSLSTTTWSLKVLFDEHQKFHNRWSRSNQDLDLARYLGCRFTFYRDKKTDYIVTYRNKPPFKINKLDSPMSHPGMLMQQKQKIIIPSYDTRPGGPQKITVKIRPPKLFQDKWYTQTDLCEVNLVSFVVSACSLTHPFCPPLTNNPCVTFQVLKDFYY---GNLNIAEKTNS-K-NIFETL--KKHPGYYENFLTQTLLLGDVKPA-KYNDTN---GS----LKSTIT----NASIKTNNNGQFGMYVYDKDKLGAALQKAVEWYHQQYQTHNDVHSIYGKPTNE-YLGYHTGIYSPMVLSPMRSNLDMERAFQDVTYNPNADRGKGNIVWFQYSTRNDTTFDEKQYKCVLQDLPIWAALYGYSDFVEAELGISAEIHNSGVIVVVC----P-------TL---STNEKGTIGAQIQGYIFYDTLFGQGEMPDGRGHIPIYWQSRWYPRSSFQQQVIHDPVLSGPFSYKDDLVSTTLTAAYSFKFLWGGDTISEQVVRNPCRADAPAPSYPHRQPRDVQVIDPRLVGPQWVFHTWDWRRGLFGKKAIKRVSQKPDDDEDFTAPYKIPRYFPPPDREGAREEDSASESEDQ-----GSNFIPEEEEALEAGLQGSQLQQHRVQRVYILQQLREQRRMGQQLQHLTRELLK-RRR-LQYKPR------&quot;},{&quot;acc&quot;:&quot;ON706339&quot;,&quot;species&quot;:&quot;homin23&quot;,&quot;score&quot;:2470,&quot;aligned&quot;:&quot;MARWRRWRRWRRPWWRRRRRTRRRRLWRRRPRRPLRRRRRRRTVRRRRRWGRRRGRL--TYRR--RFRRRRKRKRLVLTQWNPATVRRCLIKGIAPLLICGHTRWNRNFALHSEDYPEQGRYPYGGSLSTTTWSLQVLFDEHQKFLNRWTSSNEDLDLARYKGCRFTFYRDPKTDYIVTYNNVPPMKNTLLTGPMSHPGMMMQAKHKILIPSFQTHPGGPVKISVRISPPTLFDDKWYTQQDLCEVPLVSITATAASFLHPFCPPLTNNPCVTFQVLKQMYN---ENIAATDET-A-K-TLWETL--IQNPAYFETFLTQSLLLGKTKAG-KKNDTN---AD----LDDF-------NHVKTGNNSQFGFHTYDKTKLSEAMKKAREWYNTQYKQQNDLHSQYGKPQGEGYLGYAVGAYSPIFLCSSRSNLEFERAYQDVTYNPLADRGKGNMVWFQYSTKPTTEFNETQCKCVIQDLPLWAALHGYPDYVESSLGISSEIHNFGIVCIYC----P-------YTFPPMTAKSKTEPNNKMGFVVYDTMFGNGKMPDGRGHIPIYWQSRWFVRMAFQVQVLHDITMTGPFSYKDDLVSTTLTVKYSFKFLWGGNAISTQTVKNPCRHDPQDAAFPGRKPRSVQVVDPRTVGPQWVFHTWDWRRGLFGKAAIKRMSQKPTDDDEHTAPYKKPRYFPPADQAG-QESDSGTQATTRIPWTPPGRGQPHSPASLDRG----------VERRLLRDRLREQQLMGEQLRELLHQMFKTQSN-LHVNPMFFQEL*&quot;},{&quot;acc&quot;:&quot;MN765542&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:2166,&quot;aligned&quot;:&quot;MA-WRWWWQ-RRRRWWPRRRRRWRRLRTRRPRRPVRRRRRRATV-RRRRWGRRRGRRTYTRRR--ARRRRRPRKKLLLSIWQPQTIRRCTIRGFTSLVICGNSKSGRNYALHSEDYTTQ-IDPFGGSFSTTTWSLKVLFDEHQKFLNKWSYPNTQLDLARYKGCTFYFYRDLKTDYIVTWSRNPPFKLNKYSSPMLHPGMMMQRKKKLIVPSFQTRPKGKKRYRVRIRPPNMFEDKWYTQEDLCPVNLVSLAVSAATLTHPFCPPLTNNPCITFQVLKDFYY---KAIGINSSLSS-QYTELETILYERNCTYYQTGQVLAQLNPNFKPA-QNGGTNQDLGTHVTWLKQTSA----TNGFLTKNNPVFGMCSYKPKK--DELKKVRKWYWTQQNTENDLHGTYGKATLE-EFEYHIGFYSSVFLSPQR-DLQFPAAYQDVTYNPNCDRAVGNMVWFQYSTKPTTEFDDTQCKCVLKDIPLWSAFYGYSDFIIQELSISTEIYNIGLVCVICPYTFP-------PM---YNKTKPT-----WGYVFYDTTFGNGKMPNGSGHIPVYWQQRWWPRMAFQQQVMHDFTLTGPFSYKDDYANTTFTAKYKFDFLWGGNMISEQVIKNPCKSENEYASYPHRVSRDLQIVDPATMGPQYIFHTWDWRRGLFGRDALKRVSEKPTDAFEFTNPYKRPRYLPPTDQEEAEQEKDFS-SPGQ-----RLRYSSEENQETSPP-QSEQLR----ERVLSL-QLTEQQRVGEQLRFLLQQVLK-TQAGLHLNPQLFQKL*&quot;},{&quot;acc&quot;:&quot;MN765591&quot;,&quot;species&quot;:&quot;homin21/24&quot;,&quot;score&quot;:2153,&quot;aligned&quot;:&quot;MA-WRWWWQ-RRRRWWPRRRRRWRRLRTRRPGRPVRRRRRRRRV-RRRRWGRRRGRRTYTRRRAVRRRRRRPRKKLILTQWQPTTIRHCRIRGIAPLIICGHTRSSRNYALHSEDYTSQIK-PFGGSFSTTTWSLKVLWDEHQKFLNKWSYPNTELDLSRYKGCTFWFYRDQKTDYVVTWNRNPPFKLNKYSSAFMHPGMIMQAKHKLIVPSFATRPKGRKRYRVRIRPPNMFEDKWYTQEDLCSVGLVSLAVSAASLTHPFCPPLTNNPCITFQVLKDIYYECIGVNSLAENTEKYK-NLQNTL--YSTCTFFETGQVLAQLNPNFRPAQKSNSNN---KL----LGDHVTELKSNGSFYTGNNPVFGMCTYNPS--DNVLQKANNWFWNQLQTENNLHSKYGKASLQ-CMEYHTGIYSSIFLSPQRS-LEFPAAYLDVTYNPNCDRGVGNMIWFQYSTKMDTTFNKQQCKCVLSDIPLWAAFHGYADFIEQELSISAEIHNFGIVCFRC----PYTFPPCYSK---STPDK--------GYVFYDTMFGNGKMPDGSGHIPIYWQQRWFVRLAFQLQVMHDIVMCGPFSYKDDLANTTFTCKYKFDFLWGGNMISKQVLKNPCNRGEELTTYPHRVKRDVQIVDPTSMGPQYIFHTFDWRRGLFGTEAIKRVSEKPTNAAIFTNPFKRPRYLPPTDL-AERQQEEGSSSQEE-----RARLHAEGFQVPTSPPQSEQLQQQQ-----LALQLADQQQIGHQLRFIMQQVLK-TQAGLQLNPLLFQEL*&quot;}],&quot;checked&quot;:687,&quot;length&quot;:2219,&quot;tail&quot;:&quot;AA&quot;,&quot;terminal&quot;:false,&quot;species&quot;:&quot;homin23&quot;,&quot;peer_count&quot;:1}" data-original="ATGGCGCGGTGGAGACGCTGGAGACGCCGCCGGCCGTGGTGGTGGAAGAGACGCAGGCGCCGGTGGAGGAGAGTACGCCCCAGAAGAGCTAGACGCACTGTTCGCCGCCGTCGAAGAAGATACACAGTAAGGAGGAGGCGGTGGGGGCGTAGACGCGGGCGACTGAGACGCACACGCTGGCGCCGCACACGCAGACGCAGAAAGAGAAAGACCCTTATACTCAGACAGTGGAACCCCGCTACAGTCAGATCATGCCGAATCAAGGGTCTCGTACCCATGGTGATCTGCGGACACACCAGAGCGGGTAGAAACTACGCCATGCACAGCGAGGACTACCCAGAGCAGGGCAGGTACCCCTTTGGAGGGTCCCTGAGCACCACAACATGGAGCCTAAAAGTGCTCTTTGACGAGCACCAAAAATTCCACAACAGGTGGAGCCGTAGCAACCAGGACTTAGACCTAGCCAGATACCTAGGCTGCAGATTCACTTTCTACAGAGACAAAAAGACAGACTACATAGTCACCTACAGAAACAAACCCCCATTTAAAATAAACAAACTAGACAGTCCCATGTCACACCCAGGCATGCTCATGCAGCAGAAACAAAAAATAATTATCCCCAGCTACGACACTAGGCCCGGGGGTCCCCAAAAAATAACGGTTAAAATCAGACCCCCTAAACTGTTTCAAGACAAGTGGTATACACAAACCGACCTCTGTGAAGTAAACCTGGTGTCGTTTGTGGTTTCCGCTTGCAGCCTAACACATCCGTTCTGCCCACCACTAACGAACAACCCTTGTGTAACTTTCCAAGTGTTGAAAGATTTCTATTACGGCAATCTTAACATAGCAGAGAAAACAAACAGCAAGAACATATTTGAAACGCTAAAAAAACACCCAGGATACTATGAAAACTTTTTAACACAAACACTTTTACTAGGTGATGTTAAACCCGCTAAGTATAACGATACAAACGGCTCTTTAAAAAGCACAATAACGAACGCTAGTATTAAAACAAACAACAATGGACAATTTGGCATGTATGTATATGACAAAGACAAATTAGGTGCGGCACTTCAGAAGGCAGTAGAGTGGTACCACCAACAATACCAAACACACAATGACGTGCACTCTATATACGGAAAACCAACCAACGAGTACCTAGGCTACCACACAGGTATATACAGTCCCATGGTGCTCAGTCCCATGAGATCCAACCTAGACATGGAGAGGGCATTTCAAGACGTAACATACAACCCCAACGCAGACAGAGGCAAAGGCAACATTGTATGGTTCCAATACAGCACACGAAACGACACCACCTTTGACGAAAAGCAATACAAATGCGTGCTACAAGACCTCCCTATATGGGCGGCCCTGTACGGGTACTCAGATTTTGTAGAAGCAGAGCTAGGCATATCAGCAGAAATCCACAACAGCGGAGTAATAGTAGTGGTGTGTCCTACACTTTCCACCAATGAGAAAGGTACTATCGGAGCACAAATACAGGGATACATATTCTACGACACTCTATTCGGCCAAGGAGAGATGCCAGACGGCAGAGGACACATCCCCATATACTGGCAGAGCCGCTGGTACCCCAGAAGCAGCTTCCAGCAACAAGTTATACACGACCCGGTGCTGTCTGGGCCTTTCAGCTACAAAGACGACCTAGTAAGCACGACACTGACGGCCGCCTACTCGTTTAAATTCTTATGGGGCGGTGACACCATTTCCGAACAGGTCGTCCGCAACCCCTGCAGAGCAGACGCGCCAGCACCTTCCTACCCCCATAGACAGCCACGCGACGTACAAGTTATTGACCCGCGACTGGTGGGACCCCAGTGGGTATTTCACACCTGGGACTGGCGACGAGGACTCTTTGGTAAAAAGGCTATCAAACGAGTGTCACAAAAACCAGATGATGATGAGGACTTTACAGCCCCTTATAAAATCCCGAGATATTTTCCCCCACCAGACCGAGAGGGCGCGCGAGAAGAAGACTCAGCTTCGGAGTCGGAGGACCAGGGGTCGAATTTCATCCCGGAAGAAGAAGAGGCCCTCGAAGCAGGTCTCCAAGGGTCACAACTCCAGCAGCACCGAGTCCAGCGCGTCTACATACTCCAGCAACTCAGAGAGCAGCGACGAATGGGACAACAACTCCAACACCTTACACGAGAGCTCCTCAAACGCAGGCGGCTACAGTATAAACCCCGTAA" data-digest="c8116d4595e75b1620fd8b08e0074dcf31f3a0e706a87ea1dad7db3dbe6a2340" data-remove="d8d623f2a0a368d60a9b4934808f1f3acfa271d240d2b1e861af2ea70c26b799">AB049607<button type="button" class="inspect ui" aria-label="Details for AB049607">Details</button><div class="rowTools"><button type="button" class="compare ui">AA alignment</button><button type="button" class="edit ui">Edit ORF1</button><button type="button" class="remove ui">Remove</button></div></th><td data-label="Status"><span class="badge review">Review</span></td><td data-label="Reason"><b>ORF1 reading frame</b><small>Current representative - 2,219 nt - incomplete final codon</small><div class="facts"><span>Recorded reasons</span><code>candidate_tree:orf1_frame</code><span>Observation status</span><code>open</code><span>Full tree</span><code>Held outside the tree</code><span>ORF1 review ID</span><code>d8d623f2a0a368d60a9b4934808f1f3acfa271d240d2b1e861af2ea70c26b799</code><a href="https://www.ncbi.nlm.nih.gov/nuccore/AB049607" target="_blank" rel="noopener noreferrer">GenBank ↗</a></div></td><td data-label="Species">homin23</td><td data-label="3SEQ"></td><td data-label="FASTA"><a download="AB049607_ORF1.fasta" href="sequences/c8116d4595e75b1620fd8b08e0074dcf31f3a0e706a87ea1dad7db3dbe6a2340.fasta">Extracted ORF1 (2,219 nt)</a></td></tr></tbody><tbody class="history"><tr><th scope="row" data-label="Accession" id="AF122921" data-acc="AF122921" data-status="rejected" data-kind="rejected" data-reason="Invalid ORF1" data-codes="terminal_qc:invalid_orf" data-signal="" data-species="" data-adjusted="" data-ids="bb72ccfdc8f458dd73535f3198de63a1a337f2c92f22172d280d2884c3fcac99">AF122921<button type="button" class="inspect ui" aria-label="Details for AF122921">Details</button><div class="rowTools"></div></th><td data-label="Status"><span class="badge rejected">Rejected</span></td><td data-label="Reason"><b>Invalid ORF1</b><div class="facts"><span>Recorded reasons</span><code>terminal_qc:invalid_orf</code><span>Observation status</span><code>rejected</code><span>ORF1 review ID</span><code>bb72ccfdc8f458dd73535f3198de63a1a337f2c92f22172d280d2884c3fcac99</code><span>Registry at first flag</span><code>integrated</code><a href="https://www.ncbi.nlm.nih.gov/nuccore/AF122921" target="_blank" rel="noopener noreferrer">GenBank ↗</a></div></td><td data-label="Species"></td><td data-label="3SEQ"></td><td data-label="FASTA"><a download="AF122921_ORF1.fasta" href="sequences/d26589b8a933f6142e04a067483a8e68eaf72f2c05bae39a5e5cc206b91777e9.fasta">Extracted ORF1 (2,304 nt)</a></td></tr></tbody>
 </table>
 <div class="empty" hidden><p>No matching records</p><button id="clear">Clear filters</button></div>
 </section>
+</div>
+<div id="selectionBar" hidden>
+  <span id="selectionCount" role="status"></span>
+  <button id="clearSelected" type="button">Clear selection</button>
+  <button id="removeSelected" type="button">Remove selected</button>
 </div>
 </main>
 <dialog aria-labelledby="recordName"><div class="sideTitle"><h2 id="recordName"></h2><button id="close" aria-label="Close">×</button></div><div class="info"></div></dialog>
@@ -235,6 +314,8 @@ dialog button:disabled,button.remove:disabled{opacity:.52;cursor:default}
     <h2 id="proteinTitle"><small>ORF1 protein alignment</small><span id="proteinAcc"></span></h2>
     <div class="aaButtons">
       <button type="button" id="exportAA">FASTA</button>
+      <button type="button" id="editAA" class="edit" hidden>Edit ORF1</button>
+      <button type="button" id="assignAA" class="assign" hidden>Edit assignment</button>
       <button type="button" class="remove" id="removeAA">Remove</button>
       <button type="button" id="closeAA">Close</button>
     </div>
@@ -256,9 +337,74 @@ dialog button:disabled,button.remove:disabled{opacity:.52;cursor:default}
   </div>
   <div id="coordinate" aria-live="polite"></div>
 </dialog>
+<dialog id="assignmentView" aria-labelledby="assignmentTitle">
+  <div class="sideTitle"><h2 id="assignmentTitle"></h2><button id="closeAssignment" aria-label="Close">×</button></div>
+  <p id="assignmentScope"></p>
+  <p id="assignmentScreen"></p>
+  <div class="recordActions"><button type="button" id="alignmentAssignment">AA alignment</button></div>
+  <label>Action<select id="assignmentAction"></select></label>
+  <p id="assignmentWarning" hidden></p>
+  <div id="assignmentFields">
+    <label>Group<select id="assignmentGroup"></select></label>
+    <label>Species<select id="assignmentSpecies"></select></label>
+    <label>Host<select id="assignmentHost"></select></label>
+    <p id="assignmentHint"></p>
+  </div>
+  <label class="agree"><input type="checkbox" id="agreeAssignment"><span id="assignmentLabel"></span></label>
+  <div class="confirmActions">
+    <button id="cancelAssignment">Cancel</button>
+    <button id="loginAssignment">Connect GitHub</button>
+    <button id="submitAssignment" disabled>Validate</button>
+  </div>
+  <p id="assignmentMsg" role="status"></p>
+</dialog>
+<dialog id="editView" aria-labelledby="editTitle">
+  <div class="sideTitle"><h2 id="editTitle">Edit ORF1</h2><a id="editSource" target="_blank" rel="noreferrer">GenBank</a><button type="button" id="closeEdit" aria-label="Close">×</button></div>
+  <p id="editScope" class="mini"></p>
+  <p class="editHelp">Edit the proposed ORF1 or paste the CDS from GenBank or the archive. Use plain DNA or a single FASTA record for this accession.</p>
+  <details id="draftStart">
+    <summary>ORF1 start</summary>
+    <div class="recordActions">
+      <select id="draftPosition" aria-label="Start in the current draft"></select>
+      <button type="button" data-mode="both" aria-pressed="true">Both</button>
+      <button type="button" data-mode="nt" aria-pressed="false">NT</button>
+      <button type="button" data-mode="aa" aria-pressed="false">AA</button>
+      <button type="button" id="draftUndo" disabled>Undo</button>
+    </div>
+    <div id="draftGrid" data-mode="both"></div>
+    <output id="draftChange" aria-live="polite"></output>
+  </details>
+  <p id="localNotice" class="editHelp" hidden>Local draft only. Resolve the reference or ICTV status before submitting a correction.</p>
+  <div class="editInputs">
+    <label>Original ORF1<textarea id="editOriginal" readonly rows="6" spellcheck="false"></textarea></label>
+    <label>Proposed ORF1<textarea id="editSequence" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+  </div>
+  <label id="editHostField" hidden>Host missing from this record - check the source
+    <select id="editHost"></select>
+  </label>
+  <label>Source or reason (required, up to 300 characters)<textarea id="editNote" rows="1" required autocomplete="off"></textarea></label>
+  <div class="recordActions"><button type="button" id="previewEdit">Check and preview</button><button type="button" id="alignmentEdit">Original AA alignment</button>
+    <button type="button" id="downloadDraft">Download draft</button>
+  </div>
+  <div id="editPreview" hidden>
+    <div id="editSummary"></div>
+    <div id="editDiff" tabindex="0"></div>
+    <p class="editHelp">Highlights span the changed region. X marks an uncertain residue and * a stop. The translation omits incomplete codons.</p>
+  </div>
+  <p class="editHelp" id="editPublish">The request and note are public. GitHub Actions checks this correction again. If it fails, the review stays open.</p>
+  <label class="agree"><input id="agreeEdit" type="checkbox" disabled><span id="editLabel">I checked the proposed change</span></label>
+  <div class="confirmActions">
+    <button type="button" id="cancelEdit">Cancel</button>
+    <button type="button" id="loginEdit">Connect GitHub</button>
+    <button type="button" id="submitEdit" disabled>Request correction</button>
+  </div>
+  <div id="editMsg" role="status"></div>
+</dialog>
 <dialog id="removeView" aria-labelledby="removeTitle">
   <div class="sideTitle"><h2 id="removeTitle">Remove from candidate</h2><button type="button" id="closeRemove" aria-label="Close">×</button></div>
   <p id="removeScope" class="mini"></p><p id="repNotice" hidden>This accession is a representative. Approval will remove its star and its entry from the candidate representative FASTA.</p>
+  <div id="selectionNote" hidden></div>
+  <ol id="removeList" hidden></ol>
   <p>Exclusion closes the review and prevents automatic reintroduction. The source FASTA, review history and published releases are preserved.</p>
   <label><input id="agreeRemove" type="checkbox"><span id="removeLabel"></span></label>
   <div class="confirmActions">
@@ -701,6 +847,40 @@ function noHitProposals(context,group){
   !context.no_hit_species.some(taken=>taken.toLowerCase()===name.toLowerCase()));
 }
 
+function populateNoHitSpecies(context,group,proposedSpecies,hintBox){
+ const labels=noHitProposals(context,group.value);
+ proposedSpecies.replaceChildren();
+ if(!labels.length)proposedSpecies.add(new Option(group.value?'No number available':'Choose a group first',''));
+ else if(labels.length>1)proposedSpecies.add(new Option('Choose a species series',''));
+ for(const label of labels)proposedSpecies.add(new Option(label,label));
+ proposedSpecies.value=labels.length===1?labels[0]:'';
+ const hint=!labels.length?'Select a group with an available species number.':
+  labels.length===1?'The next species number is assigned automatically.':
+  'Choose a series. Each option shows the next number in that series.';
+ hintBox.textContent=hint+' The new species will be marked ICTV=False.';
+}
+
+function populateNoHitFields(context,group,host,warning){
+ group.replaceChildren(new Option('Choose a group',''));
+ let supported=false;
+ for(const [folder,label] of Object.entries(context.no_hit_groups||{})){
+  const available=noHitProposals(context,folder).length>0;
+  const option=new Option(available?label:label+' (no number available)',folder);
+  option.disabled=!available;
+  group.add(option);
+  supported||=available;
+ }
+ const hosts=Array.isArray(context.no_hit_hosts)?context.no_hit_hosts:[];
+ host.replaceChildren(new Option('Choose a host',''));
+ for(const label of hosts)host.add(new Option(label.replaceAll('_',' '),label));
+ warning.textContent=!context.no_hit_next||!Array.isArray(context.no_hit_species)?
+  'Species numbering is missing from this page. Reload the current candidate to assign a species.':
+  !supported?'No species number is available for this candidate.':
+  !hosts.length?'A verified host is required to assign a new species.':'';
+ warning.hidden=!warning.textContent;
+ return warning.hidden;
+}
+
 function validateNewSpecies(context,target){
  const [group,species,host,...extra]=typeof target==='string'?target.split('/'):[];
  if(!group||!Object.hasOwn(context.no_hit_groups||{},group))throw new Error('Choose a group.');
@@ -710,8 +890,93 @@ function validateNewSpecies(context,target){
  if(extra.length||!host||!Array.isArray(context.no_hit_hosts)||!context.no_hit_hosts.includes(host))throw new Error('Choose a host.');
 }
 
+function readReviewSequence(text,accession){
+ let value=text.trim();
+ if(value.startsWith('>')){
+  const header=value.split(/[\r\n]/,1)[0];
+  const key=header.slice(1).trim().split(/[\s,]/,1)[0];
+  if(key!==accession&&key.replace(/\.\d+$/,'')!==accession)throw new Error('The FASTA header must identify '+accession+'.');
+  value=value.slice(header.length);
+ }
+ if(value.includes('>'))throw new Error('Paste only one FASTA record.');
+ value=value.replace(/\s/g,'');
+ if(!/^[ACGTRYSWKMBDHVN]+$/i.test(value))throw new Error('Enter an ORF1 using IUPAC DNA letters.');
+ return value.toUpperCase();
+}
+
+function reviewTranslation(seq){
+ const bases='TCAG',code='FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';
+ const dna={A:'A',C:'C',G:'G',T:'T',R:'AG',Y:'CT',S:'GC',W:'AT',K:'GT',M:'AC',B:'CGT',D:'AGT',H:'ACT',V:'ACG',N:'ACGT'};
+ let aa='',possible=0;
+ for(let i=0;i+2<seq.length;i+=3){
+  const options=new Set();
+  for(const x of dna[seq[i]])for(const y of dna[seq[i+1]])for(const z of dna[seq[i+2]]){
+   options.add(code[16*bases.indexOf(x)+4*bases.indexOf(y)+bases.indexOf(z)]);
+  }
+  if(!possible&&options.has('*')&&i+3<seq.length)possible=i/3+1;
+  aa+=options.size===1?[...options][0]:'X';
+ }
+ return {aa,possible};
+}
+
+function checkReviewEdit(context,edit){
+ const {review_id:id,sequence_sha256:hash,sequence:seq}=edit;
+ const record=context.review_edits?.[id];
+ if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||!record||
+    !(record.acc===context.review_removals?.[id]||reviewAssignment(context,record.acc,id))||
+    typeof hash!=='string'||!/^[a-f0-9]{64}$/.test(hash)||hash!==record.digest){
+  throw new Error('Reload the current review and check the original sequence.');
+ }
+ if(record.needs_host){
+  if(!Array.isArray(context.edit_hosts)||!context.edit_hosts.includes(edit.host)){
+   throw new Error('Check the source and choose a host.');
+  }
+ }else if(Object.hasOwn(edit,'host'))throw new Error('This correction cannot change the host.');
+ return reviewChecks(record.original,seq);
+}
+
+function reviewChecks(original,seq){
+ if(typeof seq!=='string'||!/^[ACGTRYSWKMBDHVN]+$/.test(seq))throw new Error('Enter an ORF1 using IUPAC DNA letters.');
+ if(seq===original)throw new Error('The sequence is unchanged.');
+ if(seq.length<1800||seq.length>12000)throw new Error('The sequence must contain 1,800 to 12,000 nucleotides.');
+ if(seq.length%3)throw new Error('The sequence ends with an incomplete codon.');
+ if(!/^(ATG|ACG)/.test(seq))throw new Error('The start codon is invalid.');
+ if(!/(TAA|TAG|TGA)$/.test(seq))throw new Error('A complete terminal stop is required.');
+ const ambiguity=seq.replace(/[ACGT]/g,'').length;
+ if(ambiguity*200>seq.length)throw new Error('More than 0.5% of nucleotides are ambiguous.');
+ const {aa,possible}=reviewTranslation(seq);
+ if(possible)throw new Error('Internal '+(aa[possible-1]==='*'?'stop':'possible stop')+' at codon '+possible+'.');
+ return {aa,ambiguity};
+}
+
+function reviewNoteValid(note){
+ return typeof note==='string'&&note.trim()!==''&&[...note].length<=300&&!/[\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(note);
+}
+
 function curationSelection(context,selection){
  const {action}=selection;
+ if(action==='correct_orf1'){
+  const {review_id,sequence_sha256,sequence,note}=selection;
+  if(Object.keys(selection).some(key=>!['action','review_id','sequence_sha256','sequence','note','host'].includes(key))){
+   throw new Error('Only one review can be edited at a time.');
+  }
+  checkReviewEdit(context,selection);
+  if(!reviewNoteValid(note))throw new Error('Enter a single-line source or reason of up to 300 characters.');
+  return {action,review_id,sequence_sha256,sequence,note:note.trim(),...(selection.host?{host:selection.host}:{})};
+ }
+ if(Object.hasOwn(selection,'review_ids')){
+  const {review_ids:ids,species=''}=selection;
+  if(action!=='exclude'||species!==''||Object.hasOwn(selection,'review_id')||Object.hasOwn(selection,'accessions')||
+     !Array.isArray(ids)||ids.length<2||ids.length>100)throw new Error('Select 2 to 100 quality reviews.');
+  const accessions=new Set();
+  for(const id of ids){
+   if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||!Object.hasOwn(context.batch_removals||{},id)||
+      context.batch_removals[id]!==context.review_removals?.[id])throw new Error('Choose eligible non-representative accessions.');
+   accessions.add(context.batch_removals[id]);
+  }
+  if(accessions.size!==ids.length)throw new Error('Select each accession only once.');
+  return {action,review_ids:[...ids].sort(),species};
+ }
  if(action==='revise_start'){
   const {accessions,start_nt,sequence_sha256}=selection;
   if(!Array.isArray(accessions)||accessions.length!==1||typeof accessions[0]!=='string'||
@@ -800,6 +1065,38 @@ function startInGroup(record){
  return record?.preview?.whole_tree===true&&!(record.fasta?.aa&&record.fasta?.codons);
 }
 
+function startCodons(nt,aa,grid,position,choose){
+ const cells=document.createDocumentFragment();
+ position.replaceChildren();
+ for(let i=0;i<aa.length;i++){
+  const start=i*3+1,codon=nt.slice(i*3,i*3+3);
+  const choice=i===0||codon==='ATG'||codon==='ACG';
+  const tile=document.createElement(choice?'button':'div');
+  const label='NT '+start+' - '+codon+' - '+(aa[i]==='*'?'Stop':'AA '+(i+1)+' ('+aa[i]+')');
+  tile.title=label;
+  if(choice){
+   position.add(new Option(label+(i===0?' - Original':''),String(start)));
+   tile.type='button';tile.setAttribute('aria-label',label);
+   tile.dataset.startNt=start;
+   tile.onclick=()=>choose(start,false);
+  }
+  const number=document.createElement('small'),dna=document.createElement('span'),protein=document.createElement('strong');
+  dna.textContent=codon;protein.textContent=aa[i];
+  tile.append(number,dna,protein);cells.append(tile);
+ }
+ grid.replaceChildren(cells);
+}
+
+function markStart(grid,position,start,idx,scroll){
+ position.value=String(start);
+ const selected=grid.children[idx];
+ Array.from(grid.children).forEach((tile,i)=>{
+  tile.classList.toggle('trimmed',i<idx);
+  if(tile.tagName==='BUTTON')tile.setAttribute('aria-pressed',i===idx);
+ });
+ if(scroll)grid.scrollTop+=selected.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2;
+}
+
 function mountStartEditor({el,getRecord},changed){
  const accession=el('startAccession'),position=el('startPosition'),grid=el('startGrid');
  const reset=el('startUndo'),body=el('startBody'),loading=el('startLoading');
@@ -823,25 +1120,7 @@ function mountStartEditor({el,getRecord},changed){
  }
  function render(){
   const {nt,aa}=source;
-  const cells=document.createDocumentFragment();
-  position.replaceChildren();
-  for(let i=0;i<aa.length;i++){
-   const start=i*3+1,codon=nt.slice(i*3,i*3+3);
-   const choice=i===0||codon==='ATG'||codon==='ACG';
-   const tile=document.createElement(choice?'button':'div');
-   const label='NT '+start+' - '+codon+' - '+(aa[i]==='*'?'Stop':'AA '+(i+1)+' ('+aa[i]+')');
-   tile.title=label;
-   if(choice){
-    position.add(new Option(label+(i===0?' - Original':''),String(start)));
-    tile.type='button';tile.setAttribute('aria-label',label);
-    tile.dataset.startNt=start;
-    tile.onclick=()=>choose(start,false);
-   }
-   const number=document.createElement('small'),dna=document.createElement('span'),protein=document.createElement('strong');
-   dna.textContent=codon;protein.textContent=aa[i];
-   tile.append(number,dna,protein);cells.append(tile);
-  }
-  grid.replaceChildren(cells);
+  startCodons(nt,aa,grid,position,choose);
   setMode(grid.dataset.mode);
   body.hidden=false;grid.scrollTop=0;
   choose(1,false);
@@ -866,13 +1145,7 @@ function mountStartEditor({el,getRecord},changed){
   if(!source||blocked)return;
   const {nt,key,hash}=source;
   const idx=(start-1)/3,codon=nt.slice(start-1,start+2);
-  position.value=String(start);
-  const selected=grid.children[idx];
-  Array.from(grid.children).forEach((tile,i)=>{
-   tile.classList.toggle('trimmed',i<idx);
-   if(tile.tagName==='BUTTON')tile.setAttribute('aria-pressed',i===idx);
-  });
-  if(scroll)grid.scrollTop+=selected.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2;
+  markStart(grid,position,start,idx,scroll);
   const preview=el('startPreview'),heading=document.createElement('b');
   heading.textContent=(idx?'Proposed':'Original')+' start at NT '+start+' ('+codon+'), AA '+(idx+1)+' - '+(nt.length-start+1)+' nt'+(idx?' - '+(start-1)+' nt removed':'');
   preview.replaceChildren(heading,document.createElement('code'));
@@ -939,16 +1212,28 @@ function mountStartEditor({el,getRecord},changed){
  return {init,disabled,load,key:()=>accession.value,selection:()=>requested};
 }
 
+function reviewAssignment(context,key,id){
+ if(!key||typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||
+    Object.hasOwn(context.eligible||{},key)||Object.hasOwn(context.review_removals||{},id))return '';
+ const cases=context.cases||{},noHits=context.no_hits||{};
+ const matches=Object.entries(cases).filter(([,item])=>item.accession===key);
+ const used=Object.values(noHits).filter(value=>value===id).length;
+ if(Object.hasOwn(noHits,key)){
+  return !matches.length&&noHits[key]===id&&used===1&&!Object.hasOwn(cases,id)?'no_hit':'';
+ }
+ return !used&&matches.length===1&&matches[0][0]===id&&Array.isArray(cases[id].species)?'multiple_species':'';
+}
+
+function matchingSpecies(context,item){
+ return (item?.species||[]).filter(label=>label.startsWith(context.genus+'-'));
+}
+
 function multipleTipCase(record,key){
  const preview=record.preview,context=record.curation_context;
  if(!key||!preview?.whole_tree||!Array.isArray(preview.multiple_species_accessions)||
-    !preview.multiple_species_accessions.includes(key)||!context||
-    Object.hasOwn(context.eligible,key)||Object.hasOwn(context.no_hits||{},key))return null;
- const matches=Object.entries(context.cases).filter(([,item])=>item.accession===key);
- if(matches.length!==1)return null;
- const [id,item]=matches[0];
- return /^[a-f0-9]{64}$/.test(id)&&Array.isArray(item.species)&&
-   !Object.values(context.no_hits||{}).includes(id)?id:null;
+    !preview.multiple_species_accessions.includes(key)||!context)return null;
+ const id=Object.keys(context.cases).find(id=>context.cases[id].accession===key);
+ return reviewAssignment(context,key,id)==='multiple_species'?id:null;
 }
 
 function mountCandidateCuration(options,annotations){
@@ -1071,45 +1356,36 @@ function mountCandidateCuration(options,annotations){
  }
  function refreshCase(){
   species.replaceChildren(new Option('Choose a species',''));
-  for(const label of context.cases[multiple||cases.value]?.species||[]){
-   if(label.startsWith(context.genus+'-'))species.add(new Option(label,label));
-  }
+  for(const label of matchingSpecies(context,context.cases[multiple||cases.value]))species.add(new Option(label,label));
   showSelection();
  }
  function refreshProposals(){
-  const labels=noHitProposals(context,group.value);
-  proposedSpecies.replaceChildren();
-  if(!labels.length)proposedSpecies.add(new Option(group.value?'No number available':'Choose a group first',''));
-  else if(labels.length>1)proposedSpecies.add(new Option('Choose a species series',''));
-  for(const label of labels)proposedSpecies.add(new Option(label,label));
-  proposedSpecies.value=labels.length===1?labels[0]:'';
-  const hint=!labels.length?'Select a group with an available species number.':
-   labels.length===1?'The next species number is assigned automatically.':
-   'Choose a series. Each option shows the next number in that series.';
-  el('noHitHint').textContent=hint+' The new species will be marked ICTV=False.';
+  populateNoHitSpecies(context,group,proposedSpecies,el('noHitHint'));
  }
  function initNoHit(){
   decision.value='';
-  group.replaceChildren(new Option('Choose a group',''));
-  let supported=false;
-  for(const [folder,label] of Object.entries(context.no_hit_groups||{})){
-   const available=noHitProposals(context,folder).length>0;
-   const option=new Option(available?label:label+' (no number available)',folder);
-   option.disabled=!available;
-   group.add(option);
-   supported||=available;
-  }
-  const hosts=Array.isArray(context.no_hit_hosts)?context.no_hit_hosts:[];
-  host.replaceChildren(new Option('Choose a host',''));
-  for(const label of hosts)host.add(new Option(label.replaceAll('_',' '),label));
-  const warning=el('noHitUnavailable');
-  warning.textContent=!context.no_hit_next||!Array.isArray(context.no_hit_species)?
-   'Species numbering is missing from this page. Reload the current candidate to assign a species.':
-   !supported?'No species number is available for this candidate.':
-   !hosts.length?'A verified host is required to assign a new species.':'';
-  warning.hidden=!warning.textContent;
-  el('noHitRelease').disabled=!warning.hidden;
+  el('noHitRelease').disabled=!populateNoHitFields(context,group,host,el('noHitUnavailable'));
   refreshProposals();
+ }
+ function reviewLinks(key){
+  const panel=el(multiple?'curationMultiple':'curationNoHit');
+  if(!panel.insertBefore)return;
+  const url='./'+context.genus.toLowerCase()+'/review.html#';
+  let links=panel.querySelector('.reviewLinks');
+  if(!links){
+   links=document.createElement('p');
+   links.className='reviewLinks';
+   panel.insertBefore(links,panel.querySelector('label'));
+  }
+  links.replaceChildren();
+  for(const [target,label] of [['aa','AA alignment'],['edit','Edit ORF1']]){
+   const link=document.createElement('a');
+   link.textContent=label;
+   link.href=url+target+'='+encodeURIComponent(key);
+   link.target='_blank';link.rel='noopener noreferrer';
+   if(links.childNodes.length)links.append(' - ');
+   links.append(link);
+  }
  }
  function open(key){
   if(!available()||busy)return;
@@ -1148,7 +1424,7 @@ function mountCandidateCuration(options,annotations){
    multipleAction.value='';
    const item=context.cases[multiple];
    el('multipleRelease').disabled=!['signal','no_signal'].includes(item.status)||
-    !item.species.some(label=>label.startsWith(context.genus+'-'));
+    !matchingSpecies(context,item).length;
    el('multipleDetails').href='./'+context.genus.toLowerCase()+'/review.html#'+encodeURIComponent(key);
   }else if(noHit){
    initNoHit();
@@ -1161,6 +1437,7 @@ function mountCandidateCuration(options,annotations){
    ids.value=[...new Set([...values(),key])].join(', ');
   }
   if(online){
+   if(multiple||noHit)reviewLinks(key);
    account();
   }
   refreshCase();dialog.showModal();dialog.scrollTop=0;
@@ -1229,11 +1506,12 @@ const all = [...document.querySelectorAll("tbody tr")].map((tr, i) => {
   return {tr, d, i, index, tab: tr.parentNode.className};
 });
 const buckets = {
-  open: [["review","Needs review"],["hold","QC hold"],["queue","Genus queue"],["processed","Processed"],["","All open"]],
+  open: [["review","Needs review"],["tree","In full tree"],["hold","QC hold"],["queue","Genus queue"],["processed","Processed"],["","All open"]],
   history: [["","All history"],["superseded","Replaced"],["validated","Validated"],["rejected","Rejected"]]
 };
 const descriptions = {
-  review:"Inspect these accessions first. Queued and processed records are shown separately.",
+  review:"Queued and processed records are listed separately.",
+  tree:"These tips appear in the full tree for inspection. Their assignments are pending.",
   hold:"These stored ORF1s contain a definite internal stop or an incomplete codon. They remain open for inspection. No accession is rejected automatically.",
   queue:"These records await the next update of the destination genus. An unknown destination goes to Unclassified.",
   processed:"No complete ORF1 was recovered. The source is retained for reference and has already been processed.",
@@ -1246,13 +1524,12 @@ const descriptions = {
 const tabs = {open:$("#openTab"), history:$("#pastTab")};
 const count = rows => new Set(rows.map(r => r.d.acc)).size;
 const plural = n => n === 1 ? "accession" : "accessions";
-const matches = (r,k) => !k || r.d.kind === k || (k==="hold" && r.d.hold==="true");
+const matches = (r,k) => !k || r.d.kind === k || (k==="tree" && r.d.tree==="true") || (k==="hold" && r.d.hold==="true");
 const filter = r => (!signal.value || signal.value === (r.d.signal || "absent")) &&
     (!reason.value || reason.value === r.d.reason);
 const words = () => search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
 const tokensMatch = (r, terms) => terms.every(t => r.index.includes(t));
-const has = id => all.some(r => r.d.kind === id);
-const initial = has("review") ? "review" : has("queue") ? "queue" : has("processed") ? "processed" : "";
+const initial = "review";
 let tab = all.some(r => r.tab === "open") || !all.length ? "open" : "history";
 let mode = tab === "open" ? initial : "", visible = [], sort = "", asc = true;
 const otherTab = () => tab === "open" ? "history" : "open";
@@ -1275,7 +1552,7 @@ function configure() {
   modes.replaceChildren();
   for (const [k, title] of buckets[tab]) {
     const n = count(pool.filter(r => matches(r,k)));
-    if (k && !n) continue;
+    if (k && !n && k!=="review") continue;
     if (!k && tab === "open" && pool.length && pool.every(r => r.d.kind===initial)) continue;
     const b = button(title,"choice",mode === k,() => choose(tab,k));
     append(b,"b",n);
@@ -1307,7 +1584,7 @@ function configure() {
   signal.value = "";
   signal.hidden = !pool.some(r => matches(r,mode) && r.d.signal);
   $("#blurb").textContent = mode==="review" && pool.some(r=>r.d.hold) ?
-    "QC holds are included here. A flagged ORF1 remains open until a curator makes a decision." :
+    "Includes QC holds. Select non-representatives to remove them together." :
     descriptions[mode || (tab === "open" ? "all" : "history")];
   for (const [name, el] of Object.entries(tabs)) {
     el.setAttribute("aria-pressed",String(tab===name));
@@ -1341,6 +1618,9 @@ function display() {
   }
   $("#copy").disabled = $("#export").disabled = !n;
   $(".empty").hidden = Boolean(n);
+  const clearQueue=tab==="open" && mode==="review" && !terms.length && !all.some(r=>r.d.kind==="review");
+  $(".empty p").textContent=clearQueue?"No accessions need review":"No matching records";
+  $("#clear").hidden=clearQueue;
   visible = current;
   if (sort) {
     visible.sort((a,b)=> (asc?1:-1)*a.d[sort].localeCompare(b.d[sort], "en", {numeric:true}) || a.i-b.i);
@@ -1348,6 +1628,7 @@ function display() {
     for (const r of visible) fragment.append(r.tr);
     $("tbody."+tab).append(fragment);
   }
+  refreshSelection();
 }
 function choose(next,kind,keepQuery=false) {
   tab=next; mode=kind;
@@ -1433,10 +1714,43 @@ const protein=$("#proteinView"), scrollPanel=$(".aaScroll"), alignment=$("#align
 const removal=$("#removeView"), confirmBox=$("#agreeRemove"), msg=$("#removeMsg");
 const digest=$("main").dataset.digest, genus=$("main").dataset.genus;
 const holds=Object.fromEntries(all.filter(r=>r.d.remove).map(r=>[r.d.remove,r.d.acc]));
+const edits=Object.fromEntries(all.filter(r=>r.d.original&&!r.d.draft).map(r=>[r.d.remove||r.d.assignment,r.d]));
+const editor=$("#editView"),proposal=$("#editSequence"),note=$("#editNote"),agreed=$("#agreeEdit");
+const editMsg=$("#editMsg"),preview=$("#editPreview"),diff=$("#editDiff");
+let editing=null,checked=null;
+const selectable=all.filter(r=>r.d.remove && !r.d.rep && r.tr.querySelector(".pick"));
+const batch=Object.fromEntries(selectable.map(r=>[r.d.remove,r.d.acc]));
 const auth=digest?mountGitHubAuth({el:id=>document.getElementById(id),publicPage:true}):null;
-const context={schema:"scanellome-candidate-curation-context-v1",state_sha256:digest,genus,review_removals:holds,cases:{}};
+const context={cases:{},...JSON.parse($("main").dataset.assign),schema:"scanellome-candidate-curation-context-v1",state_sha256:digest,genus,review_removals:holds,batch_removals:batch,review_edits:edits};
 const client=auth?createCandidateAnnotationClient(context,{auth,curation:context}):null;
-let sending=false,saved=null,target=null,selection=null;
+const assignment=$("#assignmentView"),action=$("#assignmentAction"),species=$("#assignmentSpecies");
+const group=$("#assignmentGroup"),host=$("#assignmentHost"),warning=$("#assignmentWarning");
+const agreement=$("#agreeAssignment"),submit=$("#submitAssignment"),assignmentMsg=$("#assignmentMsg");
+let assigning=null,decision=null;
+let sending=false,saved=null,targets=[],selection=null;
+const picked=()=>selectable.filter(r=>r.pick.checked);
+function refreshSelection(){
+  const chosen=picked(),n=chosen.length;
+  const hidden=chosen.filter(r=>r.tr.hidden).length;
+  $("#selectionBar").hidden=!n&&!saved;
+  $("#clearSelected").hidden=$("#removeSelected").hidden=Boolean(saved);
+  $("#selectionCount").textContent=saved ?
+    (saved.assignment?"Request saved. Wait for the next generation and reload Review.":
+    saved.edit?"Correction requested. Reload after the next generation and check History.":
+    "Request saved. Reload after the next generation and check History under Rejected.") :
+    n+" selected"+(hidden?" ("+hidden+" hidden by filters)":"")+(n===100?" - limit reached":"");
+  for(const {pick} of selectable)pick.disabled=Boolean(saved)||sending||(!pick.checked&&n>=100);
+}
+for(const r of selectable){
+  r.pick=r.tr.querySelector(".pick");
+  r.pick.checked=false;
+  r.pick.onchange=refreshSelection;
+}
+$("#clearSelected").onclick=()=>{
+  for(const r of selectable)r.pick.checked=false;
+  refreshSelection();
+};
+$("#removeSelected").onclick=()=>confirmRemoval(picked());
 function refreshAccount(){
   const login=auth?.account(),done=Boolean(saved);
   $("#reviewConnect").hidden=!auth;
@@ -1448,7 +1762,10 @@ function refreshAccount(){
   $("#cancelRemove").textContent=done?"Close":"Cancel";
   for(const item of [$("#cancelRemove"),$("#closeRemove"),$("#loginRemove")]) item.disabled=sending;
   confirmBox.disabled=sending||done||!auth;
-  if(done)for(const b of document.querySelectorAll(".remove")) b.disabled=true;
+  if(done)for(const b of document.querySelectorAll(".remove,.edit,.assign,.reject")) b.disabled=true;
+  refreshAssignment();
+  refreshEditor();
+  refreshSelection();
 }
 if(auth){
   auth.subscribe(refreshAccount);
@@ -1462,41 +1779,334 @@ $("#closeRemove").onclick=$("#cancelRemove").onclick=()=>removal.close();
 removal.addEventListener("cancel",e=>{if(sending)e.preventDefault()});
 confirmBox.onchange=refreshAccount;
 function openRemoval(r){
-  if(sending||saved||!r.d.remove||holds[r.d.remove]!==r.d.acc)return;
-  target=r;
-  const d=r.d;
-  $("#removeScope").textContent=genus+" - "+$(".generation").textContent+" - "+d.acc+" - "+d.reason;
+  confirmRemoval([r]);
+}
+function confirmRemoval(rows){
+  if(sending||saved||!rows.length||rows.length>100||
+     rows.some(({d})=>!d.remove||holds[d.remove]!==d.acc||(rows.length>1&&batch[d.remove]!==d.acc)))return;
+  targets=rows;
+  const d=rows[0].d,many=rows.length>1;
+  const title=many?rows.length+" accessions":d.acc+" - "+d.reason;
+  $("#removeScope").textContent=genus+" - "+$(".generation").textContent+" - "+title;
   $("#repNotice").hidden=d.rep!=="true";
-  $("#removeLabel").textContent="Exclude "+d.acc+" from this candidate";
+  const list=$("#removeList"),note=$("#selectionNote");
+  list.replaceChildren();
+  list.hidden=!many;
+  if(many)for(const r of rows){
+    const li=append(list,"li",r.d.acc);
+    append(li,"span"," - "+r.d.reason+(r.tr.hidden?" (hidden by filters)":""));
+  }
+  const others=picked().some(r=>!rows.includes(r));
+  note.hidden=!others&&!many;
+  note.textContent=others?"Only "+d.acc+" will be submitted. Other checked accessions are not included.":
+    "One request covers the entire list. If the candidate changes, no exclusions will be applied.";
+  $("#removeLabel").textContent="Exclude "+(many?"all "+rows.length+" accessions":d.acc)+" from this candidate";
   confirmBox.checked=false;
   msg.textContent=auth?"":"Open the current Review on SCANellome Candidates to submit a decision.";
   refreshAccount();
   removal.showModal();
+  removal.scrollTop=0;
 }
 $("#submitRemove").onclick=async()=>{
-  if(sending||saved||!target||!client?.account()||!confirmBox.checked)return;
-  const {acc,remove}=target.d;
-  if(holds[remove]!==acc)return;
+  if(sending||saved||!targets.length||!client?.account()||!confirmBox.checked)return;
+  const ids=targets.map(r=>r.d.remove);
+  if(targets.some(r=>holds[r.d.remove]!==r.d.acc))return;
+  const change=ids.length===1?{review_id:ids[0]}:{review_ids:ids};
   sending=true;
   refreshAccount();
   msg.textContent="Checking the current candidate on GitHub...";
   try{
-    saved=await client.submitCuration({action:"exclude",review_id:remove,species:""});
-    msg.textContent="Request saved. Wait for GitHub Actions to complete, then reload Review. ";
+    saved=await client.submitCuration({action:"exclude",...change,species:""});
+    msg.textContent="Request saved. Exclusions are pending. After the next generation, reload Review and check History under Rejected. ";
     const link=append(msg,"a","View request");
     link.href=saved.url;link.rel="noreferrer";link.target="_blank";
-    target.tr.querySelector(".remove").textContent="Requested";
+    for(const r of targets)r.tr.querySelector(".remove").textContent="Requested";
+    for(const r of selectable)r.pick.checked=false;
   }catch(error){
     msg.textContent=error.message;
     confirmBox.checked=false;
-  }finally{sending=false;refreshAccount()}
+  }finally{sending=false;refreshAccount();msg.scrollIntoView({block:"nearest"})}
+};
+function refreshEditor(){
+  const login=auth?.account(),locked=sending||Boolean(saved);
+  for(const item of [$("#previewEdit"),proposal,note])item.disabled=locked;
+  draftStart.inert=locked;
+  $("#editHost").disabled=locked;
+  $("#alignmentEdit").disabled=sending;
+  const local=Boolean(editing?.d.draft);
+  $("#localNotice").hidden=!local;
+  $("#editPublish").hidden=note.parentElement.hidden=agreed.parentElement.hidden=local;
+  $("#loginEdit").hidden=local||!auth||!!login||!!saved;
+  $("#submitEdit").hidden=local||!login||!!saved;
+  $("#submitEdit").textContent=login?"Request correction as "+login:"Request correction";
+  $("#closeEdit").disabled=$("#cancelEdit").disabled=sending;
+  $("#cancelEdit").textContent=saved?"Close":"Cancel";
+  agreed.disabled=locked||!checked||!reviewNoteValid(note.value)||!auth;
+  $("#submitEdit").disabled=agreed.disabled||!agreed.checked||!login;
+}
+function editMessage(text,error=false){
+  editMsg.setAttribute("role",error?"alert":"status");
+  editMsg.textContent=text;
+}
+function resetPreview(){
+  checked=null;
+  agreed.checked=false;
+  preview.hidden=true;
+  editMessage("");
+  refreshEditor();
+}
+const draftStart=$("#draftStart"),draftGrid=$("#draftGrid"),draftPosition=$("#draftPosition");
+const draftModes=draftStart.querySelectorAll("button[data-mode]");
+function draftUnits(mode){
+  draftGrid.dataset.mode=mode;
+  for(const button of draftModes)button.setAttribute("aria-pressed",button.dataset.mode===mode);
+  Array.from(draftGrid.children).forEach((tile,i)=>tile.firstChild.textContent=(mode==="aa"?i:i*3)+1);
+}
+for(const button of draftModes)button.onclick=()=>draftUnits(button.dataset.mode);
+function clearStart(){
+  draftStart.open=false;
+  draftGrid.replaceChildren();
+  draftPosition.replaceChildren();
+  $("#draftUndo").disabled=true;
+  $("#draftChange").textContent="";
+}
+draftStart.ontoggle=()=>{
+  if(!draftStart.open||draftGrid.childElementCount||!editing)return;
+  try{
+    const draft=proposal.value,nt=readReviewSequence(draft,editing.d.acc);
+    if(nt.length<3||nt.length>12000)throw new Error("Check the length of the proposed ORF1.");
+    const choose=(start,scroll)=>{
+      if(sending||saved)return;
+      markStart(draftGrid,draftPosition,start,(start-1)/3,scroll);
+      proposal.value=start===1?draft:nt.slice(start-1);
+      $("#draftUndo").disabled=start===1;
+      $("#draftChange").textContent="Draft - NT "+start+" - "+(nt.length-start+1)+" nt"+(start>1?" - "+(start-1)+" nt removed":"");
+      resetPreview();
+    };
+    startCodons(nt,reviewTranslation(nt).aa,draftGrid,draftPosition,choose);
+    markStart(draftGrid,draftPosition,1,0,false);
+    draftUnits(draftGrid.dataset.mode);
+    draftPosition.onchange=()=>choose(Number(draftPosition.value),true);
+    $("#draftUndo").onclick=()=>choose(1,true);
+    draftGrid.scrollTop=0;
+    $("#draftChange").textContent="Positions in the draft before trimming. Highlighted codons are selectable.";
+  }catch(error){$("#draftChange").textContent=error.message}
+};
+function openEditor(r){
+  if(sending||saved||!r.d.original)return;
+  editing=r;
+  const {d}=r;
+  $("#editTitle").textContent="Edit ORF1 - "+d.acc;
+  $("#editScope").textContent=genus+" - "+$(".generation").textContent+" - "+d.reason+
+    (d.rep?" - Current representative":"")+(picked().length?". Checked removals are not included.":"");
+  $("#editSource").href="https://www.ncbi.nlm.nih.gov/nuccore/"+encodeURIComponent(d.acc);
+  $("#editHostField").hidden=!d.needs_host;
+  $("#editHost").replaceChildren(new Option("Choose the verified host",""));
+  if(d.needs_host){
+    for(const name of context.edit_hosts)$("#editHost").add(new Option(name.replaceAll("_"," "),name));
+  }
+  clearStart();
+  $("#editOriginal").value=proposal.value=d.original;
+  $("#alignmentEdit").hidden=!d.alignment;
+  $("#alignmentEdit").onclick=()=>openAlignment(r);
+  $("#editLabel").textContent="I checked the proposed ORF1 for "+d.acc;
+  note.value="";
+  resetPreview();
+  editor.showModal();
+  editor.scrollTop=proposal.scrollTop=$("#editOriginal").scrollTop=0;
+}
+function showChange(label,before,after){
+  if(before===after){append(diff,"b",label+" unchanged");return}
+  const shortest=Math.min(before.length,after.length);
+  let start=0,tail=0;
+  while(start<shortest&&before[start]===after[start])start++;
+  while(tail<shortest-start&&before[before.length-tail-1]===after[after.length-tail-1])tail++;
+  for(const [version,text] of [["Original",before],["Proposed",after]]){
+    const end=text.length-tail;
+    const range=start===end?"gap after "+start:(start+1)+(end>start+1?"-"+end:"");
+    append(diff,"b",version+" "+label+" - "+range);
+    const line=append(diff,"div",text.slice(Math.max(0,start-10),start));
+    if(version==="Proposed")line.className="proposed";
+    append(line,"mark",text.slice(start,end)||"-");
+    line.append(text.slice(end,end+10));
+  }
+}
+function currentEdit(){
+  const {acc,remove,assignment,digest}=editing.d;
+  return {action:"correct_orf1",review_id:remove||assignment,sequence_sha256:digest,
+    sequence:readReviewSequence(proposal.value,acc),note:note.value,
+    ...(editing.d.needs_host?{host:$("#editHost").value}:{})};
+}
+$("#editHost").onchange=resetPreview;
+proposal.oninput=()=>{clearStart();resetPreview()};
+note.oninput=()=>{
+  agreed.checked=false;
+  editMessage(note.value&&!reviewNoteValid(note.value)?"Enter a single line of up to 300 characters.":"",true);
+  refreshEditor();
+};
+$("#previewEdit").onclick=()=>{
+  resetPreview();
+  try{
+    const edit=currentEdit(),previous=editing.d.original;
+    const {aa,ambiguity}=editing.d.draft?reviewChecks(previous,edit.sequence):checkReviewEdit(context,edit);
+    const original=reviewTranslation(previous).aa;
+    $("#editSummary").textContent="Original "+previous.length+" nt - Proposed "+edit.sequence.length+
+      " nt, "+(aa.length-1)+" aa, "+ambiguity+" ambiguous nt"+(edit.host?" - "+edit.host.replaceAll("_"," "):"");
+    diff.replaceChildren();
+    showChange("DNA",previous,edit.sequence);
+    showChange("translation",original,aa);
+    checked=edit.sequence;
+    preview.hidden=false;
+    diff.scrollTop=0;
+    if(editing.d.draft)editMessage("Draft checked. Download it to keep a local copy.");
+    else if(!reviewNoteValid(note.value))editMessage("Enter a single-line source or reason of up to 300 characters to confirm.");
+    else if(!auth)editMessage("Open the current Review on SCANellome Candidates to submit a correction.");
+    refreshEditor();
+    preview.scrollIntoView({block:"nearest"});
+  }catch(error){editMessage(error.message,true);editMsg.scrollIntoView({block:"nearest"})}
+};
+$("#downloadDraft").onclick=()=>{
+  if(!editing||sending)return;
+  try{
+    const {acc}=editing.d,seq=readReviewSequence(proposal.value,acc);
+    const a=document.createElement("a");
+    a.download=acc+"_ORF1_draft.fasta";
+    a.href=URL.createObjectURL(new Blob([">"+acc+" draft - unvalidated\n"+seq.match(/.{1,80}/g).join("\n")+"\n"],{type:"text/plain"}));
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  }catch(error){editMessage(error.message,true)}
+};
+agreed.onchange=refreshEditor;
+editor.addEventListener("cancel",event=>{if(sending)event.preventDefault()});
+$("#closeEdit").onclick=$("#cancelEdit").onclick=()=>editor.close();
+$("#loginEdit").onclick=()=>$("#githubSignIn").click();
+$("#submitEdit").onclick=async()=>{
+  if(sending||saved||!client?.account()||!agreed.checked||!checked||!editing||editing.d.draft)return;
+  try{
+    const edit=currentEdit();
+    if(edit.sequence!==checked)throw new Error("Preview the current sequence before submitting.");
+    sending=true;
+    refreshAccount();
+    editMessage("Checking the current candidate on GitHub...");
+    const result=await client.submitCuration(edit);
+    saved={...result,edit:true};
+    editMessage("Request saved. The correction is pending. After the next generation, reload Review and check History. ");
+    const link=append(editMsg,"a","View request");
+    link.href=saved.url;link.rel="noreferrer";link.target="_blank";
+    editing.tr.querySelector(".edit").textContent="Requested";
+    for(const r of selectable)r.pick.checked=false;
+  }catch(error){editMessage(error.message,true);agreed.checked=false}
+  finally{sending=false;refreshAccount();editMsg.scrollIntoView({block:"nearest"})}
+};
+function refreshAssignment(){
+  if(!assigning)return;
+  const login=auth?.account(),locked=sending||!!saved;
+  for(const item of [action,species,group,host])item.disabled=locked;
+  species.disabled||=assigning.noHit&&species.options.length<=1;
+  agreement.disabled=locked||!decision||!auth;
+  $("#cancelAssignment").disabled=$("#closeAssignment").disabled=sending;
+  $("#alignmentAssignment").disabled=sending;
+  $("#cancelAssignment").textContent=saved?"Close":"Cancel";
+  $("#loginAssignment").hidden=!auth||!!login||!!saved;
+  submit.hidden=!login||!!saved;
+  submit.disabled=agreement.disabled||!agreement.checked||!login;
+  submit.textContent=(action.value==="exclude"?"Reject":action.value==="rescreen"?"Request 3SEQ":"Validate")+(login?" as "+login:"");
+  submit.classList.toggle("danger",action.value==="exclude");
+}
+function assignmentRequest(){
+  const {acc,id,noHit}=assigning;
+  if(reviewAssignment(context,acc,id)!==(noHit?"no_hit":"multiple_species"))throw new Error("Reload the current candidate.");
+  const target=noHit?[group.value,species.value,host.value].join("/"):species.value;
+  return curationSelection(context,{action:action.value,review_id:id,species:action.value==="release"?target:""});
+}
+function updateAssignment(){
+  const {acc,noHit}=assigning;
+  decision=null;
+  agreement.checked=false;
+  $("#assignmentFields").hidden=action.value!=="release";
+  assignmentMsg.textContent=auth?"":"Open the current Review on SCANellome Candidates to submit a decision.";
+  const label=$("#assignmentLabel");
+  try{
+    decision=assignmentRequest();
+    const extra=noHit?" (group "+context.no_hit_groups[group.value]+", "+host.value.replaceAll("_"," ")+", ICTV=False)":"";
+    label.textContent=action.value==="exclude"?"Reject "+acc+" from this candidate":
+      action.value==="rescreen"?"Run 3SEQ again for "+acc:"Assign "+acc+" to "+species.value+extra;
+  }catch(error){label.textContent=action.value?error.message:"Choose an action."}
+  refreshAssignment();
+}
+function openAssignment(r,kind,reject){
+  if(sending||saved)return;
+  const {acc,assignment:id,reason}=r.d,noHit=kind==="no_hit";
+  const item=context.cases[id],screen=$("#assignmentScreen"),hint=$("#assignmentHint");
+  assigning={acc,id,noHit};
+  $("#assignmentTitle").textContent=acc+" - "+reason;
+  $("#alignmentAssignment").hidden=!r.d.alignment;
+  $("#alignmentAssignment").onclick=()=>openAlignment(r);
+  $("#assignmentScope").textContent=genus+" - "+$(".generation").textContent+
+    (picked().length?". Checked removals are not included.":"");
+  group.parentElement.hidden=host.parentElement.hidden=hint.hidden=!noHit;
+  screen.hidden=noHit;
+  const release=new Option(noHit?"Assign a new species":"Assign a matching species","release");
+  action.replaceChildren(new Option("Choose an action",""),release,new Option("Reject","exclude"));
+  if(noHit){
+    release.disabled=!populateNoHitFields(context,group,host,warning);
+    populateNoHitSpecies(context,group,species,hint);
+  }else{
+    screen.textContent="3SEQ - "+item.status.replaceAll("_"," ")+(item.p?" - adjusted p = "+item.p:"");
+    action.add(new Option("Run 3SEQ again","rescreen"));
+    const labels=matchingSpecies(context,item);
+    species.replaceChildren(new Option("Choose a species",""),...labels.map(label=>new Option(label,label)));
+    warning.textContent=!["signal","no_signal"].includes(item.status)?"Run 3SEQ again before assigning a species.":
+      !labels.length?"No matching species in this genus.":"";
+    release.disabled=!!warning.textContent;
+    warning.hidden=!release.disabled;
+  }
+  action.value=reject?"exclude":release.disabled?"":"release";
+  updateAssignment();
+  assignment.showModal();
+  assignment.scrollTop=0;
+}
+function assignmentButtons(r,tools){
+  if(!r.d.assignment||!digest||saved||r.tab!=="open")return;
+  const kind=reviewAssignment(context,r.d.acc,r.d.assignment);
+  if(!kind)return;
+  tools.append(button("Edit assignment","assign",false,()=>openAssignment(r,kind,false)),
+    button("Reject","reject",false,()=>openAssignment(r,kind,true)));
+}
+for(const item of [action,species,host])item.onchange=updateAssignment;
+group.onchange=()=>{
+  populateNoHitSpecies(context,group,species,$("#assignmentHint"));
+  updateAssignment();
+};
+agreement.onchange=refreshAssignment;
+assignment.addEventListener("cancel",e=>{if(sending)e.preventDefault()});
+$("#closeAssignment").onclick=$("#cancelAssignment").onclick=()=>assignment.close();
+$("#loginAssignment").onclick=()=>$("#githubSignIn").click();
+submit.onclick=async()=>{
+  if(sending||saved||!client?.account()||!agreement.checked||!decision)return;
+  try{
+    const request=assignmentRequest();
+    if(JSON.stringify(request)!==JSON.stringify(decision))return updateAssignment();
+    sending=true;
+    refreshAccount();
+    assignmentMsg.textContent="Checking the current candidate on GitHub...";
+    const result=await client.submitCuration(request);
+    saved={...result,assignment:true};
+    assignmentMsg.textContent="Request saved. The decision is pending. After the next generation, reload Review. ";
+    const link=append(assignmentMsg,"a","View request");
+    link.href=result.url;link.target="_blank";link.rel="noreferrer";
+    for(const r of selectable)r.pick.checked=false;
+  }catch(error){assignmentMsg.textContent=error.message;agreement.checked=false}
+  finally{sending=false;refreshAccount();assignmentMsg.scrollIntoView({block:"nearest"})}
 };
 refreshAccount();
 function reviewTools(r){
   const tools=document.createElement("div");
   tools.className="recordActions";
   if(r.d.alignment)tools.append(button("AA alignment","compare",false,()=>openAlignment(r)));
+  if(r.d.original&&!saved)tools.append(button("Edit ORF1","edit",false,()=>openEditor(r)));
   if(r.d.remove&&!saved)tools.append(button("Remove","remove",false,()=>openRemoval(r)));
+  assignmentButtons(r,tools);
   return tools;
 }
 const residue=x=>x!=="-"&&x!=="X"&&x!=="*";
@@ -1583,6 +2193,7 @@ $("#aaStart").onclick=()=>alignment.firstElementChild?.scrollIntoView({block:"st
 $("#aaEnd").onclick=()=>{scrollPanel.scrollTop=scrollPanel.scrollHeight};
 $("#removeAA").onclick=()=>openRemoval(selection);
 function openAlignment(r){
+  if(protein.open)protein.close();
   selection=r;
   const view=JSON.parse(r.d.alignment),rows=view.rows;
   const query=rows[0].aligned.replaceAll("-","");
@@ -1594,9 +2205,18 @@ function openAlignment(r){
   if(!view.terminal)notes.push("No complete terminal stop");
   if(stops)notes.push(stops+" internal stop"+(stops===1?"":"s"));
   if(unknown)notes.push(unknown+" ambiguous residue"+(unknown===1?"":"s"));
+  if(Number.isInteger(view.peer_count)&&view.peer_count<3){
+    notes.push(view.species+" - "+view.peer_count+" other candidate record"+(view.peer_count===1?"":"s")+" - too few for consensus");
+  }
   $("#proteinAcc").textContent=r.d.acc;
   $("#aaNote").textContent=notes.join(" - ");
-  $("#removeAA").hidden=!r.d.remove;
+  const previewing=editor.open||assignment.open;
+  $("#removeAA").hidden=previewing||!r.d.remove;
+  $("#editAA").hidden=previewing||!r.d.original;
+  $("#editAA").onclick=()=>openEditor(r);
+  const kind=r.d.assignment&&digest&&reviewAssignment(context,r.d.acc,r.d.assignment);
+  $("#assignAA").hidden=previewing||!kind;
+  $("#assignAA").onclick=()=>openAssignment(r,kind,false);
   $("#aaMethod").textContent="Comparison method - "+view.checked.toLocaleString("en-US")+" representatives screened";
   $(".aaScroll details").open=false;
   $(".aaSpan").textContent=rows[0].aligned.length.toLocaleString("en-US")+" columns";
@@ -1615,12 +2235,14 @@ function openAlignment(r){
   drawAA(view);
   scrollPanel.scrollTop=0;
 }
-protein.onclose=()=>{alignment.replaceChildren();selection=null};
+protein.onclose=()=>{if(!protein.open){alignment.replaceChildren();selection=null}};
 
 for (const r of all) {
   r.tr.querySelector(".inspect").onclick=()=>inspect(r);
+  assignmentButtons(r,r.tr.querySelector(".rowTools"));
   const view=r.tr.querySelector(".compare"),remove=r.tr.querySelector(".remove");
   if (view) view.onclick=()=>openAlignment(r);
+  if (r.d.original) r.tr.querySelector(".edit").onclick=()=>openEditor(r);
   if (remove) remove.onclick=()=>openRemoval(r);
 }
 $("#close").onclick=()=>modal.close();
@@ -1656,11 +2278,18 @@ $("#copy").onclick=async () => {
   }
 };
 function followHash() {
-  const id = location.hash.slice(1);
+  const hash=location.hash.slice(1),target=/^(aa|edit)=([A-Za-z0-9_.-]+)$/.exec(hash);
+  const id=target?target[2]:hash;
   const r=all.find(r=>r.tr.cells[0].id && r.tr.cells[0].id===id);
   if (r) {
     choose(r.tab,r.d.kind);
-    requestAnimationFrame(()=>r.tr.scrollIntoView({block:"center"}));
+    requestAnimationFrame(()=>{
+      r.tr.scrollIntoView({block:"center"});
+      if(!target||r.tab!=="open"||$("dialog[open]")||saved||sending)return;
+      if(target[1]==="aa"&&r.d.alignment)openAlignment(r);
+      else if(target[1]==="edit"&&r.d.original)openEditor(r);
+      else inspect(r);
+    });
   } else if (id==="history") choose("history","");
   else if (id==="open") choose("open",initial);
 }
