@@ -1,20 +1,21 @@
 {
-  "all_sequences_sha256": "0b7a8e7a25e6a93c021de3fa992b0f23da4bd05f1d6e1816413e47f283385b28",
-  "base_commit": "3acf817636fcb13337ab43d83fba3f50c2bf8b31",
+  "all_sequences_sha256": "854bf68e38183cffe4c3f328907296f26d706351d28d6047057df8a0a556003a",
+  "annotations_sha256": "b8994f6776929e9ee50eeb65e55b70edaab944912c0a37d8eac2d21673741541",
+  "base_commit": "c91aaccf1463883eccab03b41d5b0b4bfb37e37b",
   "counts": {
     "eligible_sequences": 7075,
     "open_review": 7,
     "representatives": 688,
     "tree_sequences": 7075
   },
-  "generation": 2,
+  "generation": 3,
   "genus": "Alphatorquevirus",
-  "members_sha256": "7be4214150f5a110f0baca6af2061705288ce1de35379dcd94a0a6507637d18a",
-  "parent_state_sha256": "7beab07efc48be326309416fcf9c7d110ca70ba3d39785e8a1cb8491453308e6",
-  "representatives_sha256": "1c6e4367459ee95ea2d5b9b97e7edfd0fd2f0ef4c3250756b2ff9d1f3f0a2e42",
+  "members_sha256": "bd33003f5807daa194cbb9f9711bd28994972e41d57ad0523fcba08fb4b5ac44",
+  "parent_state_sha256": "b54462ced1f4a05c9493ac7948c89ab9fd19c0c330d76989ded8e0359310bb62",
+  "representatives_sha256": "8f08eecc0ef2d64d3c969d24d1d9343ef45f86f9c2159a24c0cdc65b75464af3",
   "review_sha256": "23ca5b7cadcbf2b5d0fcb2b0e29a622d0a4f6f176526a78c40354cbe3972a8b8",
   "review_tsv_sha256": "aff50d2342d7c35cf6eac11b30b56d9f9a90c0d1656a62bc7f3b2fc087dfb6cc",
   "schema": "scanellome-candidate-state-v1",
   "target_version": "2026.2",
-  "tree_snapshot_sha256": "56564d3083375feb31945e6ea371b3e17600db9b146b6400d854715e3fbfb2b1"
+  "tree_snapshot_sha256": "1df4d4d7ab6b42d0d6f46af6770b7062a4007e36afffa7f73189a12d5b3d63eb"
 }

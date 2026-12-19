@@ -19541,11 +19541,11 @@
       }
     },
     "PP255651": {
-      "cluster_sha256": "7d0504c30e2ffb299bb69fa3f0c5343923996814b161b9bd500d1491d704788a",
+      "cluster_sha256": "92f6d183626ae6a3e3758c585f56464ea770c77ecf3d73dfa70cc952efe02801",
       "count": 1,
-      "genotype": "n/a",
+      "genotype": "C4",
       "genotypes": [
-        "n/a"
+        "C4"
       ],
       "group": "3",
       "members": [
@@ -19555,7 +19555,7 @@
       "sequence_sha256": "ba0e739f9b046796079d7a058e5623896c62a8e3a87b4ed21601c130a34b39ed",
       "species": "Alphatorquevirus_homin13",
       "values": {
-        "PP255651": "n/a"
+        "PP255651": "C4"
       }
     },
     "PP255652": {
@@ -19613,11 +19613,11 @@
       }
     },
     "PP255666": {
-      "cluster_sha256": "573e32d6d07c5b503d75e298cf072116c75908c0818ce07bddcd428f71255182",
+      "cluster_sha256": "4956cdd16309057e57593e88bf7acc3d71e661987a34c16c4d3fa0cd3d315ea3",
       "count": 1,
-      "genotype": "n/a",
+      "genotype": "C2",
       "genotypes": [
-        "n/a"
+        "C2"
       ],
       "group": "3",
       "members": [
@@ -19627,7 +19627,7 @@
       "sequence_sha256": "4d02b4e0d53283640597fde58eb40c40de868a601e825f169f030034fcaa8cfe",
       "species": "Alphatorquevirus_homin13",
       "values": {
-        "PP255666": "n/a"
+        "PP255666": "C2"
       }
     },
     "PP255667": {
@@ -19775,11 +19775,11 @@
       }
     },
     "PP255709": {
-      "cluster_sha256": "89a9de61503f38e6a60cbe262b219ad41f47cce725cc0090752f2dd2e993cfd5",
+      "cluster_sha256": "51521dee12bf23f22de100990f834f4f22e389cb006d2091f45dff4308d71f6a",
       "count": 1,
-      "genotype": "n/a",
+      "genotype": "C2",
       "genotypes": [
-        "n/a"
+        "C2"
       ],
       "group": "3",
       "members": [
@@ -19789,7 +19789,7 @@
       "sequence_sha256": "123e0042cf5aa21457c38744475e1dfcc400e94da68a56e0a6cb20926275589a",
       "species": "Alphatorquevirus_homin13",
       "values": {
-        "PP255709": "n/a"
+        "PP255709": "C2"
       }
     },
     "PP255718": {
@@ -19937,11 +19937,11 @@
       }
     },
     "PP255774": {
-      "cluster_sha256": "88c35751aa3f29a6a6e9e77c2c0d9f5784e84ff76137299101c71e3e17742805",
+      "cluster_sha256": "1f5470107b1f2c06a9d472775fdc35a699c6fa04fdcbb96df66e5f86a7ece864",
       "count": 1,
-      "genotype": "n/a",
+      "genotype": "C2",
       "genotypes": [
-        "n/a"
+        "C2"
       ],
       "group": "3",
       "members": [
@@ -19951,7 +19951,7 @@
       "sequence_sha256": "21f71ad1f1921d9b37a5b7bbbc9e04553da876e7db785508b0f94a0557576bdd",
       "species": "Alphatorquevirus_homin13",
       "values": {
-        "PP255774": "n/a"
+        "PP255774": "C2"
       }
     },
     "PP255775": {
@@ -24962,11 +24962,11 @@
       }
     },
     "PV859916": {
-      "cluster_sha256": "8b4813bb67142b2c27d547a9f7b251ac09a83b5e0257546120b33a237143d131",
+      "cluster_sha256": "887df28fb96c456e8e4a854f96708d38fe679329f3feee1e8461d38792b6893e",
       "count": 2,
-      "genotype": "n/a",
+      "genotype": "C2",
       "genotypes": [
-        "n/a"
+        "C2"
       ],
       "group": "3",
       "members": [
@@ -24977,8 +24977,8 @@
       "sequence_sha256": "7b52f232c6fa03f28ccb8e99c89ef0b0df8d694c3dba4b2ebb9bfc4b63978866",
       "species": "Alphatorquevirus_homin13",
       "values": {
-        "PV858126": "n/a",
-        "PV859916": "n/a"
+        "PV858126": "C2",
+        "PV859916": "C2"
       }
     },
     "PV860014": {
@@ -25590,7 +25590,7 @@
     }
   },
   "conflicts": {},
-  "generation": 2,
+  "generation": 3,
   "genus": "Alphatorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -32670,9 +32670,16 @@
     "PZ934802": "Homo_sapiens",
     "PZ934804": "Homo_sapiens"
   },
-  "receipts": {},
+  "receipts": {
+    "3cea27db-547d-40f4-9c12-e6cccc4d4eab": {
+      "base_state_sha256": "b54462ced1f4a05c9493ac7948c89ab9fd19c0c330d76989ded8e0359310bb62",
+      "reason": "",
+      "request_sha256": "21e053ab63702b2304c35c170eba17764cf8ba25cfb5fd03528d814bf3abd567",
+      "status": "applied"
+    }
+  },
   "request_path": ".github/requests/candidate-annotations/Alphatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "b54462ced1f4a05c9493ac7948c89ab9fd19c0c330d76989ded8e0359310bb62",
+  "state_sha256": "3d7cd1fb73becc71face139c871fe4c600e2c556677c6eafe1710b50be01a94a",
   "target_version": "2026.2"
 }
