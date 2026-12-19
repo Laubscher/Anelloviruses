@@ -16,7 +16,7 @@ MAX_PEERS = 5
 MIN_SUPPORT = 3
 MIN_DIVERGENCE = 15
 END_OFFSET = 30
-RULESET = "terminal-qc-v1"
+RULESET = "terminal-qc-v3"
 
 
 @dataclass(frozen=True)
@@ -128,6 +128,7 @@ def classify(pairs):
         ("long_c_terminus", lambda p: p.tail - p.peer_tail >= END_OFFSET),
         ("short_c_terminus", lambda p: p.peer_tail - p.tail >= END_OFFSET),
         ("short_n_terminus", lambda p: p.start_offset >= END_OFFSET),
+        ("long_n_terminus", lambda p: p.start_offset <= -END_OFFSET),
     ):
         count = sum(test(p) for p in pairs)
         if count >= required:
@@ -135,8 +136,8 @@ def classify(pairs):
     return "no_signal", 0, ""
 
 
-def screen(stage, current, protected, excluded, candidates, threads):
-    """Screen ALL and any different protected records without mutating the inputs."""
+def screen(stage, current, protected, excluded, candidates, threads, targets=None):
+    """Keep eligible peers available even when only new queries need review."""
     try:
         import parasail
     except ImportError as exc:
@@ -153,16 +154,22 @@ def screen(stage, current, protected, excluded, candidates, threads):
             records[a + "@previous"] = record
     dna = {a: s for a, (_, s) in records.items()}
     species = {a: fields(h)["SPECIES"] for a, (h, _) in records.items()}
+    needed = {species[a] for a in targets if a in species} if targets is not None else None
     protein, invalid = {}, {}
     refs, queries = defaultdict(list), defaultdict(list)
     for a, seq in dna.items():
+        query = targets is None or a in targets
+        if not query and (species[a] not in needed or a not in current or a in excluded):
+            continue
         try:
             tr = prepare_sequence(seq)
         except InvalidORF1 as exc:
-            invalid[a] = str(exc)
+            if query:
+                invalid[a] = str(exc)
             continue
         protein[a] = tr.protein
-        queries[species[a]].append(a)
+        if query:
+            queries[species[a]].append(a)
         if a in current and a not in excluded and not tr.possible_stops:
             refs[species[a]].append(a)
     rows, details = [], []
@@ -189,16 +196,15 @@ def screen(stage, current, protected, excluded, candidates, threads):
         pairs = [_compare(a, b, dna, protein, parasail, matrix) for b in peers]
         return a, [p for p in pairs if p is not None]
 
-    print(f"Pre-cluster QC: screening {len(records)} records", flush=True)
+    checked = len(invalid) + sum(map(len, queries.values()))
+    print(f"Pre-cluster QC: screening {checked} records", flush=True)
     with ThreadPoolExecutor(max_workers=threads) as pool:
         for sp in sorted(queries):
             jobs = _neighbors(sorted(queries[sp]), refs[sp], dna)
             for a, pairs in pool.map(compare, jobs):
                 record(a, pairs, *classify(pairs))
     flags = [r for r in rows if r[4] not in {"no_signal", "insufficient_peers"}]
-    terminal = [r for r in flags if r[4] in {
-        "possible_frameshift", "long_c_terminus", "short_c_terminus"
-    }]
+    terminal = [r for r in flags if r[4] == "possible_frameshift" or r[4].endswith("_terminus")]
     write_tsv(stage / "precluster_terminal.tsv", columns, sorted(terminal))
     write_tsv(stage / "precluster_qc.tsv", columns, sorted(rows))
     write_tsv(stage / "precluster_review.tsv", columns, sorted(flags))
@@ -207,7 +213,7 @@ def screen(stage, current, protected, excluded, candidates, threads):
                "reference_unaligned_aa","indels_position_and_delta_nt"], sorted(details))
     summary = dict(rules=RULESET, records=len(rows), comparisons=len(details),
                    alerts=len(flags), terminal_alerts=len(terminal), counts=dict(sorted(Counter(r[4] for r in rows).items())))
-    print(f"Pre-cluster QC: {len(flags)} alerts, including {len(terminal)} C-terminal flags. "
+    print(f"Pre-cluster QC: {len(flags)} alerts, including {len(terminal)} terminal flags. "
           "No automatic exclusions.", flush=True)
     return summary
 

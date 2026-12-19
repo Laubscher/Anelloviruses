@@ -27,40 +27,31 @@ def parse_request(text):
     return {"collect": "download", "review": "update"}.get(words[0], words[0]), words[1:]
 
 
-CURATION = {"revise_start", "withdraw", "restore", "rescreen", "exclude", "release"}
+CURATION = {"revise_start", "correct_orf1", "withdraw", "restore", "rescreen", "exclude", "release"}
 
 
 def pushed_request(env):
-    from scanellome_db.candidate_actions import git
-    from scanellome_db.candidate_artifacts import annotation_request_path
+    from scanellome_db.candidate_actions import pushed_input
 
-    event = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_bytes())
-    head, before = env["GITHUB_SHA"], event["before"]
-    if not all(re.fullmatch("[0-9a-f]{40}", ref) for ref in (head, before)) or event["after"] != head:
-        raise ValueError("Unexpected request revision")
-    changed = git(".", "diff", "--no-renames", "--name-only", "-z", before, head, "--", ".github/requests")
-    names = [p.decode() for p in changed.split(b"\0") if p]
-    paths = [p for p in names if p.startswith(".github/requests/curation/")]
-    legacy = ".github/requests/beta-gamma.txt"
-    if not paths:
-        if legacy not in names:
-            raise ValueError("Missing processing request")
-        mode, genera = parse_request(git(".", "show", head + ":" + legacy).decode())
+    path, data = pushed_input(env)
+    if path is None:
+        mode, genera = parse_request(data.decode())
         return mode, " ".join(genera), None
-    if len(paths) != 1 or legacy in names or not annotation_request_path(paths[0]):
-        raise ValueError("Commit one candidate review request at a time")
-    name = paths[0]
-    path = Path(name)
-    if git(".", "ls-tree", before, "--", name) or not path.is_file() or path.is_symlink() or path.stat().st_size > 65536:
-        raise ValueError("Expected a new regular review request")
-    data = git(".", "show", head + ":" + name)
-    if path.read_bytes() != data:
-        raise ValueError("Review request changed after submission")
     request = json.loads(data)
     action, genus = request["action"], path.parent.name
     fields = {"schema", "action", "request_id", "genus", "expected_state_sha256"}
     if action == "revise_start":
         fields |= {"accessions", "start_nt", "sequence_sha256"}
+    elif action == "correct_orf1":
+        from scanellome_db.review_edit import validate_correction
+        validate_correction(request)
+        fields |= {"review_id", "sequence_sha256", "sequence", "note"}
+        if "host" in request:
+            fields.add("host")
+    elif "review_ids" in request:
+        from scanellome_db.review_removal import validate_review_ids
+        validate_review_ids(request)
+        fields |= {"review_ids", "species"}
     else:
         fields |= {"accessions"} if action in {"withdraw", "restore"} else {"review_id", "species"}
     if (set(request) != fields or request["schema"] != "scanellome-candidate-curation-request-v1"
@@ -109,6 +100,8 @@ def failure_summary(error):
             "No candidate was finalized. See cycle.json in the diagnostics.",
         "Processing baseline changed":
             "The dev branch changed after the checkpoint was created. Start a new update.",
+        "Candidate changed. Reload the candidate tree.":
+            "Reload Review or the candidate tree and submit a new request.",
     }.get(message, "Check the failed step in the job log.")
     lines = [f"### {job.capitalize()} failed", "", reason, ""]
     if env.get("REQUEST_MODE") == "update" or job != "database":
@@ -145,6 +138,8 @@ def _run():
         mode, genera, resolution = pushed_request(env)
     if mode in CURATION:
         if resolution is None:
+            if mode == "correct_orf1":
+                raise ValueError("Submit a correction from the current candidate review")
             if mode == "revise_start":
                 raise ValueError("Submit a start revision from a current candidate tree")
             resolution = dict(action=mode)
@@ -210,6 +205,8 @@ def _run():
             ci_stage=stage,
         )
         if result.get("reason") == "busy" or result.get("status") == "skipped" and not root.exists():
+            if resolution is not None:
+                raise RuntimeError("Review request not applied. Wait for the current run to finish and reload the candidate.")
             print("Candidate processing skipped: another process is active")
             return
         if stage in {"prepare", "classify"}:

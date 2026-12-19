@@ -160,17 +160,23 @@ def decide(repo, genus, request, output, threads, *, changes=None):
                 for old in review.get("decisions", [])), "This request was already applied")
         entries = parse(repo.history.read_bytes())
         action = request["action"]
-        if action == "revise_start":
+        bulk = "review_ids" in request
+        row = {} if bulk or action == "correct_orf1" else review["records"].get(request.get("review_id"), {})
+        if action == "correct_orf1":
+            from .review_edit import correct
+            request = correct(repo, genus, request, bundle, review, entries, output, threads,
+                              changes if changes is not None else local)
+        elif bulk or (action == "exclude" and "recombination" not in row and row.get("reasons") != ["no_hit"]):
+            from .review_removal import exclude
+            exclude(repo, genus, request, bundle, review, entries, changes if changes is not None else local)
+        elif action == "revise_start":
             from .start_revision import queue_start
             queue_start(repo, genus, request, bundle, review, entries)
         elif action in {"withdraw", "restore"}:
             _withdraw(repo, genus, request, bundle, review, entries)
-        elif review["records"].get(request.get("review_id"), {}).get("reasons") == ["no_hit"]:
+        elif row.get("reasons") == ["no_hit"]:
             from .no_hit_review import resolve
             resolve(repo, genus, request, bundle, review, entries, changes if changes is not None else local)
-        elif action == "exclude" and "recombination" not in review["records"].get(request.get("review_id"), {}):
-            from .review_removal import exclude
-            exclude(repo, genus, request, bundle, review, entries, changes if changes is not None else local)
         else:
             _case(repo, genus, request, bundle, review, entries, output, threads)
         if action != "rescreen":
@@ -185,17 +191,31 @@ def verify_decision(repo, genus, request):
     review = json.loads(bundle["files"]["review.json"])
     members = json.loads(bundle["files"]["members.json"])
     action = request["action"]
-    keys = request.get("accessions") or [review["records"][request["review_id"]]["accession"]]
+    if action == "correct_orf1":
+        from .review_edit import verify_correction
+        return verify_correction(bundle, request, review, members)
+    if "review_ids" in request:
+        require(review.get("decisions", [])[-1:] == [request], "Missing exclusion decision")
+        keys = []
+        for key in request["review_ids"]:
+            row = review["records"].get(key, {})
+            decision = row.get("resolution", {})
+            require(row.get("status") == "rejected" and decision.get("request_id") == request["request_id"]
+                    and decision.get("review_id") == key, "The selected exclusions were not recorded together")
+            keys.append(row["accession"])
+    else:
+        keys = request.get("accessions") or [review["records"][request["review_id"]]["accession"]]
     eligible = action in {"release", "restore"}
     if action == "release" and review["records"][request["review_id"]]["reasons"] == ["no_hit"]:
         from .no_hit_review import verify_assignment
         verify_assignment(genus, bundle, request, review["records"][request["review_id"]])
     for acc in keys:
         require((members.get(acc, {}).get("status") == "eligible") == eligible, "Unexpected candidate status for " + acc)
-        for name in ("all_sequences.fasta", "representatives.fasta"):
-            present = any(accession(h) == acc for h, _ in records(bundle["files"][name].decode()))
-            if not eligible or name == "all_sequences.fasta":
-                require(present == eligible, "Candidate export inconsistent for " + acc)
+    for name in ("all_sequences.fasta", "representatives.fasta"):
+        if not eligible or name == "all_sequences.fasta":
+            exported = {accession(h) for h, _ in records(bundle["files"][name].decode())}
+            for acc in keys:
+                require((acc in exported) == eligible, "Candidate export inconsistent for " + acc)
 
 
 def _withdraw(repo, genus, request, bundle, review, entries):

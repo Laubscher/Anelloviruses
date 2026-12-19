@@ -3,6 +3,7 @@
 from collections import defaultdict
 from dataclasses import replace
 import json
+import re
 
 from .acquisition import require
 from .candidate_state import review_key, sha
@@ -92,24 +93,50 @@ def eligible_removals(genus, bundle):
     return eligible
 
 
+def validate_review_ids(request):
+    keys = request.get("review_ids")
+    require(request.get("action") == "exclude" and request.get("species") == ""
+            and "review_id" not in request and "accessions" not in request
+            and isinstance(keys, list) and 2 <= len(keys) <= 100
+            and all(isinstance(k, str) and re.fullmatch("[0-9a-f]{64}", k) for k in keys)
+            and len(keys) == len(set(keys)), "Select 2 to 100 distinct quality reviews for exclusion")
+    return keys
+
+
 def exclude(repo, genus, request, bundle, review, entries, changes):
     require(request["action"] == "exclude" and not request.get("species") and request.get("actor")
+            and request.get("genus", genus) == genus
             and request.get("request_id") and request.get("expected_state_sha256") == bundle["state_sha256"],
             "Submit the exclusion from the current candidate review")
-    key = request["review_id"]
-    acc = eligible_removals(genus, bundle).get(key)
-    require(acc and acc in entries, "Choose a unique open quality review")
-    row, entry = review["records"][key], entries[acc]
-    if acc in json.loads(bundle["files"]["members.json"]):
-        require(entry.in_database and entry.status == "integrated", "Current registry does not match the reviewed member")
-        _, _, source = source_file(repo, genus, acc)
-        require(sha(source.encode()) == row["sequence_sha256"], "Reviewed sequence has changed")
-    else:
-        require(not entry.in_database and entry.status == "review" and acc not in inventory(repo.src)[1]
-                and entry.reason == reason_code(row["reasons"][0]), "Quality hold is no longer current")
+    bulk = "review_ids" in request
+    keys = validate_review_ids(request) if bulk else [request["review_id"]]
+    eligible = eligible_removals(genus, bundle)
+    require(eligible, "Choose a unique open quality review")
+    members = json.loads(bundle["files"]["members.json"])
+    reps = set(json.loads(bundle["files"]["tree_snapshot.json"])["representatives"]) if bulk else set()
+    selected = {}
+    existing = None
+    for key in keys:
+        acc = eligible.get(key)
+        require(acc and acc in entries and acc not in selected, "Choose a unique open quality review")
+        require(acc not in reps, "Review each representative separately")
+        row, entry = review["records"][key], entries[acc]
+        if acc in members:
+            require(entry.in_database and entry.status == "integrated", "Current registry does not match the reviewed member")
+            _, _, source = source_file(repo, genus, acc)
+            require(sha(source.encode()) == row["sequence_sha256"], "Reviewed sequence has changed")
+        else:
+            if existing is None:
+                existing = inventory(repo.src)[1]
+            require(not entry.in_database and entry.status == "review" and acc not in existing
+                    and entry.reason == reason_code(row["reasons"][0]), "Quality hold is no longer current")
+        selected[acc] = key
     require(not (repo.src / "accessions.json").is_symlink(), "Symlinked accession registry")
     changes.enter_context(guard_revisions(repo, [genus], []))
-    entries[acc] = replace(entry, status="excluded", reason="manual_exclusion", source=entry.source + "|candidate_review")
+    for acc in selected:
+        entry = entries[acc]
+        entries[acc] = replace(entry, status="excluded", reason="manual_exclusion", source=entry.source + "|candidate_review")
+    resolution = {k: v for k, v in request.items() if k != "review_ids"}
     for item in review["records"].values():
-        if item["status"] == "open" and item["accession"] == acc:
-            item.update(status="rejected", resolution=request)
+        if item["status"] == "open" and item["accession"] in selected:
+            item.update(status="rejected", resolution=dict(resolution, review_id=selected[item["accession"]]))

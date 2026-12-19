@@ -1,6 +1,7 @@
 """Refresh the interface and metadata of existing candidate trees."""
 
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -11,7 +12,7 @@ import re
 HERE = Path(__file__).parent / "visualization"
 
 
-def _refresh_review(directory, genus, catalog_entry, current_state=None):
+def _refresh_review(directory, genus, catalog_entry, current_state=None, choices=None, host_rows=()):
     """Rebuild the review HTML from the same published snapshot, never from dev."""
     from .candidate_pages import render_review
 
@@ -29,7 +30,7 @@ def _refresh_review(directory, genus, catalog_entry, current_state=None):
     state_raw = state.read_bytes()
     digest = hashlib.sha256(state_raw).hexdigest()
     if records:
-        for filename in ("representatives.fasta", "all_sequences.fasta", "members.json", "tree_snapshot.json"):
+        for filename in ("representatives.fasta", "all_sequences.fasta", "members.json", "tree_snapshot.json", "samples.json"):
             source = directory / filename
             if source.is_symlink():
                 raise ValueError("Candidate file cannot be a symlink")
@@ -52,12 +53,15 @@ def _refresh_review(directory, genus, catalog_entry, current_state=None):
     bundle = {"files": data, "state": json.loads(state_raw)}
     if current_state == state_raw and catalog_entry.get("state_sha256") == digest:
         bundle["state_sha256"] = digest
+        bundle["review_lookup"] = {"HOST": host_rows}
+        if choices:
+            bundle["published_choices"] = choices
     multiple = catalog_entry.get("multiple_species_accessions", [])
     refreshed = render_review(genus, bundle, no_hits, multiple).encode()
     return refreshed if refreshed != previous else None
 
 
-def refresh_pages(pages, *, current_states, history=None, web=False):
+def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=()):
     """Replace candidate UI without changing trees, sequences or releases."""
     from .candidate_pages import _open_accessions_link, _refresh_listing_header
     from .config import GENERA
@@ -73,10 +77,7 @@ def refresh_pages(pages, *, current_states, history=None, web=False):
     if catalog.is_symlink():
         raise ValueError("Candidate catalog cannot be a symlink")
     entries = json.loads(catalog.read_bytes())["genera"] if catalog.is_file() else {}
-    for slug, name in known.items():
-        updated = _refresh_review(pages / "candidates" / slug, name, entries.get(name, {}), current_states.get(name))
-        if updated is not None:
-            files[f"candidates/{slug}/review.html"] = updated
+    choices = {}
     samples = {}
     for path in sorted((pages / "candidates").glob("*.html")):
         match = re.fullmatch(r"([a-z]+)(?:-([a-z]+))?\.html", path.name)
@@ -130,6 +131,10 @@ def refresh_pages(pages, *, current_states, history=None, web=False):
         if publication.get("status") != "current" or publication.get("state_sha256") != digest:
             record.pop("annotation_context", None)
             record.pop("curation_context", None)
+        context = record.get("curation_context") or {}
+        if expected == "whole" and digest and context.get("state_sha256") == digest and context.get("no_hits"):
+            choices[slug] = {k: context[k] for k in ("no_hit_groups", "no_hit_hosts", "no_hit_next", "no_hit_species")
+                             if k in context}
         if history:
             if slug not in samples:
                 directory = pages / "candidates" / slug
@@ -147,6 +152,11 @@ def refresh_pages(pages, *, current_states, history=None, web=False):
         files["candidates/" + path.name] = render_preview(
             record, public=True, cached_comparison=cached, assets=files if web else None
         ).encode()
+    for slug, name in known.items():
+        updated = _refresh_review(pages / "candidates" / slug, name, entries.get(name, {}),
+                                  current_states.get(name), choices.get(slug), host_rows)
+        if updated is not None:
+            files[f"candidates/{slug}/review.html"] = updated
     return files
 
 
@@ -169,7 +179,9 @@ def publish_pages(repo, *, token):
                       for genus in GENERA.values()}
             planned_states.clear()
             planned_states.update(states)
-            return refresh_pages(pages, current_states=states, history=read_table(repo), web=True)
+            hosts = (service.blob("origin/dev", "src/lookUpTable/HOST.csv") or b"").decode("utf-8-sig")
+            return refresh_pages(pages, current_states=states, history=read_table(repo), web=True,
+                                 host_rows=list(csv.reader(hosts.splitlines())))
 
         def before_push(_pages):
             service.git("fetch", "origin", "+refs/heads/dev:refs/remotes/origin/dev")

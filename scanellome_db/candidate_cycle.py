@@ -187,7 +187,19 @@ def _tree_snapshot(current, final, members, published_path, review, sequences, p
     proposed = {a: record for a, record in current.items() if members[a]["status"] == "eligible"}
     proposed.update(final)
     previous_omissions = json.loads(previous_bundle["files"]["tree_snapshot.json"]).get("omitted_records", []) if previous_bundle and "tree_snapshot.json" in previous_bundle["files"] else []
-    selected, omitted = {}, [row for row in previous_omissions if row.get("reason") == "curation_hold" and row["accession"] not in proposed]
+    open_errors = {(row["accession"], row["sequence_sha256"], reason)
+                   for row in review["records"].values() if row["status"] == "open" and "orf1" in row["kinds"]
+                   for reason in row["reasons"] if reason.startswith("candidate_tree:")}
+    selected, omitted = {}, []
+    for row in previous_omissions:
+        key = row["accession"]
+        if key in proposed:
+            continue
+        if row.get("reason") == "curation_hold":
+            omitted.append(row)
+        elif key in current and members[key]["status"] == "review" and (
+                key, members[key]["sequence_sha256"], "candidate_tree:" + row["reason"]) in open_errors:
+            omitted.append(row)
     for key, record in sorted(proposed.items()):
         try:
             translate_preview(record[1], key)
@@ -207,6 +219,41 @@ def _tree_snapshot(current, final, members, published_path, review, sequences, p
         published_fasta_sha256=sha(published_path.read_bytes()), omitted_records=sorted(omitted, key=lambda row: row["accession"]), groups=tree_groups(selected.values()),
     )
     return {"all_sequences.fasta": data, "tree_snapshot.json": json_bytes(descriptor)}, len(selected)
+
+
+def _reviewed_baseline(review, protected, published):
+    """Accept only corrections tied to an archived version of the published record."""
+    for change in review.get("decisions", ()):
+        if change.get("action") != "correct_orf1" or not change.get("was_representative"):
+            continue
+        key = change["accession"]
+        if key not in published or key not in protected:
+            continue
+        header, original = published[key]
+        corrected = protected[key][1]
+        if original == corrected or sha(original.encode()) != change["sequence_sha256"]:
+            continue
+        source = review["records"].get(change["review_id"], {})
+        if (source.get("accession") == key and source.get("resolution") == change
+                and source.get("status") == "superseded" and source.get("sequence_sha256") == change["sequence_sha256"]
+                and sha(corrected.encode()) == change["revised_sha256"]):
+            published[key] = (header, corrected)
+
+
+def _correct_representative(repo, genus, change, protected, ledger):
+    from .start_revision import source_file
+
+    key = change["accession"]
+    header, old = protected[key]
+    path, _, revised = source_file(repo, genus, key)
+    if (sha(old.encode()) != change["sequence_sha256"] or sha(revised.encode()) != change["revised_sha256"]
+            or path.relative_to(repo.root).as_posix() != change["path"]):
+        raise ValueError("Representative correction does not match the reviewed record")
+    protected[key] = (header, revised)
+    for label in ("rules", "applied", "hosts", "ictv_corrections"):
+        rule = ledger.get(label, {}).get(key)
+        if rule and rule["sequence_sha256"] == change["sequence_sha256"]:
+            rule["sequence_sha256"] = change["revised_sha256"]
 
 
 def _build_genus(repo, genus, output, *, requested_version, threads, observations, review_edit=None, samples=None, retries=()):
@@ -251,10 +298,18 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
                 p for p in repo.src.glob(f"db_{genus}*/*/*.fasta") if p.name.split(".")[0] == acc]
             protected[acc] = (row["header"], read_fasta(path)[0][1])
     ledger = ledger_for(genus, bundle)
+    corrected = False
+    if review_edit and review_edit.get("decisions"):
+        last = review_edit["decisions"][-1]
+        if (last.get("action") == "correct_orf1" and last.get("was_representative")
+                and last.get("expected_state_sha256") == bundle["state_sha256"]):
+            _correct_representative(repo, genus, last, protected, ledger)
+            corrected = True
     metadata_history = source_metadata(protected, ledger)
     if bundle:
         ictv = read_ictv(repo.src)
         published_records = annotated_records(published_path, ictv=ictv)
+        _reviewed_baseline(review, protected, published_records)
         conflicts = [
             a for a, record in published_records.items()
             if not published_compatible(a, record, protected.get(a), ledger, ictv=ictv)
@@ -291,7 +346,7 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
     if bundle:
         for acc, member in json.loads(bundle["files"]["members.json"]).items():
             if (acc in current and member["status"] == "eligible"
-                    and member.get("record_sha256") == _record_hash(current[acc])):
+                    and member.get("sequence_sha256") == sha(current[acc][1].encode())):
                 approved.add(acc)
     # Persist curation changes before optional clustering/tool work can fail.
     old_review = bundle["files"]["review.json"] if bundle else json_bytes(empty_review(genus))
@@ -332,7 +387,7 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="candidate-select-", dir=output.parent) as temporary:
         staged = Path(temporary) / "export"
-        if restored:
+        if restored or corrected:
             protected_path = Path(temporary) / "restored.fasta"
             protected_path.write_bytes(fasta_bytes(protected))
         result = build_representatives(
@@ -548,7 +603,7 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             from .candidate_review import decide
             if resolution["action"] == "revise_start":
                 changes.enter_context(guard_revisions(repo, selected, []))
-            options = {"changes": changes} if resolution["action"] in {"release", "exclude"} else {}
+            options = {"changes": changes} if resolution["action"] in {"release", "exclude", "correct_orf1"} else {}
             review_args[selected[0]] = decide(repo, selected[0], resolution, output, threads, **options)
         elif not refresh_only:
             review_args = apply_pending(repo, selected, observations, output, threads, changes)

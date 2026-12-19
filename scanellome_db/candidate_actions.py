@@ -12,7 +12,7 @@ import shutil
 import subprocess
 import tempfile
 
-from .candidate_artifacts import GitHub, REPOSITORY, WORKFLOW, annotation_request_path, require, timestamp
+from .candidate_artifacts import ArtifactError, GitHub, REPOSITORY, WORKFLOW, annotation_request_path, require, timestamp
 from .config import GENERA
 
 PRODUCER = "candidate-producer.json"
@@ -42,6 +42,31 @@ def git(repo, *args, data=None, token="", index=None):
     return result.stdout
 
 
+def pushed_input(env):
+    """Read the request from the push range, even when dev has moved on."""
+    event = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_bytes())
+    head, before = env.get("GITHUB_SHA", ""), event.get("before", "")
+    require(SHA.fullmatch(head) and SHA.fullmatch(before) and event.get("after") == head,
+            "Unexpected request revision")
+    git(".", "merge-base", "--is-ancestor", head, "HEAD")
+    changed = git(".", "diff", "--no-renames", "--name-only", "-z", before, head, "--", ".github/requests")
+    names = [p.decode() for p in changed.split(b"\0") if p]
+    paths = [p for p in names if p.startswith(".github/requests/curation/")]
+    legacy = ".github/requests/beta-gamma.txt"
+    if not paths:
+        require(legacy in names, "Missing processing request")
+        return None, git(".", "show", head + ":" + legacy)
+    require(len(paths) == 1 and legacy not in names and annotation_request_path(paths[0]),
+            "Commit one candidate review request at a time")
+    name, = paths
+    path = Path(name)
+    require(not git(".", "ls-tree", before, "--", name) and path.is_file() and not path.is_symlink()
+            and path.stat().st_size <= 65536, "Expected a new regular review request")
+    data = git(".", "show", head + ":" + name)
+    require(file_digest(".", name) == hashlib.sha256(data).hexdigest(), "Review request changed after submission")
+    return path, data
+
+
 def processing_guard(api, run_id, attempt):
     current = api.get(f"/actions/runs/{run_id}")
     require(current.get("id") == run_id and current.get("run_attempt") == attempt,
@@ -52,13 +77,16 @@ def processing_guard(api, run_id, attempt):
             and current.get("event") in {"push", "workflow_dispatch"}
             and current.get("path", "").split("@", 1)[0] == WORKFLOW,
             "Processing is restricted to the trusted dev workflow")
-    if current["event"] == "workflow_dispatch" and os.environ.get("REQUEST_MODE") == "update":
-        return dict(ready=True, status="ready", source_run_id=run_id, run_attempt=attempt)
-    if os.environ.get("REQUEST_MODE") in {"withdraw", "restore", "release", "rescreen", "exclude"} or (
-        current["event"] == "push" and os.getenv("GITHUB_EVENT_PATH") and
-        any(str(p).startswith(".github/requests/curation/") for c in
-            json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes()).get("commits", []) for p in c.get("added", []))
-    ):
+    if current["event"] == "push":
+        require(current.get("head_sha") == os.getenv("GITHUB_SHA"), "Processing revision changed")
+        path, data = pushed_input(os.environ)
+        if path is not None:
+            expected = json.loads(data).get("expected_state_sha256")
+            state = file_digest(".", f"candidates/{path.parent.name}/state.json")
+            require(state and state == expected,
+                    "Candidate changed. Reload Review or the candidate tree and submit a new request.")
+            return dict(ready=True, status="ready", source_run_id=run_id, run_attempt=attempt)
+    elif os.environ.get("REQUEST_MODE") in {"update", "withdraw", "restore", "release", "rescreen", "exclude"}:
         return dict(ready=True, status="ready", source_run_id=run_id, run_attempt=attempt)
     requested = timestamp(current["run_started_at"] if attempt > 1 else current["created_at"])
     for page in range(1, 101):
@@ -159,13 +187,15 @@ def prepare_producer(repo, output, summary, *, base_sha, origin_sha, run_id, run
     return info
 
 
-def restore_changes(repo, output, info, *, run_context=None):
+def restore_changes(repo, output, info, *, run_context=None, push=False):
     """Restore a verified payload onto its exact pristine baseline paths only."""
     names = [row["path"] for row in info["changes"]]
     if ICTV_TABLE in names:
         require(all(row["sha256"] is not None for row in info["changes"]),
                 "A new species cannot delete any candidate data")
     check_delta(repo, info["base_sha"], names, Path(output) / "commit-files", run_context)
+    from .review_edit_authority import verify_database_edits
+    verify_database_edits(repo, info, Path(output) / "commit-files", run_context, push)
     planned = []
     for row in info["changes"]:
         name = row["path"]
@@ -280,6 +310,8 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False, ru
     names = [row["path"] for row in changes]
     if not restore:
         check_delta(repo, base, names, repo, run_context)
+        from .review_edit_authority import verify_database_edits
+        verify_database_edits(repo, info, repo, run_context, push)
     recovered = None
     if push:
         require(token, "Set GH_TOKEN to persist candidates")
@@ -290,14 +322,9 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False, ru
     else:
         parent = base
     if restore:
-        restore_changes(repo, output, info, run_context=run_context)
+        restore_changes(repo, output, info, run_context=run_context, push=push)
     for row in changes:
         require(file_digest(repo, row["path"]) == row["sha256"], "Candidate data changed after preparation")
-        if row["path"].startswith("src/db_"):
-            require(row["sha256"] is not None, "Existing database sequences cannot be replaced or deleted")
-            if git(repo, "ls-tree", base, "--", row["path"]):
-                from .start_revision import verify_replacement
-                verify_replacement(repo, base, row["path"], names)
     source = base
     for attempt in range(3):
         if not names:
@@ -388,7 +415,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     token = os.getenv("GH_TOKEN", "")
     if args.command == "guard":
-        result = processing_guard(GitHub(token), args.run_id, args.run_attempt)
+        try:
+            result = processing_guard(GitHub(token), args.run_id, args.run_attempt)
+        except ArtifactError as error:
+            if os.getenv("GITHUB_STEP_SUMMARY"):
+                with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as stream:
+                    stream.write(f"### Request not applied\n\n{error}\n")
+            raise
         write_json(args.out, result)
         if os.getenv("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a") as stream:

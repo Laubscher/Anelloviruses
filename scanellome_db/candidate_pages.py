@@ -394,10 +394,35 @@ def _review_screen(result):
     return f'<details class="screen"><summary{style}>{summary}</summary><dl>{details}</dl></details>'
 
 
+def _review_assignments(genus, bundle, no_hits, multiple_species):
+    if not (no_hits or multiple_species) or not bundle.get("state_sha256"):
+        return {}
+    files, state = bundle["files"], bundle["state"]
+    for name in ("members.json", "review.json", "tree_snapshot.json", "all_sequences.fasta"):
+        if name not in files or sha256(files[name]) != state.get(name.split(".")[0] + "_sha256"):
+            return {}
+    try:
+        records, _ = tree_inputs(genus, bundle)
+        extras, multiple = review_sets(genus, bundle, records)
+        cases = _curation_context(genus, bundle, {})["cases"]
+        choices = {k: case for k, case in cases.items()
+                   if case["accession"] in multiple and case["accession"] in multiple_species}
+        singles = {k: v for k, v in extras.items() if k in no_hits}
+        context = dict(cases=choices, no_hits={})
+        if singles:
+            context.update(_no_hit_context(genus, bundle, records, singles))
+            context.update(bundle.get("published_choices", {}))
+        return context if choices or singles else {}
+    except (KeyError, TypeError, ValueError):
+        return {}
+
+
 def render_review(genus, bundle, no_hits=(), multiple_species=()):
     from .review_board import render
 
-    return render(genus, bundle, no_hits, multiple_species, review_fasta_link, _review_screen, _site_header(review=True))
+    assignments = _review_assignments(genus, bundle, no_hits, multiple_species)
+    return render(genus, bundle, no_hits, multiple_species, review_fasta_link, _review_screen,
+                  _site_header(review=True), assignments)
 
 
 def _open_accessions_link(genus, pages, pending=None):
@@ -885,15 +910,15 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
     states = {genus: _state_at(service, producer_commit, genus) for genus in genera}
     if any(value is None for value in states.values()):
         raise ValueError("Producer commit does not contain the candidate state")
+    host_rows = list(csv.reader(io.StringIO(
+        (service.blob(producer_commit, "src/lookUpTable/HOST.csv") or b"").decode("utf-8-sig"))))
     for genus, bundle_state in states.items():
+        bundle_state["review_lookup"] = {"HOST": host_rows}
         if genus in GROUPS and "all_sequences_sha256" in bundle_state["state"]:
             if any(row.get("status") == "open" and row.get("reasons") == ["no_hit"]
                    for row in json.loads(bundle_state["files"]["review.json"])["records"].values()):
-                bundle_state["review_lookup"] = {
-                    key: list(csv.reader(io.StringIO((service.blob(producer_commit, "src/lookUpTable/" + key + ".csv")
-                                                      or b"").decode("utf-8-sig"))))
-                    for key in ("HOST", "ICTV")
-                }
+                bundle_state["review_lookup"]["ICTV"] = list(csv.reader(io.StringIO(
+                    (service.blob(producer_commit, "src/lookUpTable/ICTV.csv") or b"").decode("utf-8-sig"))))
                 bundle_state["review_lookup"]["reserved"] = sorted(committed_names(genus, producer_commit, service.git))
             version = bundle_state["state"]["target_version"]
             if isinstance(version, str) and re.fullmatch(r"20\d{2}\.[1-9]\d*(?:\.rc[1-9]\d*)?", version):

@@ -2,9 +2,10 @@
 
 import json
 
+from .align import amino_options
 from .candidate_state import review_key, sha
 from .config import GROUPS
-from .core import accession, records
+from .core import DNA, accession, records
 
 
 def _document(bundle, name):
@@ -21,8 +22,6 @@ def _document(bundle, name):
 
 
 def _review_orf(files, acc, key, row):
-    from .visualization.protein import translate_preview
-
     digest = row["sequence_sha256"]
     name = f"sequences/{digest}.fasta"
     raw = files.get(name)
@@ -31,8 +30,9 @@ def _review_orf(files, acc, key, row):
     (header, seq), = records(raw.decode("ascii"))
     if header != digest or sha(seq.encode("ascii")) != digest or review_key(acc, seq) != key:
         raise ValueError("Review identity mismatch")
-    # Apply the same input contract as the full tree, without editing the DNA.
-    translate_preview(seq, acc)
+    # Match the preview input contract on runners without the tree dependencies.
+    if not seq or not set(seq) <= DNA or len(seq) % 3 or (len(seq) == 3 and amino_options(seq) == {"*"}):
+        raise ValueError("Invalid review ORF1")
     return seq
 
 

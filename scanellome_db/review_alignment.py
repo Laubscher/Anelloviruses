@@ -87,6 +87,30 @@ def _compare(acc, seq, panel, aligner):
                 terminal=aa.endswith("*") and len(seq) % 3 == 0)
 
 
+def _species(header, genus):
+    acc, *parts = header.split(",")
+    tags = dict(p.split("=", 1) for p in parts if "=" in p)
+    species = tags.get("SPECIES", "")
+    if tags.get("GENUS") == genus and species.startswith((genus + "_", genus + "-")):
+        return acc, species[len(genus) + 1:]
+    return acc, ""
+
+
+def _species_members(genus, files, state):
+    raw = files.get("all_sequences.fasta")
+    if raw is None or _digest(raw) != state.get("all_sequences_sha256"):
+        return None
+    members = {}
+    try:
+        for header, _ in records(raw.decode("ascii")):
+            acc, name = _species(header, genus)
+            if name:
+                members.setdefault(name, set()).add(acc)
+    except ValueError:
+        return None
+    return members
+
+
 def comparisons(genus, bundle, pending):
     """Only verified, stored ORF1 observations are translated, in their supplied frame."""
     if not pending:
@@ -109,6 +133,7 @@ def comparisons(genus, bundle, pending):
     except (ImportError, ValueError, OSError):
         return {}
     result = {}
+    members = _species_members(genus, files, state)
     for key, row in pending:
         try:
             acc = row["accession"]
@@ -124,6 +149,11 @@ def comparisons(genus, bundle, pending):
                 continue
             view = _compare(acc, seq, panel, aligner)
             if view:
+                names = {s for h in row.get("headers", []) if isinstance(h, str)
+                         for a, s in [_species(h, genus)] if a == acc and s}
+                if len(names) == 1 and members is not None:
+                    name = names.pop()
+                    view.update(species=name, peer_count=len(members.get(name, set()) - {acc}))
                 result[key] = view
         except (ValueError, IndexError, KeyError, TypeError, OverflowError):
             continue

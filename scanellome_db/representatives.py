@@ -432,7 +432,10 @@ def build_representatives(
             work = Path(tmp)
             stage = work / "export"
             stage.mkdir()
-            qc = screen(stage, current, old, excluded, candidates, threads)
+            targets = None
+            if candidate_mode and not bootstrap_review and not qc_only:
+                targets = candidates.keys() - set(approved_accessions)
+            qc = screen(stage, current, old, excluded, candidates, threads, targets)
             save_json(stage / "precluster_summary.json", qc)
             candidate_holds = set()
             if candidate_mode and not bootstrap_review:
