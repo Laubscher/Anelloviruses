@@ -1,5 +1,13 @@
 {
   "applied": {
+    "PP255627": {
+      "group": "5",
+      "previous_genotype": "n/a",
+      "representative": "PP255627",
+      "sequence_sha256": "ede2981aa9e94c2e1f2aba919e8dd148fda09d6b5fe5cb89a37ff40837010331",
+      "species": "Alphatorquevirus_homin9/10",
+      "value": "H3"
+    },
     "PP255651": {
       "group": "3",
       "previous_genotype": "n/a",
@@ -32,6 +40,22 @@
       "species": "Alphatorquevirus_homin13",
       "value": "C2"
     },
+    "PP255795": {
+      "group": "5",
+      "previous_genotype": "n/a",
+      "representative": "PP255795",
+      "sequence_sha256": "2ac1283bcf9931bb368144a2b8d624e6ce6ba629bf2785cefb0340d1eac0d02c",
+      "species": "Alphatorquevirus_homin9/10",
+      "value": "H5"
+    },
+    "PQ580980": {
+      "group": "5",
+      "previous_genotype": "H5",
+      "representative": "PQ580980",
+      "sequence_sha256": "1bca3da06e2350c9839507bebb88f5ee6466c793a1a244d364ce3a1213c55750",
+      "species": "Alphatorquevirus_homin9/10",
+      "value": "n/a"
+    },
     "PV858126": {
       "group": "3",
       "previous_genotype": "n/a",
@@ -47,11 +71,33 @@
       "sequence_sha256": "7b52f232c6fa03f28ccb8e99c89ef0b0df8d694c3dba4b2ebb9bfc4b63978866",
       "species": "Alphatorquevirus_homin13",
       "value": "C2"
+    },
+    "PX206685": {
+      "group": "5",
+      "previous_genotype": "n/a",
+      "representative": "PX206685",
+      "sequence_sha256": "44b76a0ba841864133c746b32d6b574d868d7a35bff50da43746017cead331ee",
+      "species": "Alphatorquevirus_homin9/10",
+      "value": "H7"
+    },
+    "PX206792": {
+      "group": "5",
+      "previous_genotype": "n/a",
+      "representative": "PX206792",
+      "sequence_sha256": "c26bea9233d41f482a7571810617521a8f8b4225a528c993772dc36a288d1505",
+      "species": "Alphatorquevirus_homin9/10",
+      "value": "H14"
     }
   },
   "conflicts": {},
   "genus": "Alphatorquevirus",
   "requests": {
+    "2c296ecd-2c28-4c88-af6e-30c3784d68e6": {
+      "base_state_sha256": "3d7cd1fb73becc71face139c871fe4c600e2c556677c6eafe1710b50be01a94a",
+      "reason": "",
+      "request_sha256": "4a39a9755830d24943a7be0e41f50f49e7daa7ae97c4d348afc32717c5aa01be",
+      "status": "applied"
+    },
     "3cea27db-547d-40f4-9c12-e6cccc4d4eab": {
       "base_state_sha256": "b54462ced1f4a05c9493ac7948c89ab9fd19c0c330d76989ded8e0359310bb62",
       "reason": "",
@@ -60,6 +106,13 @@
     }
   },
   "rules": {
+    "PP255627": {
+      "field": "GENOTYPE",
+      "group": "5",
+      "sequence_sha256": "ede2981aa9e94c2e1f2aba919e8dd148fda09d6b5fe5cb89a37ff40837010331",
+      "species": "Alphatorquevirus_homin9/10",
+      "value": "H3"
+    },
     "PP255651": {
       "field": "GENOTYPE",
       "group": "3",
@@ -88,12 +141,40 @@
       "species": "Alphatorquevirus_homin13",
       "value": "C2"
     },
+    "PP255795": {
+      "field": "GENOTYPE",
+      "group": "5",
+      "sequence_sha256": "2ac1283bcf9931bb368144a2b8d624e6ce6ba629bf2785cefb0340d1eac0d02c",
+      "species": "Alphatorquevirus_homin9/10",
+      "value": "H5"
+    },
+    "PQ580980": {
+      "field": "GENOTYPE",
+      "group": "5",
+      "sequence_sha256": "1bca3da06e2350c9839507bebb88f5ee6466c793a1a244d364ce3a1213c55750",
+      "species": "Alphatorquevirus_homin9/10",
+      "value": "n/a"
+    },
     "PV859916": {
       "field": "GENOTYPE",
       "group": "3",
       "sequence_sha256": "7b52f232c6fa03f28ccb8e99c89ef0b0df8d694c3dba4b2ebb9bfc4b63978866",
       "species": "Alphatorquevirus_homin13",
       "value": "C2"
+    },
+    "PX206685": {
+      "field": "GENOTYPE",
+      "group": "5",
+      "sequence_sha256": "44b76a0ba841864133c746b32d6b574d868d7a35bff50da43746017cead331ee",
+      "species": "Alphatorquevirus_homin9/10",
+      "value": "H7"
+    },
+    "PX206792": {
+      "field": "GENOTYPE",
+      "group": "5",
+      "sequence_sha256": "c26bea9233d41f482a7571810617521a8f8b4225a528c993772dc36a288d1505",
+      "species": "Alphatorquevirus_homin9/10",
+      "value": "H14"
     }
   },
   "schema": "scanellome-candidate-annotations-v1"
