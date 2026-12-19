@@ -216,7 +216,7 @@ tips[0].node_attrs.genotype={value:'F1'};
 tips[0].node_attrs.representative={value:'Representative'};
 tips[1].node_attrs.genotype={value:'n/a'};
 tips[3].node_attrs.isolate={value:'Unique'};
-const window={SCAN_DATA:{tree:{children:tips},meta:{}}},scanNewAccessions=new Set(),scanIsNoHit=()=>false;
+const window={SCAN_DATA:{tree:{children:tips},meta:{}}},scanNewAccessions=new Set(),scanIsHeld=()=>false,scanMultiple=()=>false;
 const React={createElement:(tag,props,...children)=>children.flat()};
 """ + read + tooltip + """
 const hover=(i,key='isolate')=>window.scanTipInfo(React,tips[i],key,tips[i].name,{}).flat(Infinity);

@@ -6,6 +6,9 @@ path.star-rep[data-candidate="new"]{stroke-width:1.1px!important}
 .candidate-rim.star-rim{stroke-width:4.4px}
 .tip[data-review="no_hit"]{fill:#d60078!important;stroke:white!important;stroke-width:1.5px!important;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 1px #68003a)}
 .tip[data-review="no_hit"][data-located]{stroke:#460029!important;stroke-width:2px!important;filter:drop-shadow(0 0 2px white) drop-shadow(0 0 3px #d60078)}
+.tip[data-review="multiple_species"]{fill:#e87800!important;stroke:white!important;stroke-width:1.5px!important;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 1px #682d00)}
+.tip[data-review="multiple_species"][data-located]{stroke:#682d00!important;stroke-width:2px!important;filter:drop-shadow(0 0 2px white) drop-shadow(0 0 3px #e87800)}
+.scan-diff .multiple-species{color:#ffbf73;font-weight:650;margin-bottom:8px}
 #tipLabels a.genbank,#tipLabels a.genbank .tipLabel{cursor:pointer;fill:#000;color:#000;text-decoration:none}
 #tipLabels a.genbank .tipLabel{pointer-events:visible!important}
 #tipLabels a.genbank:is(:hover,:focus-visible),#tipLabels a.genbank:is(:hover,:focus-visible) .tipLabel{text-decoration:underline}
@@ -181,11 +184,11 @@ window.scanHover=function(React,node){
 };
 function scanCurate(React,node){
  if(scanNavigation.curation!==true||window.SCAN_DATA.meta?.scanellome?.lifecycle!=='candidate'||node.children?.length)return null;
- if(scanIsNoHit(node)&&!scanNavigation.reviewable?.includes(node.name))return null;
- return React.createElement('button',{type:'button',className:'scan-edit-genotype',onClick:()=>window.parent.postMessage({type:'scanellome-curate',name:window.SCAN_NAME,ticket:scanNavigation.ticket,accession:node.name},'*')},scanIsNoHit(node)?'Review no hit':'Curate accession');
+ if(scanIsHeld(node)&&!scanNavigation.reviewable?.includes(node.name))return null;
+ return React.createElement('button',{type:'button',className:'scan-edit-genotype',onClick:()=>window.parent.postMessage({type:'scanellome-curate',name:window.SCAN_NAME,ticket:scanNavigation.ticket,accession:node.name},'*')},scanMultiple(node)?'Review multiple species':scanIsHeld(node)?'Review no hit':'Curate accession');
 }
 function scanEditGenotype(React,node){
- if(scanNavigation.annotations!==true||window.SCAN_DATA.meta?.scanellome?.lifecycle!=='candidate'||node.children?.length||scanIsNoHit(node)||node.node_attrs?.representative?.value!=='Representative')return null;
+ if(scanNavigation.annotations!==true||window.SCAN_DATA.meta?.scanellome?.lifecycle!=='candidate'||node.children?.length||scanIsHeld(node)||node.node_attrs?.representative?.value!=='Representative')return null;
  return React.createElement('button',{type:'button',className:'scan-edit-genotype',onClick:()=>window.parent.postMessage({type:'scanellome-annotate',name:window.SCAN_NAME,ticket:scanNavigation.ticket,accession:node.name},'*')},'Edit genotype');
 }
 function scanHost(value){
@@ -199,7 +202,7 @@ window.scanTipInfo=function(React,node,labelKey,heading,style){
  const isolate=scanIsolates.get(key),title=labelKey==='isolate'?isolate||key:heading||key;
  const star=a.representative?.value==='Representative';
  const status=window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'?a.candidate_status?.value:null;
- const badge=scanIsNoHit(node)?' - ◆ No hit - pending review':star?' - ★ '+(status||'Representative'):scanNewAccessions.has(key)?' - New accession':'';
+ const badge=scanMultiple(node)?' - ▲ Pending review':scanIsHeld(node)?' - ◆ No hit - pending review':star?' - ★ '+(status||'Representative'):scanNewAccessions.has(key)?' - New accession':'';
  const fields=[];
  if(title!==key)fields.push(['Accession',key]);
  if(isolate&&title!==isolate)fields.push(['Isolate',isolate]);
@@ -215,7 +218,7 @@ function scanSample(React,node){
  const h=React.createElement,a=node.node_attrs||{},host=scanHost(a.host?.value),source=scanHost(a.source_host?.value);
  const fields=[['Isolate',scanIsolates.get(node.name)||'NA'],['Genotype',scanGenotype(a)],['ICTV status',a.ictv?.value||'Unknown'],['Host',host],['Collection date',a.collection_date?.value||'NA'],['Country',a.country?.value||'NA']];
  if(source!=='NA'&&source!==host)fields.push(['GenBank host',source]);
- const editable=scanNavigation.editHost===true&&window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&!scanIsNoHit(node);
+ const editable=scanNavigation.editHost===true&&window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&!scanIsHeld(node);
  return h(React.Fragment,null,
   h('div',{className:'scan-sample'},...fields.flatMap(([name,value])=>[h('span',{key:name},name),h('b',{key:name+'Value'},value)])),
   editable?h('button',{className:'scan-edit-genotype scan-edit-host',type:'button',onClick:()=>window.parent.postMessage({type:'scanellome-edit-host',name:window.SCAN_NAME,ticket:scanNavigation.ticket,accession:node.name},'*')},'Edit host'):null);
@@ -225,7 +228,8 @@ window.scanChanges=function(React,node){
  const counts=scanCounts(node.name);
  return h('div',{key:node.name,className:'scan-diff'},
   h('button',{type:'button',className:'scan-close','aria-label':'Close details',onClick:e=>e.currentTarget.closest('.panel').parentElement.click()},'×'),
-  scanIsNoHit(node)?h('div',{className:'no-hit'},'◆ No hit - pending review'):
+  scanMultiple(node)?h('div',{className:'multiple-species'},'▲ Multiple species - pending review'):
+  scanIsHeld(node)?h('div',{className:'no-hit'},'◆ No hit - pending review'):
   window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&node.node_attrs?.candidate_status?.value?
    h('div',{className:'scope'},node.node_attrs.representative?.value!=='Representative'&&scanNewAccessions.has(node.name)?'New accession':node.node_attrs.candidate_status.value):null,
   scanSample(React,node),scanEditGenotype(React,node),scanCurate(React,node),
@@ -336,20 +340,22 @@ window.scanTipLink=function(d){
 };
 
 const scanIsStar=d=>d.n.node_attrs?.representative?.value==='Representative';
-const scanIsNoHit=node=>node.node_attrs?.review_status?.value==='no_hit';
+const scanReview=node=>node.node_attrs?.review_status?.value;
+const scanIsHeld=node=>['no_hit','multiple_species'].includes(scanReview(node));
+const scanMultiple=node=>scanReview(node)==='multiple_species';
 const scanNewAccessions=new Set(window.SCAN_DATA.meta?.scanellome?.new_accessions||[]);
 const scanIsNewCandidate=d=>window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&(scanIsStar(d)?
  d.n.node_attrs?.candidate_status?.value==='New candidate representative':scanNewAccessions.has(d.n.name));
 window.scanTipOrder=function(nodes){
  const layers=[[],[],[],[],[]];
- for(const node of nodes)layers[scanIsNoHit(node.n)?4:(scanIsStar(node)?2:0)+(scanIsNewCandidate(node)?1:0)].push(node);
+ for(const node of nodes)layers[scanIsHeld(node.n)?4:(scanIsStar(node)?2:0)+(scanIsNewCandidate(node)?1:0)].push(node);
  return layers.flat();
 };
 window.scanTipElement=function(d){
- if(scanIsNoHit(d.n)){
+ if(scanIsHeld(d.n)){
   const mark=document.createElementNS('http://www.w3.org/2000/svg','polygon');
-  mark.setAttribute('points','0,-7 7,0 0,7 -7,0');
-  mark.setAttribute('data-review','no_hit');
+  mark.setAttribute('points',scanMultiple(d.n)?'0,-8 7,5 -7,5':'0,-7 7,0 0,7 -7,0');
+  mark.setAttribute('data-review',scanReview(d.n));
   mark.setAttribute('data-accession',d.n.name);
   return mark;
  }
@@ -401,32 +407,32 @@ function placeStars(){
  }
 }
 let scheduled=false;
-const noHitSelector='#MainTree #tips .tip[data-review="no_hit"]';
-let pendingNoHit=scanNavigation.locate;
-function placeNoHits(){
- for(const mark of document.querySelectorAll(noHitSelector)){
+const reviewSelector='#MainTree #tips .tip[data-review]';
+let pendingReview=scanNavigation.locate;
+function placeReviewTips(){
+ for(const mark of document.querySelectorAll(reviewSelector)){
   const r=Number(mark.getAttribute('r'));
   const scale=r>0?Math.max(mark.hasAttribute('data-located')?1.5:1,Math.min(r/4,2)):0;
   const tf='translate('+mark.getAttribute('cx')+' '+mark.getAttribute('cy')+') scale('+scale+')';
   if(mark.getAttribute('transform')!==tf)mark.setAttribute('transform',tf);
  }
 }
-window.scanLocateNoHit=function(accession){
- const marks=Array.from(document.querySelectorAll(noHitSelector));
+window.scanLocateNoHit=window.scanLocateReview=function(accession){
+ const marks=Array.from(document.querySelectorAll(reviewSelector));
  const target=marks.find(mark=>mark.getAttribute('data-accession')===accession);
  if(!target||Number(target.getAttribute('r'))<=0||getComputedStyle(target).visibility!=='visible')return false;
  for(const mark of marks)mark.removeAttribute('data-located');
  target.setAttribute('data-located','true');
  target.parentElement.appendChild(target);
- placeNoHits();
+ placeReviewTips();
  target.dispatchEvent(new MouseEvent('click',{bubbles:true,view:window}));
  return true;
 };
 function queue(){
  if(scheduled)return;
  scheduled=true;
- requestAnimationFrame(()=>{scheduled=false;placeStars();placeRims();placeNoHits();
- if(pendingNoHit&&window.scanLocateNoHit(pendingNoHit))pendingNoHit=null;
+ requestAnimationFrame(()=>{scheduled=false;placeStars();placeRims();placeReviewTips();
+ if(pendingReview&&window.scanLocateNoHit(pendingReview))pendingReview=null;
  const panel=document.querySelector('.panel:has(.scan-sample)');
  if(panel){
   for(const row of panel.querySelectorAll('tr')){

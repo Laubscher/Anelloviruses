@@ -1,0 +1,235 @@
+"""Read-only presentation of the observations in a published candidate snapshot."""
+
+import base64
+from collections import Counter
+import hashlib
+from html import escape
+import json
+from pathlib import Path
+import re
+
+from .config import GENERA
+from .core import records as fasta_records
+
+
+TITLES = {
+    "multiple_species": "Multiple species",
+    "no_hit": "No species match",
+    "no_complete_ORF": "No complete ORF1",
+    "short_n_terminus": "Short N-terminus",
+    "long_n_terminus": "Long N-terminus",
+    "long_c_terminus": "Long C-terminus",
+    "short_c_terminus": "Short C-terminus",
+    "possible_frameshift": "Possible frameshift",
+    "possible_internal_stop": "Possible internal stop",
+    "invalid_orf": "Invalid ORF1",
+    "orf1_frame": "ORF1 reading frame",
+    "partial_orf1_3prime": "Partial ORF1 · 3′ end",
+    "partial_orf1_5prime": "Partial ORF1 · 5′ end",
+    "ictv_conflict": "ICTV conflict",
+    "missing_ictv_status": "Missing ICTV status",
+    "start_revision_original": "Original ORF1 start",
+    "ambiguity_over_0.5pct": "Ambiguity above 0.5%",
+    "unresolved_NNN": "Unresolved NNN",
+}
+BADGES = {"review": "Review", "queue": "Queued", "processed": "Processed",
+          "validated": "Validated", "rejected": "Rejected", "superseded": "Replaced"}
+
+
+def label(code):
+    if code.startswith("reference_review="):
+        return "Reference " + code.split("=", 1)[1]
+    if code.split("=")[0] == "other_genus":
+        return "Other genus"
+    short = code.split(":")[-1].strip()
+    return TITLES.get(short, code.replace("_", " ").capitalize())
+
+
+def queue_target(entry):
+    reasons = entry["reasons"]
+    if entry.get("registry_status_at_hold") != "deferred" or len(reasons) != 1:
+        return None
+    if reasons == ["other_genus"]:
+        return "Unclassified"
+    dest = reasons[0].removeprefix("other_genus=")
+    if reasons[0].startswith("other_genus=") and dest in GENERA.values():
+        return dest
+    return None
+
+
+def category(entry):
+    if entry["status"] != "open":
+        return entry["status"]
+    if entry.get("registry_status_at_hold") == "processed" and entry["reasons"] == ["no_complete_ORF"]:
+        return "processed"
+    return "queue" if queue_target(entry) else "review"
+
+
+def approved_start(review, entry):
+    resolution = entry.get("resolution", {})
+    if entry["status"] != "superseded" or resolution.get("action") != "revise_start":
+        return None
+    for change in review.get("start_revisions", {}).get(entry["accession"], []):
+        if (change.get("status") == "accepted" and change.get("request_id")
+                and change["request_id"] == resolution.get("request_id")
+                and change.get("original_sha256") == entry.get("sequence_sha256")
+                and type(change.get("start_nt")) is int and change["start_nt"] > 1):
+            return change["start_nt"]
+    return None
+
+
+def current_versions(review, bundle):
+    """Expose an accepted counterpart only when it matches the same snapshot."""
+    revisions = review.get("start_revisions", {})
+    raw = bundle["files"].get("all_sequences.fasta")
+    if not revisions or not raw or hashlib.sha256(raw).hexdigest() != bundle["state"].get("all_sequences_sha256"):
+        return {}
+    result = {}
+    for header, sequence in fasta_records(raw.decode()):
+        acc = header.split(",")[0]
+        if acc not in revisions or not re.fullmatch(r"[A-Za-z0-9_.-]+", acc):
+            continue
+        digest = hashlib.sha256(sequence.encode()).hexdigest()
+        for item in revisions[acc]:
+            request = item.get("request_id")
+            if request and item.get("status") == "accepted" and digest == item.get("revised_sha256"):
+                data = base64.b64encode(f">{header}\n{sequence}\n".encode()).decode()
+                result[acc, request] = (f'<a download="{acc}_current_ORF1.fasta" '
+                                        f'href="data:text/plain;base64,{data}">Current ORF1 ({len(sequence):,} nt)</a>')
+    return result
+
+
+def row_note(review, entry, bucket):
+    start = approved_start(review, entry)
+    if start:
+        return f"Start accepted at nt {start} · {start - 1} nt trimmed"
+    decision = entry.get("resolution", {})
+    if decision.get("action") == "genus_transfer":
+        return "Transferred to " + str(decision.get("target_genus") or "another genus")
+    if bucket == "queue":
+        return "Next update · " + queue_target(entry)
+    if bucket == "processed":
+        return "Source retained"
+    if bucket == "review" and entry.get("registry_status_at_hold") == "integrated":
+        return "Already integrated when flagged"
+    if bucket == "review" and len(entry["reasons"]) > 1:
+        return "All flags in details"
+    return ""
+
+
+def paired_rows(review):
+    grouped = {}
+    for key, row in sorted(review["records"].items()):
+        identity = (row["accession"], row["status"], tuple(row["reasons"]),
+                    json.dumps(row.get("resolution"), sort_keys=True), category(row))
+        grouped.setdefault(identity, []).append((key, row))
+    for identity in sorted(grouped):
+        records = grouped[identity]
+        kinds = {tuple(item[1].get("kinds", ())): item for item in records}
+        if (len(records) == 2 and set(kinds) == {("download",), ("orf1",)}
+                and not kinds[("download",)][1].get("recombination")):
+            yield [kinds[("orf1",)], kinds[("download",)]]
+        else:
+            for item in records:
+                yield [item]
+
+
+def reason_text(row):
+    # A historical reason is not necessarily the current cause of a hold.
+    return list(dict.fromkeys(label(s) for r in row["reasons"] for s in r.split("+"))) or ["Unspecified"]
+
+
+def render(genus, bundle, no_hits, multiple_species, fasta_link, screen):
+    review = json.loads(bundle["files"]["review.json"])
+    valid = {"no_hit": set(no_hits), "multiple_species": set(multiple_species)}
+    pairs = list(paired_rows(review))
+    priority = {"review": 0, "queue": 1, "processed": 2, "superseded": 3, "validated": 4, "rejected": 5}
+    by_acc = {}
+    for pair in pairs:
+        row = pair[0][1]
+        if row["status"] == "open":
+            by_acc.setdefault(row["accession"], set()).add(category(row))
+
+    counts = Counter(reason_text(p[0][1])[0] for p in pairs if p[0][1]["status"] == "open")
+    current = current_versions(review, bundle)
+
+    def order(pair):
+        entry = pair[0][1]
+        cat = category(entry)
+        if entry["status"] == "open" and len(by_acc[entry["accession"]]) > 1:
+            cat = "review"
+        return (priority.get(cat, 6), -counts[reason_text(entry)[0]] if cat == "review" else 0, reason_text(entry)[0],
+                entry.get("recombination", {}).get("status") != "signal", entry["accession"])
+
+    rows = {"open": [], "history": []}
+    ids = {"open": set(), "history": set()}
+    anchors = set()
+    for pair in sorted(pairs, key=order):
+        key, entry = pair[0]
+        acc, status = entry["accession"], entry["status"]
+        kind = category(entry)
+        tab = "open" if status == "open" else "history"
+        if tab == "open" and len(by_acc[acc]) > 1:
+            kind = "review"
+        ids[tab].add(acc)
+        result = entry.get("recombination", {})
+        names = result.get("species", [])
+        reasons = entry["reasons"]
+        reason = reasons[0] if len(reasons) == 1 else None
+        anchor = f' id="{escape(acc)}"' if acc not in anchors and re.fullmatch(r"[A-Za-z0-9_.-]+", acc) else ""
+        anchors.add(acc)
+        name = escape(acc)
+        if (status == "open" and acc in valid.get(reason, ()) and "orf1" in entry.get("kinds", [])
+                and re.fullmatch(r"[A-Za-z0-9_.-]+", acc)):
+            name = (f'<a class="tree" title="Locate in full tree" '
+                    f'href="../{genus.lower()}-whole.html?{reason}={name}">{name}</a>')
+        labels = reason_text(entry)
+        note = row_note(review, entry, kind)
+        qc = [label(code) for code in reasons if code.startswith("candidate_qc:")]
+        text = qc[0] if len(qc) == 1 and len(reasons) == 2 and "missing_ictv_status" in reasons else " · ".join(labels)
+        links = "<br>".join(fasta_link(r, bundle["files"].get(r["sequence_file"])) for _, r in pair)
+        if reason == "start_revision_original":
+            links = '<span class="archived">Previous version</span>' + links
+            if approved_start(review, entry):
+                partner = current.get((acc, entry["resolution"]["request_id"]))
+                if partner:
+                    links = partner + links
+        species = "<br>".join(escape(s.removeprefix(genus + "-").replace("%", "/")) for s in names)
+        codes = "; ".join(reasons)
+        details = []
+        for uid, record in pair:
+            label_kind = "ORF1" if "orf1" in record.get("kinds", []) else "Source"
+            if re.fullmatch("[a-f0-9]{64}", uid):
+                details.append(f'<span>{label_kind} review ID</span><code>{uid}</code>')
+        if entry.get("registry_status_at_hold"):
+            details.append("<span>Registry at first flag</span><code>" +
+                           escape(entry["registry_status_at_hold"]) + "</code>")
+        if re.fullmatch(r"[A-Za-z0-9_.-]+", acc):
+            details.append(f'<a href="https://www.ncbi.nlm.nih.gov/nuccore/{escape(acc)}" '
+                           f'target="_blank" rel="noopener noreferrer">GenBank ↗</a>')
+        facts = (f'<span>Recorded reasons</span><code>{escape(codes)}</code>'
+                 f'<span>Observation status</span><code>{escape(status)}</code>' + "".join(details))
+        attrs = dict(acc=acc, status=status, kind=kind, reason=text, codes=codes, signal=result.get("status", ""),
+                     species=", ".join(names), adjusted=result.get("p_adjusted_screen", "") or "",
+                     ids="; ".join(k for k, _ in pair))
+        data = " ".join(f'data-{k}="{escape(str(v))}"' for k, v in attrs.items())
+        badge = escape(BADGES.get(kind, kind.capitalize()))
+        color = kind if kind in BADGES else "other"
+        rows[tab].append(
+            f'<tr><th scope="row" data-label="Accession"{anchor} {data}>{name}'
+            f'<button type="button" class="inspect ui" aria-label="Details for {escape(acc)}">Details</button></th>'
+            f'<td data-label="Status"><span class="badge {color}">{badge}</span></td>'
+            f'<td data-label="Reason"><b>{escape(text)}</b>'
+            + (f'<small>{escape(note)}</small>' if note else "") +
+            f'<div class="facts">{facts}</div></td>'
+            f'<td data-label="Species">{species}</td>'
+            f'<td data-label="3SEQ">{screen(result)}</td>'
+            f'<td data-label="FASTA">{links}</td></tr>')
+    # The only executable script is static. All candidate data is escaped HTML.
+    template = Path(__file__).with_name("review_board.html").read_text(encoding="utf-8")
+    program = template.split("<script>", 1)[1].split("</script>", 1)[0]
+    policy_hash = base64.b64encode(hashlib.sha256(program.encode()).digest()).decode()
+    parts = dict(HASH=policy_hash, GENUS=escape(genus), GENERATION=str(int(bundle["state"]["generation"])),
+                 OPEN=str(len(ids["open"])), HISTORY=str(len(ids["history"])),
+                 CURRENT="".join(rows["open"]), PREVIOUS="".join(rows["history"]))
+    return re.sub(r"@@([A-Z]+)@@", lambda m: parts[m[1]], template)

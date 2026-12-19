@@ -119,17 +119,65 @@ el('home').onclick=()=>gotoTree('');
 el('picker').onchange=()=>gotoTree(el('picker').value);
 el('license').onclick=()=>el('notices').showModal();
 el('about').onclick=()=>el('method').showModal();
+const menuToggle=el('menuToggle'),treeFocus=el('treeFocus'),treeBars=el('treeBars');
+function setMenu(open){
+ menuToggle.setAttribute('aria-expanded',String(open));
+}
+menuToggle.onclick=()=>setMenu(menuToggle.getAttribute('aria-expanded')!=='true');
+function dismissMenu(event){
+ if(!menuToggle.contains(event.target)&&!el('siteLinks').contains(event.target))setMenu(false);
+}
+addEventListener('pointerdown',dismissMenu);
+addEventListener('focusin',dismissMenu);
+addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&menuToggle.getAttribute('aria-expanded')==='true'){
+  setMenu(false);menuToggle.focus();
+ }
+});
+let barsAutoHidden=false;
+function setTreeBars(visible,auto=false){
+ treeBars.hidden=!visible;
+ barsAutoHidden=!visible&&auto;
+ treeFocus.setAttribute('aria-expanded',String(visible));
+ treeFocus.title=visible?'Hide tree controls':'Show tree controls';
+ treeFocus.setAttribute('aria-label',treeFocus.title);
+}
+treeFocus.onclick=()=>setTreeBars(treeBars.hidden);
+function followTreeScroll(doc){
+ let previous=0;
+ doc.addEventListener('scroll',event=>{
+  const panel=event.target;
+  if(panel.nodeType!==1||!panel.contains(doc.getElementById('tips')))return;
+  const top=panel.scrollTop;
+  if(top<8&&barsAutoHidden)setTreeBars(true);
+  else if(top>previous&&top>48&&!treeBars.hidden&&!el('candidateDetails')?.open)setTreeBars(false,true);
+  previous=top;
+ },{capture:true,passive:true});
+}
 function noHitAccessions(v){
  const p=v?.preview;
  return preview&&p?.whole_tree&&Array.isArray(p.no_hit_accessions)?p.no_hit_accessions:[];
 }
+function multipleAccessions(v){
+ const p=v?.preview;
+ return preview&&p?.whole_tree&&Array.isArray(p.multiple_species_accessions)?p.multiple_species_accessions:[];
+}
 function setPreviewInfo(v){
- const noHits=noHitAccessions(v);
+ const noHits=noHitAccessions(v),multiple=multipleAccessions(v),pending=noHits.length+multiple.length;
  const p=v.preview,title=escapeHTML(v.name),species=Object.keys(v.species).filter(key=>!noHits.length||key!=='Unassigned').length;
- el('noHitPickerLabel').hidden=!noHits.length;
- if(noHits.length){
-  el('noHitCount').textContent='No hit ('+noHits.length+')';
-  el('noHitPicker').replaceChildren(new Option('Locate…',''),...noHits.map(name=>new Option(name,name)));
+ const label=el('noHitPickerLabel'),picker=el('noHitPicker');
+ label.hidden=!pending;
+ if(pending){
+  label.dataset.hasMultiple=String(multiple.length>0);
+  el('noHitCount').textContent=(multiple.length?'Review':'No hit')+' ('+pending+')';
+  picker.replaceChildren(new Option('Locate…',''));
+  for(const [title,keys] of [['▲ Multiple species',multiple],['◆ No hit',noHits]]){
+   if(!keys.length)continue;
+   const group=document.createElement('optgroup');
+   group.label=title+' ('+keys.length+')';
+   group.append(...keys.map(name=>new Option(name,name)));
+   picker.append(group);
+  }
  }
  el('detailInfo').hidden=false;
  const snapshot=v.candidate_snapshot;
@@ -139,7 +187,8 @@ function setPreviewInfo(v){
  if(p.whole_tree){
   el('mt').textContent=v.name+' - Full candidate tree '+v.version;
   el('genusMethods').innerHTML='<h3>Full candidate tree</h3><p>This view uses the whole-genus tree from the candidate report. The midpoint root is for display. Filters keep the original branches and group labels.</p><p>Stars identify the '+Number(v.r)+' representatives in this tree. Group review highlights tips reported by the whole-genus check. The check covers whole species nested in a different group. The placement alone does not establish misclassification or recombination.</p><h3>Downloads</h3><p>The Newick is the original tree from the report. The Auspice JSON includes the display root and metadata. Both contain all '+Number(v.n)+' tips. Alignment and mutation details are available in the separate group views.</p>';
-  if(noHits.length)el('genusMethods').innerHTML+='<h3>No hit</h3><p>Pink diamonds mark unassigned accessions awaiting review. Choose an accession in the No hit menu to locate it and open its details. If a filter hides it, the full tree reopens.</p>';
+  if(multiple.length)el('genusMethods').innerHTML+='<h3>Multiple species</h3><p>Orange triangles mark accessions matching multiple species. Use Review to locate one, inspect the recorded 3SEQ result and choose a decision. Pending accessions are shown in the full tree only. They are excluded from the candidate FASTA and group checks.</p>';
+  if(noHits.length)el('genusMethods').innerHTML+='<h3>No hit</h3><p>Pink diamonds mark unassigned accessions awaiting review. Choose an accession to open its details. If a filter hides it, the full tree reopens.</p>';
   return;
  }
  const aligner=v.aligner?' '+escapeHTML(v.aligner):'',strategy=v.method?' ('+escapeHTML(v.method)+')':'';
@@ -268,14 +317,21 @@ function controls(loading){
 function showCatalog(){
  ++serial;current=null;view=null;reader.hidden=true;el('catalogue').hidden=false;
  document.title='SCANellome Database';el('home').setAttribute('aria-pressed','true');el('picker').value='';
- for(const id of ['picker','reset','about','detailInfo','opening','groupNavigation'])el(id).hidden=true;
+ for(const id of ['picker','reset','about','treeFocus','detailInfo','opening','groupNavigation'])el(id).hidden=true;
 }
 async function display(id,navigation={}){
  if(!Object.hasOwn(sets,id))return showCatalog();
  const ticket=++serial;
+ if(current!==id||barsAutoHidden)setTreeBars(true);
+ treeFocus.hidden=false;
  current=id;view=sets[id];
- const locate=noHitAccessions(view).includes(navigation.no_hit)?navigation.no_hit:undefined;
- const reviewable=location.protocol==='file:'?[]:noHitAccessions(view).filter(key=>Object.hasOwn(view.curation_context?.no_hits||{},key));
+ const noHits=noHitAccessions(view),multiple=multipleAccessions(view);
+ const locate=multiple.includes(navigation.multiple_species)?navigation.multiple_species:
+  noHits.includes(navigation.no_hit)?navigation.no_hit:undefined;
+ const reviewable=location.protocol==='file:'?[]:[
+  ...noHits.filter(key=>Object.hasOwn(view.curation_context?.no_hits||{},key)),
+  ...multiple.filter(key=>typeof multipleTipCase==='function'&&multipleTipCase(view,key))
+ ];
  const dataset=displayDataset(view);
  traits=treeTraits({json:dataset});
  setGroupControls(navigation.group||'',navigation.species||'');
@@ -311,6 +367,7 @@ async function display(id,navigation={}){
 reader.addEventListener('load',()=>{
  const doc=reader.contentDocument;
  if(!current||!doc?.getElementById('auspice-dataset')||reader.contentWindow.SCAN_NAME!==current)return;
+ followTreeScroll(doc);
  el('terms').textContent=doc.getElementById('auspice-licenses').textContent;
  controls(false);el('opening').hidden=true;
 });
@@ -319,8 +376,9 @@ el('fullGenus').onclick=()=>display(current);
 el('noHitPicker').onchange=()=>{
  const accession=el('noHitPicker').value;
  el('noHitPicker').value='';
- if(!noHitAccessions(view).includes(accession))return;
- if(!reader.contentWindow.scanLocateNoHit?.(accession))display(current,{no_hit:accession});
+ const multiple=multipleAccessions(view).includes(accession);
+ if(!multiple&&!noHitAccessions(view).includes(accession))return;
+ if(!reader.contentWindow.scanLocateReview?.(accession))display(current,multiple?{multiple_species:accession}:{no_hit:accession});
 };
 el('groupPicker').onchange=()=>display(current,{group:el('groupPicker').value});
 el('speciesPicker').onchange=()=>display(current,{group:lastGroupFilter,species:el('speciesPicker').value});
@@ -355,7 +413,10 @@ el('source').onclick=()=>{
 function route(){
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
  if(local){const key=location.hash.slice(1).toLowerCase();if(Object.hasOwn(sets,key))display(key);else showCatalog()}
- else if(catalog)showCatalog();else display(initial,{no_hit:new URLSearchParams(location.search).get('no_hit')})
+ else if(catalog)showCatalog();else{
+  const query=new URLSearchParams(location.search);
+  display(initial,{no_hit:query.get('no_hit'),multiple_species:query.get('multiple_species')});
+ }
 }
 if(local)addEventListener('hashchange',route);
 route();

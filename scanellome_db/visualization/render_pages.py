@@ -260,8 +260,9 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         title = active[slug] + (" - group " + group if group else "") + " - Provisional tree - SCANellome Database"
         scope = ("All retained sequences" + (" in group " + group if group else "")
                  if all_sequences else "Candidate representatives only")
-        if review.get("no_hit_accessions"):
-            scope = f'{review["candidates"]} retained sequences + {len(review["no_hit_accessions"])} awaiting no-hit review'
+        held = len(review.get("no_hit_accessions", [])) + len(review.get("multiple_species_accessions", []))
+        if held:
+            scope = f'{review["candidates"]} retained sequences + {held} awaiting review'
         button = ""
         notice = (
             '<section id="previewNotice" aria-label="Review status"><strong>'
@@ -297,9 +298,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
             )
             key = active[slug].lower()
             if curation:
-                count = len(curation["cases"])
-                button = '<button id="curationOpen" type="button" hidden>Curate accessions'
-                button += (f" ({count} in review)" if count else "") + "</button>"
+                button = '<button id="curationOpen" type="button" hidden>Curate accessions</button>'
             if annotation:
                 notice = notice.replace("</section>", '<p>Click a tip to <strong>Edit host</strong> for that accession. Click a representative star to <strong>Edit genotype</strong> for the cluster.</p></section>', 1)
                 conflicts = annotation.get("conflicts", {})
@@ -452,6 +451,7 @@ def render_preview(record, *, public=False, source_href=None, cached_comparison=
     counts = [review.get("candidates"), review.get("references")]
     if review.get("whole_tree"):
         counts.append(len(review.get("no_hit_accessions", [])))
+        counts.append(len(review.get("multiple_species_accessions", [])))
     if any(type(count) is not int or count < 0 for count in counts) or sum(counts) != record["n"]:
         raise ValueError("Preview input counts do not match the tree")
     if type(record.get("r")) is not int or not 0 <= record["r"] <= record["n"]:

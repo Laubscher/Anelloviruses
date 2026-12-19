@@ -95,8 +95,11 @@ def interpret(raw, digest, labels, held=()):
     return review_groups(_labelled_tree(root, held) if held else root)
 
 
-def assess(genus, records, descriptor, raw, extras=None):
-    extras = extras or {}
+def assess(genus, records, descriptor, raw, extras=None, multiple=None):
+    no_hits, multiple = extras or {}, multiple or {}
+    if not no_hits.keys().isdisjoint(multiple):
+        raise ValueError("Conflicting review statuses")
+    extras = no_hits | multiple
     from .candidate_pages import group_of
     representatives = set(descriptor["representatives"])
     labels = {key: dict(group=group_of(genus, tags), species=tags["SPECIES"],
@@ -108,8 +111,10 @@ def assess(genus, records, descriptor, raw, extras=None):
     if not extras and len(set(counts) - {"NA", None}) < 3:
         result["status"] = "insufficient_groups"
         return result
-    if extras:
-        result["no_hit_accessions"] = sorted(extras)
+    if no_hits:
+        result["no_hit_accessions"] = sorted(no_hits)
+    if multiple:
+        result["multiple_species_accessions"] = sorted(multiple)
     fasta = canonical_fasta({k: value[0] for k, value in records.items()} | extras)
     digest = fingerprint(genus, fasta)
     try:
@@ -150,9 +155,9 @@ def notice(report, *, whole_tree=False):
         parts.append('<strong><a href="' + escape(report["genus"].lower()) + '-whole.html">Open full tree</a></strong> - ')
     else:
         parts.append('Interactive full tree unavailable. ')
-    held = len(report.get("no_hit_accessions", []))
+    held = len(report.get("no_hit_accessions", [])) + len(report.get("multiple_species_accessions", []))
     if held:
-        parts.append(f'{report["sequences"]} candidates + {held} pending no-hit review - ')
+        parts.append(f'{report["sequences"]} candidates + {held} pending review - ')
     else:
         parts.append(str(report["sequences"]) + ' tips - ')
     parts.append('<a download href="' + prefix + 'tsv">Review TSV</a> - <a download href="' +
@@ -168,10 +173,11 @@ def compute(repo, folder, genus, previous, threads):
         raise ValueError("No validated whole-genus input")
     from .candidate_state import load_candidate
     from .core import records
-    from .no_hit import review_sequences
+    from .no_hit import review_sets
 
     bundle = load_candidate(repo, genus) if repo is not None else None
-    extras = review_sequences(genus, bundle, labels)
+    no_hits, multiple = review_sets(genus, bundle, labels)
+    extras = no_hits | multiple
     if extras:
         snapshot = report["provenance"]["candidate_tree"]
         if snapshot["sha256"] != bundle["state"]["all_sequences_sha256"]:

@@ -23,10 +23,15 @@ def _refresh_review(directory, genus, catalog_entry):
     if not page.is_file() or not review.is_file() or not state.is_file():
         return None
     previous = page.read_bytes()
-    if b"<th>Sequence</th>" not in previous and b">Sequence FASTA</a>" not in previous:
-        return None
     data = {"review.json": review.read_bytes()}
-    records = json.loads(data["review.json"]).get("records")
+    review_data = json.loads(data["review.json"])
+    records = review_data.get("records")
+    if review_data.get("start_revisions"):
+        source = directory / "all_sequences.fasta"
+        if source.is_symlink():
+            raise ValueError("Candidate FASTA cannot be a symlink")
+        if source.is_file():
+            data[source.name] = source.read_bytes()
     if not isinstance(records, dict):
         return None
     for row in records.values():
@@ -42,11 +47,14 @@ def _refresh_review(directory, genus, catalog_entry):
     no_hits = set(catalog_entry.get("no_hit_accessions", []))
     no_hits.update(re.findall(r'\?no_hit=([A-Za-z0-9_.-]+)"', previous.decode()))
     bundle = {"files": data, "state": json.loads(state.read_bytes())}
-    return render_review(genus, bundle, no_hits).encode()
+    multiple = catalog_entry.get("multiple_species_accessions", [])
+    refreshed = render_review(genus, bundle, no_hits, multiple).encode()
+    return refreshed if refreshed != previous else None
 
 
 def refresh_pages(pages, *, current_states, history=None, web=False):
     """Replace candidate UI without changing trees, sequences or releases."""
+    from .candidate_pages import _open_accessions_link
     from .config import GENERA
     from .sample_metadata import validate_samples
     from .visualization.sample_info import add_isolates
@@ -75,6 +83,14 @@ def refresh_pages(pages, *, current_states, history=None, web=False):
         matches = re.findall(r'<script type="application/json" id="payload">([^<]+)</script>', document)
         if not matches:
             updated = document
+            if path.name == "index.html" and re.search(r"<th>Open (?:review|accessions)</th>", document):
+                # Upgrade only the review column. Keep existing links and unrelated markup.
+                updated = updated.replace("<th>Open review</th>", "<th>Open accessions</th>")
+                updated = re.sub(
+                    r"(<tr><td>([A-Za-z]+)</td>(?:<td>[0-9]+</td>){3}<td>)(?:(?!</td>).)*(?=</td>)",
+                    lambda m: m[1] + _open_accessions_link(m[2], pages) if m[2] in known.values() else m[0],
+                    updated,
+                )
             for slug, name in known.items():
                 if path.name != "index.html" and match[1] != slug:
                     continue

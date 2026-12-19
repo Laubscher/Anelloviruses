@@ -37,20 +37,20 @@ def _review_orf(files, acc, key, row):
 
 
 def review_sequences(genus, bundle, existing) -> dict[str, str]:
-    """Select one unambiguous, open no_hit ORF1 per absent accession.
+    return review_sets(genus, bundle, existing)[0]
 
-    The ledger can contain both a download and an ORF1 for one accession.
-    A download alone is never a fallback, even when the ORF1 is unreadable.
-    """
+
+def review_sets(genus, bundle, existing):
+    """Return disjoint display-only tips for no-hit and multiple-species reviews."""
     if genus not in GROUPS or not bundle or bundle.get("state", {}).get("genus", genus) != genus:
-        return {}
+        return {}, {}
     try:
         review = _document(bundle, "review")
         if review.get("genus") != genus or review.get("schema") != "scanellome-candidate-review-v1":
-            return {}
+            return {}, {}
         rows = review["records"]
         if not isinstance(rows, dict) or not rows:
-            return {}
+            return {}, {}
         members = _document(bundle, "members")
         tree = _document(bundle, "tree_snapshot")
         blocked = {accession(a) for a in existing}
@@ -59,9 +59,9 @@ def review_sequences(genus, bundle, existing) -> dict[str, str]:
         blocked.update(tree.get("representatives", []))
         blocked.update(item["accession"] for item in tree.get("omitted_records", []))
     except (KeyError, TypeError, ValueError):
-        return {}
+        return {}, {}
 
-    selected = {}
+    selected, reasons = {}, {}
     for key, row in rows.items():
         if not isinstance(row, dict) or not isinstance(row.get("accession"), str):
             continue
@@ -71,9 +71,22 @@ def review_sequences(genus, bundle, existing) -> dict[str, str]:
             continue
         if acc in blocked or acc.startswith("NODE_") or row.get("status") == "superseded":
             continue
-        if (row["accession"] != acc or row.get("status") != "open" or row.get("reasons") != ["no_hit"]
-                or row.get("registry_status_at_hold") == "excluded" or "recombination" in row
+        reason = row.get("reasons")
+        if (row["accession"] != acc or row.get("status") != "open" or reason not in (["no_hit"], ["multiple_species"])
+                or row.get("registry_status_at_hold") == "excluded" or reasons.setdefault(acc, reason) != reason
                 or row.get("kinds") not in (["download"], ["orf1"], ["download", "orf1"])):
+            blocked.add(acc)
+            continue
+        if reason == ["multiple_species"] and "orf1" in row["kinds"]:
+            screen = row.get("recombination")
+            if (not isinstance(screen, dict) or screen.get("sequence_sha256") != row.get("sequence_sha256")
+                    or screen.get("status") not in ("signal", "no_signal", "incomplete")
+                    or not isinstance(screen.get("species"), list)
+                    or not all(isinstance(x, str) and x for x in screen["species"])
+                    or len(set(screen["species"])) < 2):
+                blocked.add(acc)
+                continue
+        elif "recombination" in row:
             blocked.add(acc)
             continue
         if "orf1" not in row["kinds"]:
@@ -85,10 +98,11 @@ def review_sequences(genus, bundle, existing) -> dict[str, str]:
             continue
         selected[acc] = (key, row)
 
-    result = {}
+    no_hits, multiple = {}, {}
     for acc in sorted(selected.keys() - blocked):
         try:
+            result = multiple if reasons[acc] == ["multiple_species"] else no_hits
             result[acc] = _review_orf(bundle["files"], acc, *selected[acc])
         except (KeyError, TypeError, ValueError):
             continue
-    return result
+    return no_hits, multiple

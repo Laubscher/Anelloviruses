@@ -102,9 +102,21 @@
    <ul id="curationList"></ul>
   </div>
   <div id="curationHold" hidden>
-   <label for="curationCase">Held ORF1</label>
-   <select id="curationCase"></select>
+   <div id="curationCaseChoice">
+    <label for="curationCase">Held ORF1</label>
+    <select id="curationCase"></select>
+   </div>
    <p id="curationNote"></p>
+   <div id="curationMultiple" hidden>
+    <a id="multipleDetails" target="_blank" rel="noopener noreferrer">View 3SEQ details in Review</a>
+    <label for="multipleAction">Action</label>
+    <select id="multipleAction">
+     <option value="">Choose an action</option>
+     <option value="release" id="multipleRelease">Assign to a matching species</option>
+     <option value="exclude">Exclude this accession</option>
+     <option value="rescreen">Run 3SEQ again</option>
+    </select>
+   </div>
    <div id="curationAssign" hidden><label for="curationSpecies">Assign to species</label><select id="curationSpecies"></select></div>
    <p class="hint">3SEQ screens for mosaic patterns. No result confirms or rules out recombination. A repeat analysis keeps the ORF1 on hold.</p>
   </div>
