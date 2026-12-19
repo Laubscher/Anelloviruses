@@ -12,6 +12,18 @@
       "request_id": "2170fcdf-b62e-4f7e-89ea-f20e68987332",
       "run_id": "50315211781",
       "schema": "scanellome-candidate-curation-request-v1"
+    },
+    {
+      "action": "exclude",
+      "actor": "Laubscher",
+      "expected_state_sha256": "cdb3e0100ac651109a35bbb6c3c0d11f91538cf42bc5b53c6b42d537a6db1c3d",
+      "genus": "Alphatorquevirus",
+      "origin": "dbd983fbcc16a48ab659a4bf3d97566e8de0ffe8",
+      "request_id": "df8ff0d7-e158-4d30-91d0-044b8c1d1207",
+      "review_id": "bb72ccfdc8f458dd73535f3198de63a1a337f2c92f22172d280d2884c3fcac99",
+      "run_id": "50529945375",
+      "schema": "scanellome-candidate-curation-request-v1",
+      "species": ""
     }
   ],
   "genus": "Alphatorquevirus",
@@ -112,9 +124,21 @@
         "terminal_qc:invalid_orf"
       ],
       "registry_status_at_hold": "integrated",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "cdb3e0100ac651109a35bbb6c3c0d11f91538cf42bc5b53c6b42d537a6db1c3d",
+        "genus": "Alphatorquevirus",
+        "origin": "dbd983fbcc16a48ab659a4bf3d97566e8de0ffe8",
+        "request_id": "df8ff0d7-e158-4d30-91d0-044b8c1d1207",
+        "review_id": "bb72ccfdc8f458dd73535f3198de63a1a337f2c92f22172d280d2884c3fcac99",
+        "run_id": "50529945375",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/d26589b8a933f6142e04a067483a8e68eaf72f2c05bae39a5e5cc206b91777e9.fasta",
       "sequence_sha256": "d26589b8a933f6142e04a067483a8e68eaf72f2c05bae39a5e5cc206b91777e9",
-      "status": "open"
+      "status": "rejected"
     },
     "d8d623f2a0a368d60a9b4934808f1f3acfa271d240d2b1e861af2ea70c26b799": {
       "accession": "AB049607",

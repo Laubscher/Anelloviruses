@@ -103,7 +103,7 @@ AF122917	integrated	record_present	1	1	acc.csv|database
 AF122918	integrated	record_present	1	1	acc.csv|database
 AF122919	integrated	record_present	1	1	acc.csv|database
 AF122920	integrated	record_present	1	1	acc.csv|database
-AF122921	integrated	record_present	1	1	acc.csv|database
+AF122921	excluded	manual_exclusion	1	1	acc.csv|database|candidate_review
 AF129887	integrated	record_present	1	1	acc.csv|database
 AF247137	integrated	record_present	1	1	acc.csv|database
 AF247138	integrated	record_present	1	1	acc.csv|database
