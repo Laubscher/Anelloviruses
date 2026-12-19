@@ -3034,7 +3034,7 @@
       }
     },
     "MK452766": {
-      "cluster_sha256": "d5db95d7752b1de02bce14cec332d2fa747ee6990e3353d04686bd2d842d118e",
+      "cluster_sha256": "14058ed0d622e516dc44d80f93399675c5a15dea39552838cbdbae6eee2e043c",
       "count": 2,
       "genotype": "F15",
       "genotypes": [
@@ -25590,7 +25590,7 @@
     }
   },
   "conflicts": {},
-  "generation": 4,
+  "generation": 5,
   "genus": "Alphatorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -26100,7 +26100,7 @@
     "MH649256": "Homo_sapiens",
     "MH649258": "Homo_sapiens",
     "MK452766": "Sus_scrofa",
-    "MK452767": "Homo_sapiens",
+    "MK452767": "Sus_scrofa",
     "MK690196": "Homo_sapiens",
     "MK820646": "Homo_sapiens",
     "MN116509": "Homo_sapiens",
@@ -32686,6 +32686,6 @@
   },
   "request_path": ".github/requests/candidate-annotations/Alphatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "cdb3e0100ac651109a35bbb6c3c0d11f91538cf42bc5b53c6b42d537a6db1c3d",
+  "state_sha256": "54e67bc3357e0ed2e078c11e2548a3cb9c743c7a45d0784215ab1c0857f2ed2b",
   "target_version": "2026.2"
 }

@@ -360,7 +360,7 @@
     "status": "eligible"
   },
   "AF122918": {
-    "record_sha256": "44a0585cdd5ff681050dabb028b58eb1c996856ad7bc50d045cc1e80194cb843",
+    "record_sha256": "a66399d346dbb532e96834e9366aea599d9699b06e5083698db7b369b1311abe",
     "representative": "AF122918",
     "sequence_sha256": "4339eaadbca2f10b66daec2045600ddaa44896464b35af1b863ef7a227d8386f",
     "status": "eligible"
@@ -381,7 +381,7 @@
     "record_sha256": "580df9b16d0585016d32732d8bc4eeac7bdaf5c0d593b0e7b99e8f69f02c693f",
     "representative": null,
     "sequence_sha256": "d26589b8a933f6142e04a067483a8e68eaf72f2c05bae39a5e5cc206b91777e9",
-    "status": "review"
+    "status": "excluded"
   },
   "AF129887": {
     "record_sha256": "13f77ef2a52eb58ef6495c47a241f7f2ceac054dec8aefb86b432466580c018f",
@@ -3072,7 +3072,7 @@
     "status": "eligible"
   },
   "MK452767": {
-    "record_sha256": "21b1f500927515f8cfe4dd75af8d536f1431255c1bd1c4142d95b37749ea3d9f",
+    "record_sha256": "99ec8034f6f17ae481d6363de8b13be489a2c2705c1a9bec1a8be1bc29a79aa8",
     "representative": "MK452766",
     "sequence_sha256": "c3d40ca8766032a4ed4a992555c5027a8f4857db9067da0d736a7d8bcbb516c1",
     "status": "eligible"
