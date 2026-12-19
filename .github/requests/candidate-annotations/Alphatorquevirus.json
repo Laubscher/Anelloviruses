@@ -1,0 +1,38 @@
+{
+  "schema": "scanellome-candidate-annotation-request-v1",
+  "genus": "Alphatorquevirus",
+  "request_id": "3cea27db-547d-40f4-9c12-e6cccc4d4eab",
+  "base_state_sha256": "b54462ced1f4a05c9493ac7948c89ab9fd19c0c330d76989ded8e0359310bb62",
+  "edits": [
+    {
+      "representative": "PP255651",
+      "field": "GENOTYPE",
+      "value": "C4",
+      "cluster_sha256": "7d0504c30e2ffb299bb69fa3f0c5343923996814b161b9bd500d1491d704788a"
+    },
+    {
+      "representative": "PP255666",
+      "field": "GENOTYPE",
+      "value": "C2",
+      "cluster_sha256": "573e32d6d07c5b503d75e298cf072116c75908c0818ce07bddcd428f71255182"
+    },
+    {
+      "representative": "PP255709",
+      "field": "GENOTYPE",
+      "value": "C2",
+      "cluster_sha256": "89a9de61503f38e6a60cbe262b219ad41f47cce725cc0090752f2dd2e993cfd5"
+    },
+    {
+      "representative": "PP255774",
+      "field": "GENOTYPE",
+      "value": "C2",
+      "cluster_sha256": "88c35751aa3f29a6a6e9e77c2c0d9f5784e84ff76137299101c71e3e17742805"
+    },
+    {
+      "representative": "PV859916",
+      "field": "GENOTYPE",
+      "value": "C2",
+      "cluster_sha256": "8b4813bb67142b2c27d547a9f7b251ac09a83b5e0257546120b33a237143d131"
+    }
+  ]
+}
