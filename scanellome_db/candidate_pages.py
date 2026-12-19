@@ -256,17 +256,85 @@ def validate_tree(record, genus, state, records, *, snapshot=None, group=None):
     return comparisons(record)
 
 
-def _page(title, body, *, nested=False, css=""):
+def _site_header(*, review=False):
+    shell = Path(__file__).with_name("visualization").joinpath("shell.html").read_text(encoding="utf-8")
+    root = "../../" if review else "../"
+    brand = re.search(r'<div class="brand">[^\n]+', shell)[0].replace("@@LOGO@@", root + "blue.png")
+    links = re.search(r'<div class="external">.*?</div>', shell, re.S)[0]
+    menu = re.search(r'<button id="menuToggle"[^>]*>(.+?)</button>', shell)[1]
+    styles = shell[shell.index("header{"):shell.index(".tools,.external")]
+    styles += shell[shell.index(".external{"):shell.index("\n#siteLinks{")]
+    styles += """
+header,header *{box-sizing:border-box}
+header{font:14px/1.42 system-ui,sans-serif;color:#163249;overflow-x:auto}
+header a{color:#116497}header a:hover{text-decoration:none}
+header button{border:0;background:none;cursor:pointer;font-family:inherit;font-weight:560}
+header button:hover{background:#ebf2f5}
+header [hidden],#menuToggle{display:none}
+header nav .here{font-size:13px;margin-left:5px}
+header .external,#siteLinks{display:flex;align-items:center;gap:3px}
+#siteLinks{position:static;inset:auto;margin:0 0 0 auto;border:0;padding:0;background:inherit;color:inherit;overflow:visible}
+@media(max-width:1170px){
+ header{gap:6px;padding:0 8px}
+ @supports selector(:popover-open){
+  #menuToggle{display:flex;margin-left:auto;min-width:36px}
+  #siteLinks:not(:popover-open){display:none}
+  #siteLinks:popover-open{position:fixed;top:44px;right:6px;width:min(300px,96vw);max-height:70vh;overflow:auto;padding:10px;box-shadow:0 5px 18px #10294126;border:1px solid #cedbdf;border-radius:8px;background:white}
+  #siteLinks,header .external{flex-direction:column;align-items:stretch}
+  header .external{padding:0;border:0}
+  #reviewConnect{background:#e4f1ee;color:#065d61}
+ }
+}
+@media(max-width:790px){
+ .brand span{display:none}.brand{margin-right:0}
+ header nav{gap:2px}header nav>a,header button{font-size:12px;padding-inline:6px}
+}
+@media(max-width:670px){
+ .brand div{display:none}
+ header{gap:3px;padding:0 5px}
+ header nav>a:first-child{font-size:0}header nav>a:first-child::before{content:"Public";font-size:12px}
+}
+@media(max-width:400px){
+ header{gap:1px;padding:0 3px}.brand img{width:23px}
+ header nav>a{padding-inline:4px;font-size:11px}
+}
+"""
+    index = "../index.html" if review else "index.html"
+    crumb = '<span class="here">Review</span>' if review else ""
+    connect = '<button id="reviewConnect" type="button" hidden>Connect GitHub</button>' if review else ""
+    header = (
+        f'<header>{brand}<nav aria-label="Database"><a href="{root}index.html">Published databases</a>'
+        f'<a aria-current="page" href="{index}">Candidates</a>{crumb}</nav>'
+        f'<button type="button" id="menuToggle" popovertarget="siteLinks" aria-label="Links and account">{menu}</button>'
+        f'<div id="siteLinks" popover="auto">{connect}{links}</div></header>'
+    )
+    return styles, header
+
+
+def _page(title, body):
+    styles, header = _site_header()
     return (
         '<!doctype html><html lang="en"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'
-        '<title>' + escape(title) + '</title><style>body{font:16px system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;line-height:1.5}'
-        'nav{display:flex;gap:1rem}table{border-collapse:collapse;width:100%}th,td{padding:.7rem;text-align:left;border-bottom:1px solid #ccd5da}'
-        'a{color:#075ca4}.notice{background:#fff3d4;padding:1rem}td{vertical-align:top}' + css + '</style>'
-        '<nav aria-label="Database"><a href="' + ('../../' if nested else '../') + 'index.html">Published databases</a><a href="' + ('../' if nested else '') + 'index.html">Candidates</a></nav>'
-        '<h1>' + escape(title) + '</h1>' + body + '</html>'
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'
+        '<link rel="icon" type="image/png" href="../blue.png">'
+        '<title>' + escape(title) + ' - SCANellome Database</title><style>'
+        'body{margin:0;color:#163249}main{font:16px/1.5 system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;overflow-x:auto}'
+        'table{border-collapse:collapse;width:100%}th,td{padding:.7rem;text-align:left;border-bottom:1px solid #ccd5da}'
+        'a{color:#075ca4}.notice{background:#fff3d4;padding:1rem}td{vertical-align:top}' + styles + '</style>'
+        + header + '<main><h1>' + escape(title) + '</h1>' + body + '</main></html>'
     )
+
+
+def _refresh_listing_header(document):
+    """Refresh generated candidate listings without rebuilding their tables."""
+    if '<nav aria-label="Database">' not in document:
+        return document
+    parts = re.search(r'<h1>([^<]+)</h1>(.*?)(?:</main>)?</html>\s*$', document, re.S)
+    if not parts:
+        return document
+    from html import unescape
+    return _page(unescape(parts[1]), parts[2])
 
 
 def downloads(genus, *, representatives, sequences=None):
@@ -329,7 +397,7 @@ def _review_screen(result):
 def render_review(genus, bundle, no_hits=(), multiple_species=()):
     from .review_board import render
 
-    return render(genus, bundle, no_hits, multiple_species, review_fasta_link, _review_screen)
+    return render(genus, bundle, no_hits, multiple_species, review_fasta_link, _review_screen, _site_header(review=True))
 
 
 def _open_accessions_link(genus, pages, pending=None):

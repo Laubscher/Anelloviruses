@@ -47,6 +47,10 @@ function curationSelection(context,selection){
  const {review_id,species=''}=selection;
  if(!['rescreen','release','exclude'].includes(action)||typeof review_id!=='string'||
     !/^[a-f0-9]{64}$/.test(review_id))throw new Error('Select a held ORF1.');
+ if(Object.hasOwn(context.review_removals||{},review_id)){
+  if(action!=='exclude'||species!=='')throw new Error('Only exclusion is available for this quality review.');
+  return {action,review_id,species};
+ }
  if(Object.values(context.no_hits||{}).includes(review_id)){
   if(action==='release')validateNewSpecies(context,species);
   else if(action!=='exclude'||species!=='')throw new Error('Choose exclusion or assign a new species.');

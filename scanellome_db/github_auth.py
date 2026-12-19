@@ -11,7 +11,7 @@ import re
 HERE = Path(__file__).parent / "visualization"
 
 
-def _refresh_review(directory, genus, catalog_entry):
+def _refresh_review(directory, genus, catalog_entry, current_state=None):
     """Rebuild the review HTML from the same published snapshot, never from dev."""
     from .candidate_pages import render_review
 
@@ -26,12 +26,15 @@ def _refresh_review(directory, genus, catalog_entry):
     data = {"review.json": review.read_bytes()}
     review_data = json.loads(data["review.json"])
     records = review_data.get("records")
-    if review_data.get("start_revisions"):
-        source = directory / "all_sequences.fasta"
-        if source.is_symlink():
-            raise ValueError("Candidate FASTA cannot be a symlink")
-        if source.is_file():
-            data[source.name] = source.read_bytes()
+    state_raw = state.read_bytes()
+    digest = hashlib.sha256(state_raw).hexdigest()
+    if records:
+        for filename in ("representatives.fasta", "all_sequences.fasta", "members.json", "tree_snapshot.json"):
+            source = directory / filename
+            if source.is_symlink():
+                raise ValueError("Candidate file cannot be a symlink")
+            if source.is_file():
+                data[filename] = source.read_bytes()
     if not isinstance(records, dict):
         return None
     for row in records.values():
@@ -46,7 +49,9 @@ def _refresh_review(directory, genus, catalog_entry):
         data[name] = path.read_bytes()
     no_hits = set(catalog_entry.get("no_hit_accessions", []))
     no_hits.update(re.findall(r'\?no_hit=([A-Za-z0-9_.-]+)"', previous.decode()))
-    bundle = {"files": data, "state": json.loads(state.read_bytes())}
+    bundle = {"files": data, "state": json.loads(state_raw)}
+    if current_state == state_raw and catalog_entry.get("state_sha256") == digest:
+        bundle["state_sha256"] = digest
     multiple = catalog_entry.get("multiple_species_accessions", [])
     refreshed = render_review(genus, bundle, no_hits, multiple).encode()
     return refreshed if refreshed != previous else None
@@ -54,7 +59,7 @@ def _refresh_review(directory, genus, catalog_entry):
 
 def refresh_pages(pages, *, current_states, history=None, web=False):
     """Replace candidate UI without changing trees, sequences or releases."""
-    from .candidate_pages import _open_accessions_link
+    from .candidate_pages import _open_accessions_link, _refresh_listing_header
     from .config import GENERA
     from .sample_metadata import validate_samples
     from .visualization.sample_info import add_isolates
@@ -69,7 +74,7 @@ def refresh_pages(pages, *, current_states, history=None, web=False):
         raise ValueError("Candidate catalog cannot be a symlink")
     entries = json.loads(catalog.read_bytes())["genera"] if catalog.is_file() else {}
     for slug, name in known.items():
-        updated = _refresh_review(pages / "candidates" / slug, name, entries.get(name, {}))
+        updated = _refresh_review(pages / "candidates" / slug, name, entries.get(name, {}), current_states.get(name))
         if updated is not None:
             files[f"candidates/{slug}/review.html"] = updated
     samples = {}
@@ -82,7 +87,7 @@ def refresh_pages(pages, *, current_states, history=None, web=False):
         document = path.read_text()
         matches = re.findall(r'<script type="application/json" id="payload">([^<]+)</script>', document)
         if not matches:
-            updated = document
+            updated = _refresh_listing_header(document)
             if path.name == "index.html" and re.search(r"<th>Open (?:review|accessions)</th>", document):
                 # Upgrade only the review column. Keep existing links and unrelated markup.
                 updated = updated.replace("<th>Open review</th>", "<th>Open accessions</th>")

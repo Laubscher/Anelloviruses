@@ -162,7 +162,7 @@ def bundle(tree, name, dest, hook=None, package=ROOT):
             js = re.sub(
                 r'(isTerminal:!0\}\),)(r\.createElement\(\w+,\{node:\w+,colorBy:(\w+),'
                 r'colorByConfidence:\w+,colorScale:\w+,colorings:\w+\}\))',
-                r'\1!["species","host","genotype","ictv","isolate"].includes(\3)&&\2', js,
+                r'\1!["species","host","genotype","ictv","isolate","representative","group","country","collection_date"].includes(\3)&&\2', js,
             )
 
             js = re.sub(

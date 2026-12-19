@@ -168,6 +168,9 @@ def decide(repo, genus, request, output, threads, *, changes=None):
         elif review["records"].get(request.get("review_id"), {}).get("reasons") == ["no_hit"]:
             from .no_hit_review import resolve
             resolve(repo, genus, request, bundle, review, entries, changes if changes is not None else local)
+        elif action == "exclude" and "recombination" not in review["records"].get(request.get("review_id"), {}):
+            from .review_removal import exclude
+            exclude(repo, genus, request, bundle, review, entries, changes if changes is not None else local)
         else:
             _case(repo, genus, request, bundle, review, entries, output, threads)
         if action != "rescreen":

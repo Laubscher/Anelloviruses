@@ -1,0 +1,130 @@
+"""Protein comparisons for open reviews, independent of candidate classification."""
+
+from hashlib import sha256
+import json
+import re
+
+from .candidate_state import review_key
+from .core import records
+
+
+def _digest(data):
+    return sha256(data).hexdigest()
+
+
+def _translate(seq):
+    from .visualization.protein import _possibilities
+
+    seq = seq.upper()
+    if not re.fullmatch("[ACGTRYSWKMBDHVN]{3,}", seq):
+        raise ValueError("Invalid ORF1 alphabet")
+    residues = []
+    for offset in range(0, len(seq) - 2, 3):
+        choices = _possibilities(seq[offset:offset + 3])
+        residues.append(next(iter(choices)) if len(choices) == 1 else "X")
+    return "".join(residues)
+
+
+def _project(query, pairs):
+    """Preserve every residue, using query positions to join pairwise views."""
+    widths = [0] * (len(query) + 1)
+    tracks = []
+    for left, right in pairs:
+        if left.replace("-", "") != query or len(left) != len(right):
+            raise ValueError("Alignment did not preserve the review sequence")
+        gaps, values = {}, []
+        for a, b in zip(left, right):
+            if a == "-":
+                i = len(values)
+                gaps[i] = gaps.get(i, "") + b
+                widths[i] = max(widths[i], len(gaps[i]))
+            else:
+                values.append(b)
+        tracks.append((gaps, "".join(values)))
+    return ["".join(gaps.get(i, "").ljust(n, "-") + seq[i:i+1] for i, n in enumerate(widths))
+            for gaps, seq in [({}, query), *tracks]]
+
+
+def _reference_panel(genus, raw, skip):
+    panel = {}
+    for header, dna in records(raw.decode("ascii")):
+        key, *tokens = header.split(",")
+        if not re.fullmatch("[A-Za-z0-9_.-]+", key) or key in skip or len(dna) % 3:
+            continue
+        tags = dict(x.split("=", 1) for x in tokens if "=" in x)
+        if tags.get("GENUS") != genus:
+            continue
+        try:
+            aa = _translate(dna)
+        except ValueError:
+            continue
+        if "*" in aa[:-1] or not aa.strip("X*"):
+            continue
+        species = tags.get("SPECIES", "").removeprefix(genus + "_").removeprefix(genus + "-")
+        panel[key] = (aa, species)
+    return panel
+
+
+def _compare(acc, seq, panel, aligner):
+    aa = _translate(seq)
+    if not aa.strip("X*"):
+        return None
+    aligner.mode = "local"
+    scores = [(aligner.score(aa, ref), key) for key, (ref, _) in panel.items() if key != acc]
+    best = sorted(scores, key=lambda t: (-t[0], t[1]))[:3]
+    pairs, rows = [], [dict(acc=acc)]
+    aligner.mode = "global"
+    for score, key in best:
+        if score <= 0:
+            continue
+        ref, species = panel[key]
+        alignment = aligner.align(aa, ref)[0]
+        pairs.append((str(alignment[0]), str(alignment[1])))
+        rows.append(dict(acc=key, species=species, score=int(score)))
+    for row, aligned in zip(rows, _project(aa, pairs)):
+        row["aligned"] = aligned
+    return dict(rows=rows, checked=len(scores), length=len(seq), tail=seq[len(aa)*3:],
+                terminal=aa.endswith("*") and len(seq) % 3 == 0)
+
+
+def comparisons(genus, bundle, pending):
+    """Only verified, stored ORF1 observations are translated, in their supplied frame."""
+    if not pending:
+        return {}
+    files, state = bundle["files"], bundle["state"]
+    refs = files.get("representatives.fasta")
+    if (not refs or state.get("genus") != genus or _digest(refs) != state.get("representatives_sha256")
+            or _digest(files["review.json"]) != state.get("review_sha256")):
+        return {}
+    review = json.loads(files["review.json"])
+    if review.get("genus") != genus:
+        return {}
+    skip = set(review.get("withdrawn", {}))
+    skip.update(r["accession"] for r in review["records"].values() if r["status"] == "open")
+    try:
+        from Bio.Align import PairwiseAligner, substitution_matrices
+        aligner = PairwiseAligner(substitution_matrix=substitution_matrices.load("BLOSUM62"),
+                                  open_gap_score=-10, extend_gap_score=-1)
+        panel = _reference_panel(genus, refs, skip)
+    except (ImportError, ValueError, OSError):
+        return {}
+    result = {}
+    for key, row in pending:
+        try:
+            acc = row["accession"]
+            digest = row["sequence_sha256"]
+            name = f"sequences/{digest}.fasta"
+            data = files[name]
+            if (not re.fullmatch("[A-Za-z0-9_.-]+", acc) or row.get("status") != "open"
+                    or "orf1" not in row.get("kinds", []) or row["sequence_file"] != name
+                    or _digest(data) != row["file_sha256"]):
+                continue
+            (header, seq), = records(data.decode("ascii"))
+            if header != digest or _digest(seq.encode()) != digest or review_key(acc, seq) != key:
+                continue
+            view = _compare(acc, seq, panel, aligner)
+            if view:
+                result[key] = view
+        except (ValueError, IndexError, KeyError, TypeError, OverflowError):
+            continue
+    return result

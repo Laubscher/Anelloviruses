@@ -71,7 +71,7 @@ def test_categories_and_paired_decisions_are_read_only():
     assert 'Open <b>6</b>' in page and 'History <b>1</b>' in page
     assert page.count('data-kind="review"') == 3 and page.count('data-kind="queue"') == 2
     assert page.count('data-kind="processed"') == 1
-    assert "Next update · Unclassified" in page and "Next update · Gammatorquevirus" in page
+    assert "Next update - Unclassified" in page and "Next update - Gammatorquevirus" in page
     assert "Possible frameshift" in page and "missing_ictv_status" in page
     assert page.index('id="AA100006"') < page.index('id="AA100001"') < page.index('id="AA100002"')
     assert 'data-acc="AA100002" data-status="open"' in page
@@ -94,9 +94,10 @@ def test_labels_cannot_change_the_script_or_make_active_links():
     attack = '</script><script>alert(123)</script><img onerror="alert(1)">@@CURRENT@@'
     page = render([held(attack, reasons=[attack], recombination={"species": [attack]})])
     assert page.count("<script>") == page.count("</script>") == 1
-    assert '<img' not in page and '&lt;img' in page
+    logo = '<img alt="" src="../../blue.png">'
+    assert page.count(logo) == 1 and '<img' not in page.replace(logo, '') and '&lt;img' in page
     assert "alert(123)" not in page.split("<script>", 1)[1]
-    assert "nuccore/" not in page and "@@CURRENT@@" in page
+    assert "nuccore/" not in page.split("<script>", 1)[0] and "@@CURRENT@@" in page
     assert 'Open <b>0</b>' in render([]) and 'History <b>0</b>' in render([])
 
 
@@ -118,3 +119,20 @@ def test_current_orf1_download_uses_verified_snapshot():
     source["all_sequences.fasta"] = raw
     change["revised_sha256"] = "0" * 64
     assert current_versions(ledger, bundle) == {}
+
+
+def test_listing_refresh_and_review_use_the_catalogue_header():
+    from scanellome_db.candidate_pages import _refresh_listing_header
+
+    content = '<h1>Candidates</h1><a href="sample/review.html">Review</a>'
+    before = '<nav aria-label="Database"></nav>' + content + '</html>'
+    listing = _refresh_listing_header(before)
+    assert content in listing and listing == _refresh_listing_header(listing)
+    for document, root in ((listing, '../'), (render([]), '../../')):
+        assert '<div>SCANellome <span>Database</span></div>' in document
+        assert f'<img alt="" src="{root}blue.png">' in document
+        assert f'<a href="{root}index.html">Published databases</a>' in document
+        assert 'href="https://github.com/Laubscher/Anelloviruses"' in document
+        assert 'href="https://laubscher.github.io/Anelloviruses/SCANellome.html"' in document
+        assert "img-src 'self'" in document
+        assert '@@' not in document

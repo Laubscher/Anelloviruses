@@ -24,8 +24,8 @@ TITLES = {
     "possible_internal_stop": "Possible internal stop",
     "invalid_orf": "Invalid ORF1",
     "orf1_frame": "ORF1 reading frame",
-    "partial_orf1_3prime": "Partial ORF1 · 3′ end",
-    "partial_orf1_5prime": "Partial ORF1 · 5′ end",
+    "partial_orf1_3prime": "Partial ORF1 - 3′ end",
+    "partial_orf1_5prime": "Partial ORF1 - 5′ end",
     "ictv_conflict": "ICTV conflict",
     "missing_ictv_status": "Missing ICTV status",
     "start_revision_original": "Original ORF1 start",
@@ -102,12 +102,12 @@ def current_versions(review, bundle):
 def row_note(review, entry, bucket):
     start = approved_start(review, entry)
     if start:
-        return f"Start accepted at nt {start} · {start - 1} nt trimmed"
+        return f"Start accepted at nt {start} - {start - 1} nt trimmed"
     decision = entry.get("resolution", {})
     if decision.get("action") == "genus_transfer":
         return "Transferred to " + str(decision.get("target_genus") or "another genus")
     if bucket == "queue":
-        return "Next update · " + queue_target(entry)
+        return "Next update - " + queue_target(entry)
     if bucket == "processed":
         return "Source retained"
     if bucket == "review" and entry.get("registry_status_at_hold") == "integrated":
@@ -139,10 +139,22 @@ def reason_text(row):
     return list(dict.fromkeys(label(s) for r in row["reasons"] for s in r.split("+"))) or ["Unspecified"]
 
 
-def render(genus, bundle, no_hits, multiple_species, fasta_link, screen):
+def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header):
     review = json.loads(bundle["files"]["review.json"])
     valid = {"no_hit": set(no_hits), "multiple_species": set(multiple_species)}
+    from .review_alignment import comparisons
+    from .review_removal import eligible_removals
+
     pairs = list(paired_rows(review))
+    pending = [(key, row) for key, row in review["records"].items()
+               if category(row) == "review" and "orf1" in row.get("kinds", [])]
+    alignments = comparisons(genus, bundle, pending)
+    state_hash = bundle.get("state_sha256", "")
+    removable = eligible_removals(genus, bundle) if re.fullmatch("[a-f0-9]{64}", state_hash) else {}
+    snapshot = bundle["files"].get("tree_snapshot.json", b"")
+    reps = set()
+    if snapshot and hashlib.sha256(snapshot).hexdigest() == bundle["state"].get("tree_snapshot_sha256"):
+        reps = set(json.loads(snapshot).get("representatives", []))
     priority = {"review": 0, "queue": 1, "processed": 2, "superseded": 3, "validated": 4, "rejected": 5}
     by_acc = {}
     for pair in pairs:
@@ -186,7 +198,7 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen):
         labels = reason_text(entry)
         note = row_note(review, entry, kind)
         qc = [label(code) for code in reasons if code.startswith("candidate_qc:")]
-        text = qc[0] if len(qc) == 1 and len(reasons) == 2 and "missing_ictv_status" in reasons else " · ".join(labels)
+        text = qc[0] if len(qc) == 1 and len(reasons) == 2 and "missing_ictv_status" in reasons else " - ".join(labels)
         links = "<br>".join(fasta_link(r, bundle["files"].get(r["sequence_file"])) for _, r in pair)
         if reason == "start_revision_original":
             links = '<span class="archived">Previous version</span>' + links
@@ -212,12 +224,37 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen):
         attrs = dict(acc=acc, status=status, kind=kind, reason=text, codes=codes, signal=result.get("status", ""),
                      species=", ".join(names), adjusted=result.get("p_adjusted_screen", "") or "",
                      ids="; ".join(k for k, _ in pair))
+        tools = ""
+        view = alignments.get(key)
+        if view is not None:
+            attrs["alignment"] = json.dumps(view, separators=(",", ":"))
+            tools += '<button type="button" class="compare ui">AA alignment</button>'
+            peptide = view["rows"][0]["aligned"].replace("-", "")
+            stops = peptide[:-1].count("*") if view["terminal"] else peptide.count("*")
+            notes = []
+            if view["tail"]:
+                notes.append(f'{view["length"]:,} nt - incomplete final codon')
+            if stops:
+                notes.append(f'{stops} internal stop' + ("s" if stops != 1 else ""))
+            if acc in reps:
+                attrs["rep"] = "true"
+                notes.insert(0, "Current representative")
+            if (acc not in reps and (view["tail"] or stops)
+                    and reason in {"terminal_qc:invalid_orf", "candidate_tree:orf1_frame"}):
+                attrs["hold"] = "true"
+            if notes:
+                note = " - ".join(notes)
+        if removable.get(key) == acc:
+            attrs["remove"] = key
+            tools += '<button type="button" class="remove ui">Remove</button>'
         data = " ".join(f'data-{k}="{escape(str(v))}"' for k, v in attrs.items())
         badge = escape(BADGES.get(kind, kind.capitalize()))
         color = kind if kind in BADGES else "other"
+        if attrs.get("hold"):
+            color, badge = "hold", "QC hold"
         rows[tab].append(
             f'<tr><th scope="row" data-label="Accession"{anchor} {data}>{name}'
-            f'<button type="button" class="inspect ui" aria-label="Details for {escape(acc)}">Details</button></th>'
+            f'<button type="button" class="inspect ui" aria-label="Details for {escape(acc)}">Details</button><div class="rowTools">{tools}</div></th>'
             f'<td data-label="Status"><span class="badge {color}">{badge}</span></td>'
             f'<td data-label="Reason"><b>{escape(text)}</b>'
             + (f'<small>{escape(note)}</small>' if note else "") +
@@ -227,9 +264,15 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen):
             f'<td data-label="FASTA">{links}</td></tr>')
     # The only executable script is static. All candidate data is escaped HTML.
     template = Path(__file__).with_name("review_board.html").read_text(encoding="utf-8")
+    scripts = Path(__file__).parent / "visualization"
+    client = ""
+    if removable:
+        client = "\n".join((scripts / filename).read_text(encoding="utf-8") for filename in
+                           ("github_auth.js", "annotation_client.js", "curation_client.js"))
+    template = template.replace("@@CLIENT@@", client)
     program = template.split("<script>", 1)[1].split("</script>", 1)[0]
     policy_hash = base64.b64encode(hashlib.sha256(program.encode()).digest()).decode()
-    parts = dict(HASH=policy_hash, GENUS=escape(genus), GENERATION=str(int(bundle["state"]["generation"])),
+    parts = dict(DIGEST=state_hash if removable else "", SITESTYLE=header[0], SITEHEADER=header[1], HASH=policy_hash, GENUS=escape(genus), GENERATION=str(int(bundle["state"]["generation"])),
                  OPEN=str(len(ids["open"])), HISTORY=str(len(ids["history"])),
                  CURRENT="".join(rows["open"]), PREVIOUS="".join(rows["history"]))
     return re.sub(r"@@([A-Z]+)@@", lambda m: parts[m[1]], template)

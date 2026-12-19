@@ -2,15 +2,16 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>@@GENUS@@ review · SCANellome</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; img-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>@@GENUS@@ review - SCANellome Database</title>
+<link rel="icon" type="image/png" href="../../blue.png">
 <style>
-:root{--ink:#132f40;--soft:#536b7a;--light:#f5f8fa;--rule:#dce5e9;--teal:#006d68;--mint:#e0f3ef;--navy:#0c2b3c;--blue:#175d99;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--light);font-variant-numeric:tabular-nums}
+:root{--ink:#132f40;--soft:#536b7a;--light:#f5f8fa;--rule:#dce5e9;--teal:#006d68;--mint:#e0f3ef;--blue:#175d99;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--light);font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}body,h1,h2,p,dl,dd{margin:0}button,select,input{font:inherit;color:inherit}button,select,summary{cursor:pointer}button{padding:0;background:none;border:0}button,select,input,a,summary{touch-action:manipulation}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button:hover{color:var(--teal)}:focus-visible{outline:3px solid #249ec2;outline-offset:3px}
 [hidden],.ui,.js .facts,.js .static{display:none!important}.js .ui:not([hidden]){display:flex!important}
 .wrap{width:min(1450px,94%);margin:auto}
-header{background:var(--navy);color:#fff}nav,.flex,.tops,.tools,.tabs,.downloads,.modes,.filters,.results,.buttons,.brand,.choice,.sideTitle{display:flex;align-items:center;gap:12px}
-nav{height:52px;font-size:13px;gap:19px}nav a{color:#dbecee}nav .brand{color:white;font-size:18px;letter-spacing:-.55px;font-weight:700;gap:9px}nav .divider{width:1px;background:#406070;height:19px}nav .here{color:#97c6c6}nav .here:before{content:"/";color:#738d98;margin-right:18px}
+.flex,.tops,.tools,.tabs,.downloads,.modes,.filters,.results,.buttons,.choice,.sideTitle{display:flex;align-items:center;gap:12px}
+@@SITESTYLE@@
 .tops,.results,.sideTitle{justify-content:space-between}.tops{margin:24px 0 19px}.tops h1{font-size:clamp(24px,2.25vw,33px);letter-spacing:-1px;line-height:1.2}h1 span{font-weight:400;color:var(--soft)}.generation{font-size:12px;border-radius:5px;padding:3px 9px;font-weight:600;background:#e4edf1;color:#405d6c}
 .downloads{gap:9px;font-size:13px}.downloads span{color:var(--soft)}.downloads a{padding:5px 10px;background:white;border:1px solid var(--rule);border-radius:6px;font-weight:600}
 .tabs{gap:28px;border-bottom:1px solid #cbdadd}.tabs button{display:flex;align-items:center;gap:9px;padding:0 3px 12px;color:var(--soft);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px;font-size:15px}.tabs button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
@@ -29,17 +30,17 @@ thead th:nth-child(1){width:15%}thead th:nth-child(2){width:12%}thead th:nth-chi
 tbody th{font-family:ui-monospace,"DejaVu Sans Mono",monospace;font-size:13px;letter-spacing:-.3px;scroll-margin-top:12px}
 tbody tr:hover{background:#f7fbfc}tbody tr:has(:target){background:#fff6dc;box-shadow:inset 3px 0 #cb8c28}td b{font-weight:600}td small,.archived,.screen span,.inspect{display:block;color:var(--soft);font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;margin-top:3px;letter-spacing:0}.archived{margin:0 0 4px}.inspect{color:var(--blue);font-weight:500}.tree{color:var(--teal);text-decoration:underline;text-underline-offset:3px}.tree:after{content:" ↗"}.badge{display:inline-flex;gap:5px;align-items:center;border-radius:5px;padding:3px 7px;font:600 11.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#486271;background:#eaf0f3}
 .badge:before{content:"";background:currentColor;border-radius:50%;width:6px;height:6px}.review{color:#8b4b09;background:#fff2d7}.queue,.superseded{color:#295ca2;background:#e6effe}.validated{color:var(--teal);background:var(--mint)}.rejected{color:#864353;background:#f8eaee}
-td:last-child a{font-size:12px;display:inline-block;line-height:1.55}td:last-child a:before{content:"↓ ";font-weight:bold}td:empty:after{content:"—";color:#9aafb6}
+td:last-child a{font-size:12px;display:inline-block;line-height:1.55}td:last-child a:before{content:"↓ ";font-weight:bold}td:empty:after{content:"-";color:#9aafb6}
 .screen summary{color:var(--teal);font-weight:600}.screen .signal{color:#ab3d19}.screen samp{font:inherit;overflow-wrap:anywhere}.screen dl{margin-top:6px;font-size:12px}.screen dt{color:var(--soft);margin-top:5px}.screen dd{font-weight:600}
 .empty{padding:46px 14px;text-align:center;color:var(--soft);border-top:1px solid var(--rule)}.empty p{font-size:16px;color:var(--ink);font-weight:600;margin-bottom:7px}.empty button{color:var(--teal);text-decoration:underline}
 dialog{color:var(--ink);max-width:min(500px,94vw);border:none;border-radius:14px;padding:22px;width:100%;box-shadow:0 12px 68px #0016243a}dialog::backdrop{background:#11273363}dialog h2{font-size:21px}dialog .sideTitle{padding:0 0 14px}dialog .sideTitle button{font-size:23px;line-height:1;padding:4px}.facts span,dialog .info>span{display:block;color:var(--soft);font-weight:600;margin:14px 0 3px}code{font-size:12px;display:block;overflow-wrap:anywhere;background:#f1f6f8;padding:7px;border-radius:5px;user-select:all}.info>a{display:inline-block;margin-top:15px}.info{font-size:13px}dialog p{margin:6px 0}.info a{font-weight:600}.info .downloads{flex-wrap:wrap;gap:5px;margin-top:12px}dialog .mini{background:#e4f2f1;border-radius:6px;color:#1b5859;padding:10px 12px}
 body:not(.js) .layout{display:block}.static{margin:13px 0}.js .filters #reason{display:none}.js .otherResults{padding:10px 14px;background:#eaf5f6;color:var(--teal);width:100%;text-align:left;font-size:13px;border-bottom:1px solid #d8e9e9}
 @media(max-width:1200px){.layout{display:block}.js .sidebar.ui{display:none!important}.js .filters #reason{display:inline}.filters{flex:1}.search{flex:1}.search input{width:100%;min-width:200px}}
 @media(max-width:900px){
-.wrap{width:min(95%,740px)}.tops{margin:16px 0;flex-wrap:wrap;gap:12px}nav{height:45px;gap:12px}nav .here:before{margin-right:12px}.tops h1{font-size:24px}.tops .flex{flex-wrap:wrap;gap:7px}.tools{margin:12px 0}.modes{width:100%;gap:6px}.choice{padding:6px 8px;font-size:12px;gap:6px}.filters{flex-wrap:wrap}.blurb{font-size:12px;margin-bottom:11px}
+.wrap{width:min(95%,740px)}.tops{margin:16px 0;flex-wrap:wrap;gap:12px}.tops h1{font-size:24px}.tops .flex{flex-wrap:wrap;gap:7px}.tools{margin:12px 0}.modes{width:100%;gap:6px}.choice{padding:6px 8px;font-size:12px;gap:6px}.filters{flex-wrap:wrap}.blurb{font-size:12px;margin-bottom:11px}
 table,tbody,tr{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;padding:12px 14px;gap:5px;border-top:1px solid var(--rule)}th:first-child,td:last-child,td{padding:0;border:none}tbody th{display:flex;align-items:center;gap:12px;font-size:14px}td:nth-child(2){text-align:right}.inspect{margin:0}td:nth-child(n+3){grid-column:1/-1}td:empty{display:none}td:nth-child(4) br,td:last-child br{display:none}td:nth-child(4){color:var(--soft)}td:nth-child(4) br{display:block}td:last-child a{margin-right:14px;line-height:1.85}.results{padding:10px 13px;gap:6px;flex-wrap:wrap}.results strong{font-size:13px}.buttons button{height:30px;padding:0 8px}.downloads{font-size:12px}.downloads a{padding:4px 8px}.screen summary span{display:inline;margin-left:6px}
 }
-@media(max-width:570px){.wrap{width:92%}.tops .flex{display:block}.tops .generation{display:inline-block;margin-top:6px}.tops{gap:8px}.downloads span{font-size:12px}nav .here{display:none}.search{flex:1 0 100%}.filters select{min-width:0;max-width:none;flex:1;width:47%;font-size:12px}.search input{font-size:16px}.choice{flex:1;white-space:nowrap;justify-content:center}.tabs button{font-size:14px;padding-bottom:9px}.tabs{gap:20px}.results strong{display:block}.buttons svg{display:none}tbody tr{padding:12px}.buttons{gap:4px}}
+@media(max-width:570px){.wrap{width:92%}.tops .flex{display:block}.tops .generation{display:inline-block;margin-top:6px}.tops{gap:8px}.downloads span{font-size:12px}.search{flex:1 0 100%}.filters select{min-width:0;max-width:none;flex:1;width:47%;font-size:12px}.search input{font-size:16px}.choice{flex:1;white-space:nowrap;justify-content:center}.tabs button{font-size:14px;padding-bottom:9px}.tabs{gap:20px}.results strong{display:block}.buttons svg{display:none}tbody tr{padding:12px}.buttons{gap:4px}}
 table.no-screen :is(th,td):nth-child(5),table.no-species :is(th,td):nth-child(4){display:none}
 table.no-screen.no-species thead th:first-child{width:19%}
 table.no-screen.no-species thead th:nth-child(2){width:15%}
@@ -66,10 +67,96 @@ dialog .downloads{margin-bottom:12px}
 @media(max-width:570px){dialog{padding:14px}dialog .sideTitle{top:-14px}
 dialog .screen summary span{display:block;margin:2px 0 0}
 dialog .screen dl{grid-template-columns:1fr 1.2fr;gap:4px 6px}}
+.rowTools,.aaButtons,.recordActions,.confirmActions,.aaHead,.aaNav{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.rowTools{margin-top:5px}
+.rowTools:empty{display:none}
+.rowTools button,.recordActions button,.aaNav button,.confirmActions button,.aaButtons button,#githubConnectionDialog button{font:600 12px/1.4 Arial,sans-serif;min-height:29px;padding:5px 9px;border-radius:6px;background:#e3f2ef;color:#075d59}
+.rowTools button{padding:4px 6px;min-height:26px;font-size:11.5px}
+button.remove,.confirmActions .danger{color:#962e2c;background:#fceeed}
+.rowTools button:hover,.recordActions button:hover,.aaNav button:hover,.confirmActions button:hover,.aaButtons button:hover,#githubConnectionDialog button:hover{box-shadow:inset 0 0 0 1px currentColor}
+dialog button:disabled,button.remove:disabled{opacity:.52;cursor:default}
+.badge.hold{color:#854a0f;background:#fff0d6}
+.recordActions{margin:10px 0}
+#proteinView{padding:0;width:min(1120px,97vw);max-width:none;max-height:94vh;max-height:94dvh;overflow:hidden}
+#proteinView[open]{display:flex;flex-direction:column}
+.aaHead{justify-content:space-between;padding:14px 18px 8px}
+.aaHead h2{font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.aaHead small{display:block;font-size:12px;color:var(--soft);font-weight:500;padding-bottom:1px}
+.aaButtons button:last-child{color:var(--ink);background:var(--light)}
+.aaNav{padding:5px 18px 10px;border-bottom:1px solid var(--rule)}
+.aaNav button{background:#f1f5f8;color:#325066}
+.aaNav .aaSpan{color:var(--soft);font-size:12px;margin-left:auto}
+.aaScroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 18px 18px}
+#aaNote{font-size:13px;color:#683e17;background:#fff6e4;border-radius:7px;padding:9px 12px;margin:0 0 8px}
+.aaScroll details{color:var(--soft);font-size:12px;margin:7px 0}
+.aaScroll summary{color:var(--teal);font-weight:600}
+.aaLegend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:5px 0;font-size:12px;color:var(--soft)}
+.aaLegend span{padding:1px 4px;border-radius:4px}
+.aaPanel{margin:6px 0 10px;display:flex;flex-wrap:wrap;gap:8px}
+.aaPanel div{flex:1 0 158px;border:1px solid var(--rule);border-radius:7px;padding:7px 10px;line-height:1.5;font-size:12px;color:var(--soft)}
+.aaPanel b{color:var(--ink);display:block}
+.aaPanel b span{font-weight:500;margin-left:8px;color:var(--teal)}
+.aaPanel a{font-size:13px}
+#alignment{font:14px/1.6 ui-monospace,Consolas,"DejaVu Sans Mono",monospace;font-variant-ligatures:none;white-space:pre;overflow-x:auto}
+.aaChunk{padding:7px 0 10px;border-top:1px solid var(--rule)}
+.aaLine{display:flex;align-items:baseline;width:max-content;min-width:100%;color:#395969}
+.aaLine>b{display:inline-block;width:12ch;max-width:12ch;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.aaLine i{font-style:normal;display:inline-block;width:5ch;text-align:right;color:#728590}
+.aaLine i:first-of-type{margin-right:1ch}
+.aaLine.query{color:#044d52;background:#e6f5f1;font-weight:bold}
+.aaLine.ruler{color:#6b8390;line-height:1.2;margin-bottom:4px}
+.aaLine.ruler b{font:inherit;width:18ch;max-width:none}
+.aaCells{display:flex}
+.aaCells>span{display:block;text-align:center;width:1.2ch}
+.aaCells>span:nth-child(10n){margin-right:.9ch}
+.aaLine .tick{color:#6b8390;font-weight:400;width:12.9ch;text-align:left}
+.aaDiff{background:#ffe8c4;color:#884206}
+.aaGap{color:#788f9d;background:#f1f4f7}
+.aaStop{color:white;background:#ac303b;font-weight:700}
+.aaUnknown{color:#603283;background:#f1e4fc}
+.aaCells>span:focus,.aaCells>span:hover,.aaCells>span.selected{outline:1px solid #02696b;outline-offset:-1px}
+.aaCells>span.jump{outline:2px solid #90252c;outline-offset:2px}
+#coordinate{background:#edf4f6;color:#2c5561;font-size:12px;padding:8px 18px;min-height:34px}
+#removeView p{font-size:14px;line-height:1.5}
+#removeView label,#githubConnectionDialog label{display:flex;align-items:center;gap:9px;margin:15px 0 8px;font-weight:600}
+#removeView input{flex:none;width:17px;height:17px;accent-color:#922d30}
+#removeView .danger{background:#9a3037;color:white}
+#removeView .confirmActions,#githubConnectionDialog .top{justify-content:space-between;margin-top:13px}
+#removeMsg,#githubConnectionStatus,#accountMsg{font-size:13px;color:#39596e;overflow-wrap:anywhere}
+#removeMsg:not(:empty){margin-top:14px;padding:9px;background:var(--light);border-radius:6px}
+#githubConnectionDialog .top{display:flex;margin:0 0 10px}
+#githubConnectionDialog .hint{padding-left:0}
+#githubConnectionDialog input{width:100%;border:1px solid #9bafb8;padding:10px;font-size:16px;border-radius:6px}
+@media(max-width:900px){
+ tbody th{flex-wrap:wrap;gap:4px 11px}
+ .rowTools{flex-basis:100%;margin:1px 0 3px}
+ .rowTools button{font-size:12px;min-height:31px;padding-inline:10px}
+}
+@media(max-width:600px){
+ #proteinView{max-height:97dvh;width:98vw}
+ .aaHead{padding:10px 10px 4px}
+ .aaHead h2{font-size:16px}
+ .aaHead small{font-size:11px}
+ .aaButtons{gap:4px}
+ .aaButtons button,.aaNav button{font-size:12px;min-height:32px;padding-inline:6px}
+ .aaNav{padding:4px 10px 7px;gap:5px}
+ .aaScroll{padding:8px 10px}
+ .aaPanel{gap:4px;display:grid}
+ .aaPanel div{border:0;padding:2px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px}
+ .aaPanel b span{margin-left:4px}
+ #alignment{font-size:12px}
+ .aaLine>b{width:10ch;max-width:10ch}
+ .aaLine i{width:4ch}
+ .aaLine.ruler b{width:15ch}
+ .aaCells>span{width:1.12ch}
+ .aaLine .tick{width:12.1ch}
+ .aaNav .aaSpan{display:none}
+ #coordinate{padding-inline:10px}
+}
 </style></head>
 <body>
-<header><nav class="wrap" aria-label="Database"><a class="brand" href="../../index.html"><svg width="25" height="25" viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="13" cy="13" r="10.5" stroke="#6edace" stroke-width="2.5" stroke-dasharray="49 17" transform="rotate(-24 13 13)"/><circle cx="13" cy="13" r="5.5" stroke="#e2fffa" stroke-width="2.5" stroke-dasharray="24 11" transform="rotate(135 13 13)"/><circle cx="19" cy="4.4" r="2.6" fill="#6edace"/></svg>SCANellome</a><span class="divider"></span><a href="../index.html">Candidates</a><span class="here">Review</span></nav></header>
-<main class="wrap">
+@@SITEHEADER@@
+<main class="wrap" data-genus="@@GENUS@@" data-digest="@@DIGEST@@">
 <div class="tops"><div class="flex"><h1>@@GENUS@@ <span>review</span></h1><span class="generation">Generation @@GENERATION@@</span></div>
 <div class="downloads"><span>Full review</span><a download href="review.tsv">TSV ↓</a><a download href="review.json">JSON ↓</a></div></div>
 <div class="tabs ui" role="group" aria-label="Review status">
@@ -96,9 +183,49 @@ dialog .screen dl{grid-template-columns:1fr 1.2fr;gap:4px 6px}}
 </div>
 </main>
 <dialog aria-labelledby="recordName"><div class="sideTitle"><h2 id="recordName"></h2><button id="close" aria-label="Close">×</button></div><div class="info"></div></dialog>
+<dialog id="proteinView" aria-labelledby="proteinTitle">
+  <div class="aaHead">
+    <h2 id="proteinTitle"><small>ORF1 protein alignment</small><span id="proteinAcc"></span></h2>
+    <div class="aaButtons">
+      <button type="button" id="exportAA">FASTA</button>
+      <button type="button" class="remove" id="removeAA">Remove</button>
+      <button type="button" id="closeAA">Close</button>
+    </div>
+  </div>
+  <div class="aaNav">
+    <button type="button" id="aaIntro">Overview</button>
+    <button type="button" id="aaStart">Start</button><button type="button" id="aaEnd">End</button>
+    <button type="button" id="aaJump">Next stop</button><span class="aaSpan"></span>
+  </div>
+  <div class="aaScroll" tabindex="0">
+    <p id="aaNote"></p>
+    <div class="aaPanel"></div>
+    <details><summary id="aaMethod">Comparison method</summary>
+      <p>The review row uses complete codons starting at the first base of the stored ORF1, with no frame changes. A trailing partial codon is reported separately. An asterisk marks a stop. X marks an ambiguous translation. Past a stop, the displayed residues are a diagnostic translation.</p>
+      <p>Up to three other candidate representatives are ranked by local BLOSUM62 score (gap open 10, extension 1). Open reviews, withdrawals, incomplete codons and internal stops are excluded from the reference panel. Full-length pairwise alignments with the same scoring are displayed against the review row. Insertions share space at their anchor. Identity counts matching known residues among paired known residues. Coverage is the fraction of known query residues paired with a known residue. These comparisons do not assign species or identify a sequencing error.</p>
+    </details>
+    <div class="aaLegend"><span class="aaDiff">Difference</span><span class="aaGap">Gap</span><span class="aaStop">* Stop</span><span class="aaUnknown">X Unknown</span></div>
+    <div id="alignment"></div>
+  </div>
+  <div id="coordinate" aria-live="polite"></div>
+</dialog>
+<dialog id="removeView" aria-labelledby="removeTitle">
+  <div class="sideTitle"><h2 id="removeTitle">Remove from candidate</h2><button type="button" id="closeRemove" aria-label="Close">×</button></div>
+  <p id="removeScope" class="mini"></p><p id="repNotice" hidden>This accession is a representative. Approval will remove its star and its entry from the candidate representative FASTA.</p>
+  <p>Exclusion closes the review and prevents automatic reintroduction. The source FASTA, review history and published releases are preserved.</p>
+  <label><input id="agreeRemove" type="checkbox"><span id="removeLabel"></span></label>
+  <div class="confirmActions">
+    <button type="button" id="cancelRemove">Cancel</button>
+    <button type="button" id="loginRemove">Connect GitHub</button>
+    <button type="button" class="danger" id="submitRemove" disabled>Request exclusion</button>
+  </div>
+  <div id="removeMsg" role="status"></div>
+</dialog>
+<div hidden><button id="githubSignIn"></button><button id="githubSignOut"></button><span id="githubAccount"></span><span id="githubStatus"></span></div>
 <script>
 (() => {
 "use strict";
+@@CLIENT@@
 const $ = s => document.querySelector(s);
 const thead = $("thead"), modes = $("#modes"), search = $("#search"), signal = $("#signal");
 const reason = $("#reason"), modal = $("dialog"), other = $("#others");
@@ -108,11 +235,12 @@ const all = [...document.querySelectorAll("tbody tr")].map((tr, i) => {
   return {tr, d, i, index, tab: tr.parentNode.className};
 });
 const buckets = {
-  open: [["review","Needs review"],["queue","Genus queue"],["processed","Processed"],["","All open"]],
+  open: [["review","Needs review"],["hold","QC hold"],["queue","Genus queue"],["processed","Processed"],["","All open"]],
   history: [["","All history"],["superseded","Replaced"],["validated","Validated"],["rejected","Rejected"]]
 };
 const descriptions = {
   review:"Inspect these accessions first. Queued and processed records are shown separately.",
+  hold:"These stored ORF1s contain a definite internal stop or an incomplete codon. They remain open for inspection. No accession is rejected automatically.",
   queue:"These records await the next update of the destination genus. An unknown destination goes to Unclassified.",
   processed:"No complete ORF1 was recovered. The source is retained for reference and has already been processed.",
   all:"Open observations include queued transfers and processed sources. The status shows which entries need review.",
@@ -124,7 +252,7 @@ const descriptions = {
 const tabs = {open:$("#openTab"), history:$("#pastTab")};
 const count = rows => new Set(rows.map(r => r.d.acc)).size;
 const plural = n => n === 1 ? "accession" : "accessions";
-const matches = (r,k) => !k || r.d.kind === k;
+const matches = (r,k) => !k || r.d.kind === k || (k==="hold" && r.d.hold==="true");
 const filter = r => (!signal.value || signal.value === (r.d.signal || "absent")) &&
     (!reason.value || reason.value === r.d.reason);
 const words = () => search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -154,6 +282,7 @@ function configure() {
   for (const [k, title] of buckets[tab]) {
     const n = count(pool.filter(r => matches(r,k)));
     if (k && !n) continue;
+    if (!k && tab === "open" && pool.length && pool.every(r => r.d.kind===initial)) continue;
     const b = button(title,"choice",mode === k,() => choose(tab,k));
     append(b,"b",n);
     modes.append(b);
@@ -183,7 +312,9 @@ function configure() {
   if (!choices.length) append(panel,"p","No records").className = "hint";
   signal.value = "";
   signal.hidden = !pool.some(r => matches(r,mode) && r.d.signal);
-  $("#blurb").textContent = descriptions[mode || (tab === "open" ? "all" : "history")];
+  $("#blurb").textContent = mode==="review" && pool.some(r=>r.d.hold) ?
+    "QC holds are included here. A flagged ORF1 remains open until a curator makes a decision." :
+    descriptions[mode || (tab === "open" ? "all" : "history")];
   for (const [name, el] of Object.entries(tabs)) {
     el.setAttribute("aria-pressed",String(tab===name));
     $("tbody."+name).hidden = tab!==name;
@@ -205,7 +336,7 @@ function display() {
   const total = $("#count");
   total.replaceChildren();
   append(total,"strong",n+" "+plural(n));
-  if (current.length!==n) append(total,"span"," · "+current.length+" rows").className="count-sub";
+  if (current.length!==n) append(total,"span"," - "+current.length+" rows").className="count-sub";
   const same = found.filter(r=>r.tab===tab && !selected.has(r));
   other.hidden = !terms.length || !(same.length || rest.length);
   if (!other.hidden) {
@@ -257,8 +388,9 @@ function inspect(r) {
   const panel = $(".info");
   panel.replaceChildren();
   const notes = tr.cells[2].querySelector("small");
-  const current = tr.cells[1].textContent+" · "+d.reason;
-  append(panel,"p",current + (notes ? " · "+notes.textContent : "")).className="mini";
+  const current = tr.cells[1].textContent+" - "+d.reason;
+  append(panel,"p",current + (notes ? " - "+notes.textContent : "")).className="mini";
+  panel.append(reviewTools(r));
   if (d.species) append(panel,"p",d.species.replaceAll("%","/"));
   const detail = tr.cells[4].firstElementChild;
   if (detail) {
@@ -273,7 +405,7 @@ function inspect(r) {
     const a = link.cloneNode(true);
     if (a.classList.contains("tree")) a.textContent="Open in full tree";
     else if (!a.hasAttribute("download")) continue;
-    else if (d.kind==="superseded" && !a.download.includes("_current_ORF1")) a.textContent="Previous version · "+a.textContent;
+    else if (d.kind==="superseded" && !a.download.includes("_current_ORF1")) a.textContent="Previous version - "+a.textContent;
     links.append(a);
   }
   const data = append(panel,"div","");
@@ -303,7 +435,200 @@ function inspect(r) {
   modal.showModal();
   modal.scrollTop=0;
 }
-for (const r of all) r.tr.querySelector(".inspect").onclick=()=>inspect(r);
+const protein=$("#proteinView"), scrollPanel=$(".aaScroll"), alignment=$("#alignment");
+const removal=$("#removeView"), confirmBox=$("#agreeRemove"), msg=$("#removeMsg");
+const digest=$("main").dataset.digest, genus=$("main").dataset.genus;
+const holds=Object.fromEntries(all.filter(r=>r.d.remove).map(r=>[r.d.remove,r.d.acc]));
+const auth=digest?mountGitHubAuth({el:id=>document.getElementById(id),publicPage:true}):null;
+const context={schema:"scanellome-candidate-curation-context-v1",state_sha256:digest,genus,review_removals:holds,cases:{}};
+const client=auth?createCandidateAnnotationClient(context,{auth,curation:context}):null;
+let sending=false,saved=null,target=null,selection=null;
+function refreshAccount(){
+  const login=auth?.account(),done=Boolean(saved);
+  $("#reviewConnect").hidden=!auth;
+  $("#reviewConnect").textContent=login?"Disconnect "+login:"Connect GitHub";
+  $("#loginRemove").hidden=!auth||!!login||done;
+  $("#submitRemove").hidden=!login||done;
+  $("#submitRemove").disabled=sending||!confirmBox.checked||!login||done;
+  $("#submitRemove").textContent=login?"Request exclusion as "+login:"Request exclusion";
+  $("#cancelRemove").textContent=done?"Close":"Cancel";
+  for(const item of [$("#cancelRemove"),$("#closeRemove"),$("#loginRemove")]) item.disabled=sending;
+  confirmBox.disabled=sending||done||!auth;
+  if(done)for(const b of document.querySelectorAll(".remove")) b.disabled=true;
+}
+if(auth){
+  auth.subscribe(refreshAccount);
+  $("#reviewConnect").onclick=()=>{
+    $("#siteLinks").hidePopover?.();
+    $(auth.account()?"#githubSignOut":"#githubSignIn").click();
+  };
+}
+$("#loginRemove").onclick=()=>$("#githubSignIn").click();
+$("#closeRemove").onclick=$("#cancelRemove").onclick=()=>removal.close();
+removal.addEventListener("cancel",e=>{if(sending)e.preventDefault()});
+confirmBox.onchange=refreshAccount;
+function openRemoval(r){
+  if(sending||saved||!r.d.remove||holds[r.d.remove]!==r.d.acc)return;
+  target=r;
+  const d=r.d;
+  $("#removeScope").textContent=genus+" - "+$(".generation").textContent+" - "+d.acc+" - "+d.reason;
+  $("#repNotice").hidden=d.rep!=="true";
+  $("#removeLabel").textContent="Exclude "+d.acc+" from this candidate";
+  confirmBox.checked=false;
+  msg.textContent=auth?"":"Open the current Review on SCANellome Candidates to submit a decision.";
+  refreshAccount();
+  removal.showModal();
+}
+$("#submitRemove").onclick=async()=>{
+  if(sending||saved||!target||!client?.account()||!confirmBox.checked)return;
+  const {acc,remove}=target.d;
+  if(holds[remove]!==acc)return;
+  sending=true;
+  refreshAccount();
+  msg.textContent="Checking the current candidate on GitHub...";
+  try{
+    saved=await client.submitCuration({action:"exclude",review_id:remove,species:""});
+    msg.textContent="Request saved. Wait for GitHub Actions to complete, then reload Review. ";
+    const link=append(msg,"a","View request");
+    link.href=saved.url;link.rel="noreferrer";link.target="_blank";
+    target.tr.querySelector(".remove").textContent="Requested";
+  }catch(error){
+    msg.textContent=error.message;
+    confirmBox.checked=false;
+  }finally{sending=false;refreshAccount()}
+};
+refreshAccount();
+function reviewTools(r){
+  const tools=document.createElement("div");
+  tools.className="recordActions";
+  if(r.d.alignment)tools.append(button("AA alignment","compare",false,()=>openAlignment(r)));
+  if(r.d.remove&&!saved)tools.append(button("Remove","remove",false,()=>openRemoval(r)));
+  return tools;
+}
+const residue=x=>x!=="-"&&x!=="X"&&x!=="*";
+function summaryAA(rows){
+  const panel=$(".aaPanel"),query=rows[0].aligned;
+  panel.replaceChildren();
+  const length=[...query].filter(residue).length;
+  for(const row of rows.slice(1)){
+    let paired=0,matches=0;
+    for(let i=0;i<query.length;i++){
+      if(!residue(query[i])||!residue(row.aligned[i]))continue;
+      paired++;
+      if(query[i]===row.aligned[i])matches++;
+    }
+    const div=append(panel,"div",""),title=append(div,"b","");
+    const link=append(title,"a",row.acc);
+    link.href="https://www.ncbi.nlm.nih.gov/nuccore/"+encodeURIComponent(row.acc);
+    link.target="_blank";link.rel="noreferrer";
+    append(title,"span",row.species);
+    const percent=(n,total)=>total?(100*n/total).toFixed(1)+"%":"NA";
+    append(div,"span",percent(matches,paired)+" identity - "+percent(paired,length)+" coverage");
+    div.title=matches+" identical out of "+paired+" comparable residues - score "+row.score;
+  }
+  if(rows.length===1)append(panel,"p","No suitable representative. Only the recorded translation is shown.");
+}
+function drawAA(view){
+  const rows=view.rows,query=rows[0].aligned;
+  const narrow=matchMedia("(max-width:600px)").matches;
+  const probe=append(alignment,"span","0000000000");
+  const ch=probe.getBoundingClientRect().width/10;
+  const block=Math.max(1,Math.min(8,Math.floor((alignment.clientWidth/ch-(narrow?19:23))/(narrow?12.1:12.9))))*10;
+  const pos=rows.map(()=>0),stops=[];
+  const fragment=document.createDocumentFragment();
+  for(let start=0;start<query.length;start+=block){
+    const chunk=append(fragment,"div","");chunk.className="aaChunk";
+    const end=Math.min(start+block,query.length);
+    const ruler=append(chunk,"div","");ruler.className="aaLine ruler";
+    append(ruler,"b","Column");
+    for(let c=start;c<end;c+=10)append(ruler,"span",c+1).className="tick";
+    rows.forEach((row,n)=>{
+      const line=append(chunk,"div","");line.className="aaLine"+(n?"":" query");
+      append(line,"b",row.acc).title=row.acc;
+      const part=row.aligned.slice(start,end);
+      const any=part.replaceAll("-","").length;
+      append(line,"i",any?pos[n]+1:"");
+      const cells=append(line,"span","");cells.className="aaCells";
+      for(let c=start;c<end;c++){
+        const aa=row.aligned[c],cell=append(cells,"span",aa);
+        if(aa!=="-")pos[n]++;
+        cell.className=aa==="*"?"aaStop":aa==="X"?"aaUnknown":aa==="-"?"aaGap":n&&aa!==query[c]?"aaDiff":"";
+        if(!n&&aa==="*"&&(!view.terminal||pos[n]!==Math.floor(view.length/3)))stops.push(cell);
+        const where=aa==="-"?"Gap":"AA "+pos[n]+" ("+aa+")"+(n?"":" - nt "+(3*pos[n]-2)+"-"+(3*pos[n]));
+        cell.title=row.acc+" - "+where+" - column "+(c+1);
+      }
+      append(line,"i",any?pos[n]:"");
+    });
+  }
+  alignment.replaceChildren(fragment);
+  $("#aaJump").hidden=!stops.length;
+  let focus=-1;
+  $("#aaJump").textContent="Next stop ("+stops.length+")";
+  $("#aaJump").onclick=()=>{
+    stops[focus]?.classList.remove("jump");
+    focus=(focus+1)%stops.length;
+    const cell=stops[focus];cell.classList.add("jump");
+    cell.scrollIntoView({block:"center",inline:"center"});
+    $("#coordinate").textContent=cell.title;
+    $("#aaJump").textContent="Stop "+(focus+1)+"/"+stops.length;
+  };
+}
+function describeAA(e){
+  const cell=e.target.closest(".aaCells>span");
+  if(!cell)return;
+  $("#coordinate").textContent=cell.title;
+  if(e.type==="click"){
+    alignment.querySelector(".selected")?.classList.remove("selected");
+    cell.classList.add("selected");
+  }
+}
+alignment.onpointerover=alignment.onclick=describeAA;
+$("#closeAA").onclick=()=>protein.close();
+$("#aaIntro").onclick=()=>{scrollPanel.scrollTop=0};
+$("#aaStart").onclick=()=>alignment.firstElementChild?.scrollIntoView({block:"start"});
+$("#aaEnd").onclick=()=>{scrollPanel.scrollTop=scrollPanel.scrollHeight};
+$("#removeAA").onclick=()=>openRemoval(selection);
+function openAlignment(r){
+  selection=r;
+  const view=JSON.parse(r.d.alignment),rows=view.rows;
+  const query=rows[0].aligned.replaceAll("-","");
+  const stops=[...query].filter(x=>x==="*").length-Number(view.terminal);
+  const unknown=[...query].filter(x=>x==="X").length;
+  const notes=[view.length.toLocaleString("en-US")+" nt"];
+  if(r.d.rep)notes.push("Current representative");
+  if(view.tail)notes.push(view.tail.length+" trailing nt outside complete codons ("+view.tail+")");
+  if(!view.terminal)notes.push("No complete terminal stop");
+  if(stops)notes.push(stops+" internal stop"+(stops===1?"":"s"));
+  if(unknown)notes.push(unknown+" ambiguous residue"+(unknown===1?"":"s"));
+  $("#proteinAcc").textContent=r.d.acc;
+  $("#aaNote").textContent=notes.join(" - ");
+  $("#removeAA").hidden=!r.d.remove;
+  $("#aaMethod").textContent="Comparison method - "+view.checked.toLocaleString("en-US")+" representatives screened";
+  $(".aaScroll details").open=false;
+  $(".aaSpan").textContent=rows[0].aligned.length.toLocaleString("en-US")+" columns";
+  $("#coordinate").textContent="Point to or tap a residue for its position.";
+  summaryAA(rows);
+  $("#exportAA").onclick=()=>{
+    const text=rows.map(row=>">"+row.acc+"\n"+row.aligned.match(/.{1,80}/g).join("\n")+"\n").join("");
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));
+    a.download=r.d.acc+"_ORF1_review_AA.fasta";
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  };
+  alignment.replaceChildren();
+  protein.showModal();
+  drawAA(view);
+  scrollPanel.scrollTop=0;
+}
+protein.onclose=()=>{alignment.replaceChildren();selection=null};
+
+for (const r of all) {
+  r.tr.querySelector(".inspect").onclick=()=>inspect(r);
+  const view=r.tr.querySelector(".compare"),remove=r.tr.querySelector(".remove");
+  if (view) view.onclick=()=>openAlignment(r);
+  if (remove) remove.onclick=()=>openRemoval(r);
+}
 $("#close").onclick=()=>modal.close();
 modal.addEventListener("click",e => {
   if (e.target !== modal) return;

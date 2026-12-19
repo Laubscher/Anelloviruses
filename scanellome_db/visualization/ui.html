@@ -14,12 +14,14 @@ path.star-rep[data-candidate="new"]{stroke-width:1.1px!important}
 #tipLabels a.genbank:is(:hover,:focus-visible),#tipLabels a.genbank:is(:hover,:focus-visible) .tipLabel{text-decoration:underline}
 #dataset-select{display:none!important}
 body:has(.panel a[href^="https://www.ncbi.nlm.nih.gov/nuccore/"]) .tooltip{display:none!important}
-.tooltip:has(.scan-tip){max-width:min(370px,80vw);overflow-wrap:anywhere}
+.tooltip:has(.scan-tip){max-width:min(370px,80vw);overflow-wrap:anywhere;background:#22323dfc!important}
 .scan-tip{font-size:13px;font-weight:400;line-height:1.35;margin:5px 0 8px}
 .scan-tip .scan-fields{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 13px;margin-top:5px}
 .scan-tip span{color:#d0dce5}
-.scan-tip b{font-weight:550;color:#fff}
-.scan-tip .scan-gt{color:#a8f1da}
+.scan-tip b{font-weight:500;color:#fff}
+.scan-tip .scan-acc,.scan-title{font-weight:700}
+.scan-tip .scan-gt{color:#a8f1da;font-weight:650}
+.scan-tip .scan-badge{color:#d8e6ea;margin:6px 0 0}
 .panel:has(.scan-diff)>p:first-child{overflow-wrap:anywhere}
 @media(max-width:550px){
 #undefinedCard div[width][style*="letter-spacing"]{font-size:18px!important;padding-right:58px;min-height:24px;line-height:1.15!important}
@@ -64,6 +66,17 @@ body:has(.panel .scan-diff) .tooltip{display:none!important}
 .scan-diff button{background:none;color:#9cdbef;border:0;font:inherit;font-size:12px;cursor:pointer;padding:3px 4px;margin-left:auto}
 .scan-diff button.retry{padding:8px 12px;margin-left:6px;border:1px solid currentColor;border-radius:6px;font-size:14px}
 .scan-diff button:hover{text-decoration:underline}
+.scan-diff .scan-cluster{margin-bottom:12px;display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+.scan-cluster details{flex:1 1 195px;min-width:0}
+.scan-cluster details[open]{flex-basis:100%}
+.scan-cluster ul{padding:0 12px 8px;list-style:none;font-size:13px;max-height:150px;overflow-y:auto;overflow-wrap:anywhere;margin:0}
+.scan-cluster li{padding:2px 0}
+.scan-cluster li[aria-current]{font-weight:700;color:#a8f1da}
+.scan-cluster button{padding:10px;border:1px solid #85d8fc;border-radius:8px;font-size:13px;margin:0}
+#scan-highlight{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);max-width:96vw;background:#17364d;color:white;border:2px solid white;border-radius:7px;padding:8px 12px;z-index:500;box-shadow:0 2px 8px #0003;cursor:pointer;font:600 13px/1.3 Arial,sans-serif;white-space:nowrap}
+#scan-highlight:focus-visible{outline:2px solid teal}
+#tips[data-focus] .tip:not([data-member]),#tips[data-focus] .candidate-rim:not(:has(+[data-member])){filter:opacity(.22)}
+.cluster-halo{pointer-events:none;fill:none;stroke-width:2;stroke:#005c68;filter:drop-shadow(0 0 1px white)}
 .scan-diff .calls{background:#13232c;border-radius:5px;max-height:118px;overflow-y:auto;scrollbar-width:thin;padding:8px 9px;color:#f1f8fa;font:13px/1.65 ui-monospace,Consolas,monospace;word-spacing:4px;user-select:text;-webkit-user-select:text}
 .scan-hover{font-size:13px;font-weight:400;padding:0 0 9px;color:#c6efe9}
 @media(max-width:570px){
@@ -197,42 +210,120 @@ function scanHost(value){
 function scanGenotype(attrs){
  return scanValue(attrs.genotype?.value)||'Not assigned';
 }
+function scanOrigin(attrs){
+ const country=scanValue(attrs.country?.value),date=scanValue(attrs.collection_date?.value);
+ const full=date.match(/^(\d{1,2})-([a-z]{3})-(\d{4})$/i);
+ const month=full?'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').indexOf(full[2].toLowerCase())+1:0;
+ const displayed=month?full[3]+'-'+String(month).padStart(2,'0')+'-'+full[1].padStart(2,'0'):date;
+ return [country,displayed].filter(Boolean).join(', ');
+}
 window.scanTipInfo=function(React,node,labelKey,heading,style){
  const h=React.createElement,a=node.node_attrs||{},key=node.name;
- const isolate=scanIsolates.get(key),title=labelKey==='isolate'?isolate||key:heading||key;
+ const isolate=scanIsolates.get(key),title=labelKey==='name'?key:isolate||key;
  const star=a.representative?.value==='Representative';
  const status=window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'?a.candidate_status?.value:null;
- const badge=scanMultiple(node)?' - ▲ Pending review':scanIsHeld(node)?' - ◆ No hit - pending review':star?' - ★ '+(status||'Representative'):scanNewAccessions.has(key)?' - New accession':'';
+ const badge=scanMultiple(node)?'▲ Multiple species - pending review':scanIsHeld(node)?'◆ No hit - pending review':star?status:scanNewAccessions.has(key)?'New accession':'';
+ const ictv=String(a.ictv?.value).toLowerCase(),origin=scanOrigin(a);
+ const flag=['recognized','true'].includes(ictv)?'True':['not recognized','false'].includes(ictv)?'False':'Unknown';
  const fields=[];
  if(title!==key)fields.push(['Accession',key]);
  if(isolate&&title!==isolate)fields.push(['Isolate',isolate]);
- fields.push(['Genotype',scanGenotype(a)],['Host',scanHost(a.host?.value)],['ICTV status',a.ictv?.value||'Unknown']);
+ fields.push(['Species',(a.species?.value||'NA')+' (ICTV='+flag+')'],['Genotype',scanGenotype(a)],['Host',scanHost(a.host?.value)]);
+ if(origin)fields.push(['Origin',origin]);
+ if(a.group?.value)fields.push(['Group',a.group.value]);
  return h(React.Fragment,null,
-  h('div',{style},title),
-  h('div',{className:'scan-tip'},(a.species?.value||'')+badge,
+  h('div',{style},h('b',{className:'scan-title'},title),star?' ★':null),
+  h('div',{className:'scan-tip'},
    h('div',{className:'scan-fields'},...fields.flatMap(([name,value])=>[
-    h('span',{key:name},name),h('b',{key:name+'Value',className:name==='Genotype'?'scan-gt':undefined},value)]))));
+    h('span',{key:name},name),h('b',{key:name+'Value',className:name==='Genotype'?'scan-gt':name==='Accession'?'scan-acc':undefined},value)])),
+   badge?h('div',{className:'scan-badge'},badge):null));
 };
-function scanSample(React,node){
+function scanSample(React,node,cluster){
  if(node.children?.length)return null;
  const h=React.createElement,a=node.node_attrs||{},host=scanHost(a.host?.value),source=scanHost(a.source_host?.value);
  const fields=[['Isolate',scanIsolates.get(node.name)||'NA'],['Genotype',scanGenotype(a)],['ICTV status',a.ictv?.value||'Unknown'],['Host',host],['Collection date',a.collection_date?.value||'NA'],['Country',a.country?.value||'NA']];
+ if(cluster)fields.push(['Representative',cluster.representative]);
  if(source!=='NA'&&source!==host)fields.push(['GenBank host',source]);
  const editable=scanNavigation.editHost===true&&window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&!scanIsHeld(node);
  return h(React.Fragment,null,
   h('div',{className:'scan-sample'},...fields.flatMap(([name,value])=>[h('span',{key:name},name),h('b',{key:name+'Value'},value)])),
   editable?h('button',{className:'scan-edit-genotype scan-edit-host',type:'button',onClick:()=>window.parent.postMessage({type:'scanellome-edit-host',name:window.SCAN_NAME,ticket:scanNavigation.ticket,accession:node.name},'*')},'Edit host'):null);
 }
+let scanFocus=null;
+function scanClearCluster(){
+ if(!scanFocus)return;
+ const {layer,halos,marks,button}=scanFocus;
+ layer?.removeAttribute('data-focus');
+ for(const [mark] of marks)mark.removeAttribute('data-member');
+ halos?.remove();button.remove();scanFocus=null;
+}
+function placeCluster(){
+ if(!scanFocus)return;
+ const layer=document.querySelector('#MainTree #tips');
+ if(!layer)return;
+ const {members,button,marks,representative}=scanFocus;
+ const svg='http://www.w3.org/2000/svg';
+ if(scanFocus.halos?.parentNode!==layer||marks.some(([mark])=>mark.parentNode!==layer)){
+  scanFocus.halos?.remove();
+  const halos=document.createElementNS(svg,'g');
+  halos.setAttribute('class','cluster-halo');
+  halos.setAttribute('aria-hidden','true');
+  scanFocus.layer=layer;scanFocus.halos=halos;
+  marks.length=0;
+  for(const mark of layer.querySelectorAll('.tip')){
+   if(!members.has(mark.getAttribute('data-accession')))continue;
+   mark.setAttribute('data-member','');
+   const ring=document.createElementNS(svg,'circle');
+   halos.appendChild(ring);marks.push([mark,ring]);
+  }
+  layer.appendChild(halos);
+ }
+ let shown=0;
+ for(const [mark,ring] of marks){
+  const radius=Number(mark.getAttribute('r'));
+  const visible=radius>0&&mark.style.display!=='none'&&(mark.style.visibility||mark.getAttribute('visibility'))!=='hidden';
+  if(visible)shown++;
+  const size=Math.max(8,radius*(mark.classList.contains('star-rep')?1.9:1)+4);
+  const attrs={cx:mark.getAttribute('cx'),cy:mark.getAttribute('cy'),r:String(size),visibility:visible?'visible':'hidden'};
+  for(const [key,value] of Object.entries(attrs))if(ring.getAttribute(key)!==value)ring.setAttribute(key,value);
+ }
+ layer.toggleAttribute('data-focus',shown>0);
+ const text=representative+' - '+shown+'/'+members.size+' highlighted - Clear ×';
+ if(button.textContent!==text)button.textContent=text;
+}
+function scanClusterPanel(React,node,cluster){
+ const h=React.createElement,{representative,members}=cluster;
+ const active=scanFocus?.representative===representative;
+ function toggle(event){
+  scanClearCluster();
+  if(!active){
+   const button=document.createElement('button');
+   button.id='scan-highlight';button.type='button';button.onclick=scanClearCluster;
+   document.body.appendChild(button);
+   scanFocus={representative,members:new Set(members),button,marks:[]};
+   placeCluster();
+  }
+  event.currentTarget.closest('.panel').parentElement.click();
+ }
+ return h('div',{className:'scan-cluster'},
+  h('details',null,h('summary',null,h('strong',null,'Cluster - '+members.length+(members.length===1?' sequence':' sequences'))),
+   h('ul',{'aria-label':'Cluster members'},...members.map(key=>h('li',{key,'aria-current':key===node.name?'true':undefined},
+    key===representative?'★ ':'',key,scanIsolates.has(key)?' - '+scanIsolates.get(key):'')))),
+  h('button',{type:'button',onClick:toggle},active?'Clear highlight':'Highlight cluster'));
+}
 window.scanChanges=function(React,node){
  const h=React.createElement;
  const counts=scanCounts(node.name);
+ const cluster=!node.children?.length&&!scanIsHeld(node)&&window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&
+  window.parent!==window&&window.parent.scanGetCluster?.(scanNavigation.ticket,node.name);
  return h('div',{key:node.name,className:'scan-diff'},
   h('button',{type:'button',className:'scan-close','aria-label':'Close details',onClick:e=>e.currentTarget.closest('.panel').parentElement.click()},'×'),
   scanMultiple(node)?h('div',{className:'multiple-species'},'▲ Multiple species - pending review'):
   scanIsHeld(node)?h('div',{className:'no-hit'},'◆ No hit - pending review'):
   window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&node.node_attrs?.candidate_status?.value?
    h('div',{className:'scope'},node.node_attrs.representative?.value!=='Representative'&&scanNewAccessions.has(node.name)?'New accession':node.node_attrs.candidate_status.value):null,
-  scanSample(React,node),scanEditGenotype(React,node),scanCurate(React,node),
+  scanSample(React,node,cluster),scanEditGenotype(React,node),scanCurate(React,node),
+  cluster?scanClusterPanel(React,node,cluster):null,
   counts?h(scanMutations,{key:node.name,React,node,counts}):
    h('div',{className:'scope'},node.name===scanDiffs.root?'This is the root of the displayed tree.':'Mutation data unavailable.'));
 };
@@ -361,9 +452,9 @@ window.scanTipElement=function(d){
  }
  const star=scanIsStar(d);
  const tip=document.createElementNS('http://www.w3.org/2000/svg',star?'path':'circle');
+ tip.setAttribute('data-accession',d.n.name);
  if(star){
   tip.setAttribute('d','M0 -5.45 L1.53 -2.08 L5.19 -1.68 L2.46 .79 L3.21 4.4 L0 2.59 L-3.21 4.4 L-2.46 .79 L-5.19 -1.68 L-1.53 -2.08 Z');
-  tip.setAttribute('data-accession',d.n.name);
   tip.setAttribute('stroke','#000');tip.setAttribute('stroke-width','.88');
   tip.setAttribute('stroke-linejoin','round');
  }
@@ -431,7 +522,7 @@ window.scanLocateNoHit=window.scanLocateReview=function(accession){
 function queue(){
  if(scheduled)return;
  scheduled=true;
- requestAnimationFrame(()=>{scheduled=false;placeStars();placeRims();placeReviewTips();
+ requestAnimationFrame(()=>{scheduled=false;placeStars();placeRims();placeReviewTips();placeCluster();
  if(pendingReview&&window.scanLocateNoHit(pendingReview))pendingReview=null;
  const panel=document.querySelector('.panel:has(.scan-sample)');
  if(panel){

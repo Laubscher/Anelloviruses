@@ -295,6 +295,31 @@ async function readAlignment(record,label){
  if(typeof source==='string')return new Response(await decompress(source));
  return inflate(await treeAsset(source,label));
 }
+const memberIndexes=new WeakMap();
+window.scanGetCluster=function(ticket,accession){
+ const context=view?.annotation_context,published=view?.candidate_publication;
+ if(ticket!==serial||!preview||published?.status!=='current'||!context?.clusters||
+    context.schema!=='scanellome-candidate-annotation-context-v1'||context.genus!==view.name||
+    !published.state_sha256||published.state_sha256!==context.state_sha256||
+    context.generation!==published.generation)return null;
+ if(!memberIndexes.has(context)){
+  const index=new Map(),invalid=new Set();
+  for(const [rep,cluster] of Object.entries(context.clusters)){
+   if(cluster?.representative!==rep||!Array.isArray(cluster.members)||
+      cluster.members.length!==cluster.count||!cluster.members.includes(rep))continue;
+   for(const key of cluster.members){
+    if(typeof key!=='string'||index.has(key)){
+     invalid.add(index.get(key));invalid.add(cluster);
+    }
+    index.set(key,cluster);
+   }
+  }
+  for(const [key,cluster] of index)if(invalid.has(cluster))index.delete(key);
+  memberIndexes.set(context,index);
+ }
+ const cluster=memberIndexes.get(context).get(accession);
+ return cluster?{representative:cluster.representative,members:cluster.members.slice()}:null;
+};
 window.scanLoadChanges=async function(ticket,name){
  const data=changes[current],part=data?.summary?.[name]?.[0];
  if(ticket!==serial||typeof name!=='string'||!Number.isInteger(part)||part<0||!data.parts?.[part]){
