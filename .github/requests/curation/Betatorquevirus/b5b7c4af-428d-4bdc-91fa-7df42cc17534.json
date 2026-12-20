@@ -1,0 +1,74 @@
+{
+  "schema": "scanellome-candidate-curation-request-v1",
+  "genus": "Betatorquevirus",
+  "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+  "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+  "action": "review_batch",
+  "decisions": [
+    {
+      "action": "release",
+      "review_id": "ca2b82f528a61328aecb607f42c5b5c8bf62784db904e3f72af1ce2c82e1de1e",
+      "species": "Betatorquevirus-homini9"
+    },
+    {
+      "action": "release",
+      "review_id": "4ee1ee5d46f60436c225c6a7a92019b5ba92630bef219ff8011775b77cde3d53",
+      "species": "Betatorquevirus-homini9"
+    },
+    {
+      "action": "release",
+      "review_id": "dadf3265e4c69859e5e0725a579cc3edd275b8d5ae9961227afd18239b931822",
+      "species": "Betatorquevirus-homini9"
+    },
+    {
+      "action": "release",
+      "review_id": "c6aade84fba93fc5ae7984598544e5a8a555129a226c778d17c19da19bd16df6",
+      "species": "Betatorquevirus-homini9"
+    },
+    {
+      "action": "release",
+      "review_id": "69d2e0c55f1bf7faf64794c8c84288f7590c6325cffaaaebd732d9ef4c64435b",
+      "species": "Betatorquevirus-homini9"
+    },
+    {
+      "action": "release",
+      "review_id": "033716e19e5d000e9275bda39c817c10e7577407f58b2af2c581abee023e4242",
+      "species": "Betatorquevirus-homini9"
+    },
+    {
+      "action": "release",
+      "review_id": "424dfb523431b2e572c3341913deeab7081f4fa34864526e6f88cf032440e8dd",
+      "species": "Betatorquevirus-homini9"
+    },
+    {
+      "action": "exclude",
+      "review_id": "3de991d8bfb931f36c46d78295248c4b0acbce4df830fa1888a8b1b2d0642b4d",
+      "species": ""
+    },
+    {
+      "action": "exclude",
+      "review_id": "20068249e915c410b834b164e52f68034e16ccfffae04f9eb758218d234456ce",
+      "species": ""
+    },
+    {
+      "action": "exclude",
+      "review_id": "07c9cd0351ef7330c0219ca2cbad70619ccc64cd9f19b04629fc0d26dc9c3c1f",
+      "species": ""
+    },
+    {
+      "action": "exclude",
+      "review_id": "b74430bc8fd392dab738b50d51ad197a5eb9032f479d0550fa4cdbaf93d12e5c",
+      "species": ""
+    },
+    {
+      "action": "exclude",
+      "review_id": "edd1e7b7c3a811cf12b591f2fa41b07983571c48d8bc347cdf149a0a252b7aad",
+      "species": ""
+    },
+    {
+      "action": "exclude",
+      "review_id": "ba72990f14cbebe404d9af2faa929c8352b8f795b1c9adeca77a86b0ab7e27cd",
+      "species": ""
+    }
+  ]
+}
