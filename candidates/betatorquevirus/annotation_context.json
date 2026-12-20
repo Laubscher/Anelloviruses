@@ -2573,7 +2573,7 @@
       }
     },
     "KT027938": {
-      "cluster_sha256": "96d633e9b6e79e143e2c24b2b07180ca7ab34f26038a262cd42b5d039ff1f33a",
+      "cluster_sha256": "d14b9ac3da6e2cbfe840f742183f3b0aaaeee90d8295d38726136744d5792e5e",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -44915,7 +44915,7 @@
       }
     },
     "MT350347": {
-      "cluster_sha256": "945baefd16b1e322d81b27ea776e8f90c87547dda76168fdbb9218fa30b90e5e",
+      "cluster_sha256": "0a367df1b78edae1e7a4cc78d08464f5b652806b97228ab1a1827ac17828e5f2",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -47317,7 +47317,7 @@
       }
     },
     "ON706338": {
-      "cluster_sha256": "ab8f47d07c554ce781e0913733cdeb5a509fa4e4bde762a0bfd82d20d185d777",
+      "cluster_sha256": "1dd5e7458c89ef22232dbe3a19b5a6256d0bb5202611a925ceb54fa8e0d8d77f",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -56070,7 +56070,7 @@
     }
   },
   "conflicts": {},
-  "generation": 8,
+  "generation": 9,
   "genus": "Betatorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -56259,7 +56259,7 @@
     "KP343863": "Homo_sapiens",
     "KP343864": "Homo_sapiens",
     "KT027935": "Pan_troglodytes",
-    "KT027938": "Homo_sapiens",
+    "KT027938": "Pan_troglodytes",
     "KT027941": "Gorilla",
     "KT163876": "Homo_sapiens",
     "KT163888": "Homo_sapiens",
@@ -62526,7 +62526,7 @@
     "MN774926": "Homo_sapiens",
     "MT157223": "Homo_sapiens",
     "MT210805": "Homo_sapiens",
-    "MT350347": "Homo_sapiens",
+    "MT350347": "Pan_troglodytes",
     "MT506588": "Homo_sapiens",
     "MT783403": "Homo_sapiens",
     "MW455354": "Homo_sapiens",
@@ -62825,7 +62825,7 @@
     "OL694833": "Homo_sapiens",
     "OL694834": "Homo_sapiens",
     "OL694835": "Homo_sapiens",
-    "ON706338": "Homo_sapiens",
+    "ON706338": "Pan_troglodytes",
     "OP821828": "Homo_sapiens",
     "OP821829": "Homo_sapiens",
     "OP985295": "Homo_sapiens",
@@ -64237,9 +64237,16 @@
     "PZ934799": "Homo_sapiens",
     "PZ934803": "Homo_sapiens"
   },
-  "receipts": {},
+  "receipts": {
+    "90e17ea1-cd62-410d-916a-54cd00d3cd77": {
+      "base_state_sha256": "bb32a9048e47778c3e0b457aaa3e36d216b650abdd321777c5e561cfcf7a2ea0",
+      "reason": "",
+      "request_sha256": "e6fb2193ab47d3fb3f2ce1dad0844986ff0e49234271e4a82f628b7c855aa085",
+      "status": "applied"
+    }
+  },
   "request_path": ".github/requests/candidate-annotations/Betatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "bb32a9048e47778c3e0b457aaa3e36d216b650abdd321777c5e561cfcf7a2ea0",
+  "state_sha256": "054a644a8ed8df952c8a052fa84b86597acb245b828ab0314b38e0baf516cbe3",
   "target_version": "2026.1"
 }

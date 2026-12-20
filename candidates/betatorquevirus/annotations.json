@@ -2,6 +2,30 @@
   "applied": {},
   "conflicts": {},
   "genus": "Betatorquevirus",
+  "host_conflicts": {},
+  "hosts": {
+    "KT027938": {
+      "group": "D",
+      "previous_host": "Homo_sapiens",
+      "sequence_sha256": "e21ec9c6e38166060cb2089e5e767dda7ffab36c1514716dd67ab91e9b380a5e",
+      "species": "Betatorquevirus_homini10",
+      "value": "Pan_troglodytes"
+    },
+    "MT350347": {
+      "group": "D",
+      "previous_host": "Homo_sapiens",
+      "sequence_sha256": "2cfc8c15709dd1b9e502f0cab782cd376e71f225d38bf51cfd7a5cc7923bc3a8",
+      "species": "Betatorquevirus_homini10",
+      "value": "Pan_troglodytes"
+    },
+    "ON706338": {
+      "group": "J",
+      "previous_host": "Homo_sapiens",
+      "sequence_sha256": "f165f88b527b38f2d4291fcaff7463f2721b39a87cf1a75a8ecef1d4431f0020",
+      "species": "Betatorquevirus_homini19",
+      "value": "Pan_troglodytes"
+    }
+  },
   "ictv_corrections": {
     "MN769560": {
       "group": "K",
@@ -11,7 +35,14 @@
       "value": "True"
     }
   },
-  "requests": {},
+  "requests": {
+    "90e17ea1-cd62-410d-916a-54cd00d3cd77": {
+      "base_state_sha256": "bb32a9048e47778c3e0b457aaa3e36d216b650abdd321777c5e561cfcf7a2ea0",
+      "reason": "",
+      "request_sha256": "e6fb2193ab47d3fb3f2ce1dad0844986ff0e49234271e4a82f628b7c855aa085",
+      "status": "applied"
+    }
+  },
   "rules": {},
   "schema": "scanellome-candidate-annotations-v1"
 }
