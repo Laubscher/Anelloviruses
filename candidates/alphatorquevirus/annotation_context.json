@@ -25590,7 +25590,7 @@
     }
   },
   "conflicts": {},
-  "generation": 6,
+  "generation": 7,
   "genus": "Alphatorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -32686,6 +32686,6 @@
   },
   "request_path": ".github/requests/candidate-annotations/Alphatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "aafb187456893ba8eb22cc5d9eecae78ac019b848f0510e8e49d79445c05b836",
+  "state_sha256": "28570cf3a645466e9fc68727179b7f446e7de74b68cb484d61138fddbc40fdf6",
   "target_version": "2026.2"
 }
