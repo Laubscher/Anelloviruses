@@ -1,22 +1,22 @@
 {
-  "all_sequences_sha256": "e2b01af86a365f043de638cc0c8686b5d46d202a1a001dceb272c7c4b7bbb334",
+  "all_sequences_sha256": "550e6307442a3b977512a71ebb4956270327de1093ee1cc2c36c447b4ade6cf9",
   "annotations_sha256": "29741c2bfefb5329a5c9e6ca6467a76860ca932a9ed14c022fadfc0dffdfa9f1",
-  "base_commit": "59c3d6d0dcd3e90e29097e5a123d7f3f3aef53ed",
+  "base_commit": "90cdb055fea527d07c55e1ef36f846e1925f0891",
   "counts": {
-    "eligible_sequences": 8160,
-    "open_review": 62,
+    "eligible_sequences": 8161,
+    "open_review": 60,
     "representatives": 2483,
-    "tree_sequences": 8160
+    "tree_sequences": 8161
   },
-  "generation": 6,
+  "generation": 7,
   "genus": "Betatorquevirus",
-  "members_sha256": "7191777042aabf36b467dda8708b648d3645fa1665d1553754ad93e485eeb2eb",
-  "parent_state_sha256": "5fad1d22154caa3c8162478f94c1b045a2fe8889280828fae6ee47e8979bd6c4",
+  "members_sha256": "3491c0db68d5f286dae084a625e01fe41bd866bcd7046d2c5da6c0e7dc49b75d",
+  "parent_state_sha256": "53a305ddbe6af287dff90c120756b9c1830699b16fb24ef38493ef9a0f391207",
   "representatives_sha256": "d505938bfb76ea06fb60f2bbc71956762eafdd00ca98d3f2d1dd1e6c06dcf18d",
-  "review_sha256": "2485a3044772058955526daf918957f59af088dd508ef81d848b879ed5f3fa03",
-  "review_tsv_sha256": "7fbb859f0e53428301ba3b73e4731fbf50066f5b112c7a31a4eed063569cd431",
+  "review_sha256": "89a6b84b1e7887dc417d8e03c9a97a24d57551e90dcd9394be393a3e9f53851c",
+  "review_tsv_sha256": "9a2d823bd948737bb8a9aee83fc43b80efda36ba67d18aea6809b4918a496923",
   "samples_sha256": "14c94c7f005f92a0b26cea518b576dda9f63de030608b7e0f8bb1aa484c41cc0",
   "schema": "scanellome-candidate-state-v1",
   "target_version": "2026.1",
-  "tree_snapshot_sha256": "6e602ec22ab28f9878a8f5c4cc9c493c22803b5eac7519623d3b804b850aab22"
+  "tree_snapshot_sha256": "4cfeb5a2aa5d957485f0dca68d128a5f3f4c5ea4afaf78999ea9992abf89020c"
 }
