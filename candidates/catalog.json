@@ -224,7 +224,7 @@
     },
     "Gammatorquevirus": {
       "all_sequences_sha256": "745ef1f223a22aa80c651f2704250ee63857b2b773e2150f5e45b5de5a74b26e",
-      "generation": 7,
+      "generation": 8,
       "groups": {
         "A": {
           "group": "A",
@@ -232,7 +232,7 @@
           "representatives": 837,
           "sequences": 2851,
           "status": "current",
-          "tree_generation": 7
+          "tree_generation": 8
         },
         "B": {
           "group": "B",
@@ -240,7 +240,7 @@
           "representatives": 651,
           "sequences": 2392,
           "status": "current",
-          "tree_generation": 7
+          "tree_generation": 8
         },
         "C": {
           "group": "C",
@@ -248,7 +248,7 @@
           "representatives": 264,
           "sequences": 904,
           "status": "current",
-          "tree_generation": 7
+          "tree_generation": 8
         },
         "D": {
           "group": "D",
@@ -256,7 +256,7 @@
           "representatives": 96,
           "sequences": 254,
           "status": "current",
-          "tree_generation": 7
+          "tree_generation": 8
         },
         "E": {
           "group": "E",
@@ -264,7 +264,7 @@
           "representatives": 21,
           "sequences": 94,
           "status": "current",
-          "tree_generation": 7
+          "tree_generation": 8
         },
         "NA": {
           "group": "NA",
@@ -272,17 +272,17 @@
           "representatives": 15,
           "sequences": 37,
           "status": "current",
-          "tree_generation": 7
+          "tree_generation": 8
         }
       },
-      "open_review": 23,
-      "producer_commit": "b8b859cb1be0b0d3a8568d3596c0a8dd21456bad",
+      "open_review": 15,
+      "producer_commit": "730852235325ddbea76f70db354639dcad425fd7",
       "representatives": 1884,
       "representatives_sha256": "65ac875bab4bb75e302cd4a8cdaf7d64d89b20dc7752747e42f477fbfcea5703",
       "sequences": 6532,
-      "state_sha256": "52148540f7fa0c3109ff661db97012b51c006556f721bcc194b1797eda87d7d1",
+      "state_sha256": "d10d7cd6d5d1f83978e69f47f09240d9d00ceb59baec1d1b3be69133dce5dfbe",
       "target_version": "2026.1",
-      "tree_generation": 7,
+      "tree_generation": 8,
       "tree_snapshot_sha256": "57fa50c9747e4e63dbfc9047c9019c5226dedc667a256defb724b045487f4e7e",
       "tree_status": "current"
     },
