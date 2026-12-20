@@ -18358,7 +18358,7 @@ OZ258937	history_only	unknown	0	1	acc.csv
 OZ258938	history_only	unknown	0	1	acc.csv
 OZ258939	history_only	unknown	0	1	acc.csv
 OZ258940	history_only	unknown	0	1	acc.csv
-OZ258941	integrated	record_present	1	1	acc.csv|database
+OZ258941	excluded	manual_exclusion	1	1	acc.csv|database|candidate_review
 OZ258942	history_only	unknown	0	1	acc.csv
 OZ258943	integrated	record_present	1	1	acc.csv|database
 OZ258944	history_only	unknown	0	1	acc.csv
@@ -20595,7 +20595,7 @@ PV857932	excluded	partial_orf1_3prime	0	0	apply
 PV857933	integrated	record_present	1	1	apply
 PV857934	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
 PV857935	excluded	partial_orf1_5prime	0	0	apply
-PV857936	review	candidate_qc_possible_frameshift	0	0	apply
+PV857936	excluded	manual_exclusion	0	0	apply|candidate_review
 PV857937	integrated	record_present	1	1	apply
 PV857938	integrated	record_present	1	1	apply
 PV857939	integrated	record_present	1	1	apply
@@ -20996,7 +20996,7 @@ PV858333	integrated	record_present	1	1	apply
 PV858334	history_only	unknown	0	1	acc.csv
 PV858335	integrated	record_present	1	1	apply
 PV858336	integrated	record_present	1	1	apply
-PV858337	review	multiple_species	0	0	apply
+PV858337	integrated	manual_release	1	1	candidate_review
 PV858338	integrated	record_present	1	1	apply
 PV858339	excluded	partial_orf1_3prime	0	0	apply
 PV858340	integrated	record_present	1	1	acc.csv|database
@@ -21223,7 +21223,7 @@ PV858560	integrated	record_present	1	1	apply
 PV858561	integrated	record_present	1	1	acc.csv|database
 PV858562	integrated	record_present	1	1	apply
 PV858563	integrated	record_present	1	1	apply
-PV858564	review	multiple_species	0	0	apply
+PV858564	integrated	manual_release	1	1	candidate_review
 PV858565	integrated	record_present	1	1	apply
 PV858566	integrated	record_present	1	1	apply
 PV858567	integrated	record_present	1	1	apply
@@ -21708,7 +21708,7 @@ PV859045	integrated	record_present	1	1	acc.csv|database
 PV859046	integrated	record_present	1	1	apply
 PV859047	integrated	record_present	1	1	apply
 PV859048	excluded	partial_orf1_3prime	0	0	apply
-PV859049	review	multiple_species	0	0	apply
+PV859049	integrated	manual_release	1	1	candidate_review
 PV859050	integrated	record_present	1	1	apply
 PV859051	integrated	record_present	1	1	apply
 PV859052	integrated	record_present	1	1	apply
@@ -21910,7 +21910,7 @@ PV859247	integrated	record_present	1	1	apply
 PV859248	excluded	partial_orf1_3prime	0	0	apply
 PV859249	integrated	record_present	1	1	apply
 PV859250	integrated	record_present	1	1	apply
-PV859251	review	multiple_species	0	0	apply
+PV859251	integrated	manual_release	1	1	candidate_review
 PV859252	integrated	record_present	1	1	apply
 PV859253	integrated	record_present	1	1	acc.csv|database
 PV859254	excluded	partial_orf1_3prime	0	0	apply
@@ -23123,7 +23123,7 @@ PV860460	integrated	record_present	1	1	apply
 PV860461	integrated	record_present	1	1	apply
 PV860462	integrated	record_present	1	1	apply
 PV860463	integrated	record_present	1	1	apply
-PV860464	review	candidate_qc_possible_frameshift	0	0	apply
+PV860464	excluded	manual_exclusion	0	0	apply|candidate_review
 PV860465	excluded	partial_orf1_3prime	0	0	apply
 PV860466	integrated	record_present	1	1	apply
 PV860467	integrated	record_present	1	1	apply
@@ -23242,7 +23242,7 @@ PV860579	integrated	record_present	1	1	apply
 PV860580	integrated	record_present	1	1	apply
 PV860581	excluded	partial_orf1_3prime	0	0	apply
 PV860582	integrated	record_present	1	1	acc.csv|database
-PV860583	review	multiple_species	0	0	apply
+PV860583	integrated	manual_release	1	1	candidate_review
 PV860584	integrated	record_present	1	1	apply
 PV860585	integrated	record_present	1	1	apply
 PV860586	integrated	record_present	1	1	apply
@@ -23615,7 +23615,7 @@ PV860952	integrated	record_present	1	1	acc.csv|database
 PV860953	integrated	record_present	1	1	apply
 PV860954	integrated	record_present	1	1	apply
 PV860955	history_only	unknown	0	1	acc.csv
-PV860956	review	candidate_qc_possible_frameshift	0	0	apply
+PV860956	excluded	manual_exclusion	0	0	apply|candidate_review
 PV860957	excluded	partial_orf1_3prime	0	0	apply
 PV860958	history_only	unknown	0	1	acc.csv
 PV860959	excluded	partial_orf1_3prime	0	0	apply
@@ -23827,7 +23827,7 @@ PV861164	integrated	record_present	1	1	apply
 PV861165	integrated	record_present	1	1	apply
 PV861166	integrated	record_present	1	1	apply
 PV861167	integrated	record_present	1	1	apply
-PV861168	review	multiple_species	0	0	apply
+PV861168	integrated	manual_release	1	1	candidate_review
 PV861169	integrated	record_present	1	1	apply
 PV861170	integrated	record_present	1	1	apply
 PV861171	integrated	record_present	1	1	apply
@@ -24603,7 +24603,7 @@ PX693148	integrated	record_present	1	1	apply
 PX693149	integrated	record_present	1	1	apply
 PX693150	integrated	manual_release	1	1	candidate_review
 PX693151	integrated	record_present	1	1	apply
-PX693152	review	multiple_species	0	0	apply
+PX693152	integrated	manual_release	1	1	candidate_review
 PX693153	integrated	record_present	1	1	apply
 PX693154	integrated	record_present	1	1	apply
 PX693155	integrated	record_present	1	1	apply
@@ -24662,7 +24662,7 @@ PZ533906	integrated	record_present	1	1	apply
 PZ533907	integrated	record_present	1	1	apply
 PZ533908	integrated	record_present	1	1	apply
 PZ533909	integrated	record_present	1	1	apply
-PZ533910	review	candidate_qc_short_n_terminus	0	0	apply
+PZ533910	excluded	manual_exclusion	0	0	apply|candidate_review
 PZ533911	history_only	unknown	0	1	acc.csv
 PZ533912	excluded	partial_orf1_3prime	0	0	apply
 PZ533921	processed	no_complete_orf1	0	1	apply
@@ -24753,7 +24753,7 @@ PZ934722	integrated	record_present	1	1	acc.csv|database
 PZ934723	history_only	unknown	0	1	acc.csv
 PZ934724	integrated	record_present	1	1	acc.csv|database
 PZ934725	integrated	record_present	1	1	acc.csv|database
-PZ934726	review	candidate_qc_long_c_terminus	0	0	apply
+PZ934726	excluded	manual_exclusion	0	0	apply|candidate_review
 PZ934727	processed	no_complete_orf1	0	1	apply
 PZ934728	integrated	record_present	1	1	acc.csv|database
 PZ934729	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
