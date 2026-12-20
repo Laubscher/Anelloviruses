@@ -1,0 +1,46 @@
+name: SCANellome Database — IQ-TREE · All sequences
+run-name: IQ-TREE · All sequences · ${{ inputs.genus }} · ${{ inputs.molecule }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      genus:
+        description: Candidate genus
+        type: choice
+        options: [alpha, beta, gamma]
+        default: alpha
+        required: true
+      molecule:
+        description: Alignments (both launches two independent jobs)
+        type: choice
+        options: [both, nt, aa]
+        default: both
+        required: true
+      publish:
+        description: Add completed trees to the candidate comparison page
+        type: boolean
+        default: true
+      fresh:
+        description: Ignore any saved checkpoint and start over
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: read
+  pages: write
+
+jobs:
+  tree:
+    if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev'
+    strategy:
+      fail-fast: false
+      matrix:
+        molecule: ${{ fromJSON(inputs.molecule == 'both' && '["nt","aa"]' || inputs.molecule == 'aa' && '["aa"]' || '["nt"]') }}
+    uses: ./.github/workflows/iqtree-job.yml
+    with:
+      genus: ${{ inputs.genus }}
+      scope: all
+      molecule: ${{ matrix.molecule }}
+      publish: ${{ inputs.publish }}
+      fresh: ${{ inputs.fresh }}

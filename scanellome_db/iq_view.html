@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NFN0tO+XNK/lwCaFbO0B3mSjYCL5ZX0MBVISfPxbLjY='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>SCANellome Database • IQ-TREE</title>
+<style>
+:root{--ink:#132f40;--soft:#506778;--rule:#d7e2e7;--teal:#006a64;--navy:#0c2b3c;--mint:#dff2ef;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f2f6f8;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #c8d7de;border-radius:6px;padding:5px 9px;min-width:0;height:32px}button,select,summary{cursor:pointer}button{font-size:13px;font-weight:600;white-space:nowrap}button:hover,select:hover{background:var(--mint);border-color:var(--teal)}:focus-visible{outline:3px solid #188ace;outline-offset:1px}[hidden]{display:none!important}
+header,.tools,.line,.panelHead,.actions,.inspection,.legend{display:flex;align-items:center;gap:8px}
+header{color:#fff;background:var(--navy);height:47px;gap:16px;padding:0 1.6vw;white-space:nowrap}
+.brand{font-weight:700;letter-spacing:-.4px;font-size:16px}.brand span{font-weight:400;font-size:13px;color:#dbecee}h1{font-weight:600;font-size:15px;border-left:1px solid #52717f;padding-left:16px;overflow:hidden;text-overflow:ellipsis}.tag{margin-left:auto;color:#aee5df;font-size:12px}main{padding:0 1.6vw 20px}
+.tools{margin:11px 0 7px;flex-wrap:wrap;font-size:13px}.tools select{max-width:190px}.tools label{display:flex;align-items:center;gap:7px;color:var(--soft);font-size:12px}.tools label select{color:var(--ink);font-size:13px}
+.search{margin-left:auto;display:flex;gap:4px}.search input{width:170px}.search button{background:var(--teal);color:white;border-color:var(--teal)}.search button:hover{background:#00483f}
+.legend{margin-bottom:8px;flex-wrap:wrap;gap:3px;max-height:90px;overflow:auto}.legend button{border:1px solid transparent;background:transparent;color:#344e60;font-size:12px;padding:2px 7px;height:26px;display:flex;align-items:center;gap:5px}.legend button:hover,.legend button[aria-pressed=true]{background:white;border-color:#a2b7c3}.dot{width:10px;height:10px;border-radius:50%;background:var(--hue);display:inline-block;flex-shrink:0}
+#summary{font-size:12px;color:var(--soft);margin-left:auto}
+#panels{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+article,details{border:1px solid var(--rule);background:white;border-radius:10px;overflow:hidden}
+.panelHead{padding:9px 12px;flex-wrap:wrap;border-bottom:1px solid #e6edf1}.panelHead h2{font-size:15px;letter-spacing:-.25px}
+.actions{margin-left:auto;gap:4px}.actions button{height:28px;padding:2px 8px;font-size:12px}.actions .zoomIn,.actions .zoomOut{font-size:17px;min-width:29px}.actions .newick{color:var(--teal)}
+.count{color:var(--soft);font-size:12px}.area{position:relative;height:max(350px,calc(100dvh - 334px));min-width:0}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;outline-offset:-3px!important}
+canvas:active{cursor:grabbing}
+.tip{position:absolute;pointer-events:none;z-index:2;color:white;background:#102f40f2;border-radius:7px;padding:8px 11px;max-width:min(310px,95%);white-space:pre-line;font-size:12px;line-height:1.6;overflow-wrap:anywhere;box-shadow:0 4px 16px #152e4024}
+.inspection{padding:7px 12px;min-height:40px;border-top:1px solid #e6edf1;color:var(--soft);font-size:12px;justify-content:space-between}.inspection span{overflow-wrap:anywhere}.inspection button{height:26px;padding:0 7px;font-size:12px}
+details{margin-top:11px}summary{display:list-item;font-weight:600;padding:10px 14px;font-size:14px}summary small{font-weight:400;color:var(--soft);margin-left:10px}.overflow{overflow:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,td{border-top:1px solid #e2ebef;text-align:left;padding:6px 14px}thead th{color:var(--soft);font-size:12px;background:#f4f8fa}tbody tr:has([aria-pressed=true]){background:#f0faf8}
+tbody button{display:flex;gap:6px;align-items:center;height:27px;padding:2px 6px;background:transparent;border-color:transparent}
+.state{display:inline-block;font-size:12px;font-weight:600;min-width:80px}.yes{color:#00665b}.no{color:#a94213}.unknown{color:#536b7a}.metric{display:inline-block;min-width:106px}.hint,footer{font-size:12px;color:var(--soft);line-height:1.55;padding:9px 14px}footer{display:flex;flex-wrap:wrap;justify-content:space-between;padding:10px 2px;gap:6px}code{font-size:11px}
+@media(max-width:1000px){.search{margin-left:0}.tag{display:none}.area{height:max(360px,calc(100dvh - 346px))}}
+@media(max-width:650px){header{height:44px;padding:0 10px;gap:8px}.brand{font-size:14px}.brand span{display:none}h1{padding-left:8px;font-size:13px}main{padding:0 8px 15px}.tools{display:grid;grid-template-columns:1fr 1fr;gap:5px}.tools select,.tools label select{max-width:none;width:100%}.tools label{gap:4px;font-size:11px}.search{width:100%}.search input{flex:1;width:0}.search button{padding:3px 7px}#summary{font-size:11px}.panelHead{padding:8px;gap:5px}.actions button{padding:3px 6px}.panelHead h2{font-size:14px}.count{font-size:11px}.area{height:54dvh}.inspection{padding:5px 8px}summary small{display:block;margin:3px 0 0}#panels{grid-template-columns:1fr}th,td{padding:5px 9px}}
+</style></head><body>
+<header><div class="brand">SCANellome <span>Database</span></div><h1 id="title"></h1><span class="tag" id="tag"></span></header>
+<main>
+<div class="tools">
+<select id="molecule" aria-label="Alignment"></select>
+<select id="scope" aria-label="Tree comparison"></select>
+<select id="group" aria-label="Highlight group"></select>
+<select id="species" aria-label="Highlight species"></select>
+<label>Support<select id="support"><option value="both">Both</option><option value="sh_alrt">SH-aLRT</option><option value="ufboot">UFBoot</option><option value="off">Off</option></select></label>
+<div class="search"><input id="q" placeholder="Accession" type="search" aria-label="Find accession" autocomplete="off" spellcheck="false"><button id="find">Find</button></div>
+</div>
+<div class="legend" id="legend"><span id="summary" role="status"></span></div>
+<div id="panels"></div>
+<details id="diagnostics" open><summary>Group monophyly <small id="metricTitle"></small></summary>
+<div class="overflow"><table aria-label="Unrooted group splits"><thead></thead><tbody></tbody></table></div>
+<p class="hint">A single split isolates all members of a group from all other tips, regardless of the display root. A conflict shows support for the strongest incompatible split, ranked by UFBoot then SH-aLRT. Unresolved includes groups with too few tips. Missing values appear as dashes.</p>
+</details>
+<footer><span>IQ-TREE ML &nbsp; / &nbsp; Midpoint display &nbsp; / &nbsp; Branch lengths in substitutions per site</span><span id="snapshot"></span></footer>
+<noscript>JavaScript is required to explore these trees.</noscript>
+</main>
+<template id="panel"><article>
+<div class="panelHead"><h2></h2><span class="count"></span><div class="actions">
+<button class="zoomOut" aria-label="Zoom out">−</button><button class="zoomIn" aria-label="Zoom in">+</button><button class="reset">Fit</button><button class="newick">Newick ↓</button>
+</div></div>
+<div class="area"><canvas tabindex="0" aria-label="Phylogram" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Enter Escape Home"></canvas><div class="tip" hidden></div></div>
+<div class="inspection"><span aria-live="polite"></span><button hidden class="focus">Focus</button></div>
+</article></template>
+<script type="application/json" id="payload">@@PAYLOAD@@</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('payload').textContent);
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US'), attr=(n,k)=>n.node_attrs[k]?.value;
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),sort=(a,b)=>a.localeCompare(b,'en',{numeric:true});
+const title=scope=>scope==='all'?'All sequences':'Representatives';
+const speciesName=s=>s.startsWith(data.genus+'_')?s.slice(data.genus.length+1):s;
+const number=n=>Number.isFinite(n)?String(n):'—';
+const supports=(a,b)=>({both:number(a)+' / '+number(b),sh_alrt:number(a),ufboot:number(b),off:''})[$('support').value];
+const supportTitle=()=>({both:'SH-aLRT / UFBoot (%)',sh_alrt:'SH-aLRT (%)',ufboot:'UFBoot (%)',off:''})[$('support').value];
+const nodeSupport=n=>supports(attr(n,'sh_alrt'),attr(n,'ufboot'));
+const newEl=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
+function options(el,items){
+ const current=el.value;
+ el.replaceChildren(...items.map(([value,text])=>new Option(text,value)));
+ if(items.some(([v])=>v===current))el.value=current;
+}
+function prepare(d){
+ const list=[],leaves=[],stack=[[d.tree,null]];
+ let max=0;
+ while(stack.length){
+  const [n,p]=stack.pop();
+  n.parent=p;n.i=list.length;list.push(n);
+  n.dist=n.node_attrs.div;max=Math.max(max,n.dist);
+  if(n.children?.length){
+   for(let i=n.children.length-1;i>=0;i--)stack.push([n.children[i],n]);
+  }else{
+   n.lo=n.hi=n.y=leaves.length;
+   n.group=attr(n,'group')||'NA';n.species=attr(n,'species')||'NA';
+   leaves.push(n);
+  }
+ }
+ for(let i=list.length-1;i>=0;i--){
+  const n=list[i],c=n.children;
+  if(!c?.length)continue;
+  n.lo=c[0].lo;n.hi=c[c.length-1].hi;n.y=(c[0].y+c[c.length-1].y)/2;
+  n.group=c.every(v=>v.group===c[0].group)?c[0].group:null;
+  n.species=c.every(v=>v.species===c[0].species)?c[0].species:null;
+ }
+ Object.assign(d,{list,leaves,max:max||1});
+}
+for(const d of data.datasets)prepare(d);
+const groups=[...new Set(data.datasets.flatMap(d=>d.leaves.map(n=>n.group)))].sort(sort);
+const palette=['#2565ae','#b95b21','#52863c','#854ca6','#c83e63','#007974','#4d28bd','#42851d','#bd285a','#2082b4'];
+const colors=new Map(groups.map((g,i)=>[g,g==='NA'?'#83949c':palette[i]||'hsl('+((i*137.5)%360)+' 57% 40%)']));
+function groupButton(g){
+ const b=newEl('button',g),dot=newEl('span','');dot.className='dot';dot.style.setProperty('--hue',colors.get(g)||'#748a95');
+ b.dataset.group=g;b.prepend(dot);
+ b.setAttribute('aria-pressed',String($('group').value===g));
+ b.onclick=()=>{$('q').value='';$('group').value=$('group').value===g?'':g;changeGroup()};
+ return b;
+}
+function download(d){
+ const a=document.createElement('a');
+ a.download=[data.genus,data.version,'IQ-TREE',d.molecule,d.scope].join('-')+'.nwk';
+ a.href=URL.createObjectURL(new Blob([d.newick],{type:'text/plain'}));a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+let panels=[];
+function panel(d){
+ const root=$('panel').content.firstElementChild.cloneNode(true);
+ $('panels').append(root);
+ const el=selector=>root.querySelector(selector),canvas=el('canvas'),ctx=canvas.getContext('2d'),tip=el('.tip');
+ el('h2').textContent=title(d.scope);
+ canvas.setAttribute('aria-label',title(d.scope)+' phylogram. Up and down browse nodes. Left moves to the parent, right to the first child. Enter focuses. Home fits.');
+ el('.newick').onclick=()=>download(d);
+ let W=0,H=0,z=1,zx=1,top=0,left=0,dy=1,dx=1,frame,selected=null,drag=null,visible=[],hits=0;
+ const span=d.leaves.length,summary=el('.inspection span');
+ const maxZoom=()=>Math.max(3,span*34/Math.max(1,H-32));
+ const spec=()=>{
+  const g=$('group').value,sp=$('species').value;
+  const row=!sp&&d.groups.find(r=>r.group===g);
+  if(row){
+   const exact=row.monophyletic===true;
+   const status=exact?'Single split':row.monophyletic===false?'Strongest conflict':'Unresolved';
+   const val=exact?supports(row.sh_alrt,row.ufboot):supports(row.conflicting_sh_alrt,row.conflicting_ufboot);
+   return ['Group '+g,status,row.monophyletic!=null&&supportTitle()?supportTitle()+'   '+val:''].filter(Boolean).join('   /   ');
+  }
+  return d.model+'   /   Seed '+d.seed;
+ };
+ const format=n=>n.children?.length?
+  [n.name,fmt(n.hi-n.lo+1)+' tips',n.group?'Group '+n.group:'',n.parent&&supportTitle()?supportTitle()+'   '+nodeSupport(n):''].filter(Boolean):
+  [n.name,speciesName(n.species),'Group '+n.group,attr(n,'representative')].filter(Boolean);
+ function select(n){
+  selected=n;summary.textContent=n?format(n).join('   /   '):spec();
+  const filtered=!!($('group').value||$('species').value);
+  el('.focus').hidden=!n&&(!filtered||!hits);
+  el('.focus').textContent=n?'Focus':'Zoom to hits';
+  schedule();
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
+ function draw(){
+  frame=0;
+  const ratio=Math.min(2,window.devicePixelRatio||1);
+  W=canvas.clientWidth;H=canvas.clientHeight;if(!W||!H)return;
+  if(canvas.width!==Math.round(W*ratio)||canvas.height!==Math.round(H*ratio)){
+   canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);
+  }
+  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H);
+  z=clamp(z,1,maxZoom());zx=clamp(zx,1,40);
+  dy=(H-36)*z/span;
+  const showNames=dy>=14,space=showNames?Math.min(130,W*.29):20;
+  dx=(W-18-space)*zx/d.max;
+  top=clamp(top,0,span*(1-1/z));left=clamp(left,0,d.max*(1-1/zx));
+  const y=i=>12+(i+.5-top)*dy;
+  visible=[];const labels=[],priority=[],enabled=$('support').value!=='off';
+  for(const n of d.list){
+   const x=n.x=16+(n.dist-left)*dx,yy=n.py=y(n.y);
+   if(y(n.hi)<-6||y(n.lo)>H-16||(n.parent&&n.parent.x>W+2))continue;
+   const px=n.parent?n.parent.x:x;
+   if(x<-2)continue;
+   visible.push(n);
+   const active=n.hits>0, hue=colors.get(n.group)||'#71909d',color=active?hue:'#e2e8eb';
+   const inside=selected&&n.lo>=selected.lo&&n.hi<=selected.hi;
+   ctx.strokeStyle=inside?'#be5c09':color;ctx.lineWidth=inside?2.2:active?1.25:.9;ctx.beginPath();
+   ctx.moveTo(px,yy);ctx.lineTo(x,yy);
+   if(n.children?.length){
+    ctx.moveTo(x,y(n.children[0].y));ctx.lineTo(x,y(n.children[n.children.length-1].y));
+    if(active&&enabled&&n.parent&&yy>15&&yy<H-21&&(attr(n,'sh_alrt')!=null||attr(n,'ufboot')!=null)){
+     const label=nodeSupport(n);
+     if(x-Math.max(px,0)>label.length*5.9+9)labels.push([n,label]);
+    }
+   }
+   ctx.stroke();
+   if(!n.children?.length){
+    if(yy<5||yy>H-19)continue;
+    const r=active?Math.min(3.6,Math.max(1.1,dy*.32)):1;
+    ctx.fillStyle=inside?'#be5c09':color;ctx.beginPath();ctx.arc(x,yy,r,0,2*Math.PI);ctx.fill();
+    if(showNames)priority.push(n);
+   }
+  }
+  ctx.font='10px Arial,sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';
+  const placed=new Map();
+  for(const [n,label] of labels.sort((a,b)=>(b[0].hi-b[0].lo)-(a[0].hi-a[0].lo))){
+   const w=ctx.measureText(label).width+5,x=n.x-w-2,y=n.py-13;
+   let blocked=false;
+   for(let i=Math.floor(y/12);i<=Math.floor((y+11)/12);i++){
+    if(placed.get(i)?.some(([a,b])=>a<n.x&&b>x))blocked=true;
+   }
+   if(blocked)continue;
+   for(let i=Math.floor(y/12);i<=Math.floor((y+11)/12);i++){
+    if(!placed.has(i))placed.set(i,[]);placed.get(i).push([x,n.x]);
+   }
+   ctx.fillStyle='#ffffffee';ctx.fillRect(x,y,w,11);
+   ctx.fillStyle='#294753';ctx.fillText(label,n.x-4,y+5.8);
+  }
+  ctx.font='12px monospace';ctx.textAlign='left';
+  for(const n of priority){
+   ctx.fillStyle=n.hits?'#193447':'#a4b3ba';ctx.fillText(n.name,n.x+7,n.py);
+  }
+  if(selected&&visible.includes(selected)){
+   ctx.strokeStyle='#c2610b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(selected.x,selected.py,5.3,0,Math.PI*2);ctx.stroke();
+  }
+  const raw=Math.min(95,W*.27)/dx,unit=10**Math.floor(Math.log10(raw)),scale=([5,2,1].find(v=>v*unit<=raw)||1)*unit;
+  ctx.fillStyle='#fffffff0';ctx.fillRect(0,H-19,W,19);ctx.fillStyle='#486573';ctx.font='11px Arial,sans-serif';
+  ctx.fillRect(16,H-11,scale*dx,1);for(const x of [16,16+scale*dx])ctx.fillRect(x,H-14,1,7);
+  ctx.fillText(String(+scale.toPrecision(3)),23+scale*dx,H-10);
+  if(enabled){ctx.textAlign='right';ctx.fillText(supportTitle(),W-10,H-10)}
+ }
+ function filter(){
+  const g=$('group').value,sp=$('species').value;
+  for(let i=d.list.length-1;i>=0;i--){
+   const n=d.list[i];n.hits=n.children?.length?n.children.reduce((a,c)=>a+c.hits,0):+((!g||n.group===g)&&(!sp||n.species===sp));
+  }
+  hits=d.tree.hits;el('.count').textContent=((g||sp)?fmt(hits)+' / ':'')+fmt(span)+' tips';
+  select(null);tip.hidden=true;
+ }
+ function fit(){z=zx=1;top=left=0;select(null);tip.hidden=true}
+ function focus(n){
+  const matches=n?null:d.leaves.filter(v=>v.hits);
+  if(!n&&!matches.length)return;
+  const a=n||matches[0],b=n||matches[matches.length-1];
+  z=clamp(span/((b.hi-a.lo+1)*1.1+1),1,maxZoom());
+  top=(a.lo+b.hi+1)/2-span/(2*z);
+  let lo=a.parent?.dist??a.dist,hi=0;
+  const start=Math.max(0,Math.floor(top)),end=Math.min(span,Math.ceil(Math.max(top,0)+span/z));
+  for(let i=start;i<end;i++){
+   const v=d.leaves[i];
+   lo=Math.min(lo,v.parent?.dist??v.dist);hi=Math.max(hi,v.dist);
+  }
+  if(!n)lo=0;
+  zx=clamp(.83*d.max/Math.max(.025*d.max,hi-lo),1,40);
+  left=lo-.1*d.max/zx;select(n);tip.hidden=true;
+ }
+ function zoom(factor,x=W/2,y=H/2){
+  const yy=(y-12)/dy,xx=(x-16)/dx;
+  const nz=clamp(z*factor,1,maxZoom()),nx=clamp(zx*Math.sqrt(factor),1,40);
+  top+=yy*(1-z/nz);left+=xx*(1-zx/nx);z=nz;zx=nx;tip.hidden=true;schedule();
+ }
+ function closest(x,y){
+  let score=12,best;
+  for(const n of visible){
+   const start=n.parent?n.parent.x:n.x;
+   const end=n.x+(!n.children?.length&&dy>=14?Math.min(n.name.length*7.3+7,126):0);
+   let val=Math.hypot(Math.max(0,start-x,x-end),y-n.py);
+   if(n.children?.length)val=Math.min(val,Math.hypot(x-n.x,Math.max(0,n.children[0].py-y,y-n.children[n.children.length-1].py)));
+   if(val<score){score=val;best=n}
+  }
+  return best;
+ }
+ canvas.onpointerdown=e=>{
+  if(e.button!==0)return;
+  drag={x:e.offsetX,y:e.offsetY,left,top,moved:false};tip.hidden=true;canvas.setPointerCapture(e.pointerId);
+ };
+ canvas.onpointermove=e=>{
+  const x=e.offsetX,y=e.offsetY;
+  if(drag){
+   if(Math.abs(x-drag.x)+Math.abs(y-drag.y)>3)drag.moved=true;
+   if(drag.moved){left=drag.left+(drag.x-x)/dx;top=drag.top+(drag.y-y)/dy;schedule()}
+   return;
+  }
+  const n=closest(x,y);tip.hidden=!n;
+  if(n){
+   tip.textContent=format(n).join('\n');
+   tip.style.left=clamp(x+10,2,W-tip.offsetWidth-3)+'px';tip.style.top=clamp(y+12,2,H-tip.offsetHeight-3)+'px';
+  }
+ };
+ canvas.onpointerleave=()=>{tip.hidden=true};
+ canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null};
+ canvas.onpointerup=e=>{if(drag&&!drag.moved)select(closest(e.offsetX,e.offsetY)||null);drag=null};
+ canvas.ondblclick=e=>focus(closest(e.offsetX,e.offsetY));
+ canvas.addEventListener('wheel',e=>{
+  if(!e.ctrlKey&&!e.metaKey)return;
+  e.preventDefault();zoom(e.deltaY<0?1.4:1/1.4,e.offsetX,e.offsetY);
+ },{passive:false});
+ canvas.onkeydown=e=>{
+  const n=selected||d.tree;
+  const keys={ArrowUp:()=>d.list[n.i-1],ArrowDown:()=>d.list[n.i+1],ArrowLeft:()=>n.parent,ArrowRight:()=>n.children?.[0]};
+  if(Object.hasOwn(keys,e.key)){const v=keys[e.key]()||n;select(v);top=v.y+.5-span/(2*z);left=v.dist-d.max/(2*zx)}
+  else if(e.key==='Enter')focus(n);
+  else if(e.key==='Home'||e.key==='Escape')fit();
+  else if(['+','=','-'].includes(e.key))zoom(e.key==='-'?0.5:2);
+  else return;
+  e.preventDefault();
+ };
+ el('.zoomIn').onclick=()=>zoom(2);el('.zoomOut').onclick=()=>zoom(.5);el('.reset').onclick=fit;
+ el('.focus').onclick=()=>focus(selected);
+ const resize=new ResizeObserver(schedule);resize.observe(canvas);
+ filter();
+ return {d,filter,refresh(){tip.hidden=true;select(selected)},fit,focus,destroy(){resize.disconnect();cancelAnimationFrame(frame);root.remove()}};
+}
+function diagnostics(){
+ const head=document.querySelector('thead'),body=document.querySelector('tbody');
+ const labels=[...new Set(panels.flatMap(p=>p.d.groups.map(r=>r.group)))].sort(sort);
+ $('diagnostics').hidden=!labels.length;$('metricTitle').textContent=supportTitle();
+ head.replaceChildren();body.replaceChildren();
+ const row=head.insertRow();row.append(newEl('th','Group'));
+ for(const {d} of panels)row.append(newEl('th',title(d.scope)));
+ for(const g of labels){
+  const tr=body.insertRow(),th=newEl('th','');th.scope='row';th.append(groupButton(g));tr.append(th);
+  for(const {d} of panels){
+   const e=d.groups.find(x=>x.group===g),td=tr.insertCell();
+   if(!e){td.textContent='—';continue}
+   const exact=e.monophyletic===true,bad=e.monophyletic===false;
+   const status=newEl('span',exact?'Single split':bad?'Conflict':'Unresolved');
+   status.className='state '+(exact?'yes':bad?'no':'unknown');
+   const val=newEl('span',exact?supports(e.sh_alrt,e.ufboot):bad?supports(e.conflicting_sh_alrt,e.conflicting_ufboot):'');
+   val.className='metric';if($('support').value==='off')val.hidden=true;
+   td.append(status,val,newEl('span',fmt(e.tips)+' tips'));
+  }
+ }
+}
+function filter(){
+ for(const p of panels){p.fit();p.filter()}
+ for(const b of document.querySelectorAll('[data-group]'))b.setAttribute('aria-pressed',String(b.dataset.group===$('group').value));
+ const species=new Set(panels.flatMap(p=>p.d.leaves.filter(n=>n.hits&&n.species!=='NA').map(n=>n.species)));
+ $('summary').textContent=fmt(species.size)+' species';
+}
+function changeGroup(keep=false){
+ const g=$('group').value;
+ const sp=[...new Set(panels.flatMap(p=>p.d.leaves.filter(n=>!g||n.group===g).map(n=>n.species)))].sort(sort);
+ if(keep!==true)$('species').value='';
+ options($('species'),[['','All species'],...sp.map(s=>[s,speciesName(s)])]);filter();
+}
+function render(){
+ for(const p of panels)p.destroy();
+ const list=data.datasets.filter(d=>d.molecule===$('molecule').value);
+ const sorted=['all','representatives'].filter(k=>list.some(d=>d.scope===k));
+ options($('scope'),[...(sorted.length>1?[['both','Compare trees']]:[]),...sorted.map(k=>[k,title(k)])]);
+ panels=sorted.filter(k=>$('scope').value==='both'||$('scope').value===k).map(k=>panel(list.find(d=>d.scope===k)));
+ const choices=groups.filter(g=>panels.some(p=>p.d.leaves.some(n=>n.group===g)));
+ options($('group'),[['','All groups'],...choices.map(g=>[g,'Group '+g])]);
+ $('legend').replaceChildren(...choices.map(groupButton),$('summary'));
+ changeGroup(true);diagnostics();
+ if($('q').value.trim())find();
+}
+function find(){
+ const value=$('q').value.trim().toUpperCase().replace(/^>/,'').split(/[.,\s]/)[0];
+ $('group').value='';changeGroup();
+ if(!value){for(const p of panels)p.fit();return}
+ let found=0;
+ for(const p of panels){
+  const n=p.d.leaves.find(t=>t.name.toUpperCase()===value);
+  if(n){p.focus(n);found++}else p.fit();
+ }
+ $('summary').textContent=found?value+' in '+found+' of '+panels.length+' trees':'Accession not found';
+}
+$('title').textContent=data.genus+' '+data.version;
+document.title=$('title').textContent+' • SCANellome Database';
+$('tag').textContent='IQ-TREE   /   Generation '+data.generation;
+$('snapshot').textContent='Candidate '+data.state_sha256.slice(0,12);
+$('snapshot').title=data.state_sha256;
+options($('molecule'),['nt','aa'].filter(k=>data.datasets.some(d=>d.molecule===k)).map(k=>[k,k==='nt'?'Nucleotides':'Amino acids']));
+$('molecule').onchange=$('scope').onchange=render;
+$('support').onchange=()=>{diagnostics();for(const p of panels)p.refresh()};
+$('group').onchange=()=>{$('q').value='';changeGroup()};
+$('species').onchange=()=>{$('q').value='';filter()};$('find').onclick=find;
+$('q').onkeydown=e=>{if(e.key==='Enter')find()};$('q').onsearch=()=>{if(!$('q').value)find()};
+render();
+</script></body></html>

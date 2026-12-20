@@ -604,6 +604,9 @@ class Publisher:
                 try:
                     files = planner(checkout)
                     validate_files(checkout, files)
+                    if "candidates/catalog.json" in files:
+                        from .iq_links import attach
+                        attach(checkout, files)
                     from .visualization.tree_assets import obsolete_assets
 
                     removed = obsolete_assets(checkout, files)

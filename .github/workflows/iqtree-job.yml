@@ -1,0 +1,163 @@
+name: SCANellome Database — IQ-TREE worker
+on:
+  workflow_call:
+    inputs:
+      genus:
+        type: string
+        required: true
+      scope:
+        type: string
+        required: true
+      molecule:
+        type: string
+        required: true
+      publish:
+        type: boolean
+        required: true
+      fresh:
+        type: boolean
+        required: true
+
+env:
+  GENUS: ${{ inputs.genus }}
+  SCOPE: ${{ inputs.scope }}
+  MOLECULE: ${{ inputs.molecule }}
+
+jobs:
+  compute:
+    name: Infer ${{ inputs.scope }} · ${{ inputs.molecule }}
+    runs-on: ubuntu-24.04
+    if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev'
+    timeout-minutes: 360
+    permissions:
+      contents: read
+    concurrency:
+      group: iqtree-${{ inputs.genus }}-${{ inputs.scope }}-${{ inputs.molecule }}
+      cancel-in-progress: false
+    outputs:
+      complete: ${{ steps.tree.outputs.complete }}
+      snapshot: ${{ steps.tree.outputs.snapshot }}
+      artifact: ${{ steps.final.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Install MAFFT and IQ-TREE 2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mafft iqtree
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[trees]'
+      - name: Identify candidate and tool versions
+        id: identity
+        run: |
+          .venv/bin/python - <<'PY' >> "$GITHUB_OUTPUT"
+          from hashlib import sha256
+          import os, pathlib, shutil, subprocess
+          from scanellome_db.iq_candidate import Snapshot, MODELS
+          snap = Snapshot.read(pathlib.Path.cwd(), os.environ["GENUS"])
+          scope, mol = os.environ["SCOPE"], os.environ["MOLECULE"]
+          if mol not in MODELS or len(snap.subset(scope)) < 4:
+              raise ValueError("Four or more eligible tips and a valid model are required")
+          h = sha256(repr(snap.provenance(scope, mol)).encode())
+          for tool in (shutil.which("iqtree2") or "iqtree", "mafft"):
+              h.update(subprocess.check_output([tool, "--version"], stderr=subprocess.STDOUT))
+          for src in ("iq_engine.py", "visualization/protein.py"):
+              h.update((pathlib.Path("scanellome_db") / src).read_bytes())
+          print("snapshot=" + snap.digest)
+          print("key=scanellome-ml-v1-" + h.hexdigest() + "-")
+          print("folder=" + snap.digest + "/" + scope + "-" + mol)
+          PY
+      - name: Restore the most recent matching checkpoint
+        if: ${{ !inputs.fresh }}
+        id: previous
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ${{ runner.temp }}/iq-work/${{ steps.identity.outputs.folder }}
+          key: ${{ steps.identity.outputs.key }}${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ steps.identity.outputs.key }}
+      - name: Align and infer a free topology with dual branch supports
+        id: tree
+        run: |
+          .venv/bin/python -m scanellome_db.iq_candidate run \
+            --genus "$GENUS" --scope "$SCOPE" --molecule "$MOLECULE" \
+            --threads 4 --minutes 320 --work "$RUNNER_TEMP/iq-work"
+      - name: Save work for the next attempt
+        if: steps.tree.outputs.complete == 'false'
+        continue-on-error: true
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ${{ runner.temp }}/iq-work/${{ steps.identity.outputs.folder }}
+          key: ${{ steps.identity.outputs.key }}${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Archive partial calculation for manual recovery
+        if: steps.tree.outputs.complete == 'false'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: paused-${{ inputs.genus }}-${{ inputs.scope }}-${{ inputs.molecule }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/iq-work
+          if-no-files-found: error
+          retention-days: 14
+      - name: Report a paused analysis
+        if: steps.tree.outputs.complete == 'false'
+        run: |
+          echo "::warning::Time budget reached. This tree is incomplete. No publication."
+          echo "### Paused · $GENUS · $SCOPE · $MOLECULE" >> "$GITHUB_STEP_SUMMARY"
+          echo "Run this workflow again for $MOLECULE with fresh unchecked. A matching cache resumes the calculation if available. A recovery artifact is attached." >> "$GITHUB_STEP_SUMMARY"
+      - name: Archive completed tree, report and standalone viewer
+        id: final
+        if: steps.tree.outputs.complete == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: iqtree-${{ inputs.genus }}-${{ inputs.scope }}-${{ inputs.molecule }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/iq-work/${{ steps.identity.outputs.folder }}.json
+            ${{ runner.temp }}/iq-work/${{ steps.identity.outputs.snapshot }}/index.html
+            ${{ runner.temp }}/iq-work/${{ steps.identity.outputs.folder }}/ml.iqtree
+            ${{ runner.temp }}/iq-work/${{ steps.identity.outputs.folder }}/ml.treefile
+            ${{ runner.temp }}/iq-work/${{ steps.identity.outputs.folder }}/aligned-*.fasta
+      - name: Report a completed analysis
+        if: steps.tree.outputs.complete == 'true'
+        run: |
+          echo "### Complete · $GENUS · $SCOPE · $MOLECULE" >> "$GITHUB_STEP_SUMMARY"
+          echo "The artifact includes an offline viewer, the alignments, the IQ-TREE report and the Newick tree." >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: compute
+    if: inputs.publish && needs.compute.outputs.complete == 'true' && needs.compute.outputs.artifact != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      actions: read
+      pages: write
+    concurrency:
+      group: publication-db-anellovirus
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download the verified result from this job
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.compute.outputs.artifact }}
+          path: ${{ runner.temp }}/iq-publish/${{ needs.compute.outputs.snapshot }}
+          digest-mismatch: error
+      - name: Install publisher dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[trees]'
+      - name: Publish only if the same candidate is still current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          .venv/bin/python -m scanellome_db.iq_candidate publish \
+            --genus "$GENUS" --scope "$SCOPE" --molecule "$MOLECULE" \
+            --work "$RUNNER_TEMP/iq-publish"
+          echo "[Open Candidates](https://laubscher.github.io/Anelloviruses/candidates/)" >> "$GITHUB_STEP_SUMMARY"
