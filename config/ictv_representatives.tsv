@@ -1,0 +1,100 @@
+genus	ictv_species	accession	action	replaces	reason
+Alphatorquevirus	Alphatorquevirus cerco1	KP296857	prefer		VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus cerco2	KP296856	prefer		VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus cerco3	KP296853	prefer		VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus cerco5	KP296854	prefer		VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus cerco6	AB041958	prefer		VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus cerco7	AB041959	prefer		VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus homin1	AB041007	prefer		VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus homin2	AB049608	prefer		VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus homin3	AY666122	replace	MN765320	VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus homin4	AB041957	prefer		VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus homin5	AF345523	exception		history_only_unknown
+Alphatorquevirus	Alphatorquevirus homin6	AF435014	replace	MZ285973	VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus homin7	AF261761	exception		excluded_invalid_orf
+Alphatorquevirus	Alphatorquevirus homin9	DQ187006	exception		excluded_invalid_orf
+Alphatorquevirus	Alphatorquevirus homin10	AB064607	prefer		VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus homin13	AF345526	exception		history_only_unknown
+Alphatorquevirus	Alphatorquevirus homin14	AB037926	prefer		VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus homin15	AB028668	replace	HM449773	VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus homin17	AX025830	replace	MN766764	VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus homin18	AX025718	replace	PP856854	VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus homin19	AB025946	exception		history_only_unknown
+Alphatorquevirus	Alphatorquevirus homin20	AB060594	replace	PV013060	VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus homin21	AF348409	prefer		VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus homin24	AB060597	prefer		VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus homin29	AB038621	replace	MN768318	VMR_MSL41.v1.20260729
+Alphatorquevirus	Alphatorquevirus homin31	KJ082064	replace	PQ580931	VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini1	AB026931	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini2	AB038629	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini3	AB038630	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini4	AB041963	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini5	AB041962	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini6	AB026929	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini7	AB038627	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini8	AF291073	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini9	AB038625	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini10	EF538880	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini11	EF538881	exception		excluded_invalid_orf
+Betatorquevirus	Betatorquevirus homini12	EF538882	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini13	KY856742	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini14	MH017546	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini15	JX134044	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini16	KM259874	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini17	MH648907	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini18	KF764701	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini19	JX134046	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini20	MH648989	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini21	MH648910	exception		processed_no_complete_orf1
+Betatorquevirus	Betatorquevirus homini22	MK212031	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini23	KX810063	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini24	MH649141	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini25	MH648986	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini26	KY462770	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini27	KM259873	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini28	MH017563	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini29	KX810064	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini30	MH648912	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini31	MH649017	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini32	KU041847	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini33	MH649029	exception		short_record_pending_review
+Betatorquevirus	Betatorquevirus homini34	MH649114	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini35	MH648966	exception		processed_no_complete_orf1
+Betatorquevirus	Betatorquevirus homini36	LC381845	replace	MN768723	VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini37	MH649209	prefer		VMR_MSL41.v1.20260729
+Betatorquevirus	Betatorquevirus homini38	MH648982	prefer		VMR_MSL41.v1.20260729
+Epsilontorquevirus	Epsilontorquevirus calli1	AB041960	prefer		VMR_MSL41.v1.20260729
+Gammatorquevirus	Gammatorquevirus homidi1	AB290917	prefer		VMR_MSL41.v1.20260729
+Gammatorquevirus	Gammatorquevirus homidi2	AB290919	prefer		VMR_MSL41.v1.20260729
+Gammatorquevirus	Gammatorquevirus homidi3	EF538875	exception		excluded_invalid_orf
+Gammatorquevirus	Gammatorquevirus homidi4	EF538876	exception		excluded_invalid_orf
+Gammatorquevirus	Gammatorquevirus homidi5	AB303552	prefer		VMR_MSL41.v1.20260729
+Gammatorquevirus	Gammatorquevirus homidi6	AB303553	prefer		VMR_MSL41.v1.20260729
+Gammatorquevirus	Gammatorquevirus homidi7	AB303554	prefer		VMR_MSL41.v1.20260729
+Gammatorquevirus	Gammatorquevirus homidi8	AB303558	prefer		VMR_MSL41.v1.20260729
+Gammatorquevirus	Gammatorquevirus homidi9	AB303559	prefer		VMR_MSL41.v1.20260729
+Gammatorquevirus	Gammatorquevirus homidi10	AB303560	prefer		VMR_MSL41.v1.20260729
+Gammatorquevirus	Gammatorquevirus homidi11	AB303561	prefer		VMR_MSL41.v1.20260729
+Gammatorquevirus	Gammatorquevirus homidi12	AB303562	prefer		VMR_MSL41.v1.20260729
+Gammatorquevirus	Gammatorquevirus homidi13	AB303564	prefer		VMR_MSL41.v1.20260729
+Gammatorquevirus	Gammatorquevirus homidi14	AB303566	prefer		VMR_MSL41.v1.20260729
+Gammatorquevirus	Gammatorquevirus homidi15	AB449062	prefer		VMR_MSL41.v1.20260729
+Hetorquevirus	Hetorquevirus hominid2	MK212032	prefer		VMR_MSL41.v1.20260729
+Hetorquevirus	Hetorquevirus hominid3	MN770270	replace	MN770248	VMR_MSL41.v1.20260729
+Hetorquevirus	Hetorquevirus hominid4	MN771277	prefer		VMR_MSL41.v1.20260729
+Hetorquevirus	Hetorquevirus hominid5	MN769899	replace	MN769310	VMR_MSL41.v1.20260729
+Hetorquevirus	Hetorquevirus hominid6	MN769225	replace	MN768580	VMR_MSL41.v1.20260729
+Lamedtorquevirus	Lamedtorquevirus hominid11	MN774989	prefer		VMR_MSL41.v1.20260729
+Memtorquevirus	Memtorquevirus hominid12	MN775077	replace	MN775075	VMR_MSL41.v1.20260729
+Memtorquevirus	Memtorquevirus hominid13	MN774927	replace	MN774928	VMR_MSL41.v1.20260729
+Memtorquevirus	Memtorquevirus hominid14	MN774939	prefer		VMR_MSL41.v1.20260729
+Omegatorquevirus	Omegatorquevirus hominid1	KT027939	prefer		VMR_MSL41.v1.20260729
+Sadetorquevirus	Sadetorquevirus hominid7	MN771248	replace	MN768665	VMR_MSL41.v1.20260729
+Sadetorquevirus	Sadetorquevirus hominid8	MN769236	prefer		VMR_MSL41.v1.20260729
+Samektorquevirus	Samektorquevirus hominid15	MN774932	prefer		VMR_MSL41.v1.20260729
+Samektorquevirus	Samektorquevirus hominid16	MN776128	replace	MN776119	VMR_MSL41.v1.20260729
+Samektorquevirus	Samektorquevirus hominid17	MN774956	prefer		VMR_MSL41.v1.20260729
+Samektorquevirus	Samektorquevirus hominid18	MN774959	prefer		VMR_MSL41.v1.20260729
+Yodtorquevirus	Yodtorquevirus hominid9	MN773812	prefer		VMR_MSL41.v1.20260729
+Yodtorquevirus	Yodtorquevirus hominid10	MN770091	prefer		VMR_MSL41.v1.20260729
+Zetatorquevirus	Zetatorquevirus aotid1	AB041961	prefer		VMR_MSL41.v1.20260729
