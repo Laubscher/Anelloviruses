@@ -586,7 +586,7 @@ function mountGitHubAuth({el,publicPage}){
   const active=++operation;busy=true;controls();status.textContent='Checking the saved GitHub connection...';
   try{
    const login=await session.restore();if(active!==operation)return;
-   status.textContent=login?connectedMessage():session.storageAvailable()?'Connect once to edit candidates in this tab.':'Browser session storage is unavailable. Connect for this page only.';
+   status.textContent=login?connectedMessage():session.storageAvailable()?'':'Browser session storage is unavailable. Connect for this page only.';
   }catch(error){if(active===operation)status.textContent=error.message}
   finally{if(active===operation){busy=false;controls()}}
  }
@@ -1012,6 +1012,12 @@ function reviewNoteValid(note){
  return typeof note==='string'&&note.trim()!==''&&[...note].length<=300&&!/[\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(note);
 }
 
+function assignmentAccession(context,id){
+ const acc=context.cases?.[id]?.accession??Object.keys(context.no_hits||{}).find(key=>context.no_hits[key]===id);
+ if(!reviewAssignment(context,acc,id))throw new Error('Choose one open assignment.');
+ return acc;
+}
+
 function curationSelection(context,selection){
  const {action}=selection;
  const monitor=Object.hasOwn(selection,'monitor');
@@ -1020,20 +1026,32 @@ function curationSelection(context,selection){
  }
  const tracking=monitor?{monitor:true}:{};
  if(action==='review_batch'){
-  const {decisions,confirm_representatives}=selection;
-  if(!Array.isArray(decisions)||!decisions.length||decisions.length>100||
-     Object.keys(selection).some(k=>!['action','decisions','confirm_representatives'].includes(k))){
+  const {decisions,confirm_representatives,ignore_accessions:ignored=[]}=selection;
+  if(!Array.isArray(decisions)||!decisions.length||!Array.isArray(ignored)||decisions.length+ignored.length>100||
+     (Object.hasOwn(selection,'ignore_accessions')&&!ignored.length)||
+     Object.keys(selection).some(k=>!['action','decisions','confirm_representatives','ignore_accessions'].includes(k))){
    throw new Error('Choose 1 to 100 review decisions.');
   }
-  const seen=new Set(),reps=[];
+  const seen=new Set(),reps=[],proposals=new Set();
+  for(const acc of ignored){
+   if(typeof acc!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$/.test(acc)||
+      !context.ignorable?.has(acc)||seen.has(acc))throw new Error('Choose each open accession only once.');
+   seen.add(acc);
+  }
   const changes=Array.from(decisions,item=>{
-   if(!item||!['accept_review','exclude'].includes(item.action))throw new Error('Choose validation or exclusion.');
+   if(!item||!['accept_review','exclude','release'].includes(item.action))throw new Error('Choose validation, assignment or exclusion.');
    const id=item.review_id,excluded=item.action==='exclude';
    if(excluded&&(item.species!==''||Object.keys(item).some(k=>!['action','review_id','species'].includes(k)))){
     throw new Error('Choose one eligible accession for exclusion.');
    }
    const value=curationSelection(context,item);
-   const acc=excluded?context.review_removals?.[id]:context.accept_reviews[id].acc;
+   const acc=item.action==='release'?assignmentAccession(context,id):
+             excluded?context.review_removals?.[id]:context.accept_reviews[id].acc;
+   if(item.action==='release'&&Object.hasOwn(context.no_hits||{},acc)){
+    const name=value.species.split('/')[1];
+    if(proposals.has(name))throw new Error('Choose a distinct new species for each no-hit assignment.');
+    proposals.add(name);
+   }
    if(typeof acc!=='string'||!acc||seen.has(acc))throw new Error('Choose each eligible review only once.');
    seen.add(acc);
    if(Object.hasOwn(context.review_representatives||{},id)){
@@ -1047,7 +1065,7 @@ function curationSelection(context,selection){
      reps.some((acc,i)=>confirm_representatives[i]!==acc)):Object.hasOwn(selection,'confirm_representatives')){
    throw new Error('Confirm the selected representatives.');
   }
-  return {action,decisions:changes,...(reps.length?{confirm_representatives:reps}:{})};
+  return {action,decisions:changes,...(ignored.length?{ignore_accessions:[...ignored].sort()}:{}),...(reps.length?{confirm_representatives:reps}:{})};
  }
  if(action==='recheck'){
   const ids=selection.review_ids;

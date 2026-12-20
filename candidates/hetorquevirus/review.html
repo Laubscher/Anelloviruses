@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fMvAUJNMRH0qpREOqkp+kX9CwxC+wwFUJJM13jnG/qc='; img-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RLT9zD6LAGQt96lMT0gyXYV1Yq9co+lArsP9uuZ5rUw='; img-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Hetorquevirus review - SCANellome Database</title>
 <link rel="icon" type="image/png" href="../../blue.png">
 <style>
@@ -121,7 +121,7 @@ button.remove,button.reject,.confirmActions .danger{color:#962e2c;background:#fc
 .rowTools button:hover,.recordActions button:hover,.aaNav button:hover,.confirmActions button:hover,.aaButtons button:hover,#githubConnectionDialog button:hover{box-shadow:inset 0 0 0 1px currentColor}
 dialog button:disabled,.rowTools button:disabled{opacity:.52;cursor:default}
 .badge.hold{color:#854a0f;background:#fff0d6}
-.js input.pick.ui{display:inline-block!important;vertical-align:middle;width:17px;height:17px;margin:0 7px 0 0;padding:0;accent-color:var(--blue);cursor:pointer}
+.js input.pick.ui:not([hidden]){display:inline-block!important;vertical-align:middle;width:17px;height:17px;margin:0 7px 0 0;padding:0;accent-color:var(--blue);cursor:pointer}
 input.pick:disabled{cursor:default}
 tbody tr:has(.pick:checked){background:#eff7fe;box-shadow:inset 3px 0 var(--blue)}
 #selectionBar{position:sticky;bottom:8px;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:fit-content;max-width:100%;margin:-36px auto 8px;padding:8px 12px;background:white;border:1px solid var(--edge);border-radius:9px;box-shadow:0 3px 14px #173a4c20;font-size:13px}
@@ -186,15 +186,14 @@ tbody tr:has(.pick:checked){background:#eff7fe;box-shadow:inset 3px 0 var(--blue
 #removeMsg,#githubConnectionStatus,#accountMsg{font-size:13px;color:#39596e;overflow-wrap:anywhere}
 #removeMsg:not(:empty){margin-top:14px;padding:9px;background:var(--light);border-radius:6px}
 #count{margin-right:auto}
-#recheckAll,#submitRecheck{background:var(--blue);color:white;border-radius:6px;padding:7px 10px;font-size:12px;font-weight:600}
-#recheckAll:hover,#submitRecheck:not(:disabled):hover{background:var(--deep)}
-#recheckAll:disabled{opacity:.55;cursor:default}
+#submitApproval{background:var(--blue);color:white;border-radius:6px;padding:7px 10px;font-size:12px;font-weight:600}
+#submitApproval:not(:disabled):hover{background:var(--deep)}
 button.accept{color:#006d50;background:#e0f3e9}
 button.monitor,.badge.monitored{color:#854900;background:#fff0cb}
-#submitRecheck.accept,#submitAssignment.accept{background:#006d50}
-#submitRecheck.monitor,#submitAssignment.monitor{background:#925000}
+#submitApproval.accept,#submitAssignment.accept{background:#006d50}
+#submitApproval.monitor,#submitAssignment.monitor{background:#925000}
 #reviewBatchNote,.batchHint{color:var(--soft);font-size:12px}
-#showBatch,#addExclusion,#addApproval,#submitBatch,#batchEditSave{color:white;background:var(--blue)}
+#showBatch,#addAssignment,#assignSelected,#addIgnore,#addExclusion,#addApproval,#submitBatch,#batchEditSave{color:white;background:var(--blue)}
 #batchView,#batchEdit{font-size:13px;overflow-wrap:anywhere}
 #batchView .confirmActions,#batchEdit .confirmActions{justify-content:flex-end}
 #batchEdit label{display:block;margin:12px 0;font-weight:600}
@@ -227,7 +226,7 @@ body:not(.js) .rowTools,tbody.open .rowTools:has(.staged) .ignore{display:none}
  .tabs button{gap:4px;font-size:13px;padding-inline:0}
  .tabs b{padding-inline:4px;font-size:11px}
 }
-th:has(.staged) :is(.accept,.monitor,.remove,.recheck){display:none}
+th:has(.staged) :is(.accept,.monitor,.remove){display:none}
 #selectionBar:has(#showBatch:not([hidden])){padding:7px 10px}
 #selectionBar:has(#showBatch:not([hidden])) #selectionCount:empty{display:none}
 #assignmentView #assignmentMonitor{color:#854900}
@@ -242,18 +241,18 @@ th:has(.staged) :is(.accept,.monitor,.remove,.recheck){display:none}
 }
 @media(max-height:700px){#batchList{max-height:30dvh}}
 
-#recheckView{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
-#recheckView label{font-weight:600}
-#recheckView select{display:block;width:100%;margin:4px 0 10px}
-#recheckView .agree{display:flex;align-items:center;gap:8px;margin:12px 0}
-#agreeRecheck{flex:none;width:17px;height:17px;accent-color:var(--blue)}
-#recheckView .confirmActions{justify-content:flex-end}
-#cancelRecheck{margin-right:auto}
-#recheckList{margin:10px 0;padding:6px 8px 6px 32px;background:var(--light);border-radius:6px}
-#recheckList li{padding:3px 0}
-#recheckList span,#recheckScope{color:var(--soft)}
-#recheckMsg:not(:empty){background:var(--pale);color:var(--deep);border-radius:6px;margin-top:12px;padding:8px 10px}
-#recheckMsg[role=alert]{background:#fff2e3;color:#73390e}
+#approvalView{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#approvalView label{font-weight:600}
+#approvalView select{display:block;width:100%;margin:4px 0 10px}
+#approvalView .agree{display:flex;align-items:center;gap:8px;margin:12px 0}
+#agreeApproval{flex:none;width:17px;height:17px;accent-color:var(--blue)}
+#approvalView .confirmActions{justify-content:flex-end}
+#cancelApproval{margin-right:auto}
+#approvalList{margin:10px 0;padding:6px 8px 6px 32px;background:var(--light);border-radius:6px}
+#approvalList li{padding:3px 0}
+#approvalList span,#approvalScope{color:var(--soft)}
+#approvalMsg:not(:empty){background:var(--pale);color:var(--deep);border-radius:6px;margin-top:12px;padding:8px 10px}
+#approvalMsg[role=alert]{background:#fff2e3;color:#73390e}
 #editView{width:min(760px,94vw);max-width:none}
 #editView .sideTitle{gap:6px;flex-wrap:wrap}
 #editView .sideTitle a{font-size:12px;margin-left:auto}
@@ -301,6 +300,10 @@ th:has(.staged) :is(.accept,.monitor,.remove,.recheck){display:none}
 #assignmentView .agree{display:flex;align-items:center;gap:8px}
 #agreeAssignment{width:17px;height:17px;flex:none;accent-color:var(--blue)}
 #assignmentView .confirmActions{margin-top:12px;justify-content:flex-end}
+#assignmentList{max-height:25dvh;overflow:auto;background:var(--light);padding:8px 12px 8px 26px}
+#assignmentList li{margin:3px 0}
+#assignmentList .signal{color:#854900;font-weight:600}
+#ignoreSelected,#batchList .ignore{color:var(--deep)}
 #assignmentHint,#assignmentScope{color:var(--soft)}
 #assignmentWarning,#assignmentMsg:not(:empty){margin-top:8px;padding:9px;background:var(--light);border-radius:6px}
 #cancelAssignment{margin-right:auto}
@@ -400,7 +403,7 @@ th:has(.staged) :is(.accept,.monitor,.remove,.recheck){display:none}
 <aside class="sidebar ui" style="flex-direction:column"><div class="box"><div class="sideTitle">Reasons <button class="reset" id="reset">Reset</button></div><div id="facets"></div></div>
 <p class="hint">Counts refer to distinct accessions. Open the details to see recorded reasons and review IDs.</p></aside>
 <section class="box" aria-label="Review table">
-<div class="results ui"><div aria-live="polite" id="count"></div><button id="recheckAll" type="button" hidden>Recheck all</button><div class="buttons"><button id="copy">Copy IDs</button><button id="export">Export TSV ↓</button></div></div>
+<div class="results ui"><div aria-live="polite" id="count"></div><div class="buttons"><button id="copy">Copy IDs</button><button id="export">Export TSV ↓</button></div></div>
 <div id="others" hidden></div>
 <table>
 <thead><tr><th><button data-sort="acc">Accession</button></th><th><button data-sort="kind">Status</button></th><th><button data-sort="reason">Reason</button></th><th><button data-sort="species">Species</button></th><th><button data-sort="signal">3SEQ</button></th><th>FASTA</th></tr></thead>
@@ -413,6 +416,8 @@ th:has(.staged) :is(.accept,.monitor,.remove,.recheck){display:none}
   <button id="showBatch" type="button" hidden></button>
   <span id="selectionCount" role="status"></span>
   <button id="clearSelected" type="button">Clear selection</button>
+  <button id="assignSelected" type="button" hidden>Assign selected</button>
+  <button id="ignoreSelected" type="button" hidden>Ignore selected</button>
   <button id="removeSelected" type="button">Exclude selected</button>
 </div>
 </main>
@@ -424,6 +429,7 @@ th:has(.staged) :is(.accept,.monitor,.remove,.recheck){display:none}
   <div class="confirmActions">
     <button id="cancelIgnore" type="button">Cancel</button>
     <button id="loginIgnore" type="button" hidden>Connect GitHub</button>
+    <button id="addIgnore" type="button" hidden>Add to batch</button>
     <button id="saveIgnore" type="button">Move to Ignored</button>
   </div>
 </dialog>
@@ -496,6 +502,7 @@ th:has(.staged) :is(.accept,.monitor,.remove,.recheck){display:none}
   <p id="assignmentScope"></p>
   <p id="assignmentContext" class="recordContext" hidden></p>
   <p id="assignmentScreen"></p>
+  <ul id="assignmentList" hidden></ul>
   <div class="recordActions"><button type="button" id="alignmentAssignment">AA / NT alignment</button></div>
   <label>Action<select id="assignmentAction"></select></label>
   <p id="assignmentWarning" hidden></p>
@@ -510,6 +517,7 @@ th:has(.staged) :is(.accept,.monitor,.remove,.recheck){display:none}
   <div class="confirmActions">
     <button id="cancelAssignment">Cancel</button>
     <button id="loginAssignment">Connect GitHub</button>
+    <button id="addAssignment" type="button" hidden disabled>Add to batch</button>
     <button id="submitAssignment" disabled>Validate</button>
   </div>
   <p id="assignmentMsg" role="status"></p>
@@ -557,24 +565,23 @@ th:has(.staged) :is(.accept,.monitor,.remove,.recheck){display:none}
   </div>
   <div id="editMsg" role="status"></div>
 </dialog>
-<dialog id="recheckView" aria-labelledby="recheckTitle">
-  <div class="sideTitle"><h2 id="recheckTitle"></h2><button id="closeRecheck" aria-label="Close">×</button></div>
-  <p id="recheckScope"></p>
-  <p id="recheckContext" class="recordContext" hidden></p>
-  <p id="recheckInfo"></p>
-  <label id="recheckRange" hidden>Batch<select id="recheckBatch"></select></label>
-  <ol id="recheckList"></ol>
+<dialog id="approvalView" aria-labelledby="approvalTitle">
+  <div class="sideTitle"><h2 id="approvalTitle"></h2><button id="closeApproval" aria-label="Close">×</button></div>
+  <p id="approvalScope"></p>
+  <p id="approvalContext" class="recordContext" hidden></p>
+  <p id="approvalInfo"></p>
+  <ol id="approvalList"></ol>
   <label id="acceptHostField" hidden>Host missing from this record - check the source
     <select id="acceptHost"></select>
   </label>
-  <label class="agree"><input type="checkbox" id="agreeRecheck"><span id="recheckLabel"></span></label>
+  <label class="agree"><input type="checkbox" id="agreeApproval"><span id="approvalLabel"></span></label>
   <div class="confirmActions">
-    <button id="cancelRecheck">Cancel</button>
-    <button id="loginRecheck">Connect GitHub</button>
+    <button id="cancelApproval">Cancel</button>
+    <button id="loginApproval">Connect GitHub</button>
     <button id="addApproval" hidden disabled>Add to batch</button>
-    <button id="submitRecheck" disabled>Request recheck</button>
+    <button id="submitApproval" disabled>Validate</button>
   </div>
-  <p id="recheckMsg" role="status"></p>
+  <p id="approvalMsg" role="status"></p>
 </dialog>
 <dialog id="removeView" aria-labelledby="removeTitle">
   <div class="sideTitle"><h2 id="removeTitle">Confirm exclusion</h2><button type="button" id="closeRemove" aria-label="Close">×</button></div>
@@ -647,30 +654,39 @@ function createReviewIgnores({genus, version, digest, auth}, options={}) {
         new Set(data.ignored).size!==data.ignored.length) throw new Error('Invalid ignored list. No changes saved.');
     return {ids:new Set(data.ignored),sha:file.sha};
   }
+  async function saveMany(items,ignore=true){
+    if (!available() || requiresLogin()) throw new Error('Connect to GitHub on the current candidate.');
+    if (!Array.isArray(items) || !items.length || items.length>100 || !items.every(valid) ||
+        new Set(items).size!==items.length || typeof ignore!=='boolean') throw new Error('Invalid accession or action.');
+    const token = auth.credential();
+    const {ids,sha} = await read(path,token);
+    await read('candidates/'+genus+'/state.json',token);
+    if (items.every(acc=>ids.has(acc)===ignore)) return ids;
+    if (!auth.account() || auth.credential()!==token) throw new Error('GitHub connection changed. Reconnect and try again.');
+    for(const acc of items){
+      if (ignore) ids.add(acc); else ids.delete(acc);
+    }
+    const title=items.length===1?items[0]:items.length+' accessions';
+    const data = {schema,genus,target_version:version,ignored:[...ids].sort()};
+    const result = await call(path,token,{
+      message:(ignore?'Ignore ':'Restore ')+title+' in '+genus+' '+version+' review',
+      branch:'dev',content:btoa(JSON.stringify(data,null,2)+'\n'),...(sha?{sha}:{})
+    });
+    if (!/^[a-f0-9]{40}$/.test(result?.commit?.sha) || result?.content?.path!==path)
+      throw new Error('GitHub did not confirm this change. Reload Review.');
+    return ids;
+  }
   return {
     available,requiresLogin,
     async load() {
       if (!scope) return new Set();
       return (await read(path,auth?.credential()||'')).ids;
     },
-    async save(acc,ignore) {
-      if (!available() || requiresLogin()) throw new Error('Connect to GitHub on the current candidate.');
-      if (!valid(acc) || typeof ignore!=='boolean') throw new Error('Invalid accession or action.');
-      const token = auth.credential();
-      const {ids,sha} = await read(path,token);
-      await read('candidates/'+genus+'/state.json',token);
-      if (ids.has(acc)===ignore) return ids;
-      if (!auth.account() || auth.credential()!==token) throw new Error('GitHub connection changed. Reconnect and try again.');
-      if (ignore) ids.add(acc); else ids.delete(acc);
-      const data = {schema,genus,target_version:version,ignored:[...ids].sort()};
-      const result = await call(path,token,{
-        message:(ignore?'Ignore ':'Restore ')+acc+' in '+genus+' '+version+' review',
-        branch:'dev',content:btoa(JSON.stringify(data,null,2)+'\n'),...(sha?{sha}:{})
-      });
-      if (!/^[a-f0-9]{40}$/.test(result?.commit?.sha) || result?.content?.path!==path)
-        throw new Error('GitHub did not confirm this change. Reload Review.');
-      return ids;
-    }
+    save(acc,ignore) {
+      if (typeof ignore!=='boolean') return Promise.reject(new Error('Invalid accession or action.'));
+      return saveMany([acc],ignore);
+    },
+    ignoreMany(items) { return saveMany(items) }
   };
 }
 
@@ -930,11 +946,9 @@ const edits=Object.fromEntries(all.filter(r=>r.d.original&&!r.d.draft).map(r=>[r
 const editor=$("#editView"),proposal=$("#editSequence"),note=$("#editNote"),agreed=$("#agreeEdit");
 const editMsg=$("#editMsg"),preview=$("#editPreview"),diff=$("#editDiff");
 let editing=null,checked=null;
-const selectable=all.filter(r=>r.d.remove && !r.d.rep && r.tr.querySelector(".pick"));
-const batch=Object.fromEntries(selectable.map(r=>[r.d.remove,r.d.acc]));
+const batch=Object.fromEntries(all.filter(r=>r.d.remove&&!r.d.rep&&r.tr.querySelector(".pick"))
+  .map(r=>[r.d.remove,r.d.acc]));
 const openRows=all.filter(r=>digest&&r.tab==="open"&&(r.d.status==="open"||r.d.kind==="monitored"));
-const pendingChecks=openRows.filter(r=>r.d.recheck);
-const rechecks=Object.fromEntries(pendingChecks.map(({d})=>[d.recheck,d.acc]));
 const acceptReviews=Object.fromEntries(openRows.filter(r=>r.d.accept)
   .map(({d})=>[d.accept,{acc:d.acc,needs_host:!!d.needs_host,monitored:d.kind==="monitored",attention:d.attention==="true",omitted:!!d.omitted}]));
 const watched=Object.fromEntries(openRows.filter(r=>r.d.withdraw).map(({d})=>[d.acc,true]));
@@ -945,26 +959,28 @@ const ignoreStore=version&&typeof createReviewIgnores==="function"?createReviewI
 let canIgnore=ignoreStore?.available();
 const ignoreView=$("#ignoreView"),saveIgnore=$("#saveIgnore"),ignoreToggle=$("#ignoreToggle");
 let ignoreTarget=null,ignored=new Set();
-const context={cases:{},...JSON.parse($("main").dataset.assign),schema:"scanellome-candidate-curation-context-v1",state_sha256:digest,genus,review_removals:holds,batch_removals:batch,review_edits:edits,rechecks,accept_reviews:acceptReviews,review_representatives:representatives,eligible:watched};
+const context={cases:{},...JSON.parse($("main").dataset.assign),schema:"scanellome-candidate-curation-context-v1",state_sha256:digest,genus,review_removals:holds,batch_removals:batch,review_edits:edits,ignorable:new Set(openRows.map(r=>r.d.acc)),accept_reviews:acceptReviews,review_representatives:representatives,eligible:watched};
+const selectable=openRows.filter(r=>canIgnore||r.d.assignment||batch[r.d.remove]===r.d.acc);
 const client=auth?createCandidateAnnotationClient(context,{auth,curation:context}):null;
-const recheck=$("#recheckView"),recheckAll=$("#recheckAll"),checkRange=$("#recheckBatch");
-const acceptHost=$("#acceptHost"),agreeCheck=$("#agreeRecheck"),submitCheck=$("#submitRecheck"),checkMsg=$("#recheckMsg");
-let checkScope=[],checkRows=[],accepting=false,monitoring=false;
+const approvalDialog=$("#approvalView");
+const acceptHost=$("#acceptHost"),agreeCheck=$("#agreeApproval"),submitCheck=$("#submitApproval"),checkMsg=$("#approvalMsg");
+let approvalRow=null,monitoring=false;
 const assignment=$("#assignmentView"),action=$("#assignmentAction"),species=$("#assignmentSpecies");
 const group=$("#assignmentGroup"),host=$("#assignmentHost"),warning=$("#assignmentWarning");
 const agreement=$("#agreeAssignment"),submit=$("#submitAssignment"),assignmentMsg=$("#assignmentMsg");
 let assigning=null,decision=null;
 let sending=false,saved=null,targets=[],selection=null;
-const picked=()=>selectable.filter(r=>r.tab==="open"&&r.pick.checked);
+const picked=()=>selectable.filter(r=>r.tab==="open"&&r.pick?.checked);
 const batchView=$("#batchView"),showBatch=$("#showBatch"),batchList=$("#batchList"),batchMsg=$("#batchMsg");
 const agreeBatch=$("#agreeBatch"),agreeReps=$("#agreeRepresentatives"),submitBatch=$("#submitBatch");
 const batchKey="scanellome.review.batch."+genus+"."+digest;
 const batchIds=new Set();
 let pendingBatch=[],stored=true;
-const accessionFor=item=>item.action==="exclude"?holds[item.review_id]:acceptReviews[item.review_id]?.acc;
-const ignoredInBatch=()=>pendingBatch.some(item=>ignored.has(accessionFor(item)));
+const accessionFor=item=>item.action==="ignore"?item.accession:item.action==="release"?assignmentAccession(context,item.review_id):
+  item.action==="exclude"?holds[item.review_id]:acceptReviews[item.review_id]?.acc;
+const ignoredInBatch=()=>pendingBatch.some(item=>ignored.has(accessionFor(item))||(item.action==="ignore"&&!canIgnore));
 const repsFor=items=>items.map(item=>representatives[item.review_id]).filter(Boolean).sort();
-const decisionName=item=>item.action==="exclude"?"Exclude":item.monitor?"Validate and monitor":"Validate";
+const decisionName=item=>item.action==="ignore"?"Ignore for "+version:item.action==="exclude"?"Exclude":item.monitor?"Validate and monitor":"Validate";
 const retainedInfo="Retains the current representative. The sequence stays outside the protein tree.";
 const monitorInfo="Keep this version in the candidate and check for new alternatives in future updates. An alert never excludes it automatically.";
 function approvalInfo(row,monitor){
@@ -973,9 +989,23 @@ function approvalInfo(row,monitor){
   return (monitor?monitorInfo:validation)+(row.omitted?" "+retainedInfo:"");
 }
 function batchRequest(items){
-  const reps=repsFor(items);
-  return curationSelection(context,{action:"review_batch",decisions:items,
-    ...(reps.length?{confirm_representatives:reps}:{})});
+  if(!Array.isArray(items)||!items.length||items.length>100)throw new Error("Choose 1 to 100 decisions.");
+  const decisions=items.filter(item=>item.action!=="ignore");
+  const skips=items.filter(item=>item.action==="ignore").map(item=>{
+    if(!canIgnore||Object.keys(item).length!==2||!context.ignorable.has(item.accession)||
+       !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$/.test(item.accession))throw new Error("Choose an open accession to ignore.");
+    return item.accession;
+  }).sort();
+  if(new Set(skips).size!==skips.length)throw new Error("Choose each accession only once.");
+  if(!decisions.length)return {ignore_accessions:skips};
+  const reps=repsFor(decisions);
+  return curationSelection(context,{action:"review_batch",decisions,
+    ...(skips.length?{ignore_accessions:skips}:{}),...(reps.length?{confirm_representatives:reps}:{})});
+}
+function checkedDraft(items){
+  const request=batchRequest(items);
+  let index=0;
+  return items.map(item=>item.action==="ignore"?item:request.decisions[index++]);
 }
 function applyIgnored(accessions){
   const previousReason=reason.value,previousSignal=signal.value;
@@ -1008,7 +1038,9 @@ function refreshIgnore(){
   if(!ignoreTarget)return;
   const login=ignoreStore.requiresLogin();
   $("#loginIgnore").hidden=!login;
-  saveIgnore.hidden=login;
+  $("#addIgnore").hidden=ignoreTarget.tab!=="open";
+  $("#addIgnore").disabled=sending||!!saved;
+  saveIgnore.hidden=login||(ignoreTarget.tab==="open"&&!!pendingBatch.length);
   saveIgnore.disabled=$("#cancelIgnore").disabled=sending;
 }
 function openIgnore(r){
@@ -1024,6 +1056,9 @@ function openIgnore(r){
   refreshIgnore();
   ignoreView.showModal();
 }
+$("#addIgnore").onclick=()=>{
+  if(ignoreTarget?.tab==="open")addToBatch([{action:"ignore",accession:ignoreTarget.d.acc}],$("#ignoreError"));
+};
 $("#cancelIgnore").onclick=()=>ignoreView.close();
 $("#loginIgnore").onclick=()=>$("#githubSignIn").click();
 ignoreView.addEventListener("cancel",event=>{if(sending)event.preventDefault()});
@@ -1031,7 +1066,7 @@ ignoreView.onclose=()=>{ignoreTarget=null};
 saveIgnore.onclick=async()=>{
   if(!ignoreTarget||sending||saved||ignoreStore.requiresLogin())return;
   const acc=ignoreTarget.d.acc,hide=ignoreTarget.tab==="open";
-  if(hide&&batchIds.has(acc))return;
+  if(hide&&(batchIds.has(acc)||pendingBatch.length))return;
   sending=true;
   refreshIgnore();
   $("#ignoreError").textContent="";
@@ -1071,9 +1106,8 @@ function addToBatch(items,notice){
     return;
   }
   try{
-    const changes=batchRequest([...pendingBatch,...items]);
-    setBatch(changes.decisions);
-    for(const element of [removal,recheck,protein,modal])if(element.open)element.close();
+    setBatch(checkedDraft([...pendingBatch,...items]));
+    for(const element of [removal,approvalDialog,assignment,ignoreView,protein,modal])if(element.open)element.close();
     refreshAccount();
   }catch(error){notice.textContent=error.message}
 }
@@ -1118,7 +1152,7 @@ function editDecision(item){
     const decision=choice.value==="exclude"?{action:"exclude",review_id:key,species:""}:
       {action:"accept_review",review_id:key,...(choice.value==="monitor"?{monitor:true}:{}),...(row.needs_host?{host:host.value}:{})};
     try{
-      setBatch(batchRequest(pendingBatch.map(x=>x===item?decision:x)).decisions);
+      setBatch(checkedDraft(pendingBatch.map(x=>x===item?decision:x)));
       dialog.close();
       refreshAccount();
       openBatch();
@@ -1132,12 +1166,20 @@ function openBatch(){
   const n=pendingBatch.length,reps=repsFor(pendingBatch);
   $("#batchScope").textContent=genus+" - "+$(".generation").textContent+" - "+n+" "+plural(n);
   $("#reviewBatchNote").textContent=(stored?"Draft saved in this tab. ":"Draft kept on this page only. ")+
-    "Only the listed decisions will be submitted together. A stale request applies no changes.";
+    (pendingBatch.every(item=>item.action==="ignore")?
+     "Only the shared Ignored list for "+version+" will change.":
+     "One request applies the listed decisions together. If the candidate changes, reload Review and check your choices.");
   batchList.replaceChildren();
   for(const item of pendingBatch){
     const li=append(batchList,"li","");
     append(li,"b",accessionFor(item));
     append(li,"strong",decisionName(item)).className=item.action==="exclude"?"danger":item.monitor?"monitor":"accept";
+    if(item.action==="ignore")li.querySelector("strong").className="ignore";
+    if(item.action==="release"){
+      const [groupName,newName,newHost]=item.species.split("/");
+      const label=newName?newName+" ("+groupName+", "+newHost.replaceAll("_"," ")+")":item.species.replaceAll("%","/");
+      append(li,"small",label);
+    }
     if(item.host)append(li,"small",item.host.replaceAll("_"," "));
     const discard=button("Discard","",false,()=>{
       if(sending||saved)return;
@@ -1149,6 +1191,15 @@ function openBatch(){
     li.append(discard);
     const row=acceptReviews[item.review_id];
     if(ignored.has(accessionFor(item)))append(li,"small","Ignored. Restore to Open or discard this decision.");
+    else if(item.action==="release"){
+      const edit=button("Edit","",false,()=>{
+        const r=openRows.find(r=>r.d.assignment===item.review_id);
+        if(!r||r.tab!=="open"||sending||saved)return;
+        openAssignment(r,reviewAssignment(context,r.d.acc,r.d.assignment),item.monitor?"monitor":"release",[r],item);
+      });
+      edit.setAttribute("aria-label","Edit assignment for "+accessionFor(item));
+      li.append(edit);
+    }
     else if(row&&(!row.monitored||row.attention||holds[item.review_id]||row.needs_host)){
       const edit=button("Edit","",false,()=>editDecision(item));
       edit.setAttribute("aria-label","Edit decision for "+accessionFor(item));
@@ -1165,7 +1216,7 @@ function openBatch(){
   refreshBatch();
   if(!batchView.open)batchView.showModal();
 }
-for(const view of [editor,assignment,recheck,removal]){
+for(const view of [editor,assignment,approvalDialog,removal]){
   const hint=document.createElement("p");
   hint.className="batchHint";
   hint.textContent="Submit or clear your batch before sending a separate request.";
@@ -1175,7 +1226,7 @@ for(const view of [editor,assignment,recheck,removal]){
 if(digest){
   try{
     const draft=JSON.parse(sessionStorage.getItem(batchKey));
-    if(draft)setBatch(batchRequest(draft).decisions);
+    if(draft)setBatch(checkedDraft(draft));
   }catch{stored=false}
 }
 showBatch.onclick=openBatch;
@@ -1192,7 +1243,16 @@ submitBatch.onclick=async()=>{
   batchMsg.setAttribute("role","status");
   batchMsg.textContent="Checking the current candidate on GitHub...";
   try{
-    const result=await client.submitCuration(batchRequest(pendingBatch));
+    const request=batchRequest(pendingBatch);
+    if(!request.decisions){
+      const ids=await ignoreStore.ignoreMany(request.ignore_accessions);
+      setBatch([]);
+      applyIgnored(ids);
+      batchView.close();
+      tabs.ignored.focus({preventScroll:true});
+      return;
+    }
+    const result=await client.submitCuration(request);
     saved={...result,check:true};
     setBatch([]);
     batchMsg.textContent="Request saved. Reload Review after GitHub Actions finishes. ";
@@ -1208,26 +1268,34 @@ submitBatch.onclick=async()=>{
 
 function refreshSelection(){
   const chosen=picked(),n=chosen.length;
-  const eligible=pendingChecks.filter(r=>r.tab==="open");
-  recheckAll.textContent="Recheck all ("+eligible.length+")";
-  recheckAll.hidden=tab!=="open"||!eligible.length;
-  recheckAll.disabled=sending||!!saved||!!$("#ignoreStatus").textContent;
   const hidden=chosen.filter(r=>r.tr.hidden).length;
   $("#selectionBar").hidden=tab==="ignored"||(!n&&!saved&&!pendingBatch.length);
   showBatch.hidden=!!saved||!pendingBatch.length;
   showBatch.textContent="Review batch ("+pendingBatch.length+")";
   showBatch.disabled=sending;
-  $("#clearSelected").hidden=$("#removeSelected").hidden=Boolean(saved)||!n;
+  $("#clearSelected").hidden=Boolean(saved)||!n;
+  $("#removeSelected").hidden=!!saved||!n||!chosen.every(r=>batch[r.d.remove]===r.d.acc);
+  $("#ignoreSelected").hidden=!!saved||!n||!canIgnore;
+  $("#assignSelected").hidden=!!saved||!n||!commonSpecies(chosen).length;
+  for(const id of ["clearSelected","removeSelected","ignoreSelected","assignSelected"])$("#"+id).disabled=sending;
   $("#selectionCount").textContent=saved ?
     (saved.check?"Request saved. Reload Review after GitHub Actions finishes.":
     saved.assignment?"Request saved. Wait for the next generation and reload Review.":
     saved.edit?"Correction requested. Reload after the next generation and check History.":
     "Request saved. Reload after the next generation and check History under Excluded.") :
-    !n?"":n+" selected for exclusion"+(hidden?" ("+hidden+" hidden by filters)":"")+(n===100?" - limit reached":"");
+    !n?"":n+" selected"+(hidden?" ("+hidden+" hidden by filters)":"")+(n===100?" - limit reached":"");
   for(const {pick,d,tab:section} of selectable)pick.disabled=section!=="open"||Boolean(saved)||sending||batchIds.has(d.acc)||(!pick.checked&&n>=100);
 }
 for(const r of selectable){
   r.pick=r.tr.querySelector(".pick");
+  if(!r.pick){
+    r.pick=document.createElement("input");
+    r.pick.type="checkbox";
+    r.pick.className="pick ui";
+    r.pick.autocomplete="off";
+    r.tr.querySelector("th").prepend(r.pick);
+  }
+  r.pick.setAttribute("aria-label","Select "+r.d.acc);
   r.pick.checked=false;
   r.pick.onchange=refreshSelection;
 }
@@ -1236,6 +1304,17 @@ $("#clearSelected").onclick=()=>{
   refreshSelection();
 };
 $("#removeSelected").onclick=()=>confirmRemoval(picked());
+$("#ignoreSelected").onclick=()=>{
+  const chosen=[...new Set(picked().map(r=>r.d.acc))];
+  if(!canIgnore||!chosen.length||sending||saved)return;
+  const previous=pendingBatch.length;
+  addToBatch(chosen.map(accession=>({action:"ignore",accession})),$("#selectionCount"));
+  if(pendingBatch.length>previous)openBatch();
+};
+$("#assignSelected").onclick=()=>{
+  const rows=picked();
+  if(rows.length&&commonSpecies(rows).length)openAssignment(rows[0],"multiple_species","release",rows);
+};
 function refreshAccount(){
   refreshIgnore();
   const login=auth?.account(),done=Boolean(saved);
@@ -1252,8 +1331,8 @@ function refreshAccount(){
   $("#cancelRemove").textContent=done?"Close":"Cancel";
   for(const item of [$("#cancelRemove"),$("#closeRemove"),$("#loginRemove")]) item.disabled=sending;
   confirmBox.disabled=sending||done||!auth;
-  if(done)for(const b of document.querySelectorAll(".remove,.edit,.assign,.reject,.recheck,.accept,.monitor,.ignore")) b.disabled=true;
-  refreshRecheck();
+  if(done)for(const b of document.querySelectorAll(".remove,.edit,.assign,.reject,.accept,.monitor,.ignore")) b.disabled=true;
+  refreshApproval();
   refreshAssignment();
   refreshEditor();
   refreshSelection();
@@ -1265,105 +1344,77 @@ if(auth){
     $(auth.account()?"#githubSignOut":"#githubSignIn").click();
   };
 }
-function refreshRecheck(){
-  if(!checkRows.length)return;
+function refreshApproval(){
+  if(!approvalRow)return;
   const login=auth?.account(),locked=sending||!!saved;
-  const needsHost=accepting&&checkRows[0].d.needs_host;
-  checkRange.disabled=acceptHost.disabled=locked;
-  agreeCheck.disabled=locked||!auth||!!(needsHost&&!acceptHost.value);
-  $("#loginRecheck").hidden=!auth||!!login||!!saved||!!pendingBatch.length;
-  $("#addApproval").hidden=!accepting||!!saved||!auth;
+  acceptHost.disabled=locked;
+  agreeCheck.disabled=locked||!auth||!!(approvalRow.d.needs_host&&!acceptHost.value);
+  $("#loginApproval").hidden=!auth||!!login||!!saved||!!pendingBatch.length;
+  $("#addApproval").hidden=!!saved||!auth;
   $("#addApproval").disabled=agreeCheck.disabled||!agreeCheck.checked;
-  $("#closeRecheck").disabled=$("#cancelRecheck").disabled=sending;
-  $("#cancelRecheck").textContent=saved?"Close":"Cancel";
+  $("#closeApproval").disabled=$("#cancelApproval").disabled=sending;
+  $("#cancelApproval").textContent=saved?"Close":"Cancel";
   submitCheck.hidden=!login||!!saved||!!pendingBatch.length;
   submitCheck.disabled=agreeCheck.disabled||!agreeCheck.checked||!login;
-  submitCheck.classList.toggle("accept",accepting&&!monitoring);
+  submitCheck.classList.toggle("accept",!monitoring);
   submitCheck.classList.toggle("monitor",monitoring);
-  submitCheck.textContent=(monitoring?"Validate and monitor":accepting?"Validate":"Request recheck")+(login?" as "+login:"");
+  submitCheck.textContent=(monitoring?"Validate and monitor":"Validate")+(login?" as "+login:"");
 }
-function showRecheckBatch(){
-  const start=Number(checkRange.value),list=$("#recheckList");
-  checkRows=checkScope.slice(start,start+100);
-  list.replaceChildren();
-  list.start=start+1;
-  for(const {d,tr} of checkRows){
-    const li=append(list,"li","");
-    append(li,"b",d.acc);
-    const label=accepting&&d.species?d.species.replaceAll("%","/"):d.reason;
-    append(li,"span"," - "+label+(tr.hidden?" (hidden by filters)":""));
+function openApproval(r,monitor=false){
+  if(sending||saved||r.tab!=="open")return;
+  if(batchIds.has(r.d.acc))return openBatch();
+  approvalRow=r;
+  monitoring=monitor;
+  const {d}=r,title=(monitor?"Validate and monitor ":"Validate ")+d.acc;
+  $("#approvalTitle").textContent=title;
+  $("#approvalScope").textContent=genus+" - "+$(".generation").textContent+
+    (picked().length?". Other checked rows are not included.":"");
+  $("#approvalInfo").textContent=approvalInfo(acceptReviews[d.accept],monitor);
+  contextLine("#approvalContext",r);
+  $("#acceptHostField").hidden=!d.needs_host;
+  acceptHost.replaceChildren(new Option("Choose the verified host",""));
+  if(d.needs_host)for(const name of context.edit_hosts||[]){
+    acceptHost.add(new Option(name.replaceAll("_"," "),name));
   }
-  const target=checkRows.length===1?checkRows[0].d.acc:checkRows.length+" listed accessions";
-  $("#recheckLabel").textContent=monitoring?"Validate and monitor "+target:accepting?"Validate "+target+" for the candidate":"Recheck "+target;
+  $("#approvalList").replaceChildren();
+  const li=append($("#approvalList"),"li","");
+  append(li,"b",d.acc);
+  append(li,"span"," - "+(d.species?d.species.replaceAll("%","/"):d.reason));
+  $("#approvalLabel").textContent=title+" for the candidate";
   agreeCheck.checked=false;
   checkMsg.setAttribute("role","status");
   checkMsg.textContent=auth?"":"Open the current Review on SCANellome Candidates to submit a request.";
-  refreshRecheck();
+  refreshApproval();
+  approvalDialog.showModal();
+  approvalDialog.scrollTop=0;
 }
-function openRecheck(rows,validate=false,monitor=false){
-  if(sending||saved||!rows.length||rows.some(r=>r.tab!=="open")||(validate&&rows.length!==1))return;
-  if(validate&&batchIds.has(rows[0].d.acc))return openBatch();
-  accepting=validate;
-  monitoring=monitor;
-  checkScope=rows;
-  const d=rows[0].d,bulk=rows.length>1;
-  $("#recheckTitle").textContent=validate?(monitor?"Validate and monitor ":"Validate ")+d.acc:bulk?"Recheck all ("+rows.length+")":"Recheck "+d.acc;
-  $("#recheckScope").textContent=genus+" - "+$(".generation").textContent+
-    (picked().length?". Checked exclusions are not included.":"");
-  $("#recheckInfo").textContent=validate?approvalInfo(acceptReviews[d.accept],monitor):
-    "Run the current checks on the stored "+(bulk?"records, including those hidden by filters":"record")+
-    ". Reviews can stay open. Rechecking never edits, validates or excludes a record.";
-  $("#recheckRange").hidden=rows.length<=100;
-  checkRange.replaceChildren();
-  if(rows.length>100){
-    $("#recheckInfo").textContent+=" Choose one batch per request.";
-    for(let start=0;start<rows.length;start+=100){
-      checkRange.add(new Option((start+1)+"-"+Math.min(start+100,rows.length)+" of "+rows.length,String(start)));
-    }
-  }
-  contextLine("#recheckContext",bulk?null:rows[0]);
-  $("#acceptHostField").hidden=!validate||!d.needs_host;
-  acceptHost.replaceChildren(new Option("Choose the verified host",""));
-  if(validate&&d.needs_host)for(const name of context.edit_hosts||[]){
-    acceptHost.add(new Option(name.replaceAll("_"," "),name));
-  }
-  showRecheckBatch();
-  recheck.showModal();
-  recheck.scrollTop=0;
-}
-function recheckButtons(r,tools){
+function approvalButtons(r,tools){
   if(saved||r.tab!=="open")return;
-  const {d}=r;
-  const remove=tools.querySelector(".remove");
-  if(d.recheck&&rechecks[d.recheck]===d.acc)tools.insertBefore(button("Recheck","recheck",false,()=>openRecheck([r])),remove);
+  const {d}=r,remove=tools.querySelector(".remove");
   if(d.accept&&acceptReviews[d.accept]?.acc===d.acc){
-    tools.insertBefore(button("Validate","accept",false,()=>openRecheck([r],true)),remove);
+    tools.insertBefore(button("Validate","accept",false,()=>openApproval(r)),remove);
     if(d.kind!=="monitored"||d.attention==="true"){
-      tools.insertBefore(button("Validate and monitor","monitor",false,()=>openRecheck([r],true,true)),remove);
+      tools.insertBefore(button("Validate and monitor","monitor",false,()=>openApproval(r,true)),remove);
     }
   }
 }
-recheckAll.onclick=()=>openRecheck(pendingChecks.filter(r=>r.tab==="open"));
-checkRange.onchange=showRecheckBatch;
-acceptHost.onchange=()=>{agreeCheck.checked=false;refreshRecheck()};
-agreeCheck.onchange=refreshRecheck;
-$("#loginRecheck").onclick=()=>$("#githubSignIn").click();
-$("#closeRecheck").onclick=$("#cancelRecheck").onclick=()=>recheck.close();
-recheck.addEventListener("cancel",e=>{if(sending)e.preventDefault()});
+acceptHost.onchange=()=>{agreeCheck.checked=false;refreshApproval()};
+agreeCheck.onchange=refreshApproval;
+$("#loginApproval").onclick=()=>$("#githubSignIn").click();
+$("#closeApproval").onclick=$("#cancelApproval").onclick=()=>approvalDialog.close();
+approvalDialog.addEventListener("cancel",e=>{if(sending)e.preventDefault()});
 function approval(d){
   return {action:"accept_review",review_id:d.accept,...(monitoring?{monitor:true}:{}),
     ...(d.needs_host?{host:acceptHost.value}:{})};
 }
 $("#addApproval").onclick=()=>{
-  if(accepting&&checkRows.length===1&&agreeCheck.checked)addToBatch([approval(checkRows[0].d)],checkMsg);
+  if(approvalRow&&agreeCheck.checked)addToBatch([approval(approvalRow.d)],checkMsg);
 };
 submitCheck.onclick=async()=>{
-  if(sending||saved||pendingBatch.length||!checkRows.length||!client?.account()||!agreeCheck.checked)return;
-  const d=checkRows[0].d;
-  if(accepting?(checkRows.length!==1||acceptReviews[d.accept]?.acc!==d.acc):
-     checkRows.some(({d})=>rechecks[d.recheck]!==d.acc))return;
-  const request=accepting?approval(d):
-    {action:"recheck",review_ids:checkRows.map(r=>r.d.recheck)};
+  if(sending||saved||pendingBatch.length||!approvalRow||!client?.account()||!agreeCheck.checked)return;
+  const d=approvalRow.d;
+  if(approvalRow.tab!=="open"||acceptReviews[d.accept]?.acc!==d.acc)return;
+  const request=approval(d);
   sending=true;
   refreshAccount();
   checkMsg.setAttribute("role","status");
@@ -1371,7 +1422,7 @@ submitCheck.onclick=async()=>{
   try{
     const result=await client.submitCuration(request);
     saved={...result,check:true};
-    checkMsg.textContent="Request saved. "+(accepting?"Validation":"Recheck")+" is pending. Reload Review after GitHub Actions finishes. ";
+    checkMsg.textContent="Request saved. Validation is pending. Reload Review after GitHub Actions finishes. ";
     const link=append(checkMsg,"a","View request");
     link.href=result.url;link.rel="noreferrer";link.target="_blank";
     for(const r of selectable)r.pick.checked=false;
@@ -1516,7 +1567,7 @@ function openEditor(r){
   const {d}=r;
   $("#editTitle").textContent="Edit ORF1 - "+d.acc;
   $("#editScope").textContent=genus+" - "+$(".generation").textContent+" - "+d.reason+
-    (d.rep?" - Current representative":"")+(picked().length?". Checked exclusions are not included.":"");
+    (d.rep?" - Current representative":"")+(picked().length?". Other checked rows are not included.":"");
   $("#editSource").href="https://www.ncbi.nlm.nih.gov/nuccore/"+encodeURIComponent(d.acc);
   contextLine("#editContext",r);
   $("#editHostField").hidden=!d.needs_host;
@@ -1626,8 +1677,13 @@ function refreshAssignment(){
   $("#cancelAssignment").disabled=$("#closeAssignment").disabled=sending;
   $("#alignmentAssignment").disabled=sending;
   $("#cancelAssignment").textContent=saved?"Close":"Cancel";
-  $("#loginAssignment").hidden=!auth||!!login||!!saved||!!pendingBatch.length;
-  submit.hidden=!login||!!saved||!!pendingBatch.length;
+  const batchOnly=assigning.rows.length>1||!!assigning.edit;
+  const add=$("#addAssignment");
+  add.hidden=!auth||!!saved||!["release","monitor"].includes(action.value);
+  add.disabled=agreement.disabled||!agreement.checked;
+  add.textContent=assigning.edit?"Save decision":"Add to batch";
+  $("#loginAssignment").hidden=!auth||!!login||!!saved||!!pendingBatch.length||batchOnly;
+  submit.hidden=!login||!!saved||!!pendingBatch.length||batchOnly;
   submit.disabled=agreement.disabled||!agreement.checked||!login;
   submit.textContent=(action.value==="exclude"?"Confirm exclusion":action.value==="rescreen"?"Request 3SEQ":
     action.value==="monitor"?"Validate and monitor":"Validate")+(login?" as "+login:"");
@@ -1635,15 +1691,28 @@ function refreshAssignment(){
   submit.classList.toggle("monitor",action.value==="monitor");
   submit.classList.toggle("danger",action.value==="exclude");
 }
-function assignmentRequest(){
-  const {acc,id,noHit}=assigning;
+function commonSpecies(rows){
+  let shared=[];
+  for(const [i,{d}] of rows.entries()){
+    const id=d.assignment,item=context.cases?.[id];
+    if(!item||reviewAssignment(context,d.acc,id)!=="multiple_species"||
+       !["signal","no_signal"].includes(item.status))return [];
+    const names=matchingSpecies(context,item);
+    shared=i?shared.filter(name=>names.includes(name)):names;
+    if(!shared.length)break;
+  }
+  return shared;
+}
+function assignmentRequest(row=assigning.rows[0]){
+  const {acc,assignment:id}=row.d,{noHit}=assigning;
+  if(row.tab!=="open")throw new Error("This accession is no longer open.");
   if(reviewAssignment(context,acc,id)!==(noHit?"no_hit":"multiple_species"))throw new Error("Reload the current candidate.");
   const target=noHit?[group.value,species.value,host.value].join("/"):species.value;
   const monitor=action.value==="monitor",choice=monitor?"release":action.value;
   return curationSelection(context,{action:choice,review_id:id,species:choice==="release"?target:"",...(monitor?{monitor:true}:{})});
 }
 function updateAssignment(){
-  const {acc,noHit}=assigning;
+  const {acc,noHit,rows}=assigning;
   decision=null;
   agreement.checked=false;
   $("#assignmentFields").hidden=!["release","monitor"].includes(action.value);
@@ -1652,40 +1721,63 @@ function updateAssignment(){
   const label=$("#assignmentLabel");
   try{
     decision=assignmentRequest();
+    const labelTarget=rows.length>1?"all "+rows.length+" listed accessions":acc;
     const extra=noHit?" (group "+context.no_hit_groups[group.value]+", "+host.value.replaceAll("_"," ")+", ICTV=False)":"";
     label.textContent=action.value==="exclude"?"Exclude "+acc+" from this candidate":
-      action.value==="rescreen"?"Run 3SEQ again for "+acc:"Assign "+acc+" to "+species.value+extra+(decision.monitor?" and monitor it":"");
+      action.value==="rescreen"?"Run 3SEQ again for "+acc:"Assign "+labelTarget+" to "+species.value.replaceAll("%","/")+extra+(decision.monitor?" and monitor it":"");
   }catch(error){label.textContent=action.value?error.message:"Choose an action."}
   refreshAssignment();
 }
-function openAssignment(r,kind,choice){
-  if(sending||saved||r.tab!=="open")return;
+function openAssignment(r,kind,choice,rows=[r],edit=null){
+  if(sending||saved||!rows.length||rows.some(row=>row.tab!=="open"))return;
+  if(!edit&&rows.some(row=>batchIds.has(row.d.acc)))return openBatch();
+  const many=rows.length>1;
   const {acc,assignment:id,reason}=r.d,noHit=kind==="no_hit";
   const item=context.cases[id],screen=$("#assignmentScreen"),hint=$("#assignmentHint");
-  assigning={acc,id,noHit};
-  contextLine("#assignmentContext",r);
-  $("#assignmentTitle").textContent=acc+" - "+reason;
-  $("#alignmentAssignment").hidden=!r.d.alignment;
+  assigning={acc,id,noHit,rows,edit};
+  contextLine("#assignmentContext",many?null:r);
+  $("#assignmentTitle").textContent=many?"Assign "+rows.length+" accessions":acc+" - "+reason;
+  $("#alignmentAssignment").hidden=many||!r.d.alignment;
+  const list=$("#assignmentList");
+  list.hidden=!many;
+  list.replaceChildren();
+  if(many)for(const {d,tr} of rows){
+    const evidence=context.cases[d.assignment];
+    const li=append(list,"li",d.acc+" - "+(evidence.status==="signal"?"3SEQ signal":"No 3SEQ signal")+
+      (tr.hidden?" (hidden by filters)":""));
+    if(evidence.status==="signal")li.className="signal";
+  }
   $("#alignmentAssignment").onclick=()=>openAlignment(r);
   $("#assignmentScope").textContent=genus+" - "+$(".generation").textContent+
-    (picked().length?". Checked exclusions are not included.":"");
+    (picked().some(row=>!rows.includes(row))?". Other checked rows are not included.":"");
   group.parentElement.hidden=host.parentElement.hidden=hint.hidden=!noHit;
   screen.hidden=noHit;
   const release=new Option(noHit?"Validate with a new species":"Validate with a matching species","release");
   const monitor=new Option("Validate and monitor","monitor");
-  action.replaceChildren(new Option("Choose an action",""),release,monitor,new Option("Exclude","exclude"));
+  action.replaceChildren(new Option("Choose an action",""),release,monitor);
+  if(!many&&!edit)action.add(new Option("Exclude","exclude"));
   if(noHit){
     release.disabled=!populateNoHitFields(context,group,host,warning);
     populateNoHitSpecies(context,group,species,hint);
   }else{
-    screen.textContent="3SEQ - "+item.status.replaceAll("_"," ")+(item.p?" - adjusted p = "+item.p:"");
-    action.add(new Option("Run 3SEQ again","rescreen"));
-    const labels=matchingSpecies(context,item);
+    screen.textContent=many?"Only species shared by every selected record are listed. You can edit monitoring per accession in Review batch.":
+      "3SEQ - "+item.status.replaceAll("_"," ")+(item.p?" - adjusted p = "+item.p:"");
+    if(!many&&!edit)action.add(new Option("Run 3SEQ again","rescreen"));
+    const labels=many?commonSpecies(rows):matchingSpecies(context,item);
     species.replaceChildren(new Option("Choose a species",""),...labels.map(label=>new Option(label,label)));
     warning.textContent=!["signal","no_signal"].includes(item.status)?"Run 3SEQ again before assigning a species.":
       !labels.length?"No matching species in this genus.":"";
     release.disabled=!!warning.textContent;
     warning.hidden=!release.disabled;
+  }
+  if(edit){
+    if(noHit){
+      const [groupName,speciesName,hostName]=edit.species.split("/");
+      group.value=groupName;
+      populateNoHitSpecies(context,group,species,hint);
+      host.value=hostName;
+      species.value=speciesName;
+    }else species.value=edit.species;
   }
   monitor.disabled=release.disabled;
   action.value=choice==="exclude"?"exclude":release.disabled?"":choice;
@@ -1710,11 +1802,25 @@ group.onchange=()=>{
   updateAssignment();
 };
 agreement.onchange=refreshAssignment;
+$("#addAssignment").onclick=()=>{
+  if(sending||saved||!agreement.checked||decision?.action!=="release")return;
+  try{
+    const items=assigning.rows.map(row=>assignmentRequest(row));
+    if(JSON.stringify(items[0])!==JSON.stringify(decision))return updateAssignment();
+    const edit=assigning.edit;
+    if(!edit)return addToBatch(items,assignmentMsg);
+    if(!pendingBatch.includes(edit))throw new Error("Review the current draft.");
+    setBatch(checkedDraft(pendingBatch.map(x=>x===edit?items[0]:x)));
+    assignment.close();
+    refreshAccount();
+    openBatch();
+  }catch(error){assignmentMsg.textContent=error.message}
+};
 assignment.addEventListener("cancel",e=>{if(sending)e.preventDefault()});
 $("#closeAssignment").onclick=$("#cancelAssignment").onclick=()=>assignment.close();
 $("#loginAssignment").onclick=()=>$("#githubSignIn").click();
 submit.onclick=async()=>{
-  if(sending||saved||pendingBatch.length||!client?.account()||!agreement.checked||!decision)return;
+  if(sending||saved||pendingBatch.length||!client?.account()||!agreement.checked||!decision||assigning.rows.length!==1||assigning.edit)return;
   try{
     const request=assignmentRequest();
     if(JSON.stringify(request)!==JSON.stringify(decision))return updateAssignment();
@@ -1840,7 +1946,7 @@ function openAlignment(r,first="aa"){
   const tools=$("#decideAA");
   tools.replaceChildren();
   if(!previewing){
-    recheckButtons(r,tools);
+    approvalButtons(r,tools);
     assignmentButtons(r,tools);
   }
   const hasNT=!!view&&rows.every(row=>typeof row.nt_aligned==="string"&&row.nt_aligned.length===rows[0].nt_aligned.length);
@@ -1913,7 +2019,7 @@ for (const r of all) {
   entry.setAttribute("aria-haspopup","dialog");
   entry.onclick=()=>inspect(r);
   const tools=r.tr.querySelector(".rowTools");
-  recheckButtons(r,tools);
+  approvalButtons(r,tools);
   assignmentButtons(r,tools);
   if(canIgnore&&r.tab==="open"){
     r.ignore=append(tools,"button","Ignore");
