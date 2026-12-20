@@ -285,6 +285,32 @@ def coverage(candidates, historical, *, threads=1, threshold_only=False):
         return dict(pool.map(compare, candidates.items()))
 
 
+def _verify_reassigned(uncovered, reassigned, extra, link91, linkold, link92):
+    """Resolve CD-HIT links with insufficient global coverage in a changed cluster."""
+    result = {}
+    aligner = make_aligner()
+    for key in sorted(reassigned & uncovered.keys(), key=lambda k: (-len(uncovered[k][1]), k)):
+        if key in extra:
+            continue
+        header, sequence = uncovered[key]
+        species = fields(header)["SPECIES"]
+        leader = link91[key]
+        # Every protected reference already failed 91% global identity in coverage().
+        # Test the proposed new leader first, then any other new representative.
+        proposed = None if leader in linkold else link92[leader]
+        for other in sorted(extra, key=lambda candidate: (candidate != proposed, candidate)):
+            other_header, reference = extra[other]
+            if fields(other_header)["SPECIES"] != species:
+                continue
+            if identity(aligner.align(reference, sequence)[0]) >= 0.91:
+                result[key] = other
+                break
+        else:
+            extra[key] = uncovered[key]
+            result[key] = key
+    return result
+
+
 def build_representatives(
     repo,
     genus,
@@ -306,6 +332,8 @@ def build_representatives(
     metadata_history=None,
     waiting_members=frozenset(),
     returning_representatives=frozenset(),
+    exemplar_promotions=None,
+    previous_links=None,
 ):
     """Export ALL and representatives to a new directory."""
     out = repo.output(output)
@@ -464,12 +492,27 @@ def build_representatives(
                     if key in candidates:
                         old[key] = candidates.pop(key)
                 old_bytes = fasta_bytes(old)
+            displaced, preferred = set(), {}
+            if exemplar_promotions:
+                check(candidate_mode and not cached and not bootstrap_review, "Exemplars require candidate mode")
+                for key, former in sorted(exemplar_promotions.items()):
+                    if key not in candidates:
+                        continue  # QC and explicit holds take precedence.
+                    preferred[key] = candidates.pop(key)
+                    if former:
+                        check(former in old and former in current, "Missing protected representative " + former)
+                        candidates[former] = current[former]
+                        del old[former]
+                        displaced.add(former)
+                old.update(preferred)
+                old_bytes = fasta_bytes(old)
             if cached:
                 check(candidates.keys() == review.scores.keys(), "Review candidate set changed")
                 scores = review.scores
                 print(f"Representative comparisons (91%) - reused verified results for {len(scores)} sequences", flush=True)
             else:
-                scores = coverage(candidates, old, threads=threads, threshold_only=candidate_mode)
+                references = {**preferred, **old} if preferred else old
+                scores = coverage(candidates, references, threads=threads, threshold_only=candidate_mode)
             uncovered = {a: r for a, r in candidates.items() if scores[a][0] < 0.91}
             audit = [] if candidate_mode and not bootstrap_review else None
             chosen, link91 = cluster(uncovered, 0.91, work, "new91", tools[0], audit=audit)
@@ -477,6 +520,8 @@ def build_representatives(
                 chosen, 0.92, work, "old92", tools[1], protected=old, audit=audit
             )
             extra, link92 = cluster(novel, 0.92, work, "new92", tools[0], audit=audit)
+            reassigned = displaced | {k for k, rep in (previous_links or {}).items() if rep in displaced}
+            verified = _verify_reassigned(uncovered, reassigned, extra, link91, linkold, link92) if reassigned else {}
             if audit:
                 write_tsv(stage / "cluster_conflicts.tsv", ["pass", "accession", "species",
                           "rejected_representative", "representative_species"], audit)
@@ -529,7 +574,7 @@ def build_representatives(
             added = exported.keys() - prior_ids
             retained = len(prior_ids) - len(removed)
             check(
-                removed == (set(review.plan["remove_previous"]) if review else explicitly_removed)
+                removed == (set(review.plan["remove_previous"]) if review else explicitly_removed | (displaced - exported.keys()))
                 and target.read_bytes().startswith(old_bytes)
                 and list(exported.items()) == list(final.items()),
                 "Previous representatives changed or export order differs",
@@ -539,6 +584,9 @@ def build_representatives(
                 score, ref = scores[acc]
                 if score >= 0.91:
                     destination, why = ref, "covered_91"
+                elif acc in verified:
+                    destination = verified[acc]
+                    why = "new_representative" if destination == acc else "new_cluster"
                 else:
                     leader = link91[acc]
                     destination = (

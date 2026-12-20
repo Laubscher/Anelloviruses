@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import tempfile
 
+from . import ictv_representatives as exemplars
 from .acquisition import collect
 from .application import apply_run
 from .candidate_annotations import apply_rules, finalize_export_metadata, ledger_for, published_compatible, source_metadata
@@ -37,6 +38,7 @@ def _save(path, value):
 
 def _tracked_inputs(repo):
     paths = list(repo.src.glob("db_*/*/*.fasta"))
+    paths.append(repo.root / exemplars.POLICY)
     paths += [repo.src / "accessions.tsv", repo.src / "accessions.json", repo.src / "lookUpTable/ICTV.csv"]
     paths += [p for p in (repo.root / "candidates").glob("*/*") if p.is_file()]
     paths += [p for p in (repo.root / "candidates").glob("*/sequences/*.fasta") if p.is_file()]
@@ -308,16 +310,22 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
                 and last.get("expected_state_sha256") == bundle["state_sha256"]):
             _correct_representative(repo, genus, last, protected, ledger)
             corrected = True
+    published_records = dict(protected)
     metadata_history = source_metadata(protected, ledger)
     if bundle:
         ictv = read_ictv(repo.src)
         published_records = annotated_records(published_path, ictv=ictv)
         _reviewed_baseline(review, protected, published_records)
+        baseline_members = json.loads(bundle["files"]["members.json"])
+        former = {a: row for a, row in published_records.items()
+                  if exemplars.replaced(a, row, protected, baseline_members, review, restored)}
+        metadata_history.update(former)
         conflicts = [
             a for a, record in published_records.items()
             if not published_compatible(a, record, protected.get(a), ledger, ictv=ictv)
             and (a not in registry or registry[a].status != "excluded")
             and not compatible_revision(review, a, record, protected.get(a), registry.get(a))
+            and a not in former
         ]
         if conflicts:
             raise ValueError("Published representatives differ from the current candidate baseline; review before continuing: " + ", ".join(conflicts[:12]))
@@ -382,9 +390,16 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
                     or not registry.get(leader) or registry[leader].reason != "start_revision_pending"):
                 raise ValueError("Pending cluster changed during start review: " + key)
             waiting[key] = leader
+    promotions = {}
+    if review_edit is None and not bootstrap:
+        blocked_keys = held | set(waiting) | set(review.get("withdrawn", {}))
+        blocked_keys.update(row["accession"] for row in review["records"].values() if row["status"] == "open")
+        promotions = exemplars.plan(repo.root, genus, current, protected, members, registry, blocked_keys, ledger)
+    displaced = {old for old in promotions.values() if old}
     active_protected = {a for a in protected if not registry.get(a) or registry[a].status != "excluded"}
     selected = [a for a, record in current.items() if a not in protected and a not in waiting and (
-        members.get(a, {}).get("record_sha256") != _record_hash(record)
+        a in promotions or members.get(a, {}).get("representative") in displaced
+        or members.get(a, {}).get("record_sha256") != _record_hash(record)
         or members.get(a, {}).get("representative") not in active_protected
     )]
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -396,6 +411,9 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         result = build_representatives(
             repo, genus, staged, release=target, previous_fasta=protected_path,
             waiting_members=set(waiting), returning_representatives=returning,
+            exemplar_promotions=promotions,
+            previous_links={k: m.get("representative") for k, m in members.items()
+                            if m.get("representative") in displaced},
             accessions=None if bootstrap else selected, threads=threads, candidate_mode=True, held_accessions=held, bootstrap_review=bootstrap, approved_accessions=approved, metadata_history=metadata_history,
         )
         with (staged / "candidate_holds.tsv").open(newline="") as stream:
@@ -438,6 +456,7 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
             for key, record in current.items():
                 next_members[key]["record_sha256"] = _record_hash(record)
             atomic_bytes(final_path, fasta_bytes(final))
+        exemplars.remember(review, promotions, published_records, final, next_members)
         tree_files, tree_count = _tree_snapshot(current, final, next_members, published_path, review, sequences, bundle)
         if review.get("monitored"):
             from .review_validation import refresh_monitors
