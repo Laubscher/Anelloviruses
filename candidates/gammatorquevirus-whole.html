@@ -289,13 +289,32 @@ a.tile:focus-visible{transform:scale(1.1)}
 </div></dialog>
 <dialog id="annotationDialog" aria-labelledby="annotationTitle"><div class="top"><h2 id="annotationTitle">Annotate genotype</h2><button id="annotationClose" type="button" aria-label="Close">×</button></div><div class="content"><p><span id="annotationSubject">Representative</span> - <strong id="annotationRepresentative"></strong></p><p id="annotationScope"></p><p id="annotationCurrent"></p><p id="annotationConflict" role="status" hidden></p><details id="annotationDetails"><summary>Cluster members</summary><ul id="annotationMembers" class="members"></ul></details><label id="annotationLabel" for="annotationValue">Genotype</label><input id="annotationValue" maxlength="64" autocomplete="off" spellcheck="false"><p class="hint" id="annotationHint">Use letters, digits, dots, underscores or hyphens. Leave empty for n/a.</p><div class="actions"><button id="annotationAdd" type="button">Add to changes</button></div><ul id="annotationPending"></ul><p id="annotationAccount" class="hint">Use Connect GitHub in the page header to save changes.</p><p id="annotationStatus" role="status" aria-live="polite">Add changes, connect GitHub, then save the batch.</p><div class="actions"><button id="annotationSave" type="button" disabled>Save to GitHub</button><a id="annotationCommit" href="#" target="_blank" rel="noreferrer" hidden>View saved request on GitHub</a></div><p class="hint">Saving creates a request on dev. Candidate processing applies validated changes and refreshes the tree. Published releases are separate.</p></div></dialog>
 <style>
+#curationOpen,#curationDialog #curationSave{background:#116497;color:white}
+#curationOpen:hover,#curationDialog #curationSave:hover{background:#164e79}
+#curationDialog #curationSave.validate{background:#006d50}
+#curationDialog #curationMonitor{background:#ffdc94;color:#633500}
+#curationDialog #curationSave.exclude{background:#a63232}
+#curationDialog :is(#curationSave,#curationMonitor):not(:disabled):hover{filter:brightness(.91)}
+#curationDialog #curationStatus{background:#e8f2fb}
+#curationDialog #curationValidationNote{margin:6px 0}
+#curationDialog .curationChoice select{min-width:0}
+#curationDialog #curationStatus:empty{display:none}
+#curationDialog #curationRemote .actions{margin-top:10px}
+@media(max-width:520px){
+ #curationDialog{max-height:94dvh}
+ #curationDialog .content p{margin-block:6px;line-height:1.4}
+ #curationDialog .top{padding-block:8px}
+ #curationDialog label{margin-block:8px 4px}
+ #curationDialog .actions{gap:6px}
+ #curationDialog .actions button{font-size:13px;padding:10px 9px}
+}
 #curationDialog.start-mode{width:min(820px,95vw);max-width:none;max-height:92vh}
 #curationDialog.start-mode .content{padding-bottom:18px}
 #curationDialog.start-mode #curationTarget{margin:8px 0;color:#4a6173;font-size:13px}
 #curationDialog.start-mode .curationChoice{display:flex;align-items:center;gap:12px}
 #curationDialog.start-mode .curationChoice label{margin:0}
 #curationDialog.start-mode select{min-height:34px;font:14px Arial,sans-serif;padding:5px 6px}
-#curationDialog #noHitSpecies:disabled{appearance:none;opacity:1;background:#e9f4f1;color:#145958}
+#curationDialog #noHitSpecies:disabled{appearance:none;opacity:1;background:#e8f2fb;color:#164e79}
 #curationDialog #noHitUnavailable{color:#774500;background:#fff2d7;padding:7px 10px;border-radius:5px}
 #startPosition{font-variant-numeric:tabular-nums}
 #startEditor .startBar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:12px 0 8px}
@@ -303,24 +322,24 @@ a.tile:focus-visible{transform:scale(1.1)}
 #startEditor #startAccession{font:650 15px ui-monospace,monospace}
 #startEditor .startControls{border:1px solid #bdcfd5;border-radius:8px;display:flex;padding:2px;gap:2px;margin-left:auto}
 #startEditor .startControls button,#startUndo{padding:5px 10px;font-size:13px;border-radius:5px}
-#startEditor .startControls [aria-pressed=true]{background:#175e60;color:white}
+#startEditor .startControls [aria-pressed=true]{background:#116497;color:white}
 #startEditor #startSpecies{overflow-wrap:anywhere}
 #startEditor .hint{margin:6px 0}
 #startGrid{max-height:clamp(140px,25vh,335px);overscroll-behavior:contain;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:2px;background:#f4f8fa;border:1px solid #cbdbe1;padding:8px;border-radius:8px;font:14px/1.35 ui-monospace,monospace}
 #startGrid>*{display:flex;flex-direction:column;text-align:center;align-items:stretch;padding:4px 0;border-radius:5px}
 #startGrid small{font-size:10px;color:#53687a}
-#startGrid strong{font-size:16px;color:#106c75}
+#startGrid strong{font-size:16px;color:#116497}
 #startGrid[data-mode=nt] strong,#startGrid[data-mode=aa] span{display:none}
-#startGrid button{background:#d6ede7;box-shadow:inset 0 0 0 1px #9dc9bd;color:#124e4a}
-#startGrid button:hover{box-shadow:inset 0 0 0 2px #09756e}
+#startGrid button{background:#e2f0fb;box-shadow:inset 0 0 0 1px #aac9e4;color:#164e79}
+#startGrid button:hover{box-shadow:inset 0 0 0 2px #116497}
 #startGrid .trimmed :is(strong,span){text-decoration:line-through;color:#647789}
 #startGrid .trimmed{background:#eeeef1}
-#startGrid [aria-pressed=true]{background:#145958;box-shadow:none;color:white}
+#startGrid [aria-pressed=true]{background:#164e79;box-shadow:none;color:white}
 #startGrid [aria-pressed=true] :is(small,strong){color:inherit}
 #startGrid [aria-pressed=true] small{font-weight:700}
-#startUndo{margin-left:auto;color:#146361;text-decoration:underline}
-#startPreview{background:#e9f4f1;border-left:3px solid #1e7770;border-radius:5px;padding:8px 10px;margin:6px 0;font-variant-numeric:tabular-nums}
-#startPreview b{display:block;color:#145958}
+#startUndo{margin-left:auto;color:#116497;text-decoration:underline}
+#startPreview{background:#e8f2fb;border-left:3px solid #116497;border-radius:5px;padding:8px 10px;margin:6px 0;font-variant-numeric:tabular-nums}
+#startPreview b{display:block;color:#164e79}
 #startPreview code{display:block;font-size:14px;letter-spacing:1px;word-spacing:-1px}
 #startEditor #startWarning{background:#fff2d7;color:#774500;border-radius:5px;padding:7px 10px}
 #curationDialog.start-mode #curationStatus{font-size:13px;padding:0;background:none;min-height:0}
@@ -354,10 +373,11 @@ a.tile:focus-visible{transform:scale(1.1)}
   <div class="curationChoice"><label for="curationAction">Action</label>
   <select id="curationAction">
    <option value="revise_start">Edit ORF1 start</option>
-   <option value="withdraw" selected>Withdraw from the next candidate</option>
-   <option value="restore">Restore a withdrawn accession</option>
+   <option value="withdraw" selected>Exclude from the candidate</option>
+   <option value="restore">Restore excluded accession</option>
+   <option value="accept_review">Review accession</option>
    <option value="rescreen">Run 3SEQ again</option>
-   <option value="release">Release into the next candidate</option>
+   <option value="release">Assign a held accession</option>
    <option value="exclude">Exclude a held accession</option>
   </select></div>
   <section id="startEditor" aria-label="ORF1 start" hidden>
@@ -383,8 +403,14 @@ a.tile:focus-visible{transform:scale(1.1)}
     <p id="startWarning" class="hint" role="alert" hidden></p>
    </div>
    <p id="startLoading" class="hint" role="status"></p>
-   <p class="hint" id="startEffect">Saving withdraws only this accession. Other cluster members keep their places in the tree without a new star until the next database update checks the revised ORF1. The original sequence stays on record.</p>
+   <p class="hint" id="startEffect">Saving temporarily excludes this accession. Other cluster members keep their places in the tree without a new star until the next database update checks the revised ORF1. The original sequence stays on record.</p>
   </section>
+  <div id="curationValidation" hidden>
+   <label for="curationRecord">Accession</label>
+   <select id="curationRecord"></select>
+   <p id="curationValidationNote" class="hint"></p>
+   <a id="curationRecordLink" target="_blank" rel="noopener noreferrer">View in Review</a>
+  </div>
   <div id="curationBatch">
    <label for="curationAccessions">Accessions</label>
    <textarea id="curationAccessions" rows="2" spellcheck="false" autocomplete="off" aria-describedby="curationHelp"></textarea>
@@ -403,7 +429,7 @@ a.tile:focus-visible{transform:scale(1.1)}
     <select id="multipleAction">
      <option value="">Choose an action</option>
      <option value="release" id="multipleRelease">Assign to a matching species</option>
-     <option value="exclude">Exclude this accession</option>
+     <option value="exclude">Exclude</option>
      <option value="rescreen">Run 3SEQ again</option>
     </select>
    </div>
@@ -411,11 +437,12 @@ a.tile:focus-visible{transform:scale(1.1)}
    <p class="hint">3SEQ screens for mosaic patterns. No result confirms or rules out recombination. A repeat analysis keeps the ORF1 on hold.</p>
   </div>
   <div id="curationRemote">
+  <p id="curationMonitorHelp" class="hint" hidden></p>
   <p id="curationAccount" class="hint">Use Connect GitHub in the page header to save changes.</p>
   <label><input type="checkbox" id="curationConfirm"><span id="curationApproval"></span></label>
   <p id="curationStatus" role="status" aria-live="polite"></p>
-  <div class="actions"><button type="button" id="curationSave" disabled>Save request to GitHub</button><a id="curationCommit" target="_blank" rel="noreferrer" hidden>View request on GitHub</a></div>
-  <p class="hint">The request is saved on dev. GitHub Actions checks this candidate before applying the change. Published releases stay unchanged.</p>
+  <div class="actions"><button type="button" id="curationSave" disabled>Save request to GitHub</button><button type="button" id="curationMonitor" disabled hidden>Validate and monitor</button><a id="curationCommit" target="_blank" rel="noreferrer" hidden>View request on GitHub</a></div>
+  <p class="hint">GitHub Actions checks the request on dev. Published releases stay unchanged.</p>
   </div>
  </div>
 </dialog>
@@ -742,6 +769,30 @@ function createCandidateAnnotationClient(context, options={}){
  };
 }
 
+function hostAnnotationInfo(tip,current){
+ const clean=value=>{
+  const text=String(value??'').trim();
+  return /^(?:n\/?a|none|unknown|null|[-?])?$/i.test(text)?'':text;
+ };
+ const read=key=>clean(tip.node_attrs?.[key]?.value);
+ const host=clean(current).replaceAll('_',' '),source=read('source_host').replaceAll('_',' ');
+ const ictv=read('ictv').toLowerCase();
+ const flag=['recognized','true'].includes(ictv)?'True':['not recognized','false'].includes(ictv)?'False':'';
+ const fields=[
+  ['Species',(read('species')||'NA')+(flag?' (ICTV='+flag+')':'')],
+  ['Group',read('group')||'NA'],['Genotype',read('genotype')||'Not assigned'],
+  ['Current host',host||'NA']
+ ];
+ if(source&&source.toLowerCase()!==host.toLowerCase())fields.push(['GenBank host',source]);
+ const grid=document.createElement('span');
+ grid.style.cssText='display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;overflow-wrap:anywhere;font-size:14px';
+ for(const [field,value] of fields){
+  const label=document.createElement('span'),detail=document.createElement('b');
+  label.textContent=field;detail.textContent=value;grid.append(label,detail);
+ }
+ return grid;
+}
+
 function mountCandidateAnnotations(options){
  const {el,reader,getRecord,getTicket,getName}=options;
  const dialog=el('annotationDialog');
@@ -806,7 +857,8 @@ function mountCandidateAnnotations(options){
   el('annotationValue').maxLength=host?128:64;
   el('annotationHint').textContent=host?'Spaces are saved as underscores. Leave empty for n/a.':'Use letters, digits, dots, underscores or hyphens. Leave empty for n/a.';
   el('annotationValue').value=pending.get(selected.field+':'+key)?.value??(host?context.hosts[key]:cluster.values?.[key]??cluster.genotype??'n/a');
-  el('annotationCurrent').textContent=host?'Current host: '+context.hosts[key]:'Current genotypes: '+cluster.genotypes.join(', ');
+  if(host)el('annotationCurrent').replaceChildren(hostAnnotationInfo(tip,context.hosts[key]));
+  else el('annotationCurrent').textContent='Current genotypes: '+cluster.genotypes.join(', ');
   const conflict=host?context.host_conflicts?.[key]:context.conflicts?.[key];el('annotationConflict').hidden=!conflict;
   el('annotationConflict').textContent=conflict?'Previous '+(host?'host':'genotype')+' annotation needs review: '+String(conflict.reason||'Metadata changed.'):'';
   el('annotationDetails').hidden=host;
@@ -962,6 +1014,41 @@ function reviewNoteValid(note){
 
 function curationSelection(context,selection){
  const {action}=selection;
+ const monitor=Object.hasOwn(selection,'monitor');
+ if(monitor&&(selection.monitor!==true||!['accept_review','release'].includes(action))){
+  throw new Error('Only a validation can request monitoring.');
+ }
+ const tracking=monitor?{monitor:true}:{};
+ if(action==='review_batch'){
+  const {decisions,confirm_representatives}=selection;
+  if(!Array.isArray(decisions)||!decisions.length||decisions.length>100||
+     Object.keys(selection).some(k=>!['action','decisions','confirm_representatives'].includes(k))){
+   throw new Error('Choose 1 to 100 review decisions.');
+  }
+  const seen=new Set(),reps=[];
+  const changes=Array.from(decisions,item=>{
+   if(!item||!['accept_review','exclude'].includes(item.action))throw new Error('Choose validation or exclusion.');
+   const id=item.review_id,excluded=item.action==='exclude';
+   if(excluded&&(item.species!==''||Object.keys(item).some(k=>!['action','review_id','species'].includes(k)))){
+    throw new Error('Choose one eligible accession for exclusion.');
+   }
+   const value=curationSelection(context,item);
+   const acc=excluded?context.review_removals?.[id]:context.accept_reviews[id].acc;
+   if(typeof acc!=='string'||!acc||seen.has(acc))throw new Error('Choose each eligible review only once.');
+   seen.add(acc);
+   if(Object.hasOwn(context.review_representatives||{},id)){
+    if(context.review_representatives[id]!==acc)throw new Error('Representative changed. Reload Review.');
+    reps.push(acc);
+   }
+   return value;
+  });
+  reps.sort();
+  if(reps.length?(!Array.isArray(confirm_representatives)||reps.length!==confirm_representatives.length||
+     reps.some((acc,i)=>confirm_representatives[i]!==acc)):Object.hasOwn(selection,'confirm_representatives')){
+   throw new Error('Confirm the selected representatives.');
+  }
+  return {action,decisions:changes,...(reps.length?{confirm_representatives:reps}:{})};
+ }
  if(action==='recheck'){
   const ids=selection.review_ids;
   if(Object.keys(selection).some(key=>key!=='action'&&key!=='review_ids')||
@@ -978,7 +1065,8 @@ function curationSelection(context,selection){
  if(action==='accept_review'){
   const {review_id,host}=selection,record=context.accept_reviews?.[review_id];
   if(typeof review_id!=='string'||!/^[a-f0-9]{64}$/.test(review_id)||!record?.acc||
-     Object.keys(selection).some(key=>!['action','review_id','host'].includes(key))){
+     (monitor&&record.monitored&&!record.attention)||
+     Object.keys(selection).some(key=>!['action','review_id','host','monitor'].includes(key))){
    throw new Error('Choose one eligible review to validate.');
   }
   if(record.needs_host){
@@ -986,7 +1074,7 @@ function curationSelection(context,selection){
     throw new Error('Check the source and choose a host.');
    }
   }else if(Object.hasOwn(selection,'host'))throw new Error('This review already has a host.');
-  return {action,review_id,...(record.needs_host?{host}:{})};
+  return {action,review_id,...(record.needs_host?{host}:{}),...tracking};
  }
  if(action==='correct_orf1'){
   const {review_id,sequence_sha256,sequence,note}=selection;
@@ -1038,6 +1126,9 @@ function curationSelection(context,selection){
  const {review_id,species=''}=selection;
  if(!['rescreen','release','exclude'].includes(action)||typeof review_id!=='string'||
     !/^[a-f0-9]{64}$/.test(review_id))throw new Error('Select a held ORF1.');
+ if(action==='release'&&Object.keys(selection).some(k=>!['action','review_id','species','monitor'].includes(k))){
+  throw new Error('Choose one eligible assignment.');
+ }
  if(Object.hasOwn(context.review_removals||{},review_id)){
   if(action!=='exclude'||species!=='')throw new Error('Only exclusion is available for this quality review.');
   return {action,review_id,species};
@@ -1045,15 +1136,15 @@ function curationSelection(context,selection){
  if(Object.values(context.no_hits||{}).includes(review_id)){
   if(action==='release')validateNewSpecies(context,species);
   else if(action!=='exclude'||species!=='')throw new Error('Choose exclusion or assign a new species.');
-  return {action,review_id,species};
+  return {action,review_id,species,...tracking};
  }
  if(!Object.hasOwn(context.cases,review_id))throw new Error('Select a held ORF1.');
  const item=context.cases[review_id];
  if(action==='release'){
-  if(!['signal','no_signal'].includes(item.status))throw new Error('The analysis is incomplete. Run 3SEQ again before release.');
+  if(!['signal','no_signal'].includes(item.status))throw new Error('The analysis is incomplete. Run 3SEQ again before validation.');
   if(typeof species!=='string'||!species.startsWith(context.genus+'-')||!item.species.includes(species))throw new Error('Choose a matching species in this genus.');
  }else if(species!=='')throw new Error('Unexpected species for this action.');
- return {action,review_id,species};
+ return {action,review_id,species,...tracking};
 }
 
 function startAlignmentRow(fasta,key){
@@ -1284,7 +1375,8 @@ function mountCandidateCuration(options,annotations){
  const action=el('curationAction'),ids=el('curationAccessions'),cases=el('curationCase'),species=el('curationSpecies');
  const decision=el('noHitAction'),group=el('noHitGroup'),proposedSpecies=el('noHitSpecies'),host=el('noHitHost');
  const confirm=el('curationConfirm'),save=el('curationSave');
- const multipleAction=el('multipleAction');
+ const multipleAction=el('multipleAction'),validation=el('curationRecord'),monitor=el('curationMonitor');
+ const byAccession=new Map();
  let noHit=null,multiple=null;
  let client,context,busy=false,locked=false,selection=null;
  const starts=mountStartEditor(options,()=>{if(action.value==='revise_start')showSelection()});
@@ -1297,18 +1389,31 @@ function mountCandidateCuration(options,annotations){
  function controls(){
   starts.disabled(locked||busy);
   if(!online)return;
-  for(const target of [action,ids,cases,species,decision,group,host,confirm,multipleAction])target.disabled=locked||busy;
+  for(const target of [action,ids,cases,species,decision,group,host,confirm,multipleAction,validation])target.disabled=locked||busy;
   if(multiple)action.disabled=cases.disabled=true;
   proposedSpecies.disabled=locked||busy||proposedSpecies.options.length<=1;
   confirm.disabled||=!selection;
   save.disabled=busy||locked||!client?.account()||!selection||!confirm.checked;
+  monitor.disabled=save.disabled||monitor.hidden;
  }
  function showSelection(){
   if(locked||busy)return;
   if(online)confirm.checked=false;
   const name=noHit?decision.value:multiple?multipleAction.value:action.value;
   const bulk=['withdraw','restore'].includes(name),reviewId=multiple||cases.value,item=context.cases[reviewId];
-  const editing=name==='revise_start';
+  const editing=name==='revise_start',checking=name==='accept_review';
+  const reviewed=checking?context.accept_reviews?.[validation.value]:null;
+  if(online){
+   const validating=checking||name==='release',excluding=name==='exclude'||name==='withdraw';
+   save.className=validating?'validate':excluding?'exclude':'';
+   save.textContent=validating?'Validate':excluding?(bulk&&values().length>1?'Exclude selected':'Exclude'):'Save request to GitHub';
+   monitor.hidden=!validating||!!(reviewed?.monitored&&!reviewed.attention);
+   const help=el('curationMonitorHelp');
+   help.hidden=!validating;
+   help.textContent=reviewed?.monitored?
+    'Validate ends monitoring.'+(reviewed.attention?' Choose Validate and monitor to keep watching it.':''):
+    'Both options keep this accession. Monitoring checks for new alternatives on future updates.';
+  }
   dialog.classList.toggle('start-mode',editing);
   el('curationTitle').textContent=multiple?'Multiple species - '+item.accession:
    noHit?'Review no hit - '+noHit:editing?'Edit ORF1 start':'Curate accessions';
@@ -1319,7 +1424,15 @@ function mountCandidateCuration(options,annotations){
   el('noHitAssign').hidden=name!=='release';
   el('startEditor').hidden=!editing;
   el('curationBatch').hidden=!bulk;
-  el('curationHold').hidden=!!noHit||bulk||editing;
+  el('curationHold').hidden=!!noHit||bulk||editing||checking;
+  el('curationValidation').hidden=!checking;
+  if(checking){
+   el('curationValidationNote').textContent=!reviewed?'':reviewed.monitored?
+    (reviewed.attention?'Monitored - new alternatives available.':'Monitored'):'Flagged for review';
+   const link=el('curationRecordLink');
+   link.hidden=!reviewed;
+   if(reviewed)link.href='./'+context.genus.toLowerCase()+'/review.html#'+encodeURIComponent(reviewed.acc);
+  }
   el('curationAssign').hidden=name!=='release';
   if(editing){
    if(!online){
@@ -1328,7 +1441,7 @@ function mountCandidateCuration(options,annotations){
    selection=null;
    if(startInGroup(getRecord())){
     el('curationApproval').textContent='Start edits are saved in the group tree.';
-    status('To withdraw an accession here, choose “Withdraw from the next candidate”.');
+    status('To exclude this accession, choose “Exclude from the candidate”.');
     controls();return;
    }
    const proposal=starts.selection();
@@ -1336,7 +1449,7 @@ function mountCandidateCuration(options,annotations){
    try{
     if(proposal){
      selection=curationSelection(context,proposal);
-     el('curationApproval').textContent='Withdraw '+selection.accessions[0]+' now and reassess the ORF1 starting at NT '+selection.start_nt+' on the next update.';
+     el('curationApproval').textContent='Temporarily exclude '+selection.accessions[0]+' and reassess the ORF1 starting at NT '+selection.start_nt+' on the next update.';
     }
     status(!selection?'Choose a different start to prepare a request.':client.account()?'Confirm the selected start before saving.':'Connect to GitHub to save this request.');
    }catch(error){status(error.message)}
@@ -1348,7 +1461,7 @@ function mountCandidateCuration(options,annotations){
     for(const key of context.withdrawn){
      const button=document.createElement('button');button.type='button';
      const chosen=values().includes(key);
-     button.textContent=(chosen?'Remove ':'Add ')+key;
+     button.textContent=(chosen?'Deselect ':'Select ')+key;
      button.onclick=()=>{
       if(locked||busy)return;
       ids.value=(chosen?values().filter(a=>a!==key):[...values(),key]).join(', ');showSelection();
@@ -1362,14 +1475,18 @@ function mountCandidateCuration(options,annotations){
      row.textContent=key+' - '+label+(group!=='NA'?' - Group '+group:'');list.append(row);
     }
    }
-  }else if(!noHit&&item){
+  }else if(!noHit&&!checking&&item){
    const summary={signal:'Mosaic signal',no_signal:'No signal detected',incomplete:'Incomplete analysis'};
    el('curationNote').textContent='3SEQ - '+(summary[item.status]||'Unknown result')+
     (item.p!==''&&item.p!=null?' (adjusted p = '+item.p+')':'')+'\nMatches - '+item.species.join(', ');
   }
   selection=null;
   try{
-   if(noHit){
+   if(checking){
+    if(!reviewed||byAccession.get(reviewed.acc)!==validation.value)throw new Error('Choose a review.');
+    selection=curationSelection(context,{action:name,review_id:validation.value});
+    el('curationApproval').textContent='I have reviewed '+reviewed.acc+' and approve it for the candidate.';
+   }else if(noHit){
     if(!name)throw new Error('Choose an action for '+noHit+'.');
     const label=proposedSpecies.value;
     const target=name==='release'?[group.value,label,host.value].join('/'):'';
@@ -1380,10 +1497,10 @@ function mountCandidateCuration(options,annotations){
     if(multiple&&!['release','exclude','rescreen'].includes(name))throw new Error('Choose an action for '+item.accession+'.');
     selection=curationSelection(context,bulk?{action:name,accessions:values()}:
       {action:name,review_id:reviewId,species:name==='release'?species.value:''});
-    const verb={withdraw:'withdraw',restore:'restore',rescreen:'repeat 3SEQ for',exclude:'exclude',release:'release'};
-    el('curationApproval').textContent='Confirm '+verb[name]+' '+(bulk?selection.accessions.join(', '):item.accession)+(name==='release'?' into '+selection.species:'')+'.';
+    const verb={withdraw:'exclusion of',restore:'restoration of',rescreen:'a repeat 3SEQ analysis for',exclude:'exclusion of',release:'assignment of'};
+    el('curationApproval').textContent='Confirm '+verb[name]+' '+(bulk?selection.accessions.join(', '):item.accession)+(name==='release'?' to '+selection.species:'')+'.';
    }
-   status(client.account()?'Confirm this selection before saving.':'Connect to GitHub to save this request.');
+   status('');
   }catch(error){el('curationApproval').textContent='Confirm selection';status(error.message)}
   controls();
  }
@@ -1438,12 +1555,27 @@ function mountCandidateCuration(options,annotations){
     else if(Object.hasOwn(context.starts||{},node.name)&&Object.hasOwn(context.eligible,node.name))keys.push(node.name);
    }
    starts.init(keys.sort());
+   if(online){
+    for(const [id,row] of Object.entries(context.accept_reviews||{})){
+     if(!row.needs_host&&Object.hasOwn(context.eligible,row.acc)){
+      byAccession.set(row.acc,byAccession.has(row.acc)?null:id);
+     }
+    }
+    validation.add(new Option('Choose an accession',''));
+    for(const key of [...byAccession.keys()].sort()){
+     const id=byAccession.get(key);
+     if(!id)continue;
+     const row=context.accept_reviews[id];
+     validation.add(new Option(key+(row.attention?' - Needs review':row.monitored?' - Monitored':''),id));
+    }
+   }
    el('curationTarget').textContent=record.name+' '+record.version+' - Candidate generation '+record.candidate_publication.generation;
    for(const [id,row] of Object.entries(context.cases).sort((a,b)=>a[1].accession.localeCompare(b[1].accession))){
     cases.add(new Option(row.accession+' - '+row.status.replaceAll('_',' '),id));
    }
    for(const option of action.options){
     if(option.value==='revise_start')option.disabled=!keys.length;
+    else if(option.value==='accept_review')option.hidden=option.disabled=validation.options.length<2;
     else if(option.value==='restore')option.disabled=!context.withdrawn.length;
     else if(option.value!=='withdraw')option.disabled=!cases.options.length;
    }
@@ -1452,6 +1584,7 @@ function mountCandidateCuration(options,annotations){
   }
   noHit=online&&key&&Object.hasOwn(context.no_hits||{},key)?key:null;
   multiple=held;
+  validation.value=byAccession.get(key)||'';
   if(multiple){
    cases.value=multiple;
    multipleAction.value='';
@@ -1461,6 +1594,9 @@ function mountCandidateCuration(options,annotations){
    el('multipleDetails').href='./'+context.genus.toLowerCase()+'/review.html#'+encodeURIComponent(key);
   }else if(noHit){
    initNoHit();
+  }else if(validation.value){
+   action.value='accept_review';
+   ids.value='';
   }else if(key&&Object.hasOwn(context.starts||{},key)&&!(action.value==='withdraw'&&values().length)){
    action.value='revise_start';
    starts.load(key);
@@ -1490,29 +1626,37 @@ function mountCandidateCuration(options,annotations){
  el('curationClose').onclick=()=>dialog.close();
  action.onchange=()=>{
   const current=values();
-  ids.value=action.value==='withdraw'?starts.key():'';
-  if(action.value==='revise_start'&&!starts.key())starts.load(current.length===1&&Object.hasOwn(context.starts||{},current[0])?current[0]:'');
+  const selected=!el('curationValidation').hidden?context.accept_reviews?.[validation.value]?.acc||'':
+   !el('startEditor').hidden?starts.key():!el('curationBatch').hidden&&current.length===1?current[0]:'';
+  ids.value=action.value==='withdraw'?selected:'';
+  validation.value=action.value==='accept_review'?byAccession.get(selected)||'':'';
+  if(action.value==='revise_start'&&starts.key()!==selected){
+   starts.load(Object.hasOwn(context.starts||{},selected)?selected:'');
+  }
   refreshCase();
  };
  cases.onchange=multipleAction.onchange=refreshCase;
  group.onchange=()=>{refreshProposals();showSelection()};
  decision.onchange=host.onchange=proposedSpecies.onchange=showSelection;
- ids.oninput=species.onchange=showSelection;
+ ids.oninput=species.onchange=validation.onchange=showSelection;
  if(online){
   confirm.onchange=controls;
   options.auth?.subscribe(()=>{account();controls()});
-  save.onclick=async()=>{
-   if(locked||busy||!selection||!confirm.checked)return;
-   if(multiple&&(!available()||multipleTipCase(getRecord(),context.cases[multiple].accession)!==multiple)){
+  async function submit(watch){
+   if(locked||busy||!selection||!confirm.checked||(watch&&monitor.hidden))return;
+   if(!available()||getRecord().curation_context.state_sha256!==context.state_sha256||
+      (multiple&&multipleTipCase(getRecord(),context.cases[multiple].accession)!==multiple)){
     confirm.checked=false;controls();status('The candidate changed. Reload the current tree.');return;
    }
    busy=true;controls();status('Checking the candidate on GitHub...');
    try{
-    const result=await client.submitCuration(selection);
+    const result=await client.submitCuration(watch?{...selection,monitor:true}:selection);
     locked=true;const link=el('curationCommit');link.href=result.url;link.hidden=false;
     status('Request saved. Reload the candidate after GitHub Actions finishes.');
    }catch(error){status(error.message)}finally{busy=false;controls()}
-  };
+  }
+  save.onclick=()=>submit(false);
+  monitor.onclick=()=>submit(true);
   addEventListener('pagehide',()=>{if(options.auth)options.auth.suspend();else disconnect()});
  }
  addEventListener('message',event=>{
