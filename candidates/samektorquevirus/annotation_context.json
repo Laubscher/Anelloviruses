@@ -1,0 +1,1155 @@
+{
+  "clusters": {
+    "BK069260": {
+      "cluster_sha256": "8ac439080c619cf8ec43f69a3696407870d005a6011e3035b765ab31502cd8b7",
+      "count": 2,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "BK069260",
+        "PV859381"
+      ],
+      "representative": "BK069260",
+      "sequence_sha256": "8c638d9947e7e6f28a54eb78de7f8e272bdcf4f7265af5fcde94b6345954d496",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "BK069260": "n/a",
+        "PV859381": "n/a"
+      }
+    },
+    "BK069716": {
+      "cluster_sha256": "c5d582f5880c192cfbdadb207a2f66abb72900140230151914981368d6a19fa1",
+      "count": 3,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "BK069716",
+        "PV859394",
+        "PV861155"
+      ],
+      "representative": "BK069716",
+      "sequence_sha256": "62425e726238d68c5ae9826eaf6683160673a85864d0f70879392e4e066fc3ee",
+      "species": "Samektorquevirus_hominid15",
+      "values": {
+        "BK069716": "n/a",
+        "PV859394": "n/a",
+        "PV861155": "n/a"
+      }
+    },
+    "KP343820": {
+      "cluster_sha256": "da4a0d5650fd0e5a83b9c920b60b235272e5a1af2bd23b5129ca21127bf49683",
+      "count": 16,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "BK069182",
+        "KP343820",
+        "MN779278",
+        "MN779295",
+        "MN779296",
+        "MN779314",
+        "MN779315",
+        "MN779319",
+        "MN779322",
+        "MN779330",
+        "MN779332",
+        "MN780417",
+        "PV858762",
+        "PV859021",
+        "PV859154",
+        "PV859341"
+      ],
+      "representative": "KP343820",
+      "sequence_sha256": "32f02ffffd1136bb0de8274ed74e6c27417ae7781fab51294979e864aebec756",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "BK069182": "n/a",
+        "KP343820": "n/a",
+        "MN779278": "n/a",
+        "MN779295": "n/a",
+        "MN779296": "n/a",
+        "MN779314": "n/a",
+        "MN779315": "n/a",
+        "MN779319": "n/a",
+        "MN779322": "n/a",
+        "MN779330": "n/a",
+        "MN779332": "n/a",
+        "MN780417": "n/a",
+        "PV858762": "n/a",
+        "PV859021": "n/a",
+        "PV859154": "n/a",
+        "PV859341": "n/a"
+      }
+    },
+    "MN774929": {
+      "cluster_sha256": "5884f4bfaa5f899b383bfec9854748e3a057258e75c7785e56984e2e70c6b9c6",
+      "count": 5,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN774929",
+        "MN779238",
+        "MN779240",
+        "MN779258",
+        "MN779259"
+      ],
+      "representative": "MN774929",
+      "sequence_sha256": "141b83c6b1eb891405d3162e66651f23732045b164432f441f473c932c8106fe",
+      "species": "Samektorquevirus_hominid15",
+      "values": {
+        "MN774929": "n/a",
+        "MN779238": "n/a",
+        "MN779240": "n/a",
+        "MN779258": "n/a",
+        "MN779259": "n/a"
+      }
+    },
+    "MN774932": {
+      "cluster_sha256": "c8a8c1ad9b8d0e8464b1195a8ef8ac9b97245b84186b9418fca4218094dc0848",
+      "count": 4,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN774932",
+        "MN779242",
+        "MN779245",
+        "MN779248"
+      ],
+      "representative": "MN774932",
+      "sequence_sha256": "da413c92f5e48c965218f2dbd2f76db8e651ac3433dd50653544e4240f9e0301",
+      "species": "Samektorquevirus_hominid15",
+      "values": {
+        "MN774932": "n/a",
+        "MN779242": "n/a",
+        "MN779245": "n/a",
+        "MN779248": "n/a"
+      }
+    },
+    "MN774933": {
+      "cluster_sha256": "a1add8c2fd3a0e7f874ea9b4398db336a9ff1325e06efdd7ebf2d7a1f6584136",
+      "count": 6,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN774933",
+        "MN779239",
+        "MN779241",
+        "MN779250",
+        "MN780415",
+        "PV859349"
+      ],
+      "representative": "MN774933",
+      "sequence_sha256": "837e68c2fd1b4d95633730e3ed2b560093bc027d14ddea4f62a48f15983aaeb6",
+      "species": "Samektorquevirus_hominid15",
+      "values": {
+        "MN774933": "n/a",
+        "MN779239": "n/a",
+        "MN779241": "n/a",
+        "MN779250": "n/a",
+        "MN780415": "n/a",
+        "PV859349": "n/a"
+      }
+    },
+    "MN774934": {
+      "cluster_sha256": "01bb668502ead5af75cdf694d0b87c48b0ad477017e2785a88e6882371e66942",
+      "count": 2,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN774934",
+        "MN779287"
+      ],
+      "representative": "MN774934",
+      "sequence_sha256": "487ef59fb5fca1a087a6ebffcb26b07c1bd6d4e5263ec8b8b690c94bf9972e42",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "MN774934": "n/a",
+        "MN779287": "n/a"
+      }
+    },
+    "MN774956": {
+      "cluster_sha256": "0ea7ff81c9d66c8c1bf37d25923b31693597146495d023f1589a78f8d46fc2ba",
+      "count": 4,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN774956",
+        "MN776122",
+        "MN776139",
+        "PV859071"
+      ],
+      "representative": "MN774956",
+      "sequence_sha256": "6dd8811e30bed039d4e6740a953b51585fc3cbebc116a11d6d2356b44f6521b2",
+      "species": "Samektorquevirus_hominid17",
+      "values": {
+        "MN774956": "n/a",
+        "MN776122": "n/a",
+        "MN776139": "n/a",
+        "PV859071": "n/a"
+      }
+    },
+    "MN774959": {
+      "cluster_sha256": "a125ea5fbd34229d248e71e2f24fa24c3225cda4fc28d42a617b713fef9bc92d",
+      "count": 8,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN774959",
+        "MN779277",
+        "MN779279",
+        "MN779280",
+        "MN779302",
+        "MN779307",
+        "MN779311",
+        "MN779313"
+      ],
+      "representative": "MN774959",
+      "sequence_sha256": "051ae5146d6f1bcd0e6006d93da51aefdd96298a2887d1e2b861ca407ab1d6b4",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "MN774959": "n/a",
+        "MN779277": "n/a",
+        "MN779279": "n/a",
+        "MN779280": "n/a",
+        "MN779302": "n/a",
+        "MN779307": "n/a",
+        "MN779311": "n/a",
+        "MN779313": "n/a"
+      }
+    },
+    "MN774988": {
+      "cluster_sha256": "a0da7dd537ff6310083bb2573697dabbc2f9705c06abf89f5692d83762e2e4f9",
+      "count": 7,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN774988",
+        "MN779289",
+        "MN779298",
+        "MN779312",
+        "MN779318",
+        "MN779331",
+        "MN779333"
+      ],
+      "representative": "MN774988",
+      "sequence_sha256": "1682372ea880919a0099331d8f4dcdaea6f4e3fed187c0e788fb65ddde4c5168",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "MN774988": "n/a",
+        "MN779289": "n/a",
+        "MN779298": "n/a",
+        "MN779312": "n/a",
+        "MN779318": "n/a",
+        "MN779331": "n/a",
+        "MN779333": "n/a"
+      }
+    },
+    "MN776113": {
+      "cluster_sha256": "ecb09bfc36e3c15c6b4f0f9eca710e7d072d3657ac0d4277aabf776c26be3dce",
+      "count": 5,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN776113",
+        "MN776115",
+        "MN776124",
+        "MN776132",
+        "MN776134"
+      ],
+      "representative": "MN776113",
+      "sequence_sha256": "b92e0d6e61e200a0ff48f797bf0def20966ec095287ff511cee096d8ef83fc8e",
+      "species": "Samektorquevirus_hominid17",
+      "values": {
+        "MN776113": "n/a",
+        "MN776115": "n/a",
+        "MN776124": "n/a",
+        "MN776132": "n/a",
+        "MN776134": "n/a"
+      }
+    },
+    "MN776114": {
+      "cluster_sha256": "3fa696dc59aeb38c9d20b80f524175179cf05e1421ce04fd12cde5c19c0256c2",
+      "count": 3,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN776114",
+        "MN776117",
+        "MN776138"
+      ],
+      "representative": "MN776114",
+      "sequence_sha256": "8f8124dcec982f289d737e2425a3a3bbb043a71f5959963559f57a41ccf803c9",
+      "species": "Samektorquevirus_hominid16",
+      "values": {
+        "MN776114": "n/a",
+        "MN776117": "n/a",
+        "MN776138": "n/a"
+      }
+    },
+    "MN776116": {
+      "cluster_sha256": "d0c8d2c303fcc7bb74525da160057f90b6bda600980176fd692551884fb91e4e",
+      "count": 2,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN776116",
+        "MN776123"
+      ],
+      "representative": "MN776116",
+      "sequence_sha256": "a9259d451e14db9e5637a5b8bc63fb2141e3cf81b115861273c25b42e7cfa083",
+      "species": "Samektorquevirus_hominid16",
+      "values": {
+        "MN776116": "n/a",
+        "MN776123": "n/a"
+      }
+    },
+    "MN776118": {
+      "cluster_sha256": "f234cfb01a8f9b8d76f86e059b126a0f6c45775617271929f13e4785117c01f7",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN776118"
+      ],
+      "representative": "MN776118",
+      "sequence_sha256": "33b6b11cff7c72b1708da7a50763cf83cccf68eabf5d7cb69e2d9ff27c3093cb",
+      "species": "Samektorquevirus_hominid16",
+      "values": {
+        "MN776118": "n/a"
+      }
+    },
+    "MN776120": {
+      "cluster_sha256": "516dbef9b0e56d647101a75eebab836e9042f6c0073d54089e1b6400b8539a04",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN776120"
+      ],
+      "representative": "MN776120",
+      "sequence_sha256": "cd19cd20f2be99fec678fe53e2b37400c54131477d53a483b1dc0989adcde4f6",
+      "species": "Samektorquevirus_hominid17",
+      "values": {
+        "MN776120": "n/a"
+      }
+    },
+    "MN776121": {
+      "cluster_sha256": "42e6791eddba9a0f97d50513237644e4a2980dc748cbbc08fd51c903f085b3b5",
+      "count": 7,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN776121",
+        "MN776125",
+        "MN776126",
+        "MN776129",
+        "MN776130",
+        "MN776136",
+        "MN776137"
+      ],
+      "representative": "MN776121",
+      "sequence_sha256": "9e5b921b84cd7eaec443fae9c10b64f6de596012c2fa7cad008cd82fcec8964f",
+      "species": "Samektorquevirus_hominid17",
+      "values": {
+        "MN776121": "n/a",
+        "MN776125": "n/a",
+        "MN776126": "n/a",
+        "MN776129": "n/a",
+        "MN776130": "n/a",
+        "MN776136": "n/a",
+        "MN776137": "n/a"
+      }
+    },
+    "MN776128": {
+      "cluster_sha256": "e7e51263dd32dde49c62b2b201e0f2ec3a4c0dc644d24f316d4a5d3cc80e0ce2",
+      "count": 7,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "BK069641",
+        "BK069662",
+        "MN776119",
+        "MN776127",
+        "MN776128",
+        "PX693170",
+        "PX693171"
+      ],
+      "representative": "MN776128",
+      "sequence_sha256": "6979bd5e63e7f80fe040b82053d07dd136fa2e8cd4cec256b403c7dd3b265f12",
+      "species": "Samektorquevirus_hominid16",
+      "values": {
+        "BK069641": "n/a",
+        "BK069662": "n/a",
+        "MN776119": "n/a",
+        "MN776127": "n/a",
+        "MN776128": "n/a",
+        "PX693170": "n/a",
+        "PX693171": "n/a"
+      }
+    },
+    "MN776131": {
+      "cluster_sha256": "1d3570615ad41eb2e71bc5e460bce4b9d11e6219f2c09b00f325d212e9a87296",
+      "count": 3,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN776131",
+        "MN776133",
+        "MN776135"
+      ],
+      "representative": "MN776131",
+      "sequence_sha256": "0297d9c1b28ec68df0370f2d3887733bd7edf65a3aaa0d0a2b7b5b425d7e5b96",
+      "species": "Samektorquevirus_hominid17",
+      "values": {
+        "MN776131": "n/a",
+        "MN776133": "n/a",
+        "MN776135": "n/a"
+      }
+    },
+    "MN776877": {
+      "cluster_sha256": "cb54dd329a0951a550d051de8744697972790f97641cc8b285d5059ddf5d5768",
+      "count": 2,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN776877",
+        "MN776878"
+      ],
+      "representative": "MN776877",
+      "sequence_sha256": "c6874ae9a8f151c91574302d31ba17609bae211a0253e25444c07412a4393276",
+      "species": "Samektorquevirus_hominid17",
+      "values": {
+        "MN776877": "n/a",
+        "MN776878": "n/a"
+      }
+    },
+    "MN779237": {
+      "cluster_sha256": "2a4e30268247a09dbd5ca2cb940f2c3df7650237b1cdd46df315e6c4250db660",
+      "count": 4,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN779237",
+        "MN779247",
+        "MN779253",
+        "MN779256"
+      ],
+      "representative": "MN779237",
+      "sequence_sha256": "80e6951efff45775268302b344db30f64af669ab1f05611fcf1f7e40db98fcf7",
+      "species": "Samektorquevirus_hominid15",
+      "values": {
+        "MN779237": "n/a",
+        "MN779247": "n/a",
+        "MN779253": "n/a",
+        "MN779256": "n/a"
+      }
+    },
+    "MN779243": {
+      "cluster_sha256": "173c7dc5059b4c2fa5f617f68f5eb8d34f5defe765d09e3db47f87903ad70a6b",
+      "count": 9,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN779243",
+        "MN779244",
+        "MN779246",
+        "MN779251",
+        "MN779257",
+        "MN779260",
+        "MN780414",
+        "PV860992",
+        "PZ934732"
+      ],
+      "representative": "MN779243",
+      "sequence_sha256": "b18f69d11fd70efdd58fb68934aa76549b8b86e8fa75881d0a50eb53cd1abc0a",
+      "species": "Samektorquevirus_hominid15",
+      "values": {
+        "MN779243": "n/a",
+        "MN779244": "n/a",
+        "MN779246": "n/a",
+        "MN779251": "n/a",
+        "MN779257": "n/a",
+        "MN779260": "n/a",
+        "MN780414": "n/a",
+        "PV860992": "n/a",
+        "PZ934732": "n/a"
+      }
+    },
+    "MN779249": {
+      "cluster_sha256": "3aa604d9fbbd7ebb22c40b9158887bd6292d2edbd1ea046717da6d101ac1793d",
+      "count": 2,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN779249",
+        "MN780413"
+      ],
+      "representative": "MN779249",
+      "sequence_sha256": "1e0e21a4cdeba81e6c04e15cb454037970406b200cd59f4e6ed1a367e93b0a8d",
+      "species": "Samektorquevirus_hominid15",
+      "values": {
+        "MN779249": "n/a",
+        "MN780413": "n/a"
+      }
+    },
+    "MN779252": {
+      "cluster_sha256": "f5a2a28e187fe531b2933465b4424dca9b0c0b84d547474852d6f764f9e9445c",
+      "count": 2,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN779252",
+        "MN779255"
+      ],
+      "representative": "MN779252",
+      "sequence_sha256": "4dd692278b98c47e377ceaf54286b71833548853e3f0945bdd5f6f7a4125e799",
+      "species": "Samektorquevirus_hominid15",
+      "values": {
+        "MN779252": "n/a",
+        "MN779255": "n/a"
+      }
+    },
+    "MN779276": {
+      "cluster_sha256": "d56e8562418cce0bfcc4237ebd189db4df35ee07a4044f4dbbc3370170de611b",
+      "count": 6,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN779276",
+        "MN779305",
+        "MN779317",
+        "MN779321",
+        "MN779325",
+        "MN779335"
+      ],
+      "representative": "MN779276",
+      "sequence_sha256": "a0f170f2d7013f441c9b62d9779e6f2d0053539cf9ecfea950dc90030a0f74ea",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "MN779276": "n/a",
+        "MN779305": "n/a",
+        "MN779317": "n/a",
+        "MN779321": "n/a",
+        "MN779325": "n/a",
+        "MN779335": "n/a"
+      }
+    },
+    "MN779281": {
+      "cluster_sha256": "0237a10c06673ce464cf644b0e0140fdbe3496d771e73ade852199d478869ebe",
+      "count": 6,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN779281",
+        "MN779285",
+        "MN779291",
+        "MN779292",
+        "MN779294",
+        "MN779329"
+      ],
+      "representative": "MN779281",
+      "sequence_sha256": "e1afc93473fd91f8bd5f068defabd5bd8b311e006e13bba9e0a96f35c43caa5b",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "MN779281": "n/a",
+        "MN779285": "n/a",
+        "MN779291": "n/a",
+        "MN779292": "n/a",
+        "MN779294": "n/a",
+        "MN779329": "n/a"
+      }
+    },
+    "MN779282": {
+      "cluster_sha256": "5271b0d4a0517171ee89cc905f45c49a1a7697a0424a46e4bc3f04cf18521eb3",
+      "count": 2,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN779282",
+        "MN779288"
+      ],
+      "representative": "MN779282",
+      "sequence_sha256": "a474de802f31974b5f85ff11fb3404c1f73681f6e4b5745930adc5b6a02f1983",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "MN779282": "n/a",
+        "MN779288": "n/a"
+      }
+    },
+    "MN779286": {
+      "cluster_sha256": "7d8ace0a48c1ae756696f5d2fb0b61ff622d2322a43d816ede7f781bffde8ad2",
+      "count": 2,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN779286",
+        "MN779290"
+      ],
+      "representative": "MN779286",
+      "sequence_sha256": "4c1fcf499d7d265cfa716cb777de589d52999dbfb7163fea7c6720ec1b27726f",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "MN779286": "n/a",
+        "MN779290": "n/a"
+      }
+    },
+    "MN779293": {
+      "cluster_sha256": "e1c525ff34701ae8ddb528db7967ea2b015652259dece81546c57988ae60d9d8",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN779293"
+      ],
+      "representative": "MN779293",
+      "sequence_sha256": "bed14897f9465b2eb9a17a58088aa9430c1e9644106c7ea937552675b989ffa8",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "MN779293": "n/a"
+      }
+    },
+    "MN779299": {
+      "cluster_sha256": "b5b56fadca45d21dbae3a117e14a5293b0114194e842cafcad7130767ce6bbda",
+      "count": 7,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN779283",
+        "MN779299",
+        "MN779308",
+        "MN779309",
+        "MN779328",
+        "MN779334",
+        "MN780416"
+      ],
+      "representative": "MN779299",
+      "sequence_sha256": "b165483a0af8c5f4c32fb97d5d3d0bb5f421d178a65ab8ae8df2c6efc5743086",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "MN779283": "n/a",
+        "MN779299": "n/a",
+        "MN779308": "n/a",
+        "MN779309": "n/a",
+        "MN779328": "n/a",
+        "MN779334": "n/a",
+        "MN780416": "n/a"
+      }
+    },
+    "MN779300": {
+      "cluster_sha256": "577d1027fb85106ef6406001633055d472b92de47edeef99e4ed1e3d47711b17",
+      "count": 10,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN779297",
+        "MN779300",
+        "MN779301",
+        "MN779303",
+        "MN779320",
+        "MN779323",
+        "MN779326",
+        "MN779327",
+        "PV858672",
+        "PV859227"
+      ],
+      "representative": "MN779300",
+      "sequence_sha256": "650e13e7e6fb721a0b463d5fae6ff8852a276152eb567a964b49dc1c004a81dd",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "MN779297": "n/a",
+        "MN779300": "n/a",
+        "MN779301": "n/a",
+        "MN779303": "n/a",
+        "MN779320": "n/a",
+        "MN779323": "n/a",
+        "MN779326": "n/a",
+        "MN779327": "n/a",
+        "PV858672": "n/a",
+        "PV859227": "n/a"
+      }
+    },
+    "MN779304": {
+      "cluster_sha256": "6336b4175b7701e5a147c59374d967f260aabc4a9222d7eaf1b5bc4acb50cbbb",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN779304"
+      ],
+      "representative": "MN779304",
+      "sequence_sha256": "ca16b2fc5d553aa516c296453c5162613381e09c55e88562665603e5c1c5370c",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "MN779304": "n/a"
+      }
+    },
+    "MN779306": {
+      "cluster_sha256": "3e5027e8df3950a42866ef81e43542457f504ad9baf80a7013320cfaa531c54d",
+      "count": 5,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "BK069167",
+        "MN779306",
+        "MN779324",
+        "PP728781",
+        "PV859304"
+      ],
+      "representative": "MN779306",
+      "sequence_sha256": "50b104efbe70bbcd592f24c9bd189c6f179b5034fcffc1a4cdfe74701746a45d",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "BK069167": "n/a",
+        "MN779306": "n/a",
+        "MN779324": "n/a",
+        "PP728781": "n/a",
+        "PV859304": "n/a"
+      }
+    },
+    "MN779310": {
+      "cluster_sha256": "075cb9820d31ed056e3b3205cd28056a93712ca3f0b83cfef495cb9eea9798ae",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN779310"
+      ],
+      "representative": "MN779310",
+      "sequence_sha256": "3afd4a451dc4c566df6dc7240220d2c88d199278829794c80b6f0742ba1336b4",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "MN779310": "n/a"
+      }
+    },
+    "MN779316": {
+      "cluster_sha256": "0b9c652f7c4c5e62e4784b6af8f6478207d33880b3a64a3f4721a96d38ef93e4",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN779316"
+      ],
+      "representative": "MN779316",
+      "sequence_sha256": "7e5da4117fa5c4eaa93a070745faca04981b07449f6a00221d67089822d5ff2d",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "MN779316": "n/a"
+      }
+    },
+    "PP728776": {
+      "cluster_sha256": "275511c62b59f801f9871980e10038a44e0e5810d56651cb764c1bee37ff92d3",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "PP728776"
+      ],
+      "representative": "PP728776",
+      "sequence_sha256": "97aaf699f9c942dafd3a2bb9d435bf66884da54e9c20e25990ce842f0c07da44",
+      "species": "Samektorquevirus_hominid16",
+      "values": {
+        "PP728776": "n/a"
+      }
+    },
+    "PP728779": {
+      "cluster_sha256": "01141bdee3ba263a46bb2ef31bfa8324931237e95abc060313aad4a7bbb5835f",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "PP728779"
+      ],
+      "representative": "PP728779",
+      "sequence_sha256": "c78a2e12f2782e2ab377ba6dd78209440dafaf351e2b3d5aee746ad07932c2ee",
+      "species": "Samektorquevirus_hominid17",
+      "values": {
+        "PP728779": "n/a"
+      }
+    },
+    "PP728780": {
+      "cluster_sha256": "d65bb71691624078fa405876d946435b7f9c982208e1b852d3316183675148f9",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "PP728780"
+      ],
+      "representative": "PP728780",
+      "sequence_sha256": "6dbf9bfa0af747c33ea406bca59895d83b1b52ba3f4c80f7198301dc12338758",
+      "species": "Samektorquevirus_hominid17",
+      "values": {
+        "PP728780": "n/a"
+      }
+    },
+    "PV858345": {
+      "cluster_sha256": "56dd50cfdec1fb8892560d9f645d3fecd9044635c751aa03e58788ef55655022",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "PV858345"
+      ],
+      "representative": "PV858345",
+      "sequence_sha256": "9ad374ae907eb4539431a88887ff83f0de4fea97710b4e091c5cbb314aecca38",
+      "species": "Samektorquevirus_hominid17",
+      "values": {
+        "PV858345": "n/a"
+      }
+    },
+    "PV859173": {
+      "cluster_sha256": "3a0b70a1c2d01457f7d20b7b213c31c182e58179191b6a9ddd7200a762141a17",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "PV859173"
+      ],
+      "representative": "PV859173",
+      "sequence_sha256": "87b0ab0ece7f7482694f27cbee1b4691e43a94e6659c8b7b11a3620cce4bb5a4",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "PV859173": "n/a"
+      }
+    },
+    "PV860034": {
+      "cluster_sha256": "49e85b3fc2c876d10224799c93fba271671ee75daa029a37f807333bda933bcc",
+      "count": 2,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "PV860034",
+        "PV860950"
+      ],
+      "representative": "PV860034",
+      "sequence_sha256": "12f60804a48336ece0dfce761f47bcea25033ac7ef5026a779af7ff31927b3af",
+      "species": "Samektorquevirus_hominid17",
+      "values": {
+        "PV860034": "n/a",
+        "PV860950": "n/a"
+      }
+    },
+    "PV860969": {
+      "cluster_sha256": "78f6a7c65f9a493be0151d9d2a8d345d28a3ba23b7140612b06bd2f86e3a5cf0",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "PV860969"
+      ],
+      "representative": "PV860969",
+      "sequence_sha256": "a6019b9f4f288de2acbf102d6a007540f19d8702149b31e9c3f35b6dbeba3481",
+      "species": "Samektorquevirus_hominid18",
+      "values": {
+        "PV860969": "n/a"
+      }
+    },
+    "PV861564": {
+      "cluster_sha256": "7198df637146f03347eb61ed185431987994a25d2b111f6ddc3966c7158eff50",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "PV861564"
+      ],
+      "representative": "PV861564",
+      "sequence_sha256": "0c5537fe42a4f4e45a02f3bc8967611af4cd74d7220a2c20de42d3b6bb0bab36",
+      "species": "Samektorquevirus_hominid17",
+      "values": {
+        "PV861564": "n/a"
+      }
+    }
+  },
+  "conflicts": {},
+  "generation": 2,
+  "genus": "Samektorquevirus",
+  "host_conflicts": {},
+  "hosts": {
+    "BK069167": "Homo_sapiens",
+    "BK069182": "Homo_sapiens",
+    "BK069260": "Homo_sapiens",
+    "BK069641": "Homo_sapiens",
+    "BK069662": "Homo_sapiens",
+    "BK069716": "Homo_sapiens",
+    "KP343820": "Homo_sapiens",
+    "MN774929": "Homo_sapiens",
+    "MN774932": "Homo_sapiens",
+    "MN774933": "Homo_sapiens",
+    "MN774934": "Homo_sapiens",
+    "MN774956": "Homo_sapiens",
+    "MN774959": "Homo_sapiens",
+    "MN774988": "Homo_sapiens",
+    "MN776113": "Homo_sapiens",
+    "MN776114": "Homo_sapiens",
+    "MN776115": "Homo_sapiens",
+    "MN776116": "Homo_sapiens",
+    "MN776117": "Homo_sapiens",
+    "MN776118": "Homo_sapiens",
+    "MN776119": "Homo_sapiens",
+    "MN776120": "Homo_sapiens",
+    "MN776121": "Homo_sapiens",
+    "MN776122": "Homo_sapiens",
+    "MN776123": "Homo_sapiens",
+    "MN776124": "Homo_sapiens",
+    "MN776125": "Homo_sapiens",
+    "MN776126": "Homo_sapiens",
+    "MN776127": "Homo_sapiens",
+    "MN776128": "Homo_sapiens",
+    "MN776129": "Homo_sapiens",
+    "MN776130": "Homo_sapiens",
+    "MN776131": "Homo_sapiens",
+    "MN776132": "Homo_sapiens",
+    "MN776133": "Homo_sapiens",
+    "MN776134": "Homo_sapiens",
+    "MN776135": "Homo_sapiens",
+    "MN776136": "Homo_sapiens",
+    "MN776137": "Homo_sapiens",
+    "MN776138": "Homo_sapiens",
+    "MN776139": "Homo_sapiens",
+    "MN776877": "Homo_sapiens",
+    "MN776878": "Homo_sapiens",
+    "MN779237": "Homo_sapiens",
+    "MN779238": "Homo_sapiens",
+    "MN779239": "Homo_sapiens",
+    "MN779240": "Homo_sapiens",
+    "MN779241": "Homo_sapiens",
+    "MN779242": "Homo_sapiens",
+    "MN779243": "Homo_sapiens",
+    "MN779244": "Homo_sapiens",
+    "MN779245": "Homo_sapiens",
+    "MN779246": "Homo_sapiens",
+    "MN779247": "Homo_sapiens",
+    "MN779248": "Homo_sapiens",
+    "MN779249": "Homo_sapiens",
+    "MN779250": "Homo_sapiens",
+    "MN779251": "Homo_sapiens",
+    "MN779252": "Homo_sapiens",
+    "MN779253": "Homo_sapiens",
+    "MN779255": "Homo_sapiens",
+    "MN779256": "Homo_sapiens",
+    "MN779257": "Homo_sapiens",
+    "MN779258": "Homo_sapiens",
+    "MN779259": "Homo_sapiens",
+    "MN779260": "Homo_sapiens",
+    "MN779276": "Homo_sapiens",
+    "MN779277": "Homo_sapiens",
+    "MN779278": "Homo_sapiens",
+    "MN779279": "Homo_sapiens",
+    "MN779280": "Homo_sapiens",
+    "MN779281": "Homo_sapiens",
+    "MN779282": "Homo_sapiens",
+    "MN779283": "Homo_sapiens",
+    "MN779285": "Homo_sapiens",
+    "MN779286": "Homo_sapiens",
+    "MN779287": "Homo_sapiens",
+    "MN779288": "Homo_sapiens",
+    "MN779289": "Homo_sapiens",
+    "MN779290": "Homo_sapiens",
+    "MN779291": "Homo_sapiens",
+    "MN779292": "Homo_sapiens",
+    "MN779293": "Homo_sapiens",
+    "MN779294": "Homo_sapiens",
+    "MN779295": "Homo_sapiens",
+    "MN779296": "Homo_sapiens",
+    "MN779297": "Homo_sapiens",
+    "MN779298": "Homo_sapiens",
+    "MN779299": "Homo_sapiens",
+    "MN779300": "Homo_sapiens",
+    "MN779301": "Homo_sapiens",
+    "MN779302": "Homo_sapiens",
+    "MN779303": "Homo_sapiens",
+    "MN779304": "Homo_sapiens",
+    "MN779305": "Homo_sapiens",
+    "MN779306": "Homo_sapiens",
+    "MN779307": "Homo_sapiens",
+    "MN779308": "Homo_sapiens",
+    "MN779309": "Homo_sapiens",
+    "MN779310": "Homo_sapiens",
+    "MN779311": "Homo_sapiens",
+    "MN779312": "Homo_sapiens",
+    "MN779313": "Homo_sapiens",
+    "MN779314": "Homo_sapiens",
+    "MN779315": "Homo_sapiens",
+    "MN779316": "Homo_sapiens",
+    "MN779317": "Homo_sapiens",
+    "MN779318": "Homo_sapiens",
+    "MN779319": "Homo_sapiens",
+    "MN779320": "Homo_sapiens",
+    "MN779321": "Homo_sapiens",
+    "MN779322": "Homo_sapiens",
+    "MN779323": "Homo_sapiens",
+    "MN779324": "Homo_sapiens",
+    "MN779325": "Homo_sapiens",
+    "MN779326": "Homo_sapiens",
+    "MN779327": "Homo_sapiens",
+    "MN779328": "Homo_sapiens",
+    "MN779329": "Homo_sapiens",
+    "MN779330": "Homo_sapiens",
+    "MN779331": "Homo_sapiens",
+    "MN779332": "Homo_sapiens",
+    "MN779333": "Homo_sapiens",
+    "MN779334": "Homo_sapiens",
+    "MN779335": "Homo_sapiens",
+    "MN780413": "Homo_sapiens",
+    "MN780414": "Homo_sapiens",
+    "MN780415": "Homo_sapiens",
+    "MN780416": "Homo_sapiens",
+    "MN780417": "Homo_sapiens",
+    "PP728776": "Homo_sapiens",
+    "PP728779": "Homo_sapiens",
+    "PP728780": "Homo_sapiens",
+    "PP728781": "Homo_sapiens",
+    "PV858345": "Homo_sapiens",
+    "PV858672": "Homo_sapiens",
+    "PV858762": "Homo_sapiens",
+    "PV859021": "Homo_sapiens",
+    "PV859071": "Homo_sapiens",
+    "PV859154": "Homo_sapiens",
+    "PV859173": "Homo_sapiens",
+    "PV859227": "Homo_sapiens",
+    "PV859304": "Homo_sapiens",
+    "PV859341": "Homo_sapiens",
+    "PV859349": "Homo_sapiens",
+    "PV859381": "Homo_sapiens",
+    "PV859394": "Homo_sapiens",
+    "PV860034": "Homo_sapiens",
+    "PV860950": "Homo_sapiens",
+    "PV860969": "Homo_sapiens",
+    "PV860992": "Homo_sapiens",
+    "PV861155": "Homo_sapiens",
+    "PV861564": "Homo_sapiens",
+    "PX693170": "Homo_sapiens",
+    "PX693171": "Homo_sapiens",
+    "PZ934732": "Homo_sapiens"
+  },
+  "receipts": {},
+  "request_path": ".github/requests/candidate-annotations/Samektorquevirus.json",
+  "schema": "scanellome-candidate-annotation-context-v1",
+  "state_sha256": "3e71b6545aea4bf3852c17a41e0dabc855c405698da45289fcdd031cace5b587",
+  "target_version": "2026.2"
+}

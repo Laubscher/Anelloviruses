@@ -1,5 +1,22 @@
 {
   "genus": "Hetorquevirus",
   "records": {},
+  "representative_replacements": {
+    "MN768580": {
+      "exemplar": "MN769225",
+      "published_sha256": "cfb0a1337d7eede9f892c76148438eef16bc9bb261f471967e7b47bf60db5341",
+      "sequence_sha256": "6047a8a961a61462b68e8c2f8f788c8268751f66a9c74a4a1ce431d36a45e34b"
+    },
+    "MN769310": {
+      "exemplar": "MN769899",
+      "published_sha256": "41f3fc423a6b554e5a706df3cbba06ab99d5c5b04a27e5a9d2deb2786b4014a3",
+      "sequence_sha256": "18faace8dd975c72187836ddc618c244a5f74932a3fc36e90acf62c54433127d"
+    },
+    "MN770248": {
+      "exemplar": "MN770270",
+      "published_sha256": "c3c14325e55bc3ad70348acc2747169d6b65f911fc49b6b4a2a7bda0e0b9ee81",
+      "sequence_sha256": "3abcbd6200f1f043202fa40ce62e2628d967e06aa05d7a11e2aaf8302fbaf82f"
+    }
+  },
   "schema": "scanellome-candidate-review-v1"
 }

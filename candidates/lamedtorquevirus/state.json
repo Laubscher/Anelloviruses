@@ -1,17 +1,20 @@
 {
-  "base_commit": "16f6bc46bb29ae56d6b00649c285ad769f382f5f",
+  "all_sequences_sha256": "b6e502a4a8a7b927d419a35770c5af611df8f53331feeb1a7981e10eca67f66a",
+  "base_commit": "a5fe65c901444fd4f1d6fe31a4d837863e3f3470",
   "counts": {
     "eligible_sequences": 41,
     "open_review": 0,
-    "representatives": 6
+    "representatives": 6,
+    "tree_sequences": 41
   },
-  "generation": 1,
+  "generation": 2,
   "genus": "Lamedtorquevirus",
   "members_sha256": "48ce2b4f1351e9cac520cff0d4f5a814d6ac90e4a6f1c21450ed0fdfedbb1468",
-  "parent_state_sha256": null,
+  "parent_state_sha256": "0f15bd1bb43cd237336fe809bf8a6eb5a3ce56d3925517eaa47df86d1529c278",
   "representatives_sha256": "d0a737771e1a2271c3dff85301092722ef39a769bbbc5e298951e4e69a0f75bb",
   "review_sha256": "d47627569fb046b8147551204f704a4662471a158e2344a6e93e4ae4f354049e",
   "review_tsv_sha256": "3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644",
   "schema": "scanellome-candidate-state-v1",
-  "target_version": "2025.4"
+  "target_version": "2025.4",
+  "tree_snapshot_sha256": "9b3911a9949227b4d0797e22b4d747378fa77fc1b985dcce409db611e127a296"
 }

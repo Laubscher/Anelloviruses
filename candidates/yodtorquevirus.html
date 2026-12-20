@@ -252,7 +252,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 </header>
 <div id="treeBars">
 <div id="treeMeta">
-<section id="previewNotice" aria-label="Review status"><details id="candidateDetails"><summary>Candidate 2026.2<span>Details</span></summary><div class="candidateInfo"><strong>Provisional tree - review required</strong><span>Candidate representatives only. This is not a published release.</span><span>3 sequences - 3 representatives - Source: Yodtorquevirus</span><p class="translationCounts">X codons: 0 - Ambiguous codons: 0 - Certain internal stops: 0 - Noncanonical starts: 0 - Missing or unresolved terminal stops: 0</p><p>X is an alignment placeholder, not validation of an ORF or classification. Nucleotides behind X placeholders are retained.</p><details><summary>Review notes (1)</summary><ul><li>X is an alignment placeholder, not validation of an ORF or classification.</li></ul></details><p><strong>Current candidate generation 1. Tree built from generation 1.</strong></p><p>0 open review records.</p><p><a download href="yodtorquevirus/representatives.fasta">FASTA - Cluster representatives only (3)</a></p><p><a href="yodtorquevirus/review.html">Review</a> - <a download href="yodtorquevirus/review.tsv">Review TSV</a> - <a href="yodtorquevirus/state.json">State</a></p></div></details></section>
+<section id="previewNotice" aria-label="Review status"><details id="candidateDetails"><summary>Candidate 2026.2<span>Details</span></summary><div class="candidateInfo"><strong>Provisional tree - review required</strong><span>All retained sequences. This is not a published release.</span><span>21 sequences - 3 representatives - Source: Yodtorquevirus</span><p class="translationCounts">X codons: 0 - Ambiguous codons: 0 - Certain internal stops: 0 - Noncanonical starts: 0 - Missing or unresolved terminal stops: 0</p><p>X is an alignment placeholder, not validation of an ORF or classification. Nucleotides behind X placeholders are retained.</p><details><summary>Review notes (1)</summary><ul><li>X is an alignment placeholder, not validation of an ORF or classification.</li></ul></details><div class="candidateLegend" aria-label="Tree symbols"><span><svg aria-hidden="true" viewBox="-7 -7 14 14"><path d="M0 -5.45 L1.53 -2.08 L5.19 -1.68 L2.46 .79 L3.21 4.4 L0 2.59 L-3.21 4.4 L-2.46 .79 L-5.19 -1.68 L-1.53 -2.08 Z"/></svg>Published representative</span><span><svg aria-hidden="true" viewBox="-7 -7 14 14"><path d="M0 -5.45 L1.53 -2.08 L5.19 -1.68 L2.46 .79 L3.21 4.4 L0 2.59 L-3.21 4.4 L-2.46 .79 L-5.19 -1.68 L-1.53 -2.08 Z" class="newCandidate"/><path d="M0 -5.45 L1.53 -2.08 L5.19 -1.68 L2.46 .79 L3.21 4.4 L0 2.59 L-3.21 4.4 L-2.46 .79 L-5.19 -1.68 L-1.53 -2.08 Z" class="separator"/></svg>New candidate representative</span><span><svg aria-hidden="true" viewBox="-7 -7 14 14"><circle r="3.5"/></svg>Other accession</span><span><svg aria-hidden="true" viewBox="-7 -7 14 14"><circle r="3.5" class="newDot"/><circle r="3.5" class="separator"/></svg>New accession</span></div><p>Click a tip to <strong>Edit host</strong> for that accession. Click a representative star to <strong>Edit genotype</strong> for the cluster.</p><p><strong>Current candidate generation 2. Tree built from generation 2.</strong></p><p>0 open review records.</p><p><a download href="yodtorquevirus/all_sequences.fasta">FASTA - All retained sequences (21)</a> - <a download href="yodtorquevirus/representatives.fasta">FASTA - Cluster representatives only (3)</a></p><p><a href="yodtorquevirus/review.html">Review</a> - <a download href="yodtorquevirus/review.tsv">Review TSV</a> - <a href="yodtorquevirus/tree_snapshot.json">Tree snapshot</a> - <a href="yodtorquevirus/state.json">State</a></p></div></details><button id="curationOpen" type="button" hidden>Curate accessions</button></section>
 <div id="detailInfo" hidden><div id="summary"></div><button type="button" id="license" disabled>Source &amp; license</button></div>
 </div>
 <section id="groupNavigation" aria-label="Group and species selection" hidden>
@@ -296,11 +296,169 @@ a.tile:focus-visible{transform:scale(1.1)}
 <p id="alignmentStatus" role="status" class="hint" hidden></p>
 <p class="hint">Powered by <a href="https://nextstrain.org/" rel="noreferrer" target="_blank">Nextstrain</a> - Auspice 3.2.0, AGPL-3.0. Mutation details and alignments load on demand.</p>
 </div></dialog>
-
+<dialog id="annotationDialog" aria-labelledby="annotationTitle"><div class="top"><h2 id="annotationTitle">Annotate genotype</h2><button id="annotationClose" type="button" aria-label="Close">×</button></div><div class="content"><p><span id="annotationSubject">Representative</span> - <strong id="annotationRepresentative"></strong></p><p id="annotationScope"></p><p id="annotationCurrent"></p><p id="annotationConflict" role="status" hidden></p><details id="annotationDetails"><summary>Cluster members</summary><ul id="annotationMembers" class="members"></ul></details><label id="annotationLabel" for="annotationValue">Genotype</label><input id="annotationValue" maxlength="64" autocomplete="off" spellcheck="false"><p class="hint" id="annotationHint">Use letters, digits, dots, underscores or hyphens. Leave empty for n/a.</p><div class="actions"><button id="annotationAdd" type="button">Add to changes</button></div><ul id="annotationPending"></ul><p id="annotationAccount" class="hint">Use Connect GitHub in the page header to save changes.</p><p id="annotationStatus" role="status" aria-live="polite">Add changes, connect GitHub, then save the batch.</p><div class="actions"><button id="annotationSave" type="button" disabled>Save to GitHub</button><a id="annotationCommit" href="#" target="_blank" rel="noreferrer" hidden>View saved request on GitHub</a></div><p class="hint">Saving creates a request on dev. Candidate processing applies validated changes and refreshes the tree. Published releases are separate.</p></div></dialog>
+<style>
+#curationOpen,#curationDialog #curationSave{background:#116497;color:white}
+#curationOpen:hover,#curationDialog #curationSave:hover{background:#164e79}
+#curationDialog #curationSave.validate{background:#006d50}
+#curationDialog #curationMonitor{background:#ffdc94;color:#633500}
+#curationDialog #curationSave.exclude{background:#a63232}
+#curationDialog :is(#curationSave,#curationMonitor):not(:disabled):hover{filter:brightness(.91)}
+#curationDialog #curationStatus{background:#e8f2fb}
+#curationDialog #curationValidationNote{margin:6px 0}
+#curationDialog .curationChoice select{min-width:0}
+#curationDialog #curationStatus:empty{display:none}
+#curationDialog #curationRemote .actions{margin-top:10px}
+@media(max-width:520px){
+ #curationDialog{max-height:94dvh}
+ #curationDialog .content p{margin-block:6px;line-height:1.4}
+ #curationDialog .top{padding-block:8px}
+ #curationDialog label{margin-block:8px 4px}
+ #curationDialog .actions{gap:6px}
+ #curationDialog .actions button{font-size:13px;padding:10px 9px}
+}
+#curationDialog.start-mode{width:min(820px,95vw);max-width:none;max-height:92vh}
+#curationDialog.start-mode .content{padding-bottom:18px}
+#curationDialog.start-mode #curationTarget{margin:8px 0;color:#4a6173;font-size:13px}
+#curationDialog.start-mode .curationChoice{display:flex;align-items:center;gap:12px}
+#curationDialog.start-mode .curationChoice label{margin:0}
+#curationDialog.start-mode select{min-height:34px;font:14px Arial,sans-serif;padding:5px 6px}
+#curationDialog #noHitSpecies:disabled{appearance:none;opacity:1;background:#e8f2fb;color:#164e79}
+#curationDialog #noHitUnavailable{color:#774500;background:#fff2d7;padding:7px 10px;border-radius:5px}
+#startPosition{font-variant-numeric:tabular-nums}
+#startEditor .startBar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:12px 0 8px}
+#startEditor .startBar :is(label,select){width:auto;max-width:100%;min-width:0;margin:0}
+#startEditor #startAccession{font:650 15px ui-monospace,monospace}
+#startEditor .startControls{border:1px solid #bdcfd5;border-radius:8px;display:flex;padding:2px;gap:2px;margin-left:auto}
+#startEditor .startControls button,#startUndo{padding:5px 10px;font-size:13px;border-radius:5px}
+#startEditor .startControls [aria-pressed=true]{background:#116497;color:white}
+#startEditor #startSpecies{overflow-wrap:anywhere}
+#startEditor .hint{margin:6px 0}
+#startGrid{max-height:clamp(140px,25vh,335px);overscroll-behavior:contain;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:2px;background:#f4f8fa;border:1px solid #cbdbe1;padding:8px;border-radius:8px;font:14px/1.35 ui-monospace,monospace}
+#startGrid>*{display:flex;flex-direction:column;text-align:center;align-items:stretch;padding:4px 0;border-radius:5px}
+#startGrid small{font-size:10px;color:#53687a}
+#startGrid strong{font-size:16px;color:#116497}
+#startGrid[data-mode=nt] strong,#startGrid[data-mode=aa] span{display:none}
+#startGrid button{background:#e2f0fb;box-shadow:inset 0 0 0 1px #aac9e4;color:#164e79}
+#startGrid button:hover{box-shadow:inset 0 0 0 2px #116497}
+#startGrid .trimmed :is(strong,span){text-decoration:line-through;color:#647789}
+#startGrid .trimmed{background:#eeeef1}
+#startGrid [aria-pressed=true]{background:#164e79;box-shadow:none;color:white}
+#startGrid [aria-pressed=true] :is(small,strong){color:inherit}
+#startGrid [aria-pressed=true] small{font-weight:700}
+#startUndo{margin-left:auto;color:#116497;text-decoration:underline}
+#startPreview{background:#e8f2fb;border-left:3px solid #116497;border-radius:5px;padding:8px 10px;margin:6px 0;font-variant-numeric:tabular-nums}
+#startPreview b{display:block;color:#164e79}
+#startPreview code{display:block;font-size:14px;letter-spacing:1px;word-spacing:-1px}
+#startEditor #startWarning{background:#fff2d7;color:#774500;border-radius:5px;padding:7px 10px}
+#curationDialog.start-mode #curationStatus{font-size:13px;padding:0;background:none;min-height:0}
+#curationDialog.start-mode .actions{margin-top:8px}
+@media(max-width:520px){#startEditor .startControls{margin-left:0}#startGrid{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));padding:5px}#curationDialog.start-mode .top{padding-block:8px}}
+</style>
+<dialog id="curationDialog" aria-labelledby="curationTitle">
+ <div class="top"><h2 id="curationTitle">Curate accessions</h2><button id="curationClose" type="button" aria-label="Close">×</button></div>
+ <div class="content">
+  <p id="curationTarget"></p>
+  <p id="startOffline" class="hint" hidden>Offline preview. Open the current candidate on GitHub Pages to save a request.</p>
+  <section id="curationNoHit" hidden>
+   <p class="hint">This ORF1 has no matching species. It stays open until you save a decision.</p>
+   <label for="noHitAction">Action</label>
+   <select id="noHitAction">
+    <option value="">Choose an action</option>
+    <option value="exclude">Exclude</option>
+    <option value="release" id="noHitRelease">Assign new species</option>
+   </select>
+   <p id="noHitUnavailable" class="hint" role="status" hidden></p>
+   <div id="noHitAssign" hidden>
+    <label for="noHitGroup">Group</label>
+    <select id="noHitGroup"></select>
+    <label for="noHitSpecies">New species</label>
+    <select id="noHitSpecies" aria-describedby="noHitHint" disabled></select>
+    <p class="hint" id="noHitHint" aria-live="polite"></p>
+    <label for="noHitHost">Host</label>
+    <select id="noHitHost"></select>
+   </div>
+  </section>
+  <div class="curationChoice"><label for="curationAction">Action</label>
+  <select id="curationAction">
+   <option value="revise_start">Edit ORF1 start</option>
+   <option value="withdraw" selected>Exclude from the candidate</option>
+   <option value="restore">Restore excluded accession</option>
+   <option value="accept_review">Review accession</option>
+   <option value="rescreen">Run 3SEQ again</option>
+   <option value="release">Assign a held accession</option>
+   <option value="exclude">Exclude a held accession</option>
+  </select></div>
+  <section id="startEditor" aria-label="ORF1 start" hidden>
+   <div class="startBar">
+    <label for="startAccession">Accession</label>
+    <select id="startAccession"></select>
+    <span class="hint" id="startSpecies"></span>
+    <div class="startControls" role="group" aria-label="Sequence view">
+     <button type="button" data-mode="nt" aria-pressed="false" title="Nucleotides">NT</button>
+     <button type="button" data-mode="both" aria-pressed="true" title="Codons and amino acids">NT + AA</button>
+     <button type="button" data-mode="aa" aria-pressed="false" title="Amino acids">AA</button>
+    </div>
+   </div>
+   <div id="startBody" hidden>
+    <p class="hint" id="startHelp">Select an ATG or ACG in the original reading frame. Positions start at 1 in the stored ORF1, skipping alignment gaps.</p>
+    <div id="startGrid" role="group" aria-describedby="startHelp" data-mode="both" tabindex="0" aria-label="ORF1 codons"></div>
+    <div class="startBar">
+     <label for="startPosition">Start</label>
+     <select id="startPosition"></select>
+     <button type="button" id="startUndo">Reset start</button>
+    </div>
+    <div id="startPreview" aria-live="polite"></div>
+    <p id="startWarning" class="hint" role="alert" hidden></p>
+   </div>
+   <p id="startLoading" class="hint" role="status"></p>
+   <p class="hint" id="startEffect">Saving temporarily excludes this accession. Other cluster members keep their places in the tree without a new star until the next database update checks the revised ORF1. The original sequence stays on record.</p>
+  </section>
+  <div id="curationValidation" hidden>
+   <label for="curationRecord">Accession</label>
+   <select id="curationRecord"></select>
+   <p id="curationValidationNote" class="hint"></p>
+   <a id="curationRecordLink" target="_blank" rel="noopener noreferrer">View in Review</a>
+  </div>
+  <div id="curationBatch">
+   <label for="curationAccessions">Accessions</label>
+   <textarea id="curationAccessions" rows="2" spellcheck="false" autocomplete="off" aria-describedby="curationHelp"></textarea>
+   <p id="curationHelp" class="hint">Separate accessions with spaces or commas. You can include other groups of this genus. Only the listed accessions are affected, even when you choose a representative.</p>
+   <ul id="curationList"></ul>
+  </div>
+  <div id="curationHold" hidden>
+   <div id="curationCaseChoice">
+    <label for="curationCase">Held ORF1</label>
+    <select id="curationCase"></select>
+   </div>
+   <p id="curationNote"></p>
+   <div id="curationMultiple" hidden>
+    <a id="multipleDetails" target="_blank" rel="noopener noreferrer">View 3SEQ details in Review</a>
+    <label for="multipleAction">Action</label>
+    <select id="multipleAction">
+     <option value="">Choose an action</option>
+     <option value="release" id="multipleRelease">Assign to a matching species</option>
+     <option value="exclude">Exclude</option>
+     <option value="rescreen">Run 3SEQ again</option>
+    </select>
+   </div>
+   <div id="curationAssign" hidden><label for="curationSpecies">Assign to species</label><select id="curationSpecies"></select></div>
+   <p class="hint">3SEQ screens for mosaic patterns. No result confirms or rules out recombination. A repeat analysis keeps the ORF1 on hold.</p>
+  </div>
+  <div id="curationRemote">
+  <p id="curationMonitorHelp" class="hint" hidden></p>
+  <p id="curationAccount" class="hint">Use Connect GitHub in the page header to save changes.</p>
+  <label><input type="checkbox" id="curationConfirm"><span id="curationApproval"></span></label>
+  <p id="curationStatus" role="status" aria-live="polite"></p>
+  <div class="actions"><button type="button" id="curationSave" disabled>Save request to GitHub</button><button type="button" id="curationMonitor" disabled hidden>Validate and monitor</button><a id="curationCommit" target="_blank" rel="noreferrer" hidden>View request on GitHub</a></div>
+  <p class="hint">GitHub Actions checks the request on dev. Published releases stay unchanged.</p>
+  </div>
+ </div>
+</dialog>
 
 <script type="text/plain" id="licenses"></script>
-<script type="application/json" id="payload">{"mode":"preview","initial":"yodtorquevirus","sets":{"yodtorquevirus":{"name":"Yodtorquevirus","version":"2026.2","n":3,"r":3,"species":{"Yodtorquevirus_hominid9":2,"Yodtorquevirus_hominid10":1},"revision":"569bcc8231d2e434484b76654c47e8b14d0d35be","repVersion":"2026.2","method":"L-INS-i","aligner":"7.505","fasttree":"2.1.11","splits":0,"alternatives":0,"unique":3,"distinctAligned":3,"json":{"version":"v2","meta":{"title":"Yodtorquevirus 2026.2 - Provisional tree - review required","updated":"2026-12-18","colorings":[{"key":"species","title":"SCANellome species","type":"categorical","scale":[["Yodtorquevirus_hominid9","#2565ae"],["Yodtorquevirus_hominid10","#c36928"]]},{"key":"representative","title":"Representative status","type":"categorical","scale":[["Representative","#15796c"],["Other accession","#849aac"]]},{"key":"genotype","title":"Genotype","type":"categorical"},{"key":"host","title":"Host","type":"categorical"},{"key":"country","title":"Country","type":"categorical"},{"key":"collection_date","title":"Collection date","type":"categorical"}],"filters":["species","representative","host","country","collection_date"],"panels":["tree"],"display_defaults":{"layout":"rect","color_by":"species","distance_measure":"div","language":"en"},"description":"**Provisional tree - review required.** This tree contains all 3 candidate representatives from the exported snapshot, not all sequences in the genus. Species, group, host and ICTV annotations are proposed export labels. No curation, sequence correction or publication was performed. MAFFT 7.505 (L-INS-i) aligned translated ORF1 proteins using protein-x. Ambiguous codons and certain internal stops were represented by X only in the protein alignment. Observed start residues were retained without forcing methionine. X does not validate an ORF or classification. Every aligned residue was projected to its original nucleotide codon; a terminal codon was excluded only when guaranteed to encode stop. No frame correction or nucleotide replacement was performed. FastTree 2.1.11 (GTR + CAT) inferred the nucleotide tree, midpoint-rooted for display. See inputs.json for review diagnostics.","scanellome":{"lifecycle":"candidate"}},"tree":{"name":"NODE_00001","node_attrs":{"div":0},"children":[{"name":"MN770091","node_attrs":{"div":0.320048582,"species":{"value":"Yodtorquevirus_hominid10"},"representative":{"value":"Representative"},"accession":"MN770091","host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-574-5"}}},{"name":"NODE_00002","node_attrs":{"div":0.245018449,"species":{"value":"Yodtorquevirus_hominid9"}},"children":[{"name":"MN773812","node_attrs":{"div":0.311866333,"species":{"value":"Yodtorquevirus_hominid9"},"representative":{"value":"Representative"},"accession":"MN773812","host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-77-135"}}},{"name":"PV860003","node_attrs":{"div":0.320048582,"species":{"value":"Yodtorquevirus_hominid9"},"representative":{"value":"Representative"},"accession":"PV860003","host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"China"},"collection_date":{"value":"01-Sep-2021/30-Nov-2021"},"isolate":{"value":"Yod_L9061_2346"}}}]}]}},"newick":"(MN770091:0.565067031,MN773812:0.066847884,PV860003:0.075030133);\n","fasta":{"aa":{"url":"data/yodtorquevirus/aa.bin?v=46b9ae1a175401f6","sha256":"46b9ae1a175401f6a28c5c380bdf4c0e8ad68a7080a9880f0f389f422ad7e526"},"codons":{"url":"data/yodtorquevirus/codons.bin?v=cb4111d9056f5239","sha256":"cb4111d9056f52395f184a4bf6c94f70d8bd898cba97c4cce3cd5e49ecdd6d3f"}},"preview":{"label":"Provisional tree - review required","input_kind":"candidate_representatives","candidates":3,"references":0,"source_label":"Yodtorquevirus","warnings":["X is an alignment placeholder, not validation of an ORF or classification."],"run_provenance":{"schema":"scanellome-candidate-provenance-v1","repository":"Laubscher/Anelloviruses","source_run_id":50090939735,"source_run_attempt":1,"source_sha":"569bcc8231d2e434484b76654c47e8b14d0d35be","consumer_sha":"a16a2fea597edd6c9045f69e0f48d7a63b5a857f","source_workflow":".github/workflows/database.yml","ready":true,"exports":["representatives/Hetorquevirus/run.json","representatives/Lamedtorquevirus/run.json","representatives/Memtorquevirus/run.json","representatives/Sadetorquevirus/run.json","representatives/Samektorquevirus/run.json","representatives/Yodtorquevirus/run.json"],"source_run_url":"https://github.com/Laubscher/Anelloviruses/actions/runs/50090939735","artifact_id":17132937994,"artifact_name":"scanellome-database-50090939735","artifact_sha256":"88e52f4a030f93201fc81972a8e174a2016f00f8b75694d4f01959c9d656d63b","origin_sha":"16f6bc46bb29ae56d6b00649c285ad769f382f5f","producer":{"schema":"scanellome-candidate-producer-v1","status":"committed","cycle_status":"ready","run_id":50090939735,"run_attempt":1,"origin_sha":"16f6bc46bb29ae56d6b00649c285ad769f382f5f","base_sha":"16f6bc46bb29ae56d6b00649c285ad769f382f5f","source_sha":"569bcc8231d2e434484b76654c47e8b14d0d35be","changes":[{"path":"candidates/Hetorquevirus/members.json","sha256":"01e5e4b4a06e9b621a11a65524f8e7a2159ed097454f4b991e84bbcfd25badc2"},{"path":"candidates/Hetorquevirus/representatives.fasta","sha256":"53d87e526276a3bbca277fd8ed8435a64207e4c854b94ce18fb1518fbff94b72"},{"path":"candidates/Hetorquevirus/review.json","sha256":"3dc6b2b3d9a7a0ec585f160935f06f12b4a938ee8a9558ddbe18a17628da12f0"},{"path":"candidates/Hetorquevirus/review.tsv","sha256":"3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644"},{"path":"candidates/Hetorquevirus/state.json","sha256":"db6ba81e9d176d14b4f52795d652bb7ad6e94f9b6ce619db714db9fcf583f886"},{"path":"candidates/Lamedtorquevirus/members.json","sha256":"48ce2b4f1351e9cac520cff0d4f5a814d6ac90e4a6f1c21450ed0fdfedbb1468"},{"path":"candidates/Lamedtorquevirus/representatives.fasta","sha256":"d0a737771e1a2271c3dff85301092722ef39a769bbbc5e298951e4e69a0f75bb"},{"path":"candidates/Lamedtorquevirus/review.json","sha256":"d47627569fb046b8147551204f704a4662471a158e2344a6e93e4ae4f354049e"},{"path":"candidates/Lamedtorquevirus/review.tsv","sha256":"3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644"},{"path":"candidates/Lamedtorquevirus/state.json","sha256":"0f15bd1bb43cd237336fe809bf8a6eb5a3ce56d3925517eaa47df86d1529c278"},{"path":"candidates/Memtorquevirus/members.json","sha256":"cce1d39bb835fd395c43d1fbe191e2b6d64e86b7666d7ca5ba41d7b61b048223"},{"path":"candidates/Memtorquevirus/representatives.fasta","sha256":"5679df2409b08eab7877cb9db217ac7d20156cd13b8672725cc51f842252fba7"},{"path":"candidates/Memtorquevirus/review.json","sha256":"8f0d4d3a5db485121e3ec0ddea7d8853bbd85ac8f0d2e987c56a15e9a186d6af"},{"path":"candidates/Memtorquevirus/review.tsv","sha256":"3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644"},{"path":"candidates/Memtorquevirus/state.json","sha256":"d0d099770f0e785bee4e568dba1081e4c7b6d4154d30a417d3fc352f2ca13eea"},{"path":"candidates/Sadetorquevirus/members.json","sha256":"4c99c575ee245b9ab90feeade115c3c8ee5edd483c90720c2732252e041f202a"},{"path":"candidates/Sadetorquevirus/representatives.fasta","sha256":"6a94ecd9a836092a50ba65501fa8252ee5c9e7b9fefca6872889033c60be07d7"},{"path":"candidates/Sadetorquevirus/review.json","sha256":"70a1656df5784ac7be495cbce6353a2080ef5a7a18d6253c5fbd609a14aa1968"},{"path":"candidates/Sadetorquevirus/review.tsv","sha256":"3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644"},{"path":"candidates/Sadetorquevirus/state.json","sha256":"0f9880e9e283ee5b1aaef15f754502a33d63c70e204766c0e38d91b177311a54"},{"path":"candidates/Samektorquevirus/members.json","sha256":"337d2cbabb2e173af76b99d3e0cd6ebf3758732443b91a30173a42318606c4aa"},{"path":"candidates/Samektorquevirus/representatives.fasta","sha256":"b082a49cf36425a2253fd80f3ec8ad4ed50e319536b28c8730dd5b426d0de56f"},{"path":"candidates/Samektorquevirus/review.json","sha256":"325c7f713f7c7d9653cec1ffe7707f3c75ace23c6a7e3517cb65a02d853e07c7"},{"path":"candidates/Samektorquevirus/review.tsv","sha256":"3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644"},{"path":"candidates/Samektorquevirus/state.json","sha256":"2d32bdae30e0cd924589794a3651aefd6dadba2b5f2f1ba2b432b110f543eaee"},{"path":"candidates/Yodtorquevirus/members.json","sha256":"6e7d2cfca7306a4a0bc6be38abb5baa303b67abfaf94095ca0aa21e0f3ce9f08"},{"path":"candidates/Yodtorquevirus/representatives.fasta","sha256":"73e6b1deebabd93292da7c6ca7d94472e03c38645105652b9d83870e29d9e964"},{"path":"candidates/Yodtorquevirus/review.json","sha256":"9756cd57547521bcc6a5ae19c4aae2076d6781d1f8eb1c2e6285aa2b2812859d"},{"path":"candidates/Yodtorquevirus/review.tsv","sha256":"3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644"},{"path":"candidates/Yodtorquevirus/state.json","sha256":"84dc87988c2f2fe727fb611ae21133a7d30585ba96d9d5671a9a155a0369ee6a"}],"genera":["Hetorquevirus","Lamedtorquevirus","Memtorquevirus","Sadetorquevirus","Samektorquevirus","Yodtorquevirus"],"persisted":true}}},"provenance":{"input_kind":"candidate_representatives","source_label":"Yodtorquevirus","files":{"Yodtorquevirus_2026.2.fasta":"73e6b1deebabd93292da7c6ca7d94472e03c38645105652b9d83870e29d9e964","historical_review.tsv":"ffca60db6a90af154ce768759394f2add517c514715358986f741b056b1c59de","precluster_review.tsv":"2b3bfc07621a819dd5246fa8be1abb02746b10e414b05aad8c0a36561980c1ac","run.json":"0297965a918bda45b6c59c8493269b4b2a3c3699776fb7ba1fa2a116f70ba63d","summary.tsv":"821ff1c079a7f989838cfb3e765ac43ddd9e92e8b7834ba178d98eebcb384021"},"fasta":"Yodtorquevirus_2026.2.fasta","export_source_sha256":"5543fb62d5299bdc8bbb169322c9b26549b06014e3b96bfe5d324921911945c6","export_metadata_sha256":"1f2db2a06bd627bce9fd142ad2edce7ecf29d58251102f2aa10629de171ace0f","current_source_sha256":"5543fb62d5299bdc8bbb169322c9b26549b06014e3b96bfe5d324921911945c6","current_metadata_sha256":"1f2db2a06bd627bce9fd142ad2edce7ecf29d58251102f2aa10629de171ace0f","review_sha256":null,"revision":"569bcc8231d2e434484b76654c47e8b14d0d35be"},"proposed_metadata":{"PV860003":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid9","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN773812":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid9","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN770091":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid10","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"}},"alignment":"protein-x","translation":{"policy":"protein-x","counts":{"sequences":3,"x_codons":0,"ambiguous_codons":0,"internal_stops":0,"noncanonical_starts":0,"missing_terminal_stops":0,"terminal_stops_removed":3},"diagnostics_by_accession":{"MN770091":[{"code":"terminal_stop_removed","position":685,"codon":"TAA","nt_start":2053,"nt_end":2055,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN773812":[{"code":"terminal_stop_removed","position":640,"codon":"TAA","nt_start":1918,"nt_end":1920,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"PV860003":[{"code":"terminal_stop_removed","position":640,"codon":"TAA","nt_start":1918,"nt_end":1920,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}]}},"candidate_snapshot":{"state_sha256":"84dc87988c2f2fe727fb611ae21133a7d30585ba96d9d5671a9a155a0369ee6a","generation":1,"producer_commit":"569bcc8231d2e434484b76654c47e8b14d0d35be","representatives_sha256":"73e6b1deebabd93292da7c6ca7d94472e03c38645105652b9d83870e29d9e964","records":{"PV860003":"f2f28395b783a7c2ee21c38359607fbd4bdd1bcb10f6af62bfe79f0617c5aa49","MN773812":"c962f2adf7433dee1174648d601f59a387b0f442afd8711e1a1960a1e75b65da","MN770091":"b923a3432203c698cb32cf2ab55c55410909e399bc5c50f3c3bc51c2c5c53df4"}},"candidate_publication":{"generation":1,"tree_generation":1,"state_sha256":"84dc87988c2f2fe727fb611ae21133a7d30585ba96d9d5671a9a155a0369ee6a","status":"current","representatives":3,"open_review":0}}},"public":true}</script>
-<script type="application/json" id="comparison-data">{"yodtorquevirus":{"root":"NODE_00001","columns":[[639,689],[1917,2067]],"summary":{"MN770091":[0,0,0,0,0],"NODE_00002":[0,0,0,0,0],"MN773812":[0,20,78,20,78],"PV860003":[0,14,80,14,80]},"parts":[{"url":"data/yodtorquevirus/changes-0.bin?v=6fac56d06c16b989","sha256":"6fac56d06c16b98998b343144da64c24afd3b4bd6cb1d6dd73efe5f1be3df61a"}]}}</script>
+<script type="application/json" id="payload">{"mode":"preview","initial":"yodtorquevirus","sets":{"yodtorquevirus":{"name":"Yodtorquevirus","version":"2026.2","n":21,"r":3,"species":{"Yodtorquevirus_hominid10":11,"Yodtorquevirus_hominid9":10},"revision":"c25061610a09cb48687349863b4fb12adcd617f9","repVersion":"2026.2","method":"L-INS-i","aligner":"7.505","fasttree":"2.1.11","splits":18,"alternatives":0,"unique":21,"distinctAligned":21,"json":{"version":"v2","meta":{"title":"Yodtorquevirus 2026.2 - Provisional tree - review required","updated":"2026-12-20","colorings":[{"key":"species","title":"SCANellome species","type":"categorical","scale":[["Yodtorquevirus_hominid9","#2565ae"],["Yodtorquevirus_hominid10","#c36928"]]},{"key":"representative","title":"Representative status","type":"categorical","scale":[["Representative","#15796c"],["Other accession","#849aac"]]},{"key":"genotype","title":"Genotype","type":"categorical"},{"key":"host","title":"Host","type":"categorical"},{"key":"country","title":"Country","type":"categorical"},{"key":"collection_date","title":"Collection date","type":"categorical"}],"filters":["species","representative","host","country","collection_date"],"panels":["tree"],"display_defaults":{"layout":"rect","color_by":"species","distance_measure":"div","language":"en"},"description":"**Provisional tree - review required.** This tree contains all 21 retained sequences from the candidate snapshot, including 3 representatives. Species, group, host and ICTV annotations are proposed export labels. No curation, sequence correction or publication was performed. MAFFT 7.505 (L-INS-i) aligned translated ORF1 proteins using protein-x. Ambiguous codons and certain internal stops were represented by X only in the protein alignment. Observed start residues were retained without forcing methionine. X does not validate an ORF or classification. Every aligned residue was projected to its original nucleotide codon; a terminal codon was excluded only when guaranteed to encode stop. No frame correction or nucleotide replacement was performed. FastTree 2.1.11 (GTR + CAT) inferred the nucleotide tree, midpoint-rooted for display. See inputs.json for review diagnostics.","scanellome":{"lifecycle":"candidate","new_accessions":[]}},"tree":{"name":"NODE_00001","node_attrs":{"div":0},"children":[{"name":"NODE_00002","node_attrs":{"div":0.268355921,"species":{"value":"Yodtorquevirus_hominid9"}},"children":[{"name":"NODE_00010","node_attrs":{"div":0.295045843,"species":{"value":"Yodtorquevirus_hominid9"}},"children":[{"name":"MN772775","node_attrs":{"div":0.332129121,"species":{"value":"Yodtorquevirus_hominid9"},"representative":{"value":"Other accession"},"accession":"MN772775","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-380-204"}}},{"name":"PV860003","node_attrs":{"div":0.37441109,"species":{"value":"Yodtorquevirus_hominid9"},"representative":{"value":"Representative"},"accession":"PV860003","candidate_status":{"value":"Published representative"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"China"},"collection_date":{"value":"01-Sep-2021/30-Nov-2021"},"isolate":{"value":"Yod_L9061_2346"}}}]},{"name":"NODE_00003","node_attrs":{"div":0.290925753,"species":{"value":"Yodtorquevirus_hominid9"}},"children":[{"name":"NODE_00004","node_attrs":{"div":0.338118616,"species":{"value":"Yodtorquevirus_hominid9"}},"children":[{"name":"PV013366","node_attrs":{"div":0.344264558,"species":{"value":"Yodtorquevirus_hominid9"},"representative":{"value":"Other accession"},"accession":"PV013366","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Switzerland"},"collection_date":{"value":"NA"},"isolate":{"value":"GE-1995-24-0459"}}},{"name":"PV861237","node_attrs":{"div":0.343538909,"species":{"value":"Yodtorquevirus_hominid9"},"representative":{"value":"Other accession"},"accession":"PV861237","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"China"},"collection_date":{"value":"01-Jan-2018"},"isolate":{"value":"Yod_L9060_3486"}}}]},{"name":"NODE_00005","node_attrs":{"div":0.302052018,"species":{"value":"Yodtorquevirus_hominid9"}},"children":[{"name":"NODE_00006","node_attrs":{"div":0.319992791,"species":{"value":"Yodtorquevirus_hominid9"}},"children":[{"name":"MN772585","node_attrs":{"div":0.323640162,"species":{"value":"Yodtorquevirus_hominid9"},"representative":{"value":"Other accession"},"accession":"MN772585","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-342-26"}}},{"name":"PV013365","node_attrs":{"div":0.325731667,"species":{"value":"Yodtorquevirus_hominid9"},"representative":{"value":"Other accession"},"accession":"PV013365","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Switzerland"},"collection_date":{"value":"NA"},"isolate":{"value":"GE-1987-24-0464"}}}]},{"name":"NODE_00007","node_attrs":{"div":0.317537739,"species":{"value":"Yodtorquevirus_hominid9"}},"children":[{"name":"MN772183","node_attrs":{"div":0.323973596,"species":{"value":"Yodtorquevirus_hominid9"},"representative":{"value":"Other accession"},"accession":"MN772183","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-572-40"}}},{"name":"NODE_00008","node_attrs":{"div":0.322127516,"species":{"value":"Yodtorquevirus_hominid9"}},"children":[{"name":"MN773812","node_attrs":{"div":0.330020007,"species":{"value":"Yodtorquevirus_hominid9"},"representative":{"value":"Representative"},"accession":"MN773812","candidate_status":{"value":"Published representative"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-77-135"}}},{"name":"NODE_00009","node_attrs":{"div":0.324587559,"species":{"value":"Yodtorquevirus_hominid9"}},"children":[{"name":"MN772837","node_attrs":{"div":0.326396535,"species":{"value":"Yodtorquevirus_hominid9"},"representative":{"value":"Other accession"},"accession":"MN772837","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-400-19"}}},{"name":"MN774203","node_attrs":{"div":0.324587565,"species":{"value":"Yodtorquevirus_hominid9"},"representative":{"value":"Other accession"},"accession":"MN774203","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-365-29"}}}]}]}]}]}]}]},{"name":"NODE_00011","node_attrs":{"div":0.331269692,"species":{"value":"Yodtorquevirus_hominid10"}},"children":[{"name":"MN772342","node_attrs":{"div":0.362670845,"species":{"value":"Yodtorquevirus_hominid10"},"representative":{"value":"Other accession"},"accession":"MN772342","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-247-52"}}},{"name":"NODE_00012","node_attrs":{"div":0.368979783,"species":{"value":"Yodtorquevirus_hominid10"}},"children":[{"name":"MN771619","node_attrs":{"div":0.371563387,"species":{"value":"Yodtorquevirus_hominid10"},"representative":{"value":"Other accession"},"accession":"MN771619","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-239-10"}}},{"name":"NODE_00013","node_attrs":{"div":0.370421193,"species":{"value":"Yodtorquevirus_hominid10"}},"children":[{"name":"MN770091","node_attrs":{"div":0.372700315,"species":{"value":"Yodtorquevirus_hominid10"},"representative":{"value":"Representative"},"accession":"MN770091","candidate_status":{"value":"Published representative"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-574-5"}}},{"name":"NODE_00014","node_attrs":{"div":0.370991139,"species":{"value":"Yodtorquevirus_hominid10"}},"children":[{"name":"MN770054","node_attrs":{"div":0.371560495,"species":{"value":"Yodtorquevirus_hominid10"},"representative":{"value":"Other accession"},"accession":"MN770054","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-336-3"}}},{"name":"NODE_00015","node_attrs":{"div":0.370991144,"species":{"value":"Yodtorquevirus_hominid10"}},"children":[{"name":"MN770110","node_attrs":{"div":0.370991149,"species":{"value":"Yodtorquevirus_hominid10"},"representative":{"value":"Other accession"},"accession":"MN770110","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-665-2"}}},{"name":"NODE_00016","node_attrs":{"div":0.371560595,"species":{"value":"Yodtorquevirus_hominid10"}},"children":[{"name":"NODE_00017","node_attrs":{"div":0.372129616,"species":{"value":"Yodtorquevirus_hominid10"}},"children":[{"name":"MN770066","node_attrs":{"div":0.373271745,"species":{"value":"Yodtorquevirus_hominid10"},"representative":{"value":"Other accession"},"accession":"MN770066","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-364-3"}}},{"name":"MN774580","node_attrs":{"div":0.373270138,"species":{"value":"Yodtorquevirus_hominid10"},"representative":{"value":"Other accession"},"accession":"MN774580","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-55-22"}}}]},{"name":"NODE_00018","node_attrs":{"div":0.3715606,"species":{"value":"Yodtorquevirus_hominid10"}},"children":[{"name":"MN773893","node_attrs":{"div":0.371560605,"species":{"value":"Yodtorquevirus_hominid10"},"representative":{"value":"Other accession"},"accession":"MN773893","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-615-598"}}},{"name":"NODE_00019","node_attrs":{"div":0.372130102,"species":{"value":"Yodtorquevirus_hominid10"}},"children":[{"name":"MN771660","node_attrs":{"div":0.373269442,"species":{"value":"Yodtorquevirus_hominid10"},"representative":{"value":"Other accession"},"accession":"MN771660","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-327-23"}}},{"name":"NODE_00020","node_attrs":{"div":0.372130107,"species":{"value":"Yodtorquevirus_hominid10"}},"children":[{"name":"MN768651","node_attrs":{"div":0.373270136,"species":{"value":"Yodtorquevirus_hominid10"},"representative":{"value":"Other accession"},"accession":"MN768651","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-717-4"}}},{"name":"MN773892","node_attrs":{"div":0.37441109,"species":{"value":"Yodtorquevirus_hominid10"},"representative":{"value":"Other accession"},"accession":"MN773892","candidate_status":{"value":"Other accession"},"host":{"value":"Homo_sapiens"},"ictv":{"value":"True"},"genotype":{"value":"n/a"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-572-22"}}}]}]}]}]}]}]}]}]}]}]}},"newick":"((MN770110:0.000000005,(MN770054:0.000569356,(MN770091:0.002279122,(MN771619:0.002583604,(MN772342:0.031401153,(((PV013366:0.006145942,PV861237:0.005420293)1.000:0.047192863,((MN772585:0.003647371,PV013365:0.005738876)1.000:0.017940773,(MN772183:0.006435857,(MN773812:0.007892491,(MN772837:0.001808976,MN774203:0.000000006)0.893:0.002460043)0.944:0.004589777)0.999:0.015485721)0.737:0.011126265)0.942:0.022569832,(MN772775:0.037083278,PV860003:0.079365247)0.973:0.026689922)1.000:0.599625613)0.975:0.037710091)0.147:0.001441410)0.751:0.000569946)0.583:0.000000005)0.940:0.000569451,(MN770066:0.001142129,MN774580:0.001140522)0.768:0.000569021,(MN773893:0.000000005,(MN771660:0.001139340,(MN768651:0.001140029,MN773892:0.002280983)0.086:0.000000005)0.847:0.000569502)0.181:0.000000005);\n","fasta":{"aa":{"url":"data/yodtorquevirus/aa.bin?v=7f3177d371e4d77a","sha256":"7f3177d371e4d77ac2904251813c9d44cc5c7e87e19b8c1605112c7ab3d6ed61"},"codons":{"url":"data/yodtorquevirus/codons.bin?v=54d226df9ff2174f","sha256":"54d226df9ff2174feb42cf4c48945e33ac637a5a6f3546d13022277a6e33fc68"}},"preview":{"label":"Provisional tree - review required","input_kind":"candidate_sequences","candidates":21,"references":0,"source_label":"Yodtorquevirus","new_representatives":0,"warnings":["X is an alignment placeholder, not validation of an ORF or classification."],"run_provenance":{"schema":"scanellome-candidate-provenance-v1","repository":"Laubscher/Anelloviruses","source_run_id":50630281451,"source_run_attempt":1,"source_sha":"c25061610a09cb48687349863b4fb12adcd617f9","consumer_sha":"c25061610a09cb48687349863b4fb12adcd617f9","source_workflow":".github/workflows/database.yml","ready":true,"exports":["representatives/Betatorquevirus/run.json","representatives/Hetorquevirus/run.json","representatives/Lamedtorquevirus/run.json","representatives/Memtorquevirus/run.json","representatives/Sadetorquevirus/run.json","representatives/Samektorquevirus/run.json","representatives/Yodtorquevirus/run.json"],"source_run_url":"https://github.com/Laubscher/Anelloviruses/actions/runs/50630281451","artifact_id":17367537358,"artifact_name":"scanellome-database-50630281451","artifact_sha256":"7c7755a7c9ecc3d24d34210e880ecd35d711fe184f7215619b6221af0943cb76","origin_sha":"a5fe65c901444fd4f1d6fe31a4d837863e3f3470","producer":{"schema":"scanellome-candidate-producer-v1","status":"committed","cycle_status":"ready","run_id":50630281451,"run_attempt":1,"origin_sha":"a5fe65c901444fd4f1d6fe31a4d837863e3f3470","base_sha":"a5fe65c901444fd4f1d6fe31a4d837863e3f3470","source_sha":"c25061610a09cb48687349863b4fb12adcd617f9","changes":[{"path":"candidates/Betatorquevirus/all_sequences.fasta","sha256":"8d8736caceee979c348c87dba2501641347520aef637018c0676a3e956ff5ce9"},{"path":"candidates/Betatorquevirus/members.json","sha256":"5051f592ab9985fda43448fc15d0bde1a047fd42e639b9ccd7af0527ba872c45"},{"path":"candidates/Betatorquevirus/representatives.fasta","sha256":"52047e7b2f95fa97f8198c9ace902557585f429baed0ece91ee58570ef947316"},{"path":"candidates/Betatorquevirus/review.json","sha256":"424723d9b80a3560b52b8f177fe9ee0fae242012a374e529d23327e1fae594c3"},{"path":"candidates/Betatorquevirus/state.json","sha256":"bb32a9048e47778c3e0b457aaa3e36d216b650abdd321777c5e561cfcf7a2ea0"},{"path":"candidates/Betatorquevirus/tree_snapshot.json","sha256":"e027cfe4300e9b75c99fb66b6176df9d1302219c1d2a72b3cc9b36112338688c"},{"path":"candidates/Hetorquevirus/all_sequences.fasta","sha256":"09e4a5b1d2616a02af013dc1ed90c14db2135916127984c99a48dbfdac4722f9"},{"path":"candidates/Hetorquevirus/members.json","sha256":"9ff9135dd5f0e1b09aa0f77a16bbee58b81c7ffb48b1a872f619f499da6de695"},{"path":"candidates/Hetorquevirus/representatives.fasta","sha256":"5bac7b97204223382861bdd7dc9e0f42b66366580245d177c62916e0be932ffc"},{"path":"candidates/Hetorquevirus/review.json","sha256":"126be629778e0af270354608dc93e03e7211ee19e00a2912a9a506123a5c2485"},{"path":"candidates/Hetorquevirus/state.json","sha256":"fe9c54e98a49e71a93adf86dc4dabb8d9508a609c8449c88719edb54428515b7"},{"path":"candidates/Hetorquevirus/tree_snapshot.json","sha256":"a75f4372f3e7d1f755aa03472f5a51edfb0774d9a18edb23d5ddb863b92d74ae"},{"path":"candidates/Lamedtorquevirus/all_sequences.fasta","sha256":"b6e502a4a8a7b927d419a35770c5af611df8f53331feeb1a7981e10eca67f66a"},{"path":"candidates/Lamedtorquevirus/state.json","sha256":"f55fb45c92832bdf402fc4021db624660c058aa26bc764d59db5d7d0e7358237"},{"path":"candidates/Lamedtorquevirus/tree_snapshot.json","sha256":"9b3911a9949227b4d0797e22b4d747378fa77fc1b985dcce409db611e127a296"},{"path":"candidates/Memtorquevirus/all_sequences.fasta","sha256":"d163b4d7b5e4c5455f1d7748636919c762f43eedc0ca0b3b17bfa1a1540ffd07"},{"path":"candidates/Memtorquevirus/members.json","sha256":"d6a8e1bd3e1221f8814350d966a02a8c0e275fee69a858a92f33029a5221d146"},{"path":"candidates/Memtorquevirus/representatives.fasta","sha256":"348c087906eb27cbc332bad76f4f32a1074e4625d0213fd4a61e915c5818746f"},{"path":"candidates/Memtorquevirus/review.json","sha256":"979a4544bf51664d408ec1624d368fe05db6f978b7997fd738f9127c07fe6e95"},{"path":"candidates/Memtorquevirus/state.json","sha256":"cf5669209b016c287735af0459f5080d6145f4308ef8c6faa027b69a062bfd96"},{"path":"candidates/Memtorquevirus/tree_snapshot.json","sha256":"1390df20594367cefc75ca59ac3808472ed78040c1f8fe738bee6e0d717c43c6"},{"path":"candidates/Sadetorquevirus/all_sequences.fasta","sha256":"275577031b8e91dc80755b8368b4923cca7ad8380d3270766894a238f3f499c2"},{"path":"candidates/Sadetorquevirus/members.json","sha256":"2be1abecb9ef42477b0e7aa31f68d5a2ac81c91843a6df4e03945115a4cd1756"},{"path":"candidates/Sadetorquevirus/representatives.fasta","sha256":"2addba868a1a0b1052e268bfafec5d6882edc713755c82a172f18f3ce90941db"},{"path":"candidates/Sadetorquevirus/review.json","sha256":"a1ff9115404c30564513434f5b70dedf45336505add9cb22323bc6960a538279"},{"path":"candidates/Sadetorquevirus/state.json","sha256":"03cbad509410f20d9d61d8700811a5ce7caf53816d1760f2a2092a8f3a313043"},{"path":"candidates/Sadetorquevirus/tree_snapshot.json","sha256":"ecbe2ad4b415e3bf2a1bcb6f497ca38d3b5bca636295ae8c22891e90adb9151a"},{"path":"candidates/Samektorquevirus/all_sequences.fasta","sha256":"cc072cb609eb0e74da6f421bed7b0885311e2dd56d84882f9ecb1bbefa0ead01"},{"path":"candidates/Samektorquevirus/members.json","sha256":"fe1c491ea870252effc6712f2e151e86e12ce9835bd27753bbd69f6e61d1d06f"},{"path":"candidates/Samektorquevirus/representatives.fasta","sha256":"f8644c84f8106b765e166e8f879d31400c779bb1e677c86329b486cdcb78fa0c"},{"path":"candidates/Samektorquevirus/review.json","sha256":"9a6204dfe3b3778947aa47f0dcc6212285c88bd45819a1372e8d6890aa73f25c"},{"path":"candidates/Samektorquevirus/state.json","sha256":"3e71b6545aea4bf3852c17a41e0dabc855c405698da45289fcdd031cace5b587"},{"path":"candidates/Samektorquevirus/tree_snapshot.json","sha256":"7b3a9f3cb065c6b3ac49b4765306db876b9e1ebdea53ee056c45558c6ee6a0ed"},{"path":"candidates/Yodtorquevirus/all_sequences.fasta","sha256":"0880630baa0cbd5be2cfa9dbed5c16faff1ba85fa8062afc36ddf465fd832a73"},{"path":"candidates/Yodtorquevirus/state.json","sha256":"f956ec60f8368009b36097ba2da775c59f64f35a968bf6ea1c239f544ffc26af"},{"path":"candidates/Yodtorquevirus/tree_snapshot.json","sha256":"8aaaa1a3ebcd0dd2e502647c20849660b4e77cb8770554a0d6cd7af1ba984a72"}],"genera":["Betatorquevirus","Hetorquevirus","Lamedtorquevirus","Memtorquevirus","Sadetorquevirus","Samektorquevirus","Yodtorquevirus"],"commit_parent_sha":"a5fe65c901444fd4f1d6fe31a4d837863e3f3470","persisted":true}}},"provenance":{"input_kind":"candidate_sequences","source_label":"Yodtorquevirus","files":{"Yodtorquevirus_2026.2.fasta":"73e6b1deebabd93292da7c6ca7d94472e03c38645105652b9d83870e29d9e964","candidate_sequences.fasta":"0880630baa0cbd5be2cfa9dbed5c16faff1ba85fa8062afc36ddf465fd832a73","historical_review.tsv":"ffca60db6a90af154ce768759394f2add517c514715358986f741b056b1c59de","precluster_review.tsv":"2b3bfc07621a819dd5246fa8be1abb02746b10e414b05aad8c0a36561980c1ac","run.json":"1aa8208b734156aaa66d42fc1b5c8ae7be0a3884fae4e845d335652bd7cbe3fa","summary.tsv":"e9d9003b98d7a45c9c89fe84068a86ad6c93618b40b5a0fe2f268de42ce1d52e"},"fasta":"candidate_sequences.fasta","export_source_sha256":"3dacc6e14e05a2f1d14d565d9b65723fb97625064b8477dfb0dc60d1414b4ebf","export_metadata_sha256":"f9d694c6d09d56a395ab8ae1bb66a953dad62bbc6e4093076ff6e247eee26b6d","current_source_sha256":"3dacc6e14e05a2f1d14d565d9b65723fb97625064b8477dfb0dc60d1414b4ebf","current_metadata_sha256":"f9d694c6d09d56a395ab8ae1bb66a953dad62bbc6e4093076ff6e247eee26b6d","review_sha256":null,"revision":"c25061610a09cb48687349863b4fb12adcd617f9","candidate_tree":{"fasta":"candidate_sequences.fasta","groups":{},"omitted_records":[],"published_fasta_sha256":"73e6b1deebabd93292da7c6ca7d94472e03c38645105652b9d83870e29d9e964","published_representatives":["MN770091","MN773812","PV860003"],"representatives":["MN770091","MN773812","PV860003"],"schema":"scanellome-candidate-tree-snapshot-v1","sha256":"0880630baa0cbd5be2cfa9dbed5c16faff1ba85fa8062afc36ddf465fd832a73"}},"proposed_metadata":{"MN768651":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid10","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN770054":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid10","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN770066":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid10","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN770091":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid10","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN770110":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid10","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN771619":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid10","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN771660":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid10","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN772183":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid9","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN772342":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid10","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN772585":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid9","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN772775":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid9","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN772837":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid9","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN773812":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid9","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN773892":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid10","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN773893":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid10","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN774203":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid9","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"MN774580":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid10","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"PV013365":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid9","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"PV013366":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid9","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"PV860003":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid9","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"},"PV861237":{"GENUS":"Yodtorquevirus","GROUP":"n/a","SPECIES":"Yodtorquevirus_hominid9","GENOTYPE":"n/a","HOST":"Homo_sapiens","ICTV":"True"}},"alignment":"protein-x","translation":{"policy":"protein-x","counts":{"sequences":21,"x_codons":0,"ambiguous_codons":0,"internal_stops":0,"noncanonical_starts":0,"missing_terminal_stops":0,"terminal_stops_removed":21},"diagnostics_by_accession":{"MN768651":[{"code":"terminal_stop_removed","position":685,"codon":"TAA","nt_start":2053,"nt_end":2055,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN770054":[{"code":"terminal_stop_removed","position":685,"codon":"TAA","nt_start":2053,"nt_end":2055,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN770066":[{"code":"terminal_stop_removed","position":685,"codon":"TAA","nt_start":2053,"nt_end":2055,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN770091":[{"code":"terminal_stop_removed","position":685,"codon":"TAA","nt_start":2053,"nt_end":2055,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN770110":[{"code":"terminal_stop_removed","position":685,"codon":"TAA","nt_start":2053,"nt_end":2055,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN771619":[{"code":"terminal_stop_removed","position":685,"codon":"TAA","nt_start":2053,"nt_end":2055,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN771660":[{"code":"terminal_stop_removed","position":685,"codon":"TAA","nt_start":2053,"nt_end":2055,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN772183":[{"code":"terminal_stop_removed","position":640,"codon":"TAA","nt_start":1918,"nt_end":1920,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN772342":[{"code":"terminal_stop_removed","position":685,"codon":"TAA","nt_start":2053,"nt_end":2055,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN772585":[{"code":"terminal_stop_removed","position":640,"codon":"TAA","nt_start":1918,"nt_end":1920,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN772775":[{"code":"terminal_stop_removed","position":640,"codon":"TAA","nt_start":1918,"nt_end":1920,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN772837":[{"code":"terminal_stop_removed","position":640,"codon":"TAA","nt_start":1918,"nt_end":1920,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN773812":[{"code":"terminal_stop_removed","position":640,"codon":"TAA","nt_start":1918,"nt_end":1920,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN773892":[{"code":"terminal_stop_removed","position":685,"codon":"TAA","nt_start":2053,"nt_end":2055,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN773893":[{"code":"terminal_stop_removed","position":685,"codon":"TAA","nt_start":2053,"nt_end":2055,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN774203":[{"code":"terminal_stop_removed","position":640,"codon":"TAA","nt_start":1918,"nt_end":1920,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"MN774580":[{"code":"terminal_stop_removed","position":685,"codon":"TAA","nt_start":2053,"nt_end":2055,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"PV013365":[{"code":"terminal_stop_removed","position":636,"codon":"TAA","nt_start":1906,"nt_end":1908,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"PV013366":[{"code":"terminal_stop_removed","position":640,"codon":"TAA","nt_start":1918,"nt_end":1920,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"PV860003":[{"code":"terminal_stop_removed","position":640,"codon":"TAA","nt_start":1918,"nt_end":1920,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}],"PV861237":[{"code":"terminal_stop_removed","position":640,"codon":"TAA","nt_start":1918,"nt_end":1920,"severity":"info","detail":"Guaranteed terminal stop excluded from protein alignment and codon projection"}]}},"candidate_snapshot":{"state_sha256":"f956ec60f8368009b36097ba2da775c59f64f35a968bf6ea1c239f544ffc26af","generation":2,"producer_commit":"c25061610a09cb48687349863b4fb12adcd617f9","all_sequences_sha256":"0880630baa0cbd5be2cfa9dbed5c16faff1ba85fa8062afc36ddf465fd832a73","tree_snapshot_sha256":"8aaaa1a3ebcd0dd2e502647c20849660b4e77cb8770554a0d6cd7af1ba984a72","group":null,"records":{"MN768651":"31e1100014343df27807d433799262cf3526a671ba10f543fd6efbe426173e76","MN770054":"353d93e8885879d858970b00074670e61717cb73cd13098b1a81d059d11b6bc8","MN770066":"80bf958af523ea0ba2a05cf8bc00b0612fd54b2ef627f472e53432ea9984f24e","MN770091":"b923a3432203c698cb32cf2ab55c55410909e399bc5c50f3c3bc51c2c5c53df4","MN770110":"7fcce6b8990deff88d8b81048406140d0b361e962cb2d0a793196ab2998baa9b","MN771619":"47037d80ad2b2b8ca0b850251f44f25c5c04e38d5f27334ba7db69bee31f9ddd","MN771660":"c1d3ed5474805c365f52f85377d80a04dbe4e946ce350fc4a8dd6b886cad35c8","MN772183":"763c036c2cf12f838bfb08cb731766af988d6016385cf3e5c9433e48662481ca","MN772342":"33a6c53ec7c0a5c875a3b9e021b07b75499fc99a5b909120b431088f611a19fb","MN772585":"6982e141352638b15c6f95ec29f2b5279506cef0963b9eef60db63e28f28b9c2","MN772775":"68e603da090d86ba21fd0212e8eaa2ca839f8bf9d2a0f63422cdf47c2af7867f","MN772837":"5370d8322f8bc89d205c8a8c9cd3d63f6a55f6c43f40b4ad7e396793cfdda6e0","MN773812":"c962f2adf7433dee1174648d601f59a387b0f442afd8711e1a1960a1e75b65da","MN773892":"03109ebf1f6b2536748ae44e43d451da6b0e2bb78d73a639da3c76f20a013e4e","MN773893":"63199de471ca9a5268dce8ad2d692134777ab7d8bccfb3890c11c7dfc13b011f","MN774203":"e22769497ab83f36119b257280e3c852f97a1402bc3707c56db1259e58ceba57","MN774580":"58c810994ee13fbbafe31292d4fd27a0b35b29b010d7b6dbdaef4aac9c28c813","PV013365":"a84a21575baaa576a337b6ece7e5a9c3f8b56a65e026b5e30a17fea5ff623592","PV013366":"1511d822e9308c721e767ea4ba3998565865dde98aa07ade672d2c0dfdae6191","PV860003":"f2f28395b783a7c2ee21c38359607fbd4bdd1bcb10f6af62bfe79f0617c5aa49","PV861237":"3572238e731310624d118f8f1fd32d79eb6108cc461bb1124c43ecd4106958fa"}},"curation_context":{"schema":"scanellome-candidate-curation-context-v1","genus":"Yodtorquevirus","state_sha256":"f956ec60f8368009b36097ba2da775c59f64f35a968bf6ea1c239f544ffc26af","eligible":{"MN768651":["NA","Yodtorquevirus_hominid10"],"MN770054":["NA","Yodtorquevirus_hominid10"],"MN770066":["NA","Yodtorquevirus_hominid10"],"MN770091":["NA","Yodtorquevirus_hominid10"],"MN770110":["NA","Yodtorquevirus_hominid10"],"MN771619":["NA","Yodtorquevirus_hominid10"],"MN771660":["NA","Yodtorquevirus_hominid10"],"MN772183":["NA","Yodtorquevirus_hominid9"],"MN772342":["NA","Yodtorquevirus_hominid10"],"MN772585":["NA","Yodtorquevirus_hominid9"],"MN772775":["NA","Yodtorquevirus_hominid9"],"MN772837":["NA","Yodtorquevirus_hominid9"],"MN773812":["NA","Yodtorquevirus_hominid9"],"MN773892":["NA","Yodtorquevirus_hominid10"],"MN773893":["NA","Yodtorquevirus_hominid10"],"MN774203":["NA","Yodtorquevirus_hominid9"],"MN774580":["NA","Yodtorquevirus_hominid10"],"PV013365":["NA","Yodtorquevirus_hominid9"],"PV013366":["NA","Yodtorquevirus_hominid9"],"PV860003":["NA","Yodtorquevirus_hominid9"],"PV861237":["NA","Yodtorquevirus_hominid9"]},"accept_reviews":{},"starts":{"MN768651":["9d9ae4baf9293d9cc4084d90814ea6bb41ff9e8644292f5f9840291362f6dd64",2055,"TAA"],"MN770054":["897ad9bfbf190ea01c5690809d41f7c2b17ee6f8f909c9e901a6ea48c3f3cca2",2055,"TAA"],"MN770066":["b880e55175d03c40ab168c97846abe9fc26152c0a8080b3ec4c4ebb18918f384",2055,"TAA"],"MN770091":["74d8894d810b6653d6657999a4037f2aab25082b33e9d2f299bac141242b05e3",2055,"TAA"],"MN770110":["1a2f82338eb6b176cdf8eec4202148acf70bfcc945053be69ef7ae76a933b8d5",2055,"TAA"],"MN771619":["f657883a14c0661b9b914f21b0e64584a77ef0a9343f7ac8b8022cc86af6ce2a",2055,"TAA"],"MN771660":["254d1efa06faf0aefa5fdaddcefafcb70dcd024079fe698bfbed702d7f124f08",2055,"TAA"],"MN772183":["6a1fd32922c46c93a34f3223e9c7a0da307640f1dc7b0b398036f5d44d75cf74",1920,"TAA"],"MN772342":["a01f672a9e1a3c1f5f84d7ae04de20d1f520b7a65506e9ea76455179f999655e",2055,"TAA"],"MN772585":["0c4b9f448c2df164adfc5be6d84ae084ac9a55c09e37f2240803aa991a56f9f3",1920,"TAA"],"MN772775":["11a0675162f905a9880c7a00242a3a0de21f2069875665ddf3578d5d79f6c445",1920,"TAA"],"MN772837":["d38c403f47d14f0f349179e3c20f662bfa06eb917a6cecabc5ec5ce549e09830",1920,"TAA"],"MN773812":["362088354d777e27d2bdd80a0d496a295d1a88a8defd23bb6f72add807e2098e",1920,"TAA"],"MN773892":["8f9b713f0d4ee69f3b919dda7dfd156dd0767babf1d8181b6e4545f705e5cce5",2055,"TAA"],"MN773893":["5d4d3e692f33e15f3f54068ca51ba337d086ce57efaf6d7d0a6ea4ed2019e7c6",2055,"TAA"],"MN774203":["59a321b07fec94b49f65fffc9e4e744f72a23516972a960ecf687a7606e1ce11",1920,"TAA"],"MN774580":["0a420d1adbb91ac6d144b6bf61abd72cea121d13d319376e860c22d8a8d1b1dd",2055,"TAA"],"PV013365":["479f00343a5c693ca089da13476611cbf586ba9ce167d7e7d788c2ef36c58f7e",1908,"TAA"],"PV013366":["884427bf60a19348d589f9788ac8cc24251859f04289ce8854bd2f4bc0d0c3d9",1920,"TAA"],"PV860003":["75f84a30df66b7fa9998d32cd6b5b1125b95ed0d0517d512e310555ff47fb7e8",1920,"TAA"],"PV861237":["7a6e5e480a754d8b96c171f3f5911104cc1dbd2f948309045001995f4781724e",1920,"TAA"]},"withdrawn":[],"cases":{}},"annotation_context":{"schema":"scanellome-candidate-annotation-context-v1","genus":"Yodtorquevirus","state_sha256":"f956ec60f8368009b36097ba2da775c59f64f35a968bf6ea1c239f544ffc26af","generation":2,"target_version":"2026.2","request_path":".github/requests/candidate-annotations/Yodtorquevirus.json","clusters":{"MN770091":{"representative":"MN770091","members":["MN768651","MN770054","MN770066","MN770091","MN770110","MN771619","MN771660","MN772342","MN773892","MN773893","MN774580"],"count":11,"cluster_sha256":"233c4be1f55e502d01a14ee9880a676caf87613eaedfc7c2af3f74356eb4ada4","genotype":"n/a","genotypes":["n/a"],"values":{"MN768651":"n/a","MN770054":"n/a","MN770066":"n/a","MN770091":"n/a","MN770110":"n/a","MN771619":"n/a","MN771660":"n/a","MN772342":"n/a","MN773892":"n/a","MN773893":"n/a","MN774580":"n/a"},"sequence_sha256":"74d8894d810b6653d6657999a4037f2aab25082b33e9d2f299bac141242b05e3","group":"n/a","species":"Yodtorquevirus_hominid10"},"MN773812":{"representative":"MN773812","members":["MN772183","MN772585","MN772837","MN773812","MN774203","PV013365","PV013366","PV861237"],"count":8,"cluster_sha256":"de3a7aefe47fa6a4849276ed637afa4600adc0afc744f46152a66c5bf450c878","genotype":"n/a","genotypes":["n/a"],"values":{"MN772183":"n/a","MN772585":"n/a","MN772837":"n/a","MN773812":"n/a","MN774203":"n/a","PV013365":"n/a","PV013366":"n/a","PV861237":"n/a"},"sequence_sha256":"362088354d777e27d2bdd80a0d496a295d1a88a8defd23bb6f72add807e2098e","group":"n/a","species":"Yodtorquevirus_hominid9"},"PV860003":{"representative":"PV860003","members":["MN772775","PV860003"],"count":2,"cluster_sha256":"014d01dd6dd4f9bab432126a34414ceccb50b4691da1976af16697ccc9988951","genotype":"n/a","genotypes":["n/a"],"values":{"MN772775":"n/a","PV860003":"n/a"},"sequence_sha256":"75f84a30df66b7fa9998d32cd6b5b1125b95ed0d0517d512e310555ff47fb7e8","group":"n/a","species":"Yodtorquevirus_hominid9"}},"hosts":{"MN768651":"Homo_sapiens","MN770054":"Homo_sapiens","MN770066":"Homo_sapiens","MN770091":"Homo_sapiens","MN770110":"Homo_sapiens","MN771619":"Homo_sapiens","MN771660":"Homo_sapiens","MN772183":"Homo_sapiens","MN772342":"Homo_sapiens","MN772585":"Homo_sapiens","MN772775":"Homo_sapiens","MN772837":"Homo_sapiens","MN773812":"Homo_sapiens","MN773892":"Homo_sapiens","MN773893":"Homo_sapiens","MN774203":"Homo_sapiens","MN774580":"Homo_sapiens","PV013365":"Homo_sapiens","PV013366":"Homo_sapiens","PV860003":"Homo_sapiens","PV861237":"Homo_sapiens"},"host_conflicts":{},"receipts":{},"conflicts":{}},"candidate_publication":{"generation":2,"tree_generation":2,"state_sha256":"f956ec60f8368009b36097ba2da775c59f64f35a968bf6ea1c239f544ffc26af","status":"current","representatives":3,"sequences":21,"open_review":0,"groups":[]}}},"public":true}</script>
+<script type="application/json" id="comparison-data">{"yodtorquevirus":{"root":"NODE_00001","columns":[[690,690],[2070,2070]],"summary":{"NODE_00002":[0,0,0,0,0],"NODE_00010":[0,7,24,7,24],"MN772775":[0,10,51,12,71],"PV860003":[0,23,78,20,86],"NODE_00003":[0,12,22,12,22],"NODE_00004":[0,5,42,12,65],"PV013366":[0,1,9,12,70],"PV861237":[0,1,8,12,70],"NODE_00005":[0,2,16,13,38],"NODE_00006":[0,0,20,14,57],"MN772585":[0,0,5,14,61],"PV013365":[0,0,6,14,62],"NODE_00007":[0,0,17,13,52],"MN772183":[0,0,8,13,60],"NODE_00008":[0,0,6,14,56],"MN773812":[0,1,11,14,60],"NODE_00009":[0,0,4,14,59],"MN772837":[0,1,2,14,59],"MN774203":[0,0,0,14,59],"NODE_00011":[0,0,0,0,0],"MN772342":[0,7,40,7,40],"NODE_00012":[0,2,44,2,44],"MN771619":[0,1,2,3,48],"NODE_00013":[0,1,2,4,47],"MN770091":[0,0,3,4,47],"NODE_00014":[0,0,0,4,48],"MN770054":[0,0,1,4,47],"NODE_00015":[0,0,0,4,48],"MN770110":[0,0,0,4,48],"NODE_00016":[0,1,1,5,49],"NODE_00017":[0,0,1,5,50],"MN770066":[0,1,2,5,50],"MN774580":[0,1,2,5,49],"NODE_00018":[0,0,0,5,49],"MN773893":[0,0,0,5,49],"NODE_00019":[0,0,1,5,48],"MN771660":[0,0,2,5,50],"NODE_00020":[0,0,0,5,48],"MN768651":[0,0,2,5,48],"MN773892":[0,2,4,5,49]},"parts":[{"url":"data/yodtorquevirus/changes-0.bin?v=f22a78abecf0ac0a","sha256":"f22a78abecf0ac0adbda23938d58dbf9cad2ccbc907498ee75084ce17da33748"}]}}</script>
 <script src="../phylogeny/reader.js?v=1390a1f054bc"></script>
 <script>
 'use strict';
@@ -446,7 +604,1102 @@ function mountGitHubAuth({el,publicPage}){
  controls();restore();return session;
 }
 
+'use strict';
+function createCandidateAnnotationClient(context, options={}){
+ const api='https://api.github.com/repos/Laubscher/Anelloviruses';
+ const request=options.fetch||globalThis.fetch.bind(globalThis), crypt=options.crypto||globalThis.crypto;
+ const ascii=/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+ const hash=/^[a-f0-9]{64}$/;
+ const curation=options.curation;
+ const genotype=context?.schema==='scanellome-candidate-annotation-context-v1';
+ if(!context||!hash.test(context.state_sha256)||!/^[A-Z][A-Za-z]+$/.test(context.genus)||
+    (genotype?(!context.clusters||!context.receipts):context!==curation)){
+  throw new Error('Annotation editing is unavailable for this candidate.');
+ }
+ const path='.github/requests/candidate-annotations/'+context.genus+'.json';
+ if(genotype&&context.request_path!==path)throw new Error('Unexpected annotation request path.');
+ if(curation&&(curation.schema!=='scanellome-candidate-curation-context-v1'||curation.state_sha256!==context.state_sha256||
+    curation.genus!==context.genus))throw new Error('Unexpected curation context.');
+ const auth=options.auth;
+ let token='',login='',attempt=null,session=0,curating=null;
+ function syncAuth(){
+  if(!auth)return;
+  const next=auth.credential(),account=auth.account();
+  if(next!==token||account!==login){token=next;login=account;session++}
+ }
+ if(auth)auth.subscribe(syncAuth);
+ const digest=async bytes=>Array.from(new Uint8Array(await crypt.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+ const bytes=text=>new TextEncoder().encode(text);
+ const base64=text=>{
+  const data=bytes(text);let binary='';
+  for(const value of data)binary+=String.fromCharCode(value);
+  return btoa(binary);
+ };
+ function normalized(value,field='GENOTYPE'){
+  if(field==='HOST'){
+   if(typeof value!=='string')throw new Error('Enter a host name.');
+   const host=value.replace(/^ +| +$/g,'').replace(/ +/g,'_')||'n/a';
+   if(host!=='n/a'&&!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(host))throw new Error('Use up to 128 letters, digits, spaces, dots, underscores or hyphens, or n/a.');
+   return host;
+  }
+  if(field!=='GENOTYPE')throw new Error('Unknown annotation field.');
+  if(value==='')return 'n/a';
+  if(typeof value!=='string'||(value!=='n/a'&&!ascii.test(value)))throw new Error('Use 1-64 letters, digits, dots, underscores or hyphens, or n/a.');
+  return value;
+ }
+ async function call(url, init={}, optional=false){
+  syncAuth();
+  if(auth&&(!token||!login))throw new Error('Connect GitHub before saving.');
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+  try{
+   const response=await request(url,{...init,headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10',
+    Authorization:'Bearer '+token,...(init.body?{'Content-Type':'application/json'}:{})},credentials:'omit',
+    redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal});
+   if(optional&&response.status===404)return null;
+   if(!response.ok){
+    if(response.status===401){auth?.disconnect();token='';login='';session++;throw new Error('GitHub authentication expired. Connect again.');}
+    if(response.status===403)throw new Error('GitHub refused this operation. Check repository Contents write access and branch rules.');
+    if(response.status===409||response.status===422)throw new Error('GitHub changed during this save. Your unsaved changes are kept; check the current request before trying again.');
+    throw new Error('GitHub request failed (HTTP '+response.status+'). Your changes are kept.');
+   }
+   try{return await response.json()}catch{throw new Error('GitHub returned unreadable JSON. Your changes are kept.')}
 
+  }catch(error){
+   if(error?.name==='AbortError'||error instanceof TypeError)throw new Error('GitHub could not confirm the operation. Your changes are kept; retry to check whether the request was saved.');
+   throw error;
+  }finally{clearTimeout(timer)}
+ }
+ async function readFile(name, optional=false){
+  const data=await call(api+'/contents/'+name+'?ref=dev',{},optional);
+  if(data===null)return null;
+  if(!data||data.type!=='file'||data.encoding!=='base64'||typeof data.content!=='string'||
+     !/^[a-f0-9]{40}$/.test(data.sha)||data.size>1024*1024)throw new Error('GitHub returned an unsupported annotation file.');
+  let raw;
+  try{raw=Uint8Array.from(atob(data.content.replace(/\s/g,'')),x=>x.charCodeAt(0))}catch{throw new Error('GitHub returned an unreadable annotation file.')}
+  let value;try{value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw))}catch{throw new Error('GitHub returned invalid annotation JSON.')}
+  return {sha:data.sha,digest:await digest(raw),value};
+ }
+ async function currentState(){
+  const state=await readFile('candidates/'+context.genus+'/state.json');
+  if(state.digest!==context.state_sha256)throw new Error('This candidate has changed. Reload its current tree before annotating.');
+ }
+ function batch(edits){
+  if(!Array.isArray(edits)||!edits.length||edits.length>5000)throw new Error('Save 1-5000 annotation changes at a time.');
+  const seen=new Set();
+  return edits.map(edit=>{
+   if(edit.field==='HOST'){
+    const key=edit.accession;
+    if(typeof key!=='string'||seen.has('HOST:'+key)||!Object.hasOwn(context.hosts||{},key)||typeof context.hosts[key]!=='string')throw new Error('Choose an accession in this candidate.');
+    seen.add('HOST:'+key);
+    return {accession:key,field:'HOST',value:normalized(edit.value,'HOST')};
+   }
+   if(edit.field!==undefined&&edit.field!=='GENOTYPE')throw new Error('Unknown annotation field.');
+   const key=edit.representative,cluster=context.clusters[key];
+   if(typeof key!=='string'||seen.has(key)||!cluster||cluster.representative!==key||!hash.test(cluster.cluster_sha256))throw new Error('Choose a representative with a validated cluster.');
+   seen.add(key);
+   return {representative:key,field:'GENOTYPE',value:normalized(edit.value),cluster_sha256:cluster.cluster_sha256};
+  }).sort((a,b)=>a.field.localeCompare(b.field,'en')||(a.accession||a.representative).localeCompare(b.accession||b.representative,'en'));
+ }
+ function completed(file){
+  const receipt=context.receipts[file.value?.request_id];
+  return receipt&&['applied','rejected'].includes(receipt.status)&&receipt.request_sha256===file.digest;
+ }
+ return {
+  normalize:normalized,
+  account:()=>{syncAuth();return login},
+  disconnect(){auth?.disconnect();token='';login='';session++},
+  async connect(value){
+   if(auth)throw new Error('Use Connect GitHub in the page header.');
+   token='';login='';const epoch=++session;
+   if(typeof value!=='string'||!/^[!-~]{20,512}$/.test(value.trim()))throw new Error('Enter a GitHub token with Contents write access to Laubscher/Anelloviruses.');
+   token=value.trim();
+   try{
+    const user=await call('https://api.github.com/user');
+    if(epoch!==session)throw new Error('GitHub was disconnected.');
+    const repo=await call(api);
+    if(epoch!==session)throw new Error('GitHub was disconnected.');
+    if(typeof user?.login!=='string'||repo?.full_name!=='Laubscher/Anelloviruses'||repo.permissions?.push!==true)throw new Error('This GitHub account cannot write to Laubscher/Anelloviruses.');
+    login=user.login;return login;
+   }catch(error){if(epoch===session)token='';throw error}
+  },
+  async submitCuration(selection){
+   syncAuth();
+   if(!curation||!token||!login)throw new Error('Connect to GitHub before saving.');
+   if(attempt)throw new Error('An annotation request is pending. Reload the candidate after processing.');
+   const change=curationSelection(curation,selection),signature=JSON.stringify(change),epoch=session;
+   if(curating&&curating.signature!==signature)throw new Error('Check the previous request before submitting other changes.');
+   if(!curating){
+    const id=crypt.randomUUID(),file='.github/requests/curation/'+context.genus+'/'+id+'.json';
+    const value={schema:'scanellome-candidate-curation-request-v1',genus:context.genus,request_id:id,
+                 expected_state_sha256:context.state_sha256,...change};
+    const raw=JSON.stringify(value,null,2)+'\n';
+    curating={signature,id,file,content:base64(raw),digest:await digest(bytes(raw))};
+   }
+   const {id,file,digest:expected,content}=curating;
+   const found=await readFile(file,true);
+   if(found){
+    if(found.digest!==expected)throw new Error('GitHub returned a conflicting request. Reload the candidate.');
+    return {request_id:id,recovered:true,url:'https://github.com/Laubscher/Anelloviruses/blob/dev/'+file};
+   }
+   await currentState();
+   if(epoch!==session||!token)throw new Error('GitHub was disconnected.');
+   const body={message:'Request '+change.action+' for '+context.genus+' candidate',branch:'dev',content};
+   const saved=await call(api+'/contents/'+file,{method:'PUT',body:JSON.stringify(body)});
+   if(!/^[a-f0-9]{40}$/.test(saved?.commit?.sha))throw new Error('GitHub did not confirm the commit. Retry to check your request.');
+   return {request_id:id,url:'https://github.com/Laubscher/Anelloviruses/commit/'+saved.commit.sha};
+  },
+  async submit(edits){
+   syncAuth();
+   if(!genotype||curating)throw new Error('Check the curation request and reload the candidate before annotating.');
+   if(!token||!login)throw new Error('Connect to GitHub before saving.');
+   const epoch=session,selected=batch(edits),signature=JSON.stringify(selected);
+   if(attempt&&attempt.signature!==signature)throw new Error('A previous save is unconfirmed. Retry the same changes before editing another batch.');
+   let old=await readFile(path,true);
+   if(attempt&&old?.value?.request_id===attempt.value.request_id&&old.digest===attempt.digest){
+    return {request_id:attempt.value.request_id,recovered:true,url:'https://github.com/Laubscher/Anelloviruses/blob/dev/'+path};
+   }
+   if(old&&!completed(old))throw new Error('Another annotation request is still pending for this genus. Wait for processing and reload the tree.');
+   await currentState();
+   if(!attempt){
+    const value={schema:'scanellome-candidate-annotation-request-v1',genus:context.genus,request_id:crypt.randomUUID(),base_state_sha256:context.state_sha256,edits:selected};
+    const raw=JSON.stringify(value,null,2)+'\n';
+    if(bytes(raw).length>1024*1024)throw new Error('This batch is too large. Save fewer changes at a time.');
+    attempt={value,signature,content:base64(raw),digest:await digest(bytes(raw))};
+   }
+   const fields=[...new Set(selected.map(edit=>edit.field==='HOST'?'hosts':'genotypes'))].join(' and ');
+   const body={message:'Annotate '+context.genus+' '+fields,branch:'dev',content:attempt.content};
+   if(old)body.sha=old.sha;
+   await currentState();
+   if(epoch!==session||!token)throw new Error('GitHub was disconnected. Your changes are kept.');
+   const saved=await call(api+'/contents/'+path,{method:'PUT',body:JSON.stringify(body)});
+   if(!/^[a-f0-9]{40}$/.test(saved?.commit?.sha))throw new Error('GitHub did not confirm a commit. Retry to check whether the request was saved.');
+   return {request_id:attempt.value.request_id,url:'https://github.com/Laubscher/Anelloviruses/commit/'+saved.commit.sha};
+  }
+ };
+}
+
+function hostAnnotationInfo(tip,current){
+ const clean=value=>{
+  const text=String(value??'').trim();
+  return /^(?:n\/?a|none|unknown|null|[-?])?$/i.test(text)?'':text;
+ };
+ const read=key=>clean(tip.node_attrs?.[key]?.value);
+ const host=clean(current).replaceAll('_',' '),source=read('source_host').replaceAll('_',' ');
+ const ictv=read('ictv').toLowerCase();
+ const flag=['recognized','true'].includes(ictv)?'True':['not recognized','false'].includes(ictv)?'False':'';
+ const fields=[
+  ['Species',(read('species')||'NA')+(flag?' (ICTV='+flag+')':'')],
+  ['Group',read('group')||'NA'],['Genotype',read('genotype')||'Not assigned'],
+  ['Current host',host||'NA']
+ ];
+ if(source&&source.toLowerCase()!==host.toLowerCase())fields.push(['GenBank host',source]);
+ const grid=document.createElement('span');
+ grid.style.cssText='display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;overflow-wrap:anywhere;font-size:14px';
+ for(const [field,value] of fields){
+  const label=document.createElement('span'),detail=document.createElement('b');
+  label.textContent=field;detail.textContent=value;grid.append(label,detail);
+ }
+ return grid;
+}
+
+function mountCandidateAnnotations(options){
+ const {el,reader,getRecord,getTicket,getName}=options;
+ const dialog=el('annotationDialog');
+ if(!dialog)return null;
+ const online=options.publicPage===true&&location.origin==='https://laubscher.github.io'&&location.pathname.startsWith('/Anelloviruses/candidates/');
+ const pending=new Map();
+ let client=null,context=null,selected=null,locked=false,busy=false;
+ const status=message=>{el('annotationStatus').textContent=message};
+ function controls(){
+  el('annotationSave').disabled=busy||locked||!pending.size||!online||!client?.account();
+  el('annotationAdd').disabled=busy||locked||!selected||!online;
+  el('annotationValue').disabled=busy||locked||!online;
+  for(const button of el('annotationPending').querySelectorAll('button'))button.disabled=busy||locked;
+ }
+ function sharedClient(){
+  if(!context&&getRecord()?.annotation_context){
+   context=getRecord().annotation_context;
+   client=createCandidateAnnotationClient(context,{curation:getRecord().curation_context,auth:options.auth});
+  }
+  return client;
+ }
+ function account(){
+  const login=client?.account()||options.auth?.account();
+  el('annotationAccount').textContent=login?'Connected as '+login:'Close this dialog and use Connect GitHub in the page header before saving.';
+ }
+ function disconnect(){client?.disconnect();account();controls()}
+ options.auth?.subscribe(()=>{account();controls()});
+ function pendingRows(){
+  const list=el('annotationPending');list.replaceChildren();
+  for(const [key,edit] of pending){
+   const row=document.createElement('li'),label=document.createElement('span'),button=document.createElement('button');
+   label.textContent=edit.field==='HOST'?'Host - '+edit.accession+' -> '+edit.value:
+    'Genotype - '+edit.representative+' -> '+edit.value+' ('+context.clusters[edit.representative].count+' sequences)';
+   button.type='button';button.textContent='Remove';button.onclick=()=>{pending.delete(key);pendingRows()};
+   row.append(label,button);list.append(row);
+  }
+  el('annotationSave').textContent='Save '+pending.size+' change'+(pending.size===1?'':'s')+' to GitHub';controls();
+ }
+ function select(key,host){
+  const record=getRecord(),next=record?.annotation_context;
+  if(!online||!next||record.candidate_publication?.status!=='current'||record.candidate_publication.state_sha256!==next.state_sha256)return;
+  if(context&&context.state_sha256!==next.state_sha256){status('The candidate changed. Reload this page before editing.');return}
+  sharedClient();
+  account();
+  const cluster=context.clusters[key];
+  if(host){
+   if(!Object.hasOwn(context.hosts||{},key)||typeof context.hosts[key]!=='string')return;
+  }else if(!cluster||cluster.representative!==key||!Array.isArray(cluster.members)||!cluster.members.includes(key)||cluster.count!==cluster.members.length)return;
+  const stack=[record.json.tree];let tip=null;
+  while(stack.length){
+   const node=stack.pop();
+   if(node.name===key&&!node.children?.length){tip=node;break}
+   stack.push(...(node.children||[]));
+  }
+  if(!tip||(!host&&tip.node_attrs?.representative?.value!=='Representative'))return;
+  selected=host?{field:'HOST',accession:key}:{field:'GENOTYPE',representative:key};
+  el('annotationTitle').textContent=host?'Edit host':'Annotate genotype';
+  el('annotationSubject').textContent=host?'Accession':'Representative';
+  el('annotationRepresentative').textContent=key;
+  el('annotationLabel').textContent=host?'Host':'Genotype';
+  el('annotationScope').textContent=host?'This change applies only to '+key+'.':'This change applies to '+cluster.count+' sequences: the representative and every sequence covered by its cluster.';
+  el('annotationValue').maxLength=host?128:64;
+  el('annotationHint').textContent=host?'Spaces are saved as underscores. Leave empty for n/a.':'Use letters, digits, dots, underscores or hyphens. Leave empty for n/a.';
+  el('annotationValue').value=pending.get(selected.field+':'+key)?.value??(host?context.hosts[key]:cluster.values?.[key]??cluster.genotype??'n/a');
+  if(host)el('annotationCurrent').replaceChildren(hostAnnotationInfo(tip,context.hosts[key]));
+  else el('annotationCurrent').textContent='Current genotypes: '+cluster.genotypes.join(', ');
+  const conflict=host?context.host_conflicts?.[key]:context.conflicts?.[key];el('annotationConflict').hidden=!conflict;
+  el('annotationConflict').textContent=conflict?'Previous '+(host?'host':'genotype')+' annotation needs review: '+String(conflict.reason||'Metadata changed.'):'';
+  el('annotationDetails').hidden=host;
+  el('annotationMembers').replaceChildren();
+  if(!host)for(const accession of cluster.members){const item=document.createElement('li');item.textContent=accession+' - '+(cluster.values?.[accession]??'n/a');el('annotationMembers').append(item)}
+  pendingRows();dialog.showModal();
+ }
+ el('annotationClose').onclick=()=>dialog.close();
+ el('annotationAdd').onclick=()=>{
+  try{
+   const value=client.normalize(el('annotationValue').value,selected.field);
+   pending.set(selected.field+':'+(selected.accession||selected.representative),{...selected,value});
+   el('annotationValue').value=value;
+   pendingRows();status('Change added to this batch. Save to GitHub when ready.');
+  }
+  catch(error){status(error.message)}
+ };
+ el('annotationSave').onclick=async()=>{
+  busy=true;controls();status('Checking the current candidate and saving to GitHub...');
+  try{
+   const result=await client.submit([...pending.values()]);
+   pending.clear();locked=true;pendingRows();
+   status('Saved to GitHub. Candidate processing is pending; this tree still shows its previous annotations. Reload after the workflow finishes.');
+   const link=el('annotationCommit');link.href=result.url;link.hidden=false;
+  }catch(error){status(error.message)}finally{busy=false;controls()}
+ };
+ addEventListener('message',event=>{
+  const host=event.data?.type==='scanellome-edit-host';
+  if(event.source!==reader.contentWindow||(!host&&event.data?.type!=='scanellome-annotate')||event.data.name!==getName()||event.data.ticket!==getTicket()||typeof event.data.accession!=='string')return;
+  select(event.data.accession,host);
+ });
+ addEventListener('pagehide',()=>{if(options.auth)options.auth.suspend();else disconnect()});
+ addEventListener('beforeunload',event=>{if(pending.size){event.preventDefault();event.returnValue=''}});
+ if(!online)status('Open the current Candidates page on the SCANellome website to save annotations.');
+ return {sharedClient,disconnect,available:()=>online&&getRecord()?.candidate_publication?.status==='current'&&!!getRecord()?.annotation_context&&getRecord().candidate_publication.state_sha256===getRecord().annotation_context.state_sha256};
+}
+
+'use strict';
+// The candidate supplies the next number for each series.
+function noHitProposals(context,group){
+ const values=context.no_hit_next?.[group],prefix=context.genus+'-';
+ if(!Object.hasOwn(context.no_hit_groups||{},group)||!Array.isArray(values)||!Array.isArray(context.no_hit_species))return [];
+ return values.filter(name=>typeof name==='string'&&name.startsWith(prefix)&&
+  /^[a-z][a-z0-9]{0,61}[0-9]$/.test(name.slice(prefix.length))&&
+  !context.no_hit_species.some(taken=>taken.toLowerCase()===name.toLowerCase()));
+}
+
+function populateNoHitSpecies(context,group,proposedSpecies,hintBox){
+ const labels=noHitProposals(context,group.value);
+ proposedSpecies.replaceChildren();
+ if(!labels.length)proposedSpecies.add(new Option(group.value?'No number available':'Choose a group first',''));
+ else if(labels.length>1)proposedSpecies.add(new Option('Choose a species series',''));
+ for(const label of labels)proposedSpecies.add(new Option(label,label));
+ proposedSpecies.value=labels.length===1?labels[0]:'';
+ const hint=!labels.length?'Select a group with an available species number.':
+  labels.length===1?'The next species number is assigned automatically.':
+  'Choose a series. Each option shows the next number in that series.';
+ hintBox.textContent=hint+' The new species will be marked ICTV=False.';
+}
+
+function populateNoHitFields(context,group,host,warning){
+ group.replaceChildren(new Option('Choose a group',''));
+ let supported=false;
+ for(const [folder,label] of Object.entries(context.no_hit_groups||{})){
+  const available=noHitProposals(context,folder).length>0;
+  const option=new Option(available?label:label+' (no number available)',folder);
+  option.disabled=!available;
+  group.add(option);
+  supported||=available;
+ }
+ const hosts=Array.isArray(context.no_hit_hosts)?context.no_hit_hosts:[];
+ host.replaceChildren(new Option('Choose a host',''));
+ for(const label of hosts)host.add(new Option(label.replaceAll('_',' '),label));
+ warning.textContent=!context.no_hit_next||!Array.isArray(context.no_hit_species)?
+  'Species numbering is missing from this page. Reload the current candidate to assign a species.':
+  !supported?'No species number is available for this candidate.':
+  !hosts.length?'A verified host is required to assign a new species.':'';
+ warning.hidden=!warning.textContent;
+ return warning.hidden;
+}
+
+function validateNewSpecies(context,target){
+ const [group,species,host,...extra]=typeof target==='string'?target.split('/'):[];
+ if(!group||!Object.hasOwn(context.no_hit_groups||{},group))throw new Error('Choose a group.');
+ const proposed=noHitProposals(context,group);
+ if(!proposed.length)throw new Error('No species number is available for this group. Reload the current candidate.');
+ if(!proposed.includes(species))throw new Error('Choose one of the proposed species for this group.');
+ if(extra.length||!host||!Array.isArray(context.no_hit_hosts)||!context.no_hit_hosts.includes(host))throw new Error('Choose a host.');
+}
+
+function readReviewSequence(text,accession){
+ let value=text.trim();
+ if(value.startsWith('>')){
+  const header=value.split(/[\r\n]/,1)[0];
+  const key=header.slice(1).trim().split(/[\s,]/,1)[0];
+  if(key!==accession&&key.replace(/\.\d+$/,'')!==accession)throw new Error('The FASTA header must identify '+accession+'.');
+  value=value.slice(header.length);
+ }
+ if(value.includes('>'))throw new Error('Paste only one FASTA record.');
+ value=value.replace(/\s/g,'');
+ if(!/^[ACGTRYSWKMBDHVN]+$/i.test(value))throw new Error('Enter an ORF1 using IUPAC DNA letters.');
+ return value.toUpperCase();
+}
+
+function reviewTranslation(seq){
+ const bases='TCAG',code='FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';
+ const dna={A:'A',C:'C',G:'G',T:'T',R:'AG',Y:'CT',S:'GC',W:'AT',K:'GT',M:'AC',B:'CGT',D:'AGT',H:'ACT',V:'ACG',N:'ACGT'};
+ let aa='',possible=0;
+ for(let i=0;i+2<seq.length;i+=3){
+  const options=new Set();
+  for(const x of dna[seq[i]])for(const y of dna[seq[i+1]])for(const z of dna[seq[i+2]]){
+   options.add(code[16*bases.indexOf(x)+4*bases.indexOf(y)+bases.indexOf(z)]);
+  }
+  if(!possible&&options.has('*')&&i+3<seq.length)possible=i/3+1;
+  aa+=options.size===1?[...options][0]:'X';
+ }
+ return {aa,possible};
+}
+
+function checkReviewEdit(context,edit){
+ const {review_id:id,sequence_sha256:hash,sequence:seq}=edit;
+ const record=context.review_edits?.[id];
+ if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||!record||
+    !(record.acc===context.review_removals?.[id]||reviewAssignment(context,record.acc,id))||
+    typeof hash!=='string'||!/^[a-f0-9]{64}$/.test(hash)||hash!==record.digest){
+  throw new Error('Reload the current review and check the original sequence.');
+ }
+ if(record.needs_host){
+  if(!Array.isArray(context.edit_hosts)||!context.edit_hosts.includes(edit.host)){
+   throw new Error('Check the source and choose a host.');
+  }
+ }else if(Object.hasOwn(edit,'host'))throw new Error('This correction cannot change the host.');
+ return reviewChecks(record.original,seq);
+}
+
+function reviewChecks(original,seq){
+ if(typeof seq!=='string'||!/^[ACGTRYSWKMBDHVN]+$/.test(seq))throw new Error('Enter an ORF1 using IUPAC DNA letters.');
+ if(seq===original)throw new Error('The sequence is unchanged.');
+ if(seq.length<1800||seq.length>12000)throw new Error('The sequence must contain 1,800 to 12,000 nucleotides.');
+ if(seq.length%3)throw new Error('The sequence ends with an incomplete codon.');
+ if(!/^(ATG|ACG)/.test(seq))throw new Error('The start codon is invalid.');
+ if(!/(TAA|TAG|TGA)$/.test(seq))throw new Error('A complete terminal stop is required.');
+ const ambiguity=seq.replace(/[ACGT]/g,'').length;
+ if(ambiguity*200>seq.length)throw new Error('More than 0.5% of nucleotides are ambiguous.');
+ const {aa,possible}=reviewTranslation(seq);
+ if(possible)throw new Error('Internal '+(aa[possible-1]==='*'?'stop':'possible stop')+' at codon '+possible+'.');
+ return {aa,ambiguity};
+}
+
+function reviewNoteValid(note){
+ return typeof note==='string'&&note.trim()!==''&&[...note].length<=300&&!/[\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(note);
+}
+
+function assignmentAccession(context,id){
+ const acc=context.cases?.[id]?.accession??Object.keys(context.no_hits||{}).find(key=>context.no_hits[key]===id);
+ if(!reviewAssignment(context,acc,id))throw new Error('Choose one open assignment.');
+ return acc;
+}
+
+function curationSelection(context,selection){
+ const {action}=selection;
+ const monitor=Object.hasOwn(selection,'monitor');
+ if(monitor&&(selection.monitor!==true||!['accept_review','release'].includes(action))){
+  throw new Error('Only a validation can request monitoring.');
+ }
+ const tracking=monitor?{monitor:true}:{};
+ if(action==='review_batch'){
+  const {decisions,confirm_representatives,ignore_accessions:ignored=[]}=selection;
+  if(!Array.isArray(decisions)||!decisions.length||!Array.isArray(ignored)||decisions.length+ignored.length>100||
+     (Object.hasOwn(selection,'ignore_accessions')&&!ignored.length)||
+     Object.keys(selection).some(k=>!['action','decisions','confirm_representatives','ignore_accessions'].includes(k))){
+   throw new Error('Choose 1 to 100 review decisions.');
+  }
+  const seen=new Set(),reps=[],proposals=new Set();
+  for(const acc of ignored){
+   if(typeof acc!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$/.test(acc)||
+      !context.ignorable?.has(acc)||seen.has(acc))throw new Error('Choose each open accession only once.');
+   seen.add(acc);
+  }
+  const changes=Array.from(decisions,item=>{
+   if(!item||!['accept_review','exclude','release'].includes(item.action))throw new Error('Choose validation, assignment or exclusion.');
+   const id=item.review_id,excluded=item.action==='exclude';
+   if(excluded&&(item.species!==''||Object.keys(item).some(k=>!['action','review_id','species'].includes(k)))){
+    throw new Error('Choose one eligible accession for exclusion.');
+   }
+   const value=curationSelection(context,item);
+   const acc=item.action==='release'?assignmentAccession(context,id):
+             excluded?context.review_removals?.[id]:context.accept_reviews[id].acc;
+   if(item.action==='release'&&Object.hasOwn(context.no_hits||{},acc)){
+    const name=value.species.split('/')[1];
+    if(proposals.has(name))throw new Error('Choose a distinct new species for each no-hit assignment.');
+    proposals.add(name);
+   }
+   if(typeof acc!=='string'||!acc||seen.has(acc))throw new Error('Choose each eligible review only once.');
+   seen.add(acc);
+   if(Object.hasOwn(context.review_representatives||{},id)){
+    if(context.review_representatives[id]!==acc)throw new Error('Representative changed. Reload Review.');
+    reps.push(acc);
+   }
+   return value;
+  });
+  reps.sort();
+  if(reps.length?(!Array.isArray(confirm_representatives)||reps.length!==confirm_representatives.length||
+     reps.some((acc,i)=>confirm_representatives[i]!==acc)):Object.hasOwn(selection,'confirm_representatives')){
+   throw new Error('Confirm the selected representatives.');
+  }
+  return {action,decisions:changes,...(ignored.length?{ignore_accessions:[...ignored].sort()}:{}),...(reps.length?{confirm_representatives:reps}:{})};
+ }
+ if(action==='recheck'){
+  const ids=selection.review_ids;
+  if(Object.keys(selection).some(key=>key!=='action'&&key!=='review_ids')||
+     !Array.isArray(ids)||!ids.length||ids.length>100||new Set(ids).size!==ids.length){
+   throw new Error('Choose 1 to 100 distinct reviews to recheck.');
+  }
+  for(const id of ids){
+   if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||!Object.hasOwn(context.rechecks||{},id)||
+      !context.rechecks[id])throw new Error('Choose an eligible record from the current review.');
+  }
+  if(new Set(ids.map(id=>context.rechecks[id])).size!==ids.length)throw new Error('Select each accession only once.');
+  return {action,review_ids:[...ids].sort()};
+ }
+ if(action==='accept_review'){
+  const {review_id,host}=selection,record=context.accept_reviews?.[review_id];
+  if(typeof review_id!=='string'||!/^[a-f0-9]{64}$/.test(review_id)||!record?.acc||
+     (monitor&&record.monitored&&!record.attention)||
+     Object.keys(selection).some(key=>!['action','review_id','host','monitor'].includes(key))){
+   throw new Error('Choose one eligible review to validate.');
+  }
+  if(record.needs_host){
+   if(!host||!Array.isArray(context.edit_hosts)||!context.edit_hosts.includes(host)){
+    throw new Error('Check the source and choose a host.');
+   }
+  }else if(Object.hasOwn(selection,'host'))throw new Error('This review already has a host.');
+  return {action,review_id,...(record.needs_host?{host}:{}),...tracking};
+ }
+ if(action==='correct_orf1'){
+  const {review_id,sequence_sha256,sequence,note}=selection;
+  if(Object.keys(selection).some(key=>!['action','review_id','sequence_sha256','sequence','note','host'].includes(key))){
+   throw new Error('Only one review can be edited at a time.');
+  }
+  checkReviewEdit(context,selection);
+  if(!reviewNoteValid(note))throw new Error('Enter a single-line source or reason of up to 300 characters.');
+  return {action,review_id,sequence_sha256,sequence,note:note.trim(),...(selection.host?{host:selection.host}:{})};
+ }
+ if(Object.hasOwn(selection,'review_ids')){
+  const {review_ids:ids,species=''}=selection;
+  if(action!=='exclude'||species!==''||Object.hasOwn(selection,'review_id')||Object.hasOwn(selection,'accessions')||
+     !Array.isArray(ids)||ids.length<2||ids.length>100)throw new Error('Select 2 to 100 quality reviews.');
+  const accessions=new Set();
+  for(const id of ids){
+   if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||!Object.hasOwn(context.batch_removals||{},id)||
+      context.batch_removals[id]!==context.review_removals?.[id])throw new Error('Choose eligible non-representative accessions.');
+   accessions.add(context.batch_removals[id]);
+  }
+  if(accessions.size!==ids.length)throw new Error('Select each accession only once.');
+  return {action,review_ids:[...ids].sort(),species};
+ }
+ if(action==='revise_start'){
+  const {accessions,start_nt,sequence_sha256}=selection;
+  if(!Array.isArray(accessions)||accessions.length!==1||typeof accessions[0]!=='string'||
+     !Object.hasOwn(context.eligible,accessions[0])||!Object.hasOwn(context.starts||{},accessions[0])){
+   throw new Error('Choose one eligible ORF1.');
+  }
+  const [hash,size]=context.starts[accessions[0]];
+  if(typeof sequence_sha256!=='string'||!/^[a-f0-9]{64}$/.test(sequence_sha256)||hash!==sequence_sha256||
+     !Number.isSafeInteger(start_nt)||start_nt<=1||(start_nt-1)%3||start_nt>size-5){
+   throw new Error('Check the original ORF1 and the selected start.');
+  }
+  return {action,accessions:[accessions[0]],start_nt,sequence_sha256};
+ }
+ if(action==='withdraw'||action==='restore'){
+  const ids=selection.accessions;
+  if(!Array.isArray(ids)||!ids.length||ids.length>500)throw new Error('Select 1 to 500 accessions.');
+  for(const key of ids){
+   if(typeof key!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(key)||
+      !(action==='withdraw'?Object.hasOwn(context.eligible,key):context.withdrawn.includes(key))){
+    throw new Error('Check the accession or action for '+key+'.');
+   }
+  }
+  if(new Set(ids).size!==ids.length)throw new Error('Each accession should appear only once.');
+  return {action,accessions:[...ids].sort()};
+ }
+ const {review_id,species=''}=selection;
+ if(!['rescreen','release','exclude'].includes(action)||typeof review_id!=='string'||
+    !/^[a-f0-9]{64}$/.test(review_id))throw new Error('Select a held ORF1.');
+ if(action==='release'&&Object.keys(selection).some(k=>!['action','review_id','species','monitor'].includes(k))){
+  throw new Error('Choose one eligible assignment.');
+ }
+ if(Object.hasOwn(context.review_removals||{},review_id)){
+  if(action!=='exclude'||species!=='')throw new Error('Only exclusion is available for this quality review.');
+  return {action,review_id,species};
+ }
+ if(Object.values(context.no_hits||{}).includes(review_id)){
+  if(action==='release')validateNewSpecies(context,species);
+  else if(action!=='exclude'||species!=='')throw new Error('Choose exclusion or assign a new species.');
+  return {action,review_id,species,...tracking};
+ }
+ if(!Object.hasOwn(context.cases,review_id))throw new Error('Select a held ORF1.');
+ const item=context.cases[review_id];
+ if(action==='release'){
+  if(!['signal','no_signal'].includes(item.status))throw new Error('The analysis is incomplete. Run 3SEQ again before validation.');
+  if(typeof species!=='string'||!species.startsWith(context.genus+'-')||!item.species.includes(species))throw new Error('Choose a matching species in this genus.');
+ }else if(species!=='')throw new Error('Unexpected species for this action.');
+ return {action,review_id,species,...tracking};
+}
+
+function startAlignmentRow(fasta,key){
+ let offset=0,match=null;
+ while(offset<fasta.length){
+  const end=fasta.indexOf('\n',offset),next=fasta.indexOf('\n>',offset);
+  if(end<0)break;
+  if(fasta.slice(offset,end).split(/\s+/,1)[0]==='>'+key){
+   if(match!==null)throw new Error('Duplicate accession in the alignment.');
+   match=fasta.slice(end+1,next===-1?undefined:next).replace(/[\s.-]/g,'');
+  }
+  if(next===-1)break;
+  offset=next+1;
+ }
+ if(!match)throw new Error('Accession missing from the alignment.');
+ return match;
+}
+
+async function startSource(record,key){
+ const [hash,size,last]=record.curation_context.starts[key];
+ const read=async label=>{
+  const response=await readAlignment(record,label);
+  return startAlignmentRow(await response.text(),key);
+ };
+ let [nt,aa]=await Promise.all([read('codons'),read('aa')]);
+ if(nt.length!==aa.length*3||!/^[ACGTRYSWKMBDHVN]+$/.test(nt)||!/^[A-Z]+$/.test(aa)){
+  throw new Error('The nucleotide and amino acid alignments do not match.');
+ }
+ // Candidate alignments omit a certain terminal stop. Restore it only if the
+ // exact source length and the SHA-256 of the unaligned record both agree.
+ if(nt.length+3===size){nt+=last;aa+='*'}
+ const bytes=new TextEncoder().encode(nt);
+ const digest=await crypto.subtle.digest('SHA-256',bytes);
+ const actual=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+ if(size!==nt.length||nt.length!==aa.length*3||actual!==hash){
+  throw new Error('This alignment differs from the stored ORF1. Reload the current tree.');
+ }
+ return {key,hash,nt,aa};
+}
+
+function startInGroup(record){
+ return record?.preview?.whole_tree===true&&!(record.fasta?.aa&&record.fasta?.codons);
+}
+
+function startCodons(nt,aa,grid,position,choose){
+ const cells=document.createDocumentFragment();
+ position.replaceChildren();
+ for(let i=0;i<aa.length;i++){
+  const start=i*3+1,codon=nt.slice(i*3,i*3+3);
+  const choice=i===0||codon==='ATG'||codon==='ACG';
+  const tile=document.createElement(choice?'button':'div');
+  const label='NT '+start+' - '+codon+' - '+(aa[i]==='*'?'Stop':'AA '+(i+1)+' ('+aa[i]+')');
+  tile.title=label;
+  if(choice){
+   position.add(new Option(label+(i===0?' - Original':''),String(start)));
+   tile.type='button';tile.setAttribute('aria-label',label);
+   tile.dataset.startNt=start;
+   tile.onclick=()=>choose(start,false);
+  }
+  const number=document.createElement('small'),dna=document.createElement('span'),protein=document.createElement('strong');
+  dna.textContent=codon;protein.textContent=aa[i];
+  tile.append(number,dna,protein);cells.append(tile);
+ }
+ grid.replaceChildren(cells);
+}
+
+function markStart(grid,position,start,idx,scroll){
+ position.value=String(start);
+ const selected=grid.children[idx];
+ Array.from(grid.children).forEach((tile,i)=>{
+  tile.classList.toggle('trimmed',i<idx);
+  if(tile.tagName==='BUTTON')tile.setAttribute('aria-pressed',i===idx);
+ });
+ if(scroll)grid.scrollTop+=selected.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2;
+}
+
+function mountStartEditor({el,getRecord},changed){
+ const accession=el('startAccession'),position=el('startPosition'),grid=el('startGrid');
+ const reset=el('startUndo'),body=el('startBody'),loading=el('startLoading');
+ const switches=el('startEditor').querySelectorAll('button[data-mode]');
+ let source=null,serial=0,blocked=false,requested=null;
+ function init(keys){
+  if(startInGroup(getRecord())){
+   el('startEditor').querySelector('.startControls').hidden=true;
+   el('startEffect').hidden=true;
+  }
+  const fragment=document.createDocumentFragment();
+  fragment.append(new Option('Choose a tip',''));
+  for(const key of keys)fragment.append(new Option(key,key));
+  accession.replaceChildren(fragment);
+ }
+ function disabled(value){
+  blocked=value;
+  accession.disabled=position.disabled=value;
+  reset.disabled=value||position.value==='1';
+  for(const button of grid.querySelectorAll('button'))button.disabled=value;
+ }
+ function render(){
+  const {nt,aa}=source;
+  startCodons(nt,aa,grid,position,choose);
+  setMode(grid.dataset.mode);
+  body.hidden=false;grid.scrollTop=0;
+  choose(1,false);
+ }
+ function setMode(mode){
+  grid.dataset.mode=mode;
+  switches.forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  Array.from(grid.children).forEach((tile,i)=>tile.firstChild.textContent=(mode==='aa'?i:3*i)+1);
+  if(source&&position.value)sample(Number(position.value));
+  const units=mode==='aa'?'AA':'NT';
+  el('startHelp').textContent='Choose a highlighted ATG or ACG in the original frame. '+units+' positions start at 1 in the stored ORF1, skipping alignment gaps.';
+ }
+ function sample(start){
+  const {nt,aa}=source,idx=(start-1)/3;
+  const first=grid.dataset.mode==='nt'?
+   nt.slice(start-1,start+20).match(/.../g).join(' ')+(nt.length>start+20?'…':''):
+   aa.slice(idx,idx+28)+(aa.length>idx+28?'…':'');
+  const code=el('startPreview').querySelector('code');
+  if(code)code.textContent=first;
+ }
+ function choose(start,scroll){
+  if(!source||blocked)return;
+  const {nt,key,hash}=source;
+  const idx=(start-1)/3,codon=nt.slice(start-1,start+2);
+  markStart(grid,position,start,idx,scroll);
+  const preview=el('startPreview'),heading=document.createElement('b');
+  heading.textContent=(idx?'Proposed':'Original')+' start at NT '+start+' ('+codon+'), AA '+(idx+1)+' - '+(nt.length-start+1)+' nt'+(idx?' - '+(start-1)+' nt removed':'');
+  preview.replaceChildren(heading,document.createElement('code'));
+  sample(start);
+  const warning=el('startWarning');
+  let issue='';
+  if(position.length===1)issue='No other ATG or ACG in this reading frame.';
+  else if(idx&&nt.length-start+1<1800)issue='The revised ORF1 is shorter than the 1,800 nt minimum.';
+  else if(idx&&!['TAG','TAA','TGA'].includes(nt.slice(-3)))issue='Check the terminal stop before submitting a revision.';
+  else if(idx){
+   for(let offset=start+2;offset<nt.length-3;offset+=3){
+    if(['TAG','TAA','TGA'].includes(nt.slice(offset,offset+3))){
+     issue='The selected interval contains an internal stop.';
+     break;
+    }
+   }
+  }
+  warning.hidden=!issue;warning.textContent=issue;
+  requested=idx&&!issue?{action:'revise_start',accessions:[key],start_nt:start,sequence_sha256:hash}:null;
+  changed();
+ }
+ async function load(key){
+  const ticket=++serial,record=getRecord();
+  accession.value=key;
+  source=requested=null;
+  body.hidden=true;loading.hidden=false;
+  grid.replaceChildren();position.replaceChildren();
+  loading.textContent=key?'Verifying the stored ORF1…':'Select an accession in this tree.';
+  const [group,label]=record.curation_context.eligible[key]||[];
+  el('startSpecies').textContent=key?label+(group&&group!=='NA'?' - Group '+group:''):'';
+  changed();
+  if(!key)return;
+  if(startInGroup(record)){
+   const page=record.candidate_publication.groups?.find(item=>item.group===group);
+   if(page?.status!=='current'||!/^[A-Z]+$/.test(group)||!/^[A-Za-z]+$/.test(record.name)){
+    loading.textContent='The group tree for '+key+' is currently unavailable. Start editing requires its alignment.';
+    return;
+   }
+   const link=document.createElement('a');
+   link.href=record.name.toLowerCase()+'-'+group.toLowerCase()+'.html';
+   link.target='_blank';link.rel='noopener noreferrer';
+   link.textContent='open Group '+group;
+   loading.replaceChildren('To edit the ORF1 start, ',link,' and select '+key+' there.');
+   return;
+  }
+  try{
+   const result=await startSource(record,key);
+   if(serial!==ticket||getRecord()!==record)return;
+   source=result;
+   loading.hidden=true;
+   render();
+  }catch(error){
+   if(serial!==ticket||getRecord()!==record)return;
+   const retry=document.createElement('button');
+   retry.type='button';retry.textContent='Retry';
+   retry.onclick=()=>load(key);
+   loading.hidden=false;loading.replaceChildren(error.message+' ',retry);
+  }
+ }
+ switches.forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+ accession.onchange=()=>load(accession.value);
+ position.onchange=()=>choose(Number(position.value),true);
+ reset.onclick=()=>choose(1,true);
+ return {init,disabled,load,key:()=>accession.value,selection:()=>requested};
+}
+
+function reviewAssignment(context,key,id){
+ if(!key||typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||
+    Object.hasOwn(context.eligible||{},key)||Object.hasOwn(context.review_removals||{},id))return '';
+ const cases=context.cases||{},noHits=context.no_hits||{};
+ const matches=Object.entries(cases).filter(([,item])=>item.accession===key);
+ const used=Object.values(noHits).filter(value=>value===id).length;
+ if(Object.hasOwn(noHits,key)){
+  return !matches.length&&noHits[key]===id&&used===1&&!Object.hasOwn(cases,id)?'no_hit':'';
+ }
+ return !used&&matches.length===1&&matches[0][0]===id&&Array.isArray(cases[id].species)?'multiple_species':'';
+}
+
+function matchingSpecies(context,item){
+ return (item?.species||[]).filter(label=>label.startsWith(context.genus+'-'));
+}
+
+function multipleTipCase(record,key){
+ const preview=record.preview,context=record.curation_context;
+ if(!key||!preview?.whole_tree||!Array.isArray(preview.multiple_species_accessions)||
+    !preview.multiple_species_accessions.includes(key)||!context)return null;
+ const id=Object.keys(context.cases).find(id=>context.cases[id].accession===key);
+ return reviewAssignment(context,key,id)==='multiple_species'?id:null;
+}
+
+function mountCandidateCuration(options,annotations){
+ const {el,reader,getRecord,getTicket,getName}=options;
+ const dialog=el('curationDialog'),launch=el('curationOpen');
+ if(!dialog||!launch)return null;
+ const online=options.publicPage===true&&location.origin==='https://laubscher.github.io'&&location.pathname.startsWith('/Anelloviruses/candidates/');
+ if(!online){
+  el('curationRemote')?.remove();
+  if(location.protocol!=='file:')return null;
+  el('startOffline').hidden=false;
+  dialog.querySelector('.curationChoice').hidden=true;
+  launch.textContent='Preview ORF1 start';
+ }
+ const action=el('curationAction'),ids=el('curationAccessions'),cases=el('curationCase'),species=el('curationSpecies');
+ const decision=el('noHitAction'),group=el('noHitGroup'),proposedSpecies=el('noHitSpecies'),host=el('noHitHost');
+ const confirm=el('curationConfirm'),save=el('curationSave');
+ const multipleAction=el('multipleAction'),validation=el('curationRecord'),monitor=el('curationMonitor');
+ const byAccession=new Map();
+ let noHit=null,multiple=null;
+ let client,context,busy=false,locked=false,selection=null;
+ const starts=mountStartEditor(options,()=>{if(action.value==='revise_start')showSelection()});
+ const status=message=>{el('curationStatus').textContent=message};
+ const values=()=>ids.value.split(/[\s,;]+/).filter(Boolean);
+ function account(){
+  const login=client?.account()||options.auth?.account();
+  el('curationAccount').textContent=login?'Connected as '+login:'Close this dialog and use Connect GitHub in the page header before saving.';
+ }
+ function controls(){
+  starts.disabled(locked||busy);
+  if(!online)return;
+  for(const target of [action,ids,cases,species,decision,group,host,confirm,multipleAction,validation])target.disabled=locked||busy;
+  if(multiple)action.disabled=cases.disabled=true;
+  proposedSpecies.disabled=locked||busy||proposedSpecies.options.length<=1;
+  confirm.disabled||=!selection;
+  save.disabled=busy||locked||!client?.account()||!selection||!confirm.checked;
+  monitor.disabled=save.disabled||monitor.hidden;
+ }
+ function showSelection(){
+  if(locked||busy)return;
+  if(online)confirm.checked=false;
+  const name=noHit?decision.value:multiple?multipleAction.value:action.value;
+  const bulk=['withdraw','restore'].includes(name),reviewId=multiple||cases.value,item=context.cases[reviewId];
+  const editing=name==='revise_start',checking=name==='accept_review';
+  const reviewed=checking?context.accept_reviews?.[validation.value]:null;
+  if(online){
+   const validating=checking||name==='release',excluding=name==='exclude'||name==='withdraw';
+   save.className=validating?'validate':excluding?'exclude':'';
+   save.textContent=validating?'Validate':excluding?(bulk&&values().length>1?'Exclude selected':'Exclude'):'Save request to GitHub';
+   monitor.hidden=!validating||!!(reviewed?.monitored&&!reviewed.attention);
+   const help=el('curationMonitorHelp');
+   help.hidden=!validating;
+   help.textContent=reviewed?.monitored?
+    'Validate ends monitoring.'+(reviewed.attention?' Choose Validate and monitor to keep watching it.':''):
+    'Both options keep this accession. Monitoring checks for new alternatives on future updates.';
+  }
+  dialog.classList.toggle('start-mode',editing);
+  el('curationTitle').textContent=multiple?'Multiple species - '+item.accession:
+   noHit?'Review no hit - '+noHit:editing?'Edit ORF1 start':'Curate accessions';
+  dialog.querySelector('.curationChoice').hidden=!online||!!noHit||!!multiple;
+  el('curationCaseChoice').hidden=!!multiple;
+  el('curationMultiple').hidden=!multiple;
+  el('curationNoHit').hidden=!noHit;
+  el('noHitAssign').hidden=name!=='release';
+  el('startEditor').hidden=!editing;
+  el('curationBatch').hidden=!bulk;
+  el('curationHold').hidden=!!noHit||bulk||editing||checking;
+  el('curationValidation').hidden=!checking;
+  if(checking){
+   el('curationValidationNote').textContent=!reviewed?'':reviewed.monitored?
+    (reviewed.attention?'Monitored - new alternatives available.':'Monitored'):'Flagged for review';
+   const link=el('curationRecordLink');
+   link.hidden=!reviewed;
+   if(reviewed)link.href='./'+context.genus.toLowerCase()+'/review.html#'+encodeURIComponent(reviewed.acc);
+  }
+  el('curationAssign').hidden=name!=='release';
+  if(editing){
+   if(!online){
+    controls();return;
+   }
+   selection=null;
+   if(startInGroup(getRecord())){
+    el('curationApproval').textContent='Start edits are saved in the group tree.';
+    status('To exclude this accession, choose “Exclude from the candidate”.');
+    controls();return;
+   }
+   const proposal=starts.selection();
+   el('curationApproval').textContent='Confirm the proposed start';
+   try{
+    if(proposal){
+     selection=curationSelection(context,proposal);
+     el('curationApproval').textContent='Temporarily exclude '+selection.accessions[0]+' and reassess the ORF1 starting at NT '+selection.start_nt+' on the next update.';
+    }
+    status(!selection?'Choose a different start to prepare a request.':client.account()?'Confirm the selected start before saving.':'Connect to GitHub to save this request.');
+   }catch(error){status(error.message)}
+   controls();return;
+  }
+  if(bulk){
+   const list=el('curationList');list.replaceChildren();
+   if(name==='restore'){
+    for(const key of context.withdrawn){
+     const button=document.createElement('button');button.type='button';
+     const chosen=values().includes(key);
+     button.textContent=(chosen?'Deselect ':'Select ')+key;
+     button.onclick=()=>{
+      if(locked||busy)return;
+      ids.value=(chosen?values().filter(a=>a!==key):[...values(),key]).join(', ');showSelection();
+     };
+     const row=document.createElement('li');row.append(button);list.append(row);
+    }
+   }else{
+    for(const key of values().slice(0,500)){
+     if(!Object.hasOwn(context.eligible,key))continue;
+     const [group,label]=context.eligible[key],row=document.createElement('li');
+     row.textContent=key+' - '+label+(group!=='NA'?' - Group '+group:'');list.append(row);
+    }
+   }
+  }else if(!noHit&&!checking&&item){
+   const summary={signal:'Mosaic signal',no_signal:'No signal detected',incomplete:'Incomplete analysis'};
+   el('curationNote').textContent='3SEQ - '+(summary[item.status]||'Unknown result')+
+    (item.p!==''&&item.p!=null?' (adjusted p = '+item.p+')':'')+'\nMatches - '+item.species.join(', ');
+  }
+  selection=null;
+  try{
+   if(checking){
+    if(!reviewed||byAccession.get(reviewed.acc)!==validation.value)throw new Error('Choose a review.');
+    selection=curationSelection(context,{action:name,review_id:validation.value});
+    el('curationApproval').textContent='I have reviewed '+reviewed.acc+' and approve it for the candidate.';
+   }else if(noHit){
+    if(!name)throw new Error('Choose an action for '+noHit+'.');
+    const label=proposedSpecies.value;
+    const target=name==='release'?[group.value,label,host.value].join('/'):'';
+    selection=curationSelection(context,{action:name,review_id:context.no_hits[noHit],species:target});
+    el('curationApproval').textContent=name==='exclude'?'Confirm exclusion of '+noHit+'.':
+     'Assign '+noHit+' to '+label+' (new species, group '+context.no_hit_groups[group.value]+', host '+host.value+', ICTV=False).';
+   }else{
+    if(multiple&&!['release','exclude','rescreen'].includes(name))throw new Error('Choose an action for '+item.accession+'.');
+    selection=curationSelection(context,bulk?{action:name,accessions:values()}:
+      {action:name,review_id:reviewId,species:name==='release'?species.value:''});
+    const verb={withdraw:'exclusion of',restore:'restoration of',rescreen:'a repeat 3SEQ analysis for',exclude:'exclusion of',release:'assignment of'};
+    el('curationApproval').textContent='Confirm '+verb[name]+' '+(bulk?selection.accessions.join(', '):item.accession)+(name==='release'?' to '+selection.species:'')+'.';
+   }
+   status('');
+  }catch(error){el('curationApproval').textContent='Confirm selection';status(error.message)}
+  controls();
+ }
+ function refreshCase(){
+  species.replaceChildren(new Option('Choose a species',''));
+  for(const label of matchingSpecies(context,context.cases[multiple||cases.value]))species.add(new Option(label,label));
+  showSelection();
+ }
+ function refreshProposals(){
+  populateNoHitSpecies(context,group,proposedSpecies,el('noHitHint'));
+ }
+ function initNoHit(){
+  decision.value='';
+  el('noHitRelease').disabled=!populateNoHitFields(context,group,host,el('noHitUnavailable'));
+  refreshProposals();
+ }
+ function reviewLinks(key){
+  const panel=el(multiple?'curationMultiple':'curationNoHit');
+  if(!panel.insertBefore)return;
+  const url='./'+context.genus.toLowerCase()+'/review.html#';
+  let links=panel.querySelector('.reviewLinks');
+  if(!links){
+   links=document.createElement('p');
+   links.className='reviewLinks';
+   panel.insertBefore(links,panel.querySelector('label'));
+  }
+  links.replaceChildren();
+  for(const [target,label] of [['aa','AA alignment'],['edit','Edit ORF1']]){
+   const link=document.createElement('a');
+   link.textContent=label;
+   link.href=url+target+'='+encodeURIComponent(key);
+   link.target='_blank';link.rel='noopener noreferrer';
+   if(links.childNodes.length)links.append(' - ');
+   links.append(link);
+  }
+ }
+ function open(key){
+  if(!available()||busy)return;
+  if(locked){dialog.showModal();return}
+  const record=getRecord(),next=record.curation_context;
+  if(context&&context.state_sha256!==next.state_sha256)return;
+  const held=online&&key?multipleTipCase(record,key):null;
+  if(key&&record.preview?.multiple_species_accessions?.includes(key)&&!held)return;
+  if(key&&!held&&!Object.hasOwn(next.eligible,key)&&!(online&&Object.hasOwn(next.no_hits||{},key)))return;
+  if(!context){
+   context=next;
+   if(online)client=annotations?.sharedClient()||createCandidateAnnotationClient(context,{curation:context,auth:options.auth});
+   const keys=[],pending=[record.json.tree];
+   while(pending.length){
+    const node=pending.pop();
+    if(node.children?.length)pending.push(...node.children);
+    else if(Object.hasOwn(context.starts||{},node.name)&&Object.hasOwn(context.eligible,node.name))keys.push(node.name);
+   }
+   starts.init(keys.sort());
+   if(online){
+    for(const [id,row] of Object.entries(context.accept_reviews||{})){
+     if(!row.needs_host&&Object.hasOwn(context.eligible,row.acc)){
+      byAccession.set(row.acc,byAccession.has(row.acc)?null:id);
+     }
+    }
+    validation.add(new Option('Choose an accession',''));
+    for(const key of [...byAccession.keys()].sort()){
+     const id=byAccession.get(key);
+     if(!id)continue;
+     const row=context.accept_reviews[id];
+     validation.add(new Option(key+(row.attention?' - Needs review':row.monitored?' - Monitored':''),id));
+    }
+   }
+   el('curationTarget').textContent=record.name+' '+record.version+' - Candidate generation '+record.candidate_publication.generation;
+   for(const [id,row] of Object.entries(context.cases).sort((a,b)=>a[1].accession.localeCompare(b[1].accession))){
+    cases.add(new Option(row.accession+' - '+row.status.replaceAll('_',' '),id));
+   }
+   for(const option of action.options){
+    if(option.value==='revise_start')option.disabled=!keys.length;
+    else if(option.value==='accept_review')option.hidden=option.disabled=validation.options.length<2;
+    else if(option.value==='restore')option.disabled=!context.withdrawn.length;
+    else if(option.value!=='withdraw')option.disabled=!cases.options.length;
+   }
+   if(!online)action.value='revise_start';
+   else if(cases.options.length)action.value='rescreen';
+  }
+  noHit=online&&key&&Object.hasOwn(context.no_hits||{},key)?key:null;
+  multiple=held;
+  validation.value=byAccession.get(key)||'';
+  if(multiple){
+   cases.value=multiple;
+   multipleAction.value='';
+   const item=context.cases[multiple];
+   el('multipleRelease').disabled=!['signal','no_signal'].includes(item.status)||
+    !matchingSpecies(context,item).length;
+   el('multipleDetails').href='./'+context.genus.toLowerCase()+'/review.html#'+encodeURIComponent(key);
+  }else if(noHit){
+   initNoHit();
+  }else if(validation.value){
+   action.value='accept_review';
+   ids.value='';
+  }else if(key&&Object.hasOwn(context.starts||{},key)&&!(action.value==='withdraw'&&values().length)){
+   action.value='revise_start';
+   starts.load(key);
+  }else if(key&&online){
+   if(action.value!=='withdraw')ids.value='';
+   action.value='withdraw';
+   ids.value=[...new Set([...values(),key])].join(', ');
+  }
+  if(online){
+   if(multiple||noHit)reviewLinks(key);
+   account();
+  }
+  refreshCase();dialog.showModal();dialog.scrollTop=0;
+ }
+ function disconnect(){
+  if(annotations)annotations.disconnect();else client?.disconnect();
+  if(client){account();controls()}
+ }
+ function available(){
+  const record=getRecord();
+  const current=!!record?.curation_context&&record.candidate_publication?.status==='current'&&
+   record.curation_context.state_sha256===record.candidate_publication.state_sha256&&
+   (online||Object.keys(record.curation_context.starts||{}).length>0);
+  launch.hidden=!current;return current;
+ }
+ launch.onclick=()=>open();
+ el('curationClose').onclick=()=>dialog.close();
+ action.onchange=()=>{
+  const current=values();
+  const selected=!el('curationValidation').hidden?context.accept_reviews?.[validation.value]?.acc||'':
+   !el('startEditor').hidden?starts.key():!el('curationBatch').hidden&&current.length===1?current[0]:'';
+  ids.value=action.value==='withdraw'?selected:'';
+  validation.value=action.value==='accept_review'?byAccession.get(selected)||'':'';
+  if(action.value==='revise_start'&&starts.key()!==selected){
+   starts.load(Object.hasOwn(context.starts||{},selected)?selected:'');
+  }
+  refreshCase();
+ };
+ cases.onchange=multipleAction.onchange=refreshCase;
+ group.onchange=()=>{refreshProposals();showSelection()};
+ decision.onchange=host.onchange=proposedSpecies.onchange=showSelection;
+ ids.oninput=species.onchange=validation.onchange=showSelection;
+ if(online){
+  confirm.onchange=controls;
+  options.auth?.subscribe(()=>{account();controls()});
+  async function submit(watch){
+   if(locked||busy||!selection||!confirm.checked||(watch&&monitor.hidden))return;
+   if(!available()||getRecord().curation_context.state_sha256!==context.state_sha256||
+      (multiple&&multipleTipCase(getRecord(),context.cases[multiple].accession)!==multiple)){
+    confirm.checked=false;controls();status('The candidate changed. Reload the current tree.');return;
+   }
+   busy=true;controls();status('Checking the candidate on GitHub...');
+   try{
+    const result=await client.submitCuration(watch?{...selection,monitor:true}:selection);
+    locked=true;const link=el('curationCommit');link.href=result.url;link.hidden=false;
+    status('Request saved. Reload the candidate after GitHub Actions finishes.');
+   }catch(error){status(error.message)}finally{busy=false;controls()}
+  }
+  save.onclick=()=>submit(false);
+  monitor.onclick=()=>submit(true);
+  addEventListener('pagehide',()=>{if(options.auth)options.auth.suspend();else disconnect()});
+ }
+ addEventListener('message',event=>{
+  if(!reader||event.source!==reader.contentWindow||event.data?.type!=='scanellome-curate'||event.data.name!==getName()||
+     event.data.ticket!==getTicket()||typeof event.data.accession!=='string'||dialog.open)return;
+  const key=event.data.accession,record=getRecord();
+  if(!available())return;
+  const stack=[record.json.tree];
+  while(stack.length){
+   const node=stack.pop();
+   if(!node.children?.length&&node.name===key){open(key);return}
+   stack.push(...(node.children||[]));
+  }
+ });
+ return {available,open};
+}
 
 'use strict';
 const el=id=>document.getElementById(id);

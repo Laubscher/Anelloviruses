@@ -1,0 +1,628 @@
+{
+  "clusters": {
+    "MN774927": {
+      "cluster_sha256": "f49764ee329162777f87b2774f68571a91161685af81760581463548d0abdfba",
+      "count": 10,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "BK069464",
+        "MN774927",
+        "MN774928",
+        "MN774931",
+        "MN778902",
+        "MN778912",
+        "MN778917",
+        "MN778920",
+        "MN778925",
+        "PP728777"
+      ],
+      "representative": "MN774927",
+      "sequence_sha256": "dc07645d128d65c299b1672408e500f581b4a69befb4b234eb06168896fd690f",
+      "species": "Memtorquevirus_hominid13",
+      "values": {
+        "BK069464": "n/a",
+        "MN774927": "n/a",
+        "MN774928": "n/a",
+        "MN774931": "n/a",
+        "MN778902": "n/a",
+        "MN778912": "n/a",
+        "MN778917": "n/a",
+        "MN778920": "n/a",
+        "MN778925": "n/a",
+        "PP728777": "n/a"
+      }
+    },
+    "MN774930": {
+      "cluster_sha256": "c85f920a14cb7945de7f0f34678a8a0300fe0a0f7c81db15fd1e2449b93dcc38",
+      "count": 2,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN774930",
+        "MN774991"
+      ],
+      "representative": "MN774930",
+      "sequence_sha256": "6988c9086250fa5d28b118521e11a13b6024e7ccc2141ae9c7daf96b5323f06f",
+      "species": "Memtorquevirus_hominid14",
+      "values": {
+        "MN774930": "n/a",
+        "MN774991": "n/a"
+      }
+    },
+    "MN774938": {
+      "cluster_sha256": "46dd15f79c9b3f309bf65509855374764732d4bd69f7b27cdb5b8e8974a7ccfb",
+      "count": 2,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN774938",
+        "PV860871"
+      ],
+      "representative": "MN774938",
+      "sequence_sha256": "3ad92748d74ea80ac8106a6adb1d659f9926b9f7b40a11c7b74cfd4e3712a0d0",
+      "species": "Memtorquevirus_hominid14",
+      "values": {
+        "MN774938": "n/a",
+        "PV860871": "n/a"
+      }
+    },
+    "MN774939": {
+      "cluster_sha256": "9d175e2edf9e8d8c7bfae6d517926afeec0d0c4baa95d93f347bda741d1632c8",
+      "count": 4,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN774939",
+        "MN775056",
+        "MN775057",
+        "MN775058"
+      ],
+      "representative": "MN774939",
+      "sequence_sha256": "b6855317d948eedd5bd1b831e002a8eb0966c5fa764e1292c8c89b70f653f670",
+      "species": "Memtorquevirus_hominid14",
+      "values": {
+        "MN774939": "n/a",
+        "MN775056": "n/a",
+        "MN775057": "n/a",
+        "MN775058": "n/a"
+      }
+    },
+    "MN774992": {
+      "cluster_sha256": "d62df6a5061c79f8a6d6d618cbea1a62139e3ab00631ef9dae13ccbf554081d2",
+      "count": 5,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "BK069059",
+        "BK069192",
+        "MN774992",
+        "MN775066",
+        "PZ934704"
+      ],
+      "representative": "MN774992",
+      "sequence_sha256": "e13a99058e4101f11f306b21741d45af6e95b3a0a93e06fb9500cd9a53bf524c",
+      "species": "Memtorquevirus_hominid14",
+      "values": {
+        "BK069059": "n/a",
+        "BK069192": "n/a",
+        "MN774992": "n/a",
+        "MN775066": "n/a",
+        "PZ934704": "n/a"
+      }
+    },
+    "MN775059": {
+      "cluster_sha256": "9e4c3b613766201c9b713efa67d2031c4c8f40e286650893e3cc3b2d644a9816",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN775059"
+      ],
+      "representative": "MN775059",
+      "sequence_sha256": "4d0e667b1108ff4b06f944d3e02c44b23e87fefa9a520c44db34f0e3afe9933e",
+      "species": "Memtorquevirus_hominid14",
+      "values": {
+        "MN775059": "n/a"
+      }
+    },
+    "MN775060": {
+      "cluster_sha256": "a6a75019e3b6817e36f0a1ba5e5906ca838dc5cd9dfe5a8c9ea1798e6f3229fd",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN775060"
+      ],
+      "representative": "MN775060",
+      "sequence_sha256": "7f8447dc6eec44947e0a3ac4a72e9ecbee6f3435d53d1f4fd17b53419a212042",
+      "species": "Memtorquevirus_hominid14",
+      "values": {
+        "MN775060": "n/a"
+      }
+    },
+    "MN775061": {
+      "cluster_sha256": "c4714a60a21ccc206b698b8ed033cb5783e094c7922216a04614fbd891d73904",
+      "count": 10,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN775061",
+        "MN775062",
+        "MN775065",
+        "MN775071",
+        "MN775072",
+        "MN775073",
+        "MN775074",
+        "MN780372",
+        "PV860582",
+        "PV861082"
+      ],
+      "representative": "MN775061",
+      "sequence_sha256": "faee1fe1b9ee53712031da810f1f4e88ed50e5d46d2ef7f36a6090d0785ce113",
+      "species": "Memtorquevirus_hominid14",
+      "values": {
+        "MN775061": "n/a",
+        "MN775062": "n/a",
+        "MN775065": "n/a",
+        "MN775071": "n/a",
+        "MN775072": "n/a",
+        "MN775073": "n/a",
+        "MN775074": "n/a",
+        "MN780372": "n/a",
+        "PV860582": "n/a",
+        "PV861082": "n/a"
+      }
+    },
+    "MN775063": {
+      "cluster_sha256": "9604bfa5942556edd23ffd208b01c101a1a456296813d30d844e622b74a7b79c",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN775063"
+      ],
+      "representative": "MN775063",
+      "sequence_sha256": "ee8401cfcecfc781811f990a0f7b2878f2459a7d34f5e60f3881467decbdc11b",
+      "species": "Memtorquevirus_hominid14",
+      "values": {
+        "MN775063": "n/a"
+      }
+    },
+    "MN775064": {
+      "cluster_sha256": "c9566a83166f9f27bdb17c853d5dcebc63ca21f2af0c57dac4a69e41359f00cc",
+      "count": 2,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN775064",
+        "MN775070"
+      ],
+      "representative": "MN775064",
+      "sequence_sha256": "938da13e76698b9f53cca0bf03a6580d1bdd48fd1ed95bf3280f4f3e65b335c9",
+      "species": "Memtorquevirus_hominid14",
+      "values": {
+        "MN775064": "n/a",
+        "MN775070": "n/a"
+      }
+    },
+    "MN775068": {
+      "cluster_sha256": "e977d819d5e3d6181c6bedcca4c992c8a08f398155ffd7c60165121be066e2b4",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN775068"
+      ],
+      "representative": "MN775068",
+      "sequence_sha256": "a616d724ae36540f54a37ba97f03354dcfbfd106dcbfcec3b1bd7081bfc42036",
+      "species": "Memtorquevirus_hominid14",
+      "values": {
+        "MN775068": "n/a"
+      }
+    },
+    "MN775069": {
+      "cluster_sha256": "91176c3ded48da68ed1e6c425e08bdb10815007fdd0234bf4b58794687ca843e",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN775069"
+      ],
+      "representative": "MN775069",
+      "sequence_sha256": "da5e87d3d417dd81c15e4b1336b016cdde4936df23d43ce0fbabf5af016fe378",
+      "species": "Memtorquevirus_hominid14",
+      "values": {
+        "MN775069": "n/a"
+      }
+    },
+    "MN775076": {
+      "cluster_sha256": "6157d63aba6edf2bbb3e6d1f01d872e7a669b9239557706b89768dbe5e3093d3",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN775076"
+      ],
+      "representative": "MN775076",
+      "sequence_sha256": "b4dfff70d463b518065c0813ee5d0742ce325c54380dbf821badab8711686f4f",
+      "species": "Memtorquevirus_hominid12",
+      "values": {
+        "MN775076": "n/a"
+      }
+    },
+    "MN775077": {
+      "cluster_sha256": "2ec1a6261463cb0d25e987fd0d8678b83f7df0abe8ed848268e308f23a2a22d5",
+      "count": 2,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN775075",
+        "MN775077"
+      ],
+      "representative": "MN775077",
+      "sequence_sha256": "e47bb7245c4157c71df11706619c698c0d5b7e0c7bb096b5140ebda8e3f03b0b",
+      "species": "Memtorquevirus_hominid12",
+      "values": {
+        "MN775075": "n/a",
+        "MN775077": "n/a"
+      }
+    },
+    "MN778903": {
+      "cluster_sha256": "2febdb49c7e695882216427f8a82f6f96690e9677e58a44f48037cfedf2f9674",
+      "count": 5,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "BK069251",
+        "MN778903",
+        "MN778906",
+        "MN778908",
+        "MN778913"
+      ],
+      "representative": "MN778903",
+      "sequence_sha256": "a7baa72d8fdf69a5b22730e3ec588811d573586eefee0f5f7152978e757ce50f",
+      "species": "Memtorquevirus_hominid13",
+      "values": {
+        "BK069251": "n/a",
+        "MN778903": "n/a",
+        "MN778906": "n/a",
+        "MN778908": "n/a",
+        "MN778913": "n/a"
+      }
+    },
+    "MN778904": {
+      "cluster_sha256": "41a269df8304ac713dc2bafdb8bd06c170334ce467e30dad5193f6db6d2c75e9",
+      "count": 4,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "BK068999",
+        "BK069029",
+        "MN778904",
+        "MN778907"
+      ],
+      "representative": "MN778904",
+      "sequence_sha256": "fc38ec5714fd0d962c9146e954122cfd6107a6e40c82771485f9f51fa995c958",
+      "species": "Memtorquevirus_hominid13",
+      "values": {
+        "BK068999": "n/a",
+        "BK069029": "n/a",
+        "MN778904": "n/a",
+        "MN778907": "n/a"
+      }
+    },
+    "MN778905": {
+      "cluster_sha256": "73c0b2699c914dbd570a9d2b14be6c56c4584c1edba838e3cf62646e9f92dfe4",
+      "count": 5,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN778905",
+        "MN778916",
+        "MN778922",
+        "MN778923",
+        "PV859922"
+      ],
+      "representative": "MN778905",
+      "sequence_sha256": "55db57c5cdabdd393e5b2846f9c8f45797eeb265ef30aff29bfabbd98b2aeae8",
+      "species": "Memtorquevirus_hominid13",
+      "values": {
+        "MN778905": "n/a",
+        "MN778916": "n/a",
+        "MN778922": "n/a",
+        "MN778923": "n/a",
+        "PV859922": "n/a"
+      }
+    },
+    "MN778910": {
+      "cluster_sha256": "f80fddaffbae3222b47ef574ca508825e39f0f9158bfc4db73a20800dcd3108e",
+      "count": 4,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN778910",
+        "MN778914",
+        "MN778924",
+        "MN778926"
+      ],
+      "representative": "MN778910",
+      "sequence_sha256": "f8f2348212ee8439b148c83e61a3cbb3ce73c136cb9ce1b40a526326e537a735",
+      "species": "Memtorquevirus_hominid13",
+      "values": {
+        "MN778910": "n/a",
+        "MN778914": "n/a",
+        "MN778924": "n/a",
+        "MN778926": "n/a"
+      }
+    },
+    "MN778911": {
+      "cluster_sha256": "e21bf5d573cbbfb06835566d618e115c980bc85bff36ef063dc400cbc9102268",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN778911"
+      ],
+      "representative": "MN778911",
+      "sequence_sha256": "0d7004a618e272ae4657a17c5207711af3076f30381cf781984c590fd579e98e",
+      "species": "Memtorquevirus_hominid13",
+      "values": {
+        "MN778911": "n/a"
+      }
+    },
+    "MN778915": {
+      "cluster_sha256": "86acb07cc44106984c1ee5966e0564748d9eb5df34af4a1514d98319a270429a",
+      "count": 4,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN778909",
+        "MN778915",
+        "MN778919",
+        "PV860934"
+      ],
+      "representative": "MN778915",
+      "sequence_sha256": "1d56dcfc39281d70028c30ac1ebe43f965f329a24a25240cc2fab98ddb75aae3",
+      "species": "Memtorquevirus_hominid13",
+      "values": {
+        "MN778909": "n/a",
+        "MN778915": "n/a",
+        "MN778919": "n/a",
+        "PV860934": "n/a"
+      }
+    },
+    "MN778918": {
+      "cluster_sha256": "065b29ebb6c484acfe1a8cdc8254e7033efe322b59a7899ce37fbb8e5054e7ef",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN778918"
+      ],
+      "representative": "MN778918",
+      "sequence_sha256": "c8d9a0eee5c5627a39ad26797e2b2ab54d38ec6eb63f5a846fcbab5d3a44ee3d",
+      "species": "Memtorquevirus_hominid13",
+      "values": {
+        "MN778918": "n/a"
+      }
+    },
+    "MN778921": {
+      "cluster_sha256": "b923b01b51fc8b8c2dc0dc96d694b9bd579c95278888cdc20c88f541397f9518",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN778921"
+      ],
+      "representative": "MN778921",
+      "sequence_sha256": "69e3aafa75403d776accb5574453ca68e7d78ae4d0f20af4b0723f799ac5368d",
+      "species": "Memtorquevirus_hominid13",
+      "values": {
+        "MN778921": "n/a"
+      }
+    },
+    "PP728782": {
+      "cluster_sha256": "ec04be1a1b714454c4fb6761c70ce52da3b78786562c79384b83046cb2cb37f5",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "PP728782"
+      ],
+      "representative": "PP728782",
+      "sequence_sha256": "11408dd40f21313dd67f97fa94ab9e57aa76029f6287d7bfafe93188a0083e0b",
+      "species": "Memtorquevirus_hominid14",
+      "values": {
+        "PP728782": "n/a"
+      }
+    },
+    "PP816719": {
+      "cluster_sha256": "3f5a4e619b8dd18decf185f1594c968a26ca311b585a9926cdc86beb26362017",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "PP816719"
+      ],
+      "representative": "PP816719",
+      "sequence_sha256": "547e1147a4da496f465ed50ac08d3ea14c33d321472a30aadbfa70e380d7fd99",
+      "species": "Memtorquevirus_hominid14",
+      "values": {
+        "PP816719": "n/a"
+      }
+    },
+    "PV861508": {
+      "cluster_sha256": "4affe6f4488f6d83be648bcdc641f3cd9501b15d89eab9d7bdbdd7e3b58e9c22",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "PV861508"
+      ],
+      "representative": "PV861508",
+      "sequence_sha256": "f958074a53461aac5a57244045e83935271f7083bb4c0a5bd621132d71541bed",
+      "species": "Memtorquevirus_hominid13",
+      "values": {
+        "PV861508": "n/a"
+      }
+    }
+  },
+  "conflicts": {},
+  "generation": 2,
+  "genus": "Memtorquevirus",
+  "host_conflicts": {},
+  "hosts": {
+    "BK068999": "Homo_sapiens",
+    "BK069029": "Homo_sapiens",
+    "BK069059": "Homo_sapiens",
+    "BK069192": "Homo_sapiens",
+    "BK069251": "Homo_sapiens",
+    "BK069464": "Homo_sapiens",
+    "MN774927": "Homo_sapiens",
+    "MN774928": "Homo_sapiens",
+    "MN774930": "Homo_sapiens",
+    "MN774931": "Homo_sapiens",
+    "MN774938": "Homo_sapiens",
+    "MN774939": "Homo_sapiens",
+    "MN774991": "Homo_sapiens",
+    "MN774992": "Homo_sapiens",
+    "MN775056": "Homo_sapiens",
+    "MN775057": "Homo_sapiens",
+    "MN775058": "Homo_sapiens",
+    "MN775059": "Homo_sapiens",
+    "MN775060": "Homo_sapiens",
+    "MN775061": "Homo_sapiens",
+    "MN775062": "Homo_sapiens",
+    "MN775063": "Homo_sapiens",
+    "MN775064": "Homo_sapiens",
+    "MN775065": "Homo_sapiens",
+    "MN775066": "Homo_sapiens",
+    "MN775068": "Homo_sapiens",
+    "MN775069": "Homo_sapiens",
+    "MN775070": "Homo_sapiens",
+    "MN775071": "Homo_sapiens",
+    "MN775072": "Homo_sapiens",
+    "MN775073": "Homo_sapiens",
+    "MN775074": "Homo_sapiens",
+    "MN775075": "Homo_sapiens",
+    "MN775076": "Homo_sapiens",
+    "MN775077": "Homo_sapiens",
+    "MN778902": "Homo_sapiens",
+    "MN778903": "Homo_sapiens",
+    "MN778904": "Homo_sapiens",
+    "MN778905": "Homo_sapiens",
+    "MN778906": "Homo_sapiens",
+    "MN778907": "Homo_sapiens",
+    "MN778908": "Homo_sapiens",
+    "MN778909": "Homo_sapiens",
+    "MN778910": "Homo_sapiens",
+    "MN778911": "Homo_sapiens",
+    "MN778912": "Homo_sapiens",
+    "MN778913": "Homo_sapiens",
+    "MN778914": "Homo_sapiens",
+    "MN778915": "Homo_sapiens",
+    "MN778916": "Homo_sapiens",
+    "MN778917": "Homo_sapiens",
+    "MN778918": "Homo_sapiens",
+    "MN778919": "Homo_sapiens",
+    "MN778920": "Homo_sapiens",
+    "MN778921": "Homo_sapiens",
+    "MN778922": "Homo_sapiens",
+    "MN778923": "Homo_sapiens",
+    "MN778924": "Homo_sapiens",
+    "MN778925": "Homo_sapiens",
+    "MN778926": "Homo_sapiens",
+    "MN780372": "Homo_sapiens",
+    "PP728777": "Homo_sapiens",
+    "PP728782": "Homo_sapiens",
+    "PP816719": "Homo_sapiens",
+    "PV859922": "Homo_sapiens",
+    "PV860582": "Homo_sapiens",
+    "PV860871": "Homo_sapiens",
+    "PV860934": "Homo_sapiens",
+    "PV861082": "Homo_sapiens",
+    "PV861508": "Homo_sapiens",
+    "PZ934704": "Homo_sapiens"
+  },
+  "receipts": {},
+  "request_path": ".github/requests/candidate-annotations/Memtorquevirus.json",
+  "schema": "scanellome-candidate-annotation-context-v1",
+  "state_sha256": "cf5669209b016c287735af0459f5080d6145f4308ef8c6faa027b69a062bfd96",
+  "target_version": "2026.2"
+}

@@ -1,0 +1,234 @@
+{
+  "clusters": {
+    "MN774989": {
+      "cluster_sha256": "cce912b17b3f1669e830543e04989c0b5ae0f6dbc25eb1566e879d7ba014d6e4",
+      "count": 7,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN774989",
+        "MN780436",
+        "MN780437",
+        "MN780446",
+        "MN780447",
+        "MN780448",
+        "MN780457"
+      ],
+      "representative": "MN774989",
+      "sequence_sha256": "c9cd4f4dca2e122cf130fb426ed7e53d460cde9af30cf089a7efbe5c2ffef35c",
+      "species": "Lamedtorquevirus_hominid11",
+      "values": {
+        "MN774989": "n/a",
+        "MN780436": "n/a",
+        "MN780437": "n/a",
+        "MN780446": "n/a",
+        "MN780447": "n/a",
+        "MN780448": "n/a",
+        "MN780457": "n/a"
+      }
+    },
+    "MN780433": {
+      "cluster_sha256": "6272b01f77f2b03019dcd403ade639615c262acc9d133fca2051f5ed9df1d7d2",
+      "count": 11,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN780433",
+        "MN780438",
+        "MN780439",
+        "MN780440",
+        "MN780441",
+        "MN780442",
+        "MN780443",
+        "MN780444",
+        "PP816720",
+        "PP816721",
+        "PV860182"
+      ],
+      "representative": "MN780433",
+      "sequence_sha256": "b35d9f0ccf9c296aa9658a6351f13fcf629b4aa8e760b72b28aa306c85e345a5",
+      "species": "Lamedtorquevirus_hominid11",
+      "values": {
+        "MN780433": "n/a",
+        "MN780438": "n/a",
+        "MN780439": "n/a",
+        "MN780440": "n/a",
+        "MN780441": "n/a",
+        "MN780442": "n/a",
+        "MN780443": "n/a",
+        "MN780444": "n/a",
+        "PP816720": "n/a",
+        "PP816721": "n/a",
+        "PV860182": "n/a"
+      }
+    },
+    "MN780435": {
+      "cluster_sha256": "4ac1b697e019abbbb0ad6d762c64adc33085c13b6066dc2eef91ef29379464a2",
+      "count": 9,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN780435",
+        "MN780445",
+        "MN780454",
+        "MN780455",
+        "MN780456",
+        "OL694780",
+        "PP728778",
+        "PV858772",
+        "PV859358"
+      ],
+      "representative": "MN780435",
+      "sequence_sha256": "299a629bb852471c29fbbaa23c4657d4841867d2b06225f3e096e77c301d83c5",
+      "species": "Lamedtorquevirus_hominid11",
+      "values": {
+        "MN780435": "n/a",
+        "MN780445": "n/a",
+        "MN780454": "n/a",
+        "MN780455": "n/a",
+        "MN780456": "n/a",
+        "OL694780": "n/a",
+        "PP728778": "n/a",
+        "PV858772": "n/a",
+        "PV859358": "n/a"
+      }
+    },
+    "MN780450": {
+      "cluster_sha256": "d98933e8bf1d7a58e6ece908904d7e631fcbea7e20254ce848d24da58896447d",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN780450"
+      ],
+      "representative": "MN780450",
+      "sequence_sha256": "1773b7f0c1f0c96081ab9216ab32017875858d0d1ccff0561a7a22512b90d256",
+      "species": "Lamedtorquevirus_hominid11",
+      "values": {
+        "MN780450": "n/a"
+      }
+    },
+    "MN780462": {
+      "cluster_sha256": "02d325324267f5d3a03fc729ef63e2ce830a0e30c00c508f28e583422e119146",
+      "count": 3,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN780462",
+        "MN780463",
+        "MN780474"
+      ],
+      "representative": "MN780462",
+      "sequence_sha256": "985c1f1efe4d61801b3ac574523b16453271c9d969de998cf9e4d6c05c695bd2",
+      "species": "Lamedtorquevirus_hominid11",
+      "values": {
+        "MN780462": "n/a",
+        "MN780463": "n/a",
+        "MN780474": "n/a"
+      }
+    },
+    "PP857193": {
+      "cluster_sha256": "8d698da41b8b2dd45d257bf7e9aa4dbd0aaf00760f0a0cd06f2090a88b12cba3",
+      "count": 10,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN780449",
+        "MN780458",
+        "MN780459",
+        "MN780460",
+        "MN780461",
+        "MN780475",
+        "MN780476",
+        "MN780477",
+        "PP857193",
+        "PV679900"
+      ],
+      "representative": "PP857193",
+      "sequence_sha256": "31f57d6363ebecbec29eed03a604d877778a7486d3ac2f42d55a3a1f56859149",
+      "species": "Lamedtorquevirus_hominid11",
+      "values": {
+        "MN780449": "n/a",
+        "MN780458": "n/a",
+        "MN780459": "n/a",
+        "MN780460": "n/a",
+        "MN780461": "n/a",
+        "MN780475": "n/a",
+        "MN780476": "n/a",
+        "MN780477": "n/a",
+        "PP857193": "n/a",
+        "PV679900": "n/a"
+      }
+    }
+  },
+  "conflicts": {},
+  "generation": 2,
+  "genus": "Lamedtorquevirus",
+  "host_conflicts": {},
+  "hosts": {
+    "MN774989": "Homo_sapiens",
+    "MN780433": "Homo_sapiens",
+    "MN780435": "Homo_sapiens",
+    "MN780436": "Homo_sapiens",
+    "MN780437": "Homo_sapiens",
+    "MN780438": "Homo_sapiens",
+    "MN780439": "Homo_sapiens",
+    "MN780440": "Homo_sapiens",
+    "MN780441": "Homo_sapiens",
+    "MN780442": "Homo_sapiens",
+    "MN780443": "Homo_sapiens",
+    "MN780444": "Homo_sapiens",
+    "MN780445": "Homo_sapiens",
+    "MN780446": "Homo_sapiens",
+    "MN780447": "Homo_sapiens",
+    "MN780448": "Homo_sapiens",
+    "MN780449": "Homo_sapiens",
+    "MN780450": "Homo_sapiens",
+    "MN780454": "Homo_sapiens",
+    "MN780455": "Homo_sapiens",
+    "MN780456": "Homo_sapiens",
+    "MN780457": "Homo_sapiens",
+    "MN780458": "Homo_sapiens",
+    "MN780459": "Homo_sapiens",
+    "MN780460": "Homo_sapiens",
+    "MN780461": "Homo_sapiens",
+    "MN780462": "Homo_sapiens",
+    "MN780463": "Homo_sapiens",
+    "MN780474": "Homo_sapiens",
+    "MN780475": "Homo_sapiens",
+    "MN780476": "Homo_sapiens",
+    "MN780477": "Homo_sapiens",
+    "OL694780": "Homo_sapiens",
+    "PP728778": "Homo_sapiens",
+    "PP816720": "Homo_sapiens",
+    "PP816721": "Homo_sapiens",
+    "PP857193": "Homo_sapiens",
+    "PV679900": "Homo_sapiens",
+    "PV858772": "Homo_sapiens",
+    "PV859358": "Homo_sapiens",
+    "PV860182": "Homo_sapiens"
+  },
+  "receipts": {},
+  "request_path": ".github/requests/candidate-annotations/Lamedtorquevirus.json",
+  "schema": "scanellome-candidate-annotation-context-v1",
+  "state_sha256": "f55fb45c92832bdf402fc4021db624660c058aa26bc764d59db5d7d0e7358237",
+  "target_version": "2025.4"
+}

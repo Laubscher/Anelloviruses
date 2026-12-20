@@ -1,0 +1,237 @@
+{
+  "clusters": {
+    "MN768709": {
+      "cluster_sha256": "f7817021c47d07e155e8d490268b69c8f899aae0d44826de17f868bbb5cc93e2",
+      "count": 8,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN768709",
+        "MN771733",
+        "MN771779",
+        "MN772750",
+        "MN774172",
+        "MN774824",
+        "MN774833",
+        "PV859901"
+      ],
+      "representative": "MN768709",
+      "sequence_sha256": "10843fcca5e8771a930bbb59491fb49847dc667db14737e85b27ac947c733e7a",
+      "species": "Sadetorquevirus_hominid8",
+      "values": {
+        "MN768709": "n/a",
+        "MN771733": "n/a",
+        "MN771779": "n/a",
+        "MN772750": "n/a",
+        "MN774172": "n/a",
+        "MN774824": "n/a",
+        "MN774833": "n/a",
+        "PV859901": "n/a"
+      }
+    },
+    "MN768947": {
+      "cluster_sha256": "24018aed0f509ffff8ca3bbda64d3fc149fd49dc4fa9e07f197fbcf24c647812",
+      "count": 9,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN768947",
+        "MN771963",
+        "MN771974",
+        "MN772871",
+        "MN773626",
+        "MN773653",
+        "MN773941",
+        "MN774082",
+        "MN774205"
+      ],
+      "representative": "MN768947",
+      "sequence_sha256": "315de60fe50edd8085b7b6af6b4bb57490d1e9f772c528586de3d416e488be07",
+      "species": "Sadetorquevirus_hominid8",
+      "values": {
+        "MN768947": "n/a",
+        "MN771963": "n/a",
+        "MN771974": "n/a",
+        "MN772871": "n/a",
+        "MN773626": "n/a",
+        "MN773653": "n/a",
+        "MN773941": "n/a",
+        "MN774082": "n/a",
+        "MN774205": "n/a"
+      }
+    },
+    "MN769236": {
+      "cluster_sha256": "fabee19dd0b362b11b648a746adbdefd3294b2710006e082c2d0484eabed5a46",
+      "count": 15,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN769236",
+        "MN771684",
+        "MN771891",
+        "MN771958",
+        "MN772080",
+        "MN772082",
+        "MN772088",
+        "MN772101",
+        "MN772122",
+        "MN772135",
+        "MN772143",
+        "MN772164",
+        "MN772307",
+        "MN772570",
+        "OK574347"
+      ],
+      "representative": "MN769236",
+      "sequence_sha256": "e9aa854bfefd7bff26da5ece10ee454ce7bbf14850388866742f00e7b20254bb",
+      "species": "Sadetorquevirus_hominid8",
+      "values": {
+        "MN769236": "n/a",
+        "MN771684": "n/a",
+        "MN771891": "n/a",
+        "MN771958": "n/a",
+        "MN772080": "n/a",
+        "MN772082": "n/a",
+        "MN772088": "n/a",
+        "MN772101": "n/a",
+        "MN772122": "n/a",
+        "MN772135": "n/a",
+        "MN772143": "n/a",
+        "MN772164": "n/a",
+        "MN772307": "n/a",
+        "MN772570": "n/a",
+        "OK574347": "n/a"
+      }
+    },
+    "MN771248": {
+      "cluster_sha256": "cb273b759b1dbd9b5273748c66f5cceaaf6dcb4491e0cd3f28eee7b4052b0023",
+      "count": 6,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN768665",
+        "MN768786",
+        "MN771248",
+        "MN771603",
+        "MN772257",
+        "MN772912"
+      ],
+      "representative": "MN771248",
+      "sequence_sha256": "3ce3135917b31c2a746a8c403b6546d6cd4650597fe1eff224c57f6951770aec",
+      "species": "Sadetorquevirus_hominid7",
+      "values": {
+        "MN768665": "n/a",
+        "MN768786": "n/a",
+        "MN771248": "n/a",
+        "MN771603": "n/a",
+        "MN772257": "n/a",
+        "MN772912": "n/a"
+      }
+    },
+    "MN771373": {
+      "cluster_sha256": "4ea6ce619534bc224356baf181b65e970367c41c232d02d77dc0c102c5600453",
+      "count": 3,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN771373",
+        "MN771893",
+        "MN774547"
+      ],
+      "representative": "MN771373",
+      "sequence_sha256": "ab8058f98dfcd811409918ae71e8856f8faeed484833715980a96be701c63f7b",
+      "species": "Sadetorquevirus_hominid8",
+      "values": {
+        "MN771373": "n/a",
+        "MN771893": "n/a",
+        "MN774547": "n/a"
+      }
+    },
+    "MN774387": {
+      "cluster_sha256": "67bdd405df847e76279a2fc2d1ac6cc0214e8a0c80c922c634c5fbdd04847cf5",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "n/a",
+      "members": [
+        "MN774387"
+      ],
+      "representative": "MN774387",
+      "sequence_sha256": "4d4cebffebf58eeb0e0869b6d3742f79f2ec0fb4e9b8a0cb7cf633f19cbd943f",
+      "species": "Sadetorquevirus_hominid7",
+      "values": {
+        "MN774387": "n/a"
+      }
+    }
+  },
+  "conflicts": {},
+  "generation": 2,
+  "genus": "Sadetorquevirus",
+  "host_conflicts": {},
+  "hosts": {
+    "MN768665": "Homo_sapiens",
+    "MN768709": "Homo_sapiens",
+    "MN768786": "Homo_sapiens",
+    "MN768947": "Homo_sapiens",
+    "MN769236": "Homo_sapiens",
+    "MN771248": "Homo_sapiens",
+    "MN771373": "Homo_sapiens",
+    "MN771603": "Homo_sapiens",
+    "MN771684": "Homo_sapiens",
+    "MN771733": "Homo_sapiens",
+    "MN771779": "Homo_sapiens",
+    "MN771891": "Homo_sapiens",
+    "MN771893": "Homo_sapiens",
+    "MN771958": "Homo_sapiens",
+    "MN771963": "Homo_sapiens",
+    "MN771974": "Homo_sapiens",
+    "MN772080": "Homo_sapiens",
+    "MN772082": "Homo_sapiens",
+    "MN772088": "Homo_sapiens",
+    "MN772101": "Homo_sapiens",
+    "MN772122": "Homo_sapiens",
+    "MN772135": "Homo_sapiens",
+    "MN772143": "Homo_sapiens",
+    "MN772164": "Homo_sapiens",
+    "MN772257": "Homo_sapiens",
+    "MN772307": "Homo_sapiens",
+    "MN772570": "Homo_sapiens",
+    "MN772750": "Homo_sapiens",
+    "MN772871": "Homo_sapiens",
+    "MN772912": "Homo_sapiens",
+    "MN773626": "Homo_sapiens",
+    "MN773653": "Homo_sapiens",
+    "MN773941": "Homo_sapiens",
+    "MN774082": "Homo_sapiens",
+    "MN774172": "Homo_sapiens",
+    "MN774205": "Homo_sapiens",
+    "MN774387": "Homo_sapiens",
+    "MN774547": "Homo_sapiens",
+    "MN774824": "Homo_sapiens",
+    "MN774833": "Homo_sapiens",
+    "OK574347": "Homo_sapiens",
+    "PV859901": "Homo_sapiens"
+  },
+  "receipts": {},
+  "request_path": ".github/requests/candidate-annotations/Sadetorquevirus.json",
+  "schema": "scanellome-candidate-annotation-context-v1",
+  "state_sha256": "03cbad509410f20d9d61d8700811a5ce7caf53816d1760f2a2092a8f3a313043",
+  "target_version": "2025.4"
+}

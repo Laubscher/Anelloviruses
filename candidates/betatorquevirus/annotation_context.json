@@ -2918,6 +2918,76 @@
         "MN774715": "n/a"
       }
     },
+    "LC381845": {
+      "cluster_sha256": "6a0722e5e4dd0fae92481564991d6588a15359429f1fdf01a2f42b4e39ee6cf7",
+      "count": 27,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "F",
+      "members": [
+        "LC381845",
+        "MN768723",
+        "MN768946",
+        "MN769038",
+        "MN770237",
+        "MN770438",
+        "MN770439",
+        "MN770441",
+        "MN770442",
+        "MN770443",
+        "MN770444",
+        "MN770945",
+        "MN771742",
+        "MN771908",
+        "MN771983",
+        "MN772005",
+        "MN772169",
+        "MN772299",
+        "MN772388",
+        "MN772796",
+        "MN772842",
+        "MN772987",
+        "MN773368",
+        "MN773391",
+        "MN774108",
+        "OZ258723",
+        "PV860387"
+      ],
+      "representative": "LC381845",
+      "sequence_sha256": "76b4a7aad4ef1dfc1c63e485cf3d19e8ef7305f9fcbf41f83c70b713b21f9fb0",
+      "species": "Betatorquevirus_homini36",
+      "values": {
+        "LC381845": "n/a",
+        "MN768723": "n/a",
+        "MN768946": "n/a",
+        "MN769038": "n/a",
+        "MN770237": "n/a",
+        "MN770438": "n/a",
+        "MN770439": "n/a",
+        "MN770441": "n/a",
+        "MN770442": "n/a",
+        "MN770443": "n/a",
+        "MN770444": "n/a",
+        "MN770945": "n/a",
+        "MN771742": "n/a",
+        "MN771908": "n/a",
+        "MN771983": "n/a",
+        "MN772005": "n/a",
+        "MN772169": "n/a",
+        "MN772299": "n/a",
+        "MN772388": "n/a",
+        "MN772796": "n/a",
+        "MN772842": "n/a",
+        "MN772987": "n/a",
+        "MN773368": "n/a",
+        "MN773391": "n/a",
+        "MN774108": "n/a",
+        "OZ258723": "n/a",
+        "PV860387": "n/a"
+      }
+    },
     "MH017546": {
       "cluster_sha256": "b282d75157bd11af999f96f39170bb349697207404c91809d7e05d8536111ad4",
       "count": 14,
@@ -3358,6 +3428,24 @@
       "species": "Betatorquevirus_homini31",
       "values": {
         "MH649017": "n/a"
+      }
+    },
+    "MH649029": {
+      "cluster_sha256": "c291ea6ea075b3347e44857a7a072596aac0042177a38f7301fae971deaf9fb9",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "E",
+      "members": [
+        "MH649029"
+      ],
+      "representative": "MH649029",
+      "sequence_sha256": "90ab7d39d18ab749108661c51c115c2d6b0d85a5afe17fadfcb6c68575ee2588",
+      "species": "Betatorquevirus_homini33",
+      "values": {
+        "MH649029": "n/a"
       }
     },
     "MH649040": {
@@ -8340,76 +8428,6 @@
         "MN769542": "n/a",
         "MN773444": "n/a",
         "MN774440": "n/a"
-      }
-    },
-    "MN768723": {
-      "cluster_sha256": "b96834e70319b8ca89d7e991efb97f002fb11ea27cd91758c0732c9148f93ef6",
-      "count": 27,
-      "genotype": "n/a",
-      "genotypes": [
-        "n/a"
-      ],
-      "group": "F",
-      "members": [
-        "LC381845",
-        "MN768723",
-        "MN768946",
-        "MN769038",
-        "MN770237",
-        "MN770438",
-        "MN770439",
-        "MN770441",
-        "MN770442",
-        "MN770443",
-        "MN770444",
-        "MN770945",
-        "MN771742",
-        "MN771908",
-        "MN771983",
-        "MN772005",
-        "MN772169",
-        "MN772299",
-        "MN772388",
-        "MN772796",
-        "MN772842",
-        "MN772987",
-        "MN773368",
-        "MN773391",
-        "MN774108",
-        "OZ258723",
-        "PV860387"
-      ],
-      "representative": "MN768723",
-      "sequence_sha256": "1b38f2b908b3ab4d2889b66d51a81139d0436c553afdf2774884e15dbe20ca60",
-      "species": "Betatorquevirus_homini36",
-      "values": {
-        "LC381845": "n/a",
-        "MN768723": "n/a",
-        "MN768946": "n/a",
-        "MN769038": "n/a",
-        "MN770237": "n/a",
-        "MN770438": "n/a",
-        "MN770439": "n/a",
-        "MN770441": "n/a",
-        "MN770442": "n/a",
-        "MN770443": "n/a",
-        "MN770444": "n/a",
-        "MN770945": "n/a",
-        "MN771742": "n/a",
-        "MN771908": "n/a",
-        "MN771983": "n/a",
-        "MN772005": "n/a",
-        "MN772169": "n/a",
-        "MN772299": "n/a",
-        "MN772388": "n/a",
-        "MN772796": "n/a",
-        "MN772842": "n/a",
-        "MN772987": "n/a",
-        "MN773368": "n/a",
-        "MN773391": "n/a",
-        "MN774108": "n/a",
-        "OZ258723": "n/a",
-        "PV860387": "n/a"
       }
     },
     "MN768727": {
@@ -56052,7 +56070,7 @@
     }
   },
   "conflicts": {},
-  "generation": 7,
+  "generation": 8,
   "genus": "Betatorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -56305,6 +56323,7 @@
     "MH649017": "Homo_sapiens",
     "MH649023": "Homo_sapiens",
     "MH649028": "Homo_sapiens",
+    "MH649029": "Homo_sapiens",
     "MH649040": "Homo_sapiens",
     "MH649045": "Homo_sapiens",
     "MH649051": "Homo_sapiens",
@@ -64221,6 +64240,6 @@
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Betatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "a9117db35120e6ce19bcdcd589903df7ca27c05bdf1644e3ab5c386a55a9a2a3",
+  "state_sha256": "bb32a9048e47778c3e0b457aaa3e36d216b650abdd321777c5e561cfcf7a2ea0",
   "target_version": "2026.1"
 }
