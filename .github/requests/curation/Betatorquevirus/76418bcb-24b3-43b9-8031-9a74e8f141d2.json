@@ -1,0 +1,9 @@
+{
+  "schema": "scanellome-candidate-curation-request-v1",
+  "genus": "Betatorquevirus",
+  "request_id": "76418bcb-24b3-43b9-8031-9a74e8f141d2",
+  "expected_state_sha256": "5fad1d22154caa3c8162478f94c1b045a2fe8889280828fae6ee47e8979bd6c4",
+  "action": "exclude",
+  "review_id": "e8bbd0f4662ec48b47def38352640972553901a19dcaa8a7740ab0a36f8c86e8",
+  "species": ""
+}
