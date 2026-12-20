@@ -53264,6 +53264,24 @@
         "PV859273": "n/a"
       }
     },
+    "PV859131": {
+      "cluster_sha256": "f02dbc3e626d3d15029d89827994524f03bdc87f734ecafcf4c5b13d7331e485",
+      "count": 1,
+      "genotype": "n/a",
+      "genotypes": [
+        "n/a"
+      ],
+      "group": "K",
+      "members": [
+        "PV859131"
+      ],
+      "representative": "PV859131",
+      "sequence_sha256": "00e85199ae7bd4a558c6c56972dd0da7484118a9239b89376dd7db387af154bb",
+      "species": "Betatorquevirus_homini18",
+      "values": {
+        "PV859131": "n/a"
+      }
+    },
     "PV859171": {
       "cluster_sha256": "d8efca2d6a8fd21141a372026f20b451a96b0ba63121e6811fbec27f3a9d39a2",
       "count": 1,
@@ -56072,7 +56090,7 @@
     }
   },
   "conflicts": {},
-  "generation": 12,
+  "generation": 13,
   "genus": "Betatorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -63599,6 +63617,7 @@
     "PV859119": "Homo_sapiens",
     "PV859123": "Homo_sapiens",
     "PV859127": "Homo_sapiens",
+    "PV859131": "Homo_sapiens",
     "PV859132": "Homo_sapiens",
     "PV859143": "Homo_sapiens",
     "PV859144": "Homo_sapiens",
@@ -64250,6 +64269,6 @@
   },
   "request_path": ".github/requests/candidate-annotations/Betatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "0f5a0643e1f945391ae2f5e264feddc85e81854d8315ee2958bc62b4b054c22c",
+  "state_sha256": "ca82beea331151f9d670d0c27de0f99a9a8ec72f2c7bd1e11e56705b79d4f69d",
   "target_version": "2026.1"
 }
