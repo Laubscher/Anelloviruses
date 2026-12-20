@@ -32,6 +32,23 @@
       "reason": "curator_reported_frameshift",
       "review_id": "08cc9bbd9052c9476d8ad38c7fc1b6d91e28cd5a8435594bca544d65c0562b41",
       "species": ""
+    },
+    {
+      "action": "exclude",
+      "actor": "Laubscher",
+      "expected_state_sha256": "52148540f7fa0c3109ff661db97012b51c006556f721bcc194b1797eda87d7d1",
+      "genus": "Gammatorquevirus",
+      "origin": "ebce58545d0dd8597cb36a6ba0b8ebc754d316db",
+      "request_id": "4a6305c7-6707-4d11-8b54-a1b7439a5001",
+      "review_ids": [
+        "01472cbb6f1d97b68dd205caabe482025a97177cf86aef8b420dde2e8d3943af",
+        "1b2827d974a9b70861d296db89dba1a1d696864e4ca13e6f27579dda30ff40c3",
+        "5a7aff3fa3177c154fb91fa3f515c516a8afcb74d54a9cad175959155d964292",
+        "ec01917101c338c5a83a67b6da756dc6d30ac3862b7af219c7fd9ffbee985cfd"
+      ],
+      "run_id": "50562748772",
+      "schema": "scanellome-candidate-curation-request-v1",
+      "species": ""
     }
   ],
   "genus": "Gammatorquevirus",
@@ -96,9 +113,21 @@
         "candidate_qc:possible_frameshift"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "52148540f7fa0c3109ff661db97012b51c006556f721bcc194b1797eda87d7d1",
+        "genus": "Gammatorquevirus",
+        "origin": "ebce58545d0dd8597cb36a6ba0b8ebc754d316db",
+        "request_id": "4a6305c7-6707-4d11-8b54-a1b7439a5001",
+        "review_id": "01472cbb6f1d97b68dd205caabe482025a97177cf86aef8b420dde2e8d3943af",
+        "run_id": "50562748772",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/883abed148662a4ab246952027cf6389ab168a65ec0374ec777bef328097a289.fasta",
       "sequence_sha256": "883abed148662a4ab246952027cf6389ab168a65ec0374ec777bef328097a289",
-      "status": "open"
+      "status": "rejected"
     },
     "0179231a0b0dcc6bf4187ae77857b93c616b4fc387dcf5e2029bf84577711c95": {
       "accession": "PV861424",
@@ -1024,9 +1053,21 @@
         "possible_internal_stop"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "52148540f7fa0c3109ff661db97012b51c006556f721bcc194b1797eda87d7d1",
+        "genus": "Gammatorquevirus",
+        "origin": "ebce58545d0dd8597cb36a6ba0b8ebc754d316db",
+        "request_id": "4a6305c7-6707-4d11-8b54-a1b7439a5001",
+        "review_id": "1b2827d974a9b70861d296db89dba1a1d696864e4ca13e6f27579dda30ff40c3",
+        "run_id": "50562748772",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/9d105aeca0743dfb2f3c50de4510bb5d0ba79ce71e110cefa3f4afc81aa191d1.fasta",
       "sequence_sha256": "9d105aeca0743dfb2f3c50de4510bb5d0ba79ce71e110cefa3f4afc81aa191d1",
-      "status": "open"
+      "status": "rejected"
     },
     "1b7909c38fb795b9b782de6a863fc6c3b9f83cb66677a03054134eb8d3881b14": {
       "accession": "PV859073",
@@ -3389,9 +3430,21 @@
         "candidate_qc:possible_frameshift"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "52148540f7fa0c3109ff661db97012b51c006556f721bcc194b1797eda87d7d1",
+        "genus": "Gammatorquevirus",
+        "origin": "ebce58545d0dd8597cb36a6ba0b8ebc754d316db",
+        "request_id": "4a6305c7-6707-4d11-8b54-a1b7439a5001",
+        "review_id": "ec01917101c338c5a83a67b6da756dc6d30ac3862b7af219c7fd9ffbee985cfd",
+        "run_id": "50562748772",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/d33b29362b5e4c58708248e0308211d58862d25d5aec850cd2e77798a3f83354.fasta",
       "sequence_sha256": "d33b29362b5e4c58708248e0308211d58862d25d5aec850cd2e77798a3f83354",
-      "status": "open"
+      "status": "rejected"
     },
     "555db96c2e05ec59cc87262b859d1fc94c11509e474877e3b4120fb37b5db2e1": {
       "accession": "PV861547",
@@ -3557,9 +3610,21 @@
         "candidate_qc:possible_frameshift"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "52148540f7fa0c3109ff661db97012b51c006556f721bcc194b1797eda87d7d1",
+        "genus": "Gammatorquevirus",
+        "origin": "ebce58545d0dd8597cb36a6ba0b8ebc754d316db",
+        "request_id": "4a6305c7-6707-4d11-8b54-a1b7439a5001",
+        "review_id": "5a7aff3fa3177c154fb91fa3f515c516a8afcb74d54a9cad175959155d964292",
+        "run_id": "50562748772",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/a814abdecd6d25e2131af863803bf76c73add537cf6fa9e67c29f902e575458a.fasta",
       "sequence_sha256": "a814abdecd6d25e2131af863803bf76c73add537cf6fa9e67c29f902e575458a",
-      "status": "open"
+      "status": "rejected"
     },
     "5aadeab452dcb880c1a4ea0fdf5f5bbb4d0946632bdbcf1ce1d75d758606f035": {
       "accession": "PV859101",
@@ -4348,9 +4413,21 @@
         "possible_internal_stop"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "52148540f7fa0c3109ff661db97012b51c006556f721bcc194b1797eda87d7d1",
+        "genus": "Gammatorquevirus",
+        "origin": "ebce58545d0dd8597cb36a6ba0b8ebc754d316db",
+        "request_id": "4a6305c7-6707-4d11-8b54-a1b7439a5001",
+        "review_id": "1b2827d974a9b70861d296db89dba1a1d696864e4ca13e6f27579dda30ff40c3",
+        "run_id": "50562748772",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/09f3aa5ccab3d7bbaab552fbdbfb8d69be19241980309903c2d4437fec6dfc09.fasta",
       "sequence_sha256": "09f3aa5ccab3d7bbaab552fbdbfb8d69be19241980309903c2d4437fec6dfc09",
-      "status": "open"
+      "status": "rejected"
     },
     "67a2b5e5354c06b810856f6af6d7a7f1461eddf27df70cfcec49bb1e88947e4f": {
       "accession": "PV859995",
@@ -5052,9 +5129,21 @@
         "candidate_qc:possible_frameshift"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "52148540f7fa0c3109ff661db97012b51c006556f721bcc194b1797eda87d7d1",
+        "genus": "Gammatorquevirus",
+        "origin": "ebce58545d0dd8597cb36a6ba0b8ebc754d316db",
+        "request_id": "4a6305c7-6707-4d11-8b54-a1b7439a5001",
+        "review_id": "01472cbb6f1d97b68dd205caabe482025a97177cf86aef8b420dde2e8d3943af",
+        "run_id": "50562748772",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/1a5ee5ef33a289454c629e43659f12bbd141362860d4e94b84d7e1905a151c24.fasta",
       "sequence_sha256": "1a5ee5ef33a289454c629e43659f12bbd141362860d4e94b84d7e1905a151c24",
-      "status": "open"
+      "status": "rejected"
     },
     "7a00672c037ada0b32becef5a2b79925c4ab9a8b870723bf6c145eb636966a37": {
       "accession": "PV858031",
@@ -8308,9 +8397,21 @@
         "candidate_qc:possible_frameshift"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "52148540f7fa0c3109ff661db97012b51c006556f721bcc194b1797eda87d7d1",
+        "genus": "Gammatorquevirus",
+        "origin": "ebce58545d0dd8597cb36a6ba0b8ebc754d316db",
+        "request_id": "4a6305c7-6707-4d11-8b54-a1b7439a5001",
+        "review_id": "5a7aff3fa3177c154fb91fa3f515c516a8afcb74d54a9cad175959155d964292",
+        "run_id": "50562748772",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/c6d3cefa3020fab382bae4dacbbf65d5d30bc434d1e9da275b1f9cfc1482b8eb.fasta",
       "sequence_sha256": "c6d3cefa3020fab382bae4dacbbf65d5d30bc434d1e9da275b1f9cfc1482b8eb",
-      "status": "open"
+      "status": "rejected"
     },
     "c631da023b583495429eb2f9275a5cc566f58e3f6b8411f1309357388bf4674b": {
       "accession": "PV861202",
@@ -10024,9 +10125,21 @@
         "candidate_qc:possible_frameshift"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "52148540f7fa0c3109ff661db97012b51c006556f721bcc194b1797eda87d7d1",
+        "genus": "Gammatorquevirus",
+        "origin": "ebce58545d0dd8597cb36a6ba0b8ebc754d316db",
+        "request_id": "4a6305c7-6707-4d11-8b54-a1b7439a5001",
+        "review_id": "ec01917101c338c5a83a67b6da756dc6d30ac3862b7af219c7fd9ffbee985cfd",
+        "run_id": "50562748772",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/5a9ff933eaf9b6c2ac04ff61fbbf3f10b8470282cba827317dc1ee385654be0e.fasta",
       "sequence_sha256": "5a9ff933eaf9b6c2ac04ff61fbbf3f10b8470282cba827317dc1ee385654be0e",
-      "status": "open"
+      "status": "rejected"
     },
     "ee8f33df5e739a0568ae97888d30ce98493820e6720ed82524d2fd435124cd09": {
       "accession": "PV858840",
