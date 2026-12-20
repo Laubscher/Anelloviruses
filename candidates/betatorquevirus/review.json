@@ -1,4 +1,16 @@
 {
+  "automatic_rechecks": {
+    "473808cc48cce9d68475db2de13c313f99d75f35e5240390b00998c718e5cd0c": {
+      "action": "automatic_reference_recheck",
+      "expected_state_sha256": "054a644a8ed8df952c8a052fa84b86597acb245b828ab0314b38e0baf516cbe3",
+      "references": {
+        "8686fd6b75daeb118aa9b25e4898d351b7bc6cdf1bf052dc3facf72a7d8647e0": {
+          "KF764701": "dabad55b29bf3657f6a51efd6a4faf05737f81f1231a1a3989920f1e9cb3604f"
+        }
+      },
+      "request_id": "473808cc48cce9d68475db2de13c313f99d75f35e5240390b00998c718e5cd0c"
+    }
+  },
   "decisions": [
     {
       "accessions": [
@@ -13540,12 +13552,36 @@
         "orf1"
       ],
       "origins": [
-        "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
+        "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604",
+        "b3bd28742e43f6bd751bae667d91bfbcbe208439267953a5a5c483da3f01f1bb"
+      ],
+      "prior_holds": [
+        {
+          "headers": [
+            "PV859131"
+          ],
+          "kinds": [
+            "orf1"
+          ],
+          "origins": [
+            "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
+          ],
+          "reasons": [
+            "reference_review=KF764701"
+          ],
+          "registry_status_at_hold": "deferred"
+        }
       ],
       "reasons": [
-        "reference_review=KF764701"
+        "ready_for_validation"
       ],
-      "registry_status_at_hold": "deferred",
+      "recheck": {
+        "reference": "KF764701",
+        "request_id": "473808cc48cce9d68475db2de13c313f99d75f35e5240390b00998c718e5cd0c",
+        "sequence_sha256": "00e85199ae7bd4a558c6c56972dd0da7484118a9239b89376dd7db387af154bb",
+        "species": "Betatorquevirus-homini18"
+      },
+      "registry_status_at_hold": "review",
       "sequence_file": "sequences/00e85199ae7bd4a558c6c56972dd0da7484118a9239b89376dd7db387af154bb.fasta",
       "sequence_sha256": "00e85199ae7bd4a558c6c56972dd0da7484118a9239b89376dd7db387af154bb",
       "status": "open"
@@ -24864,12 +24900,36 @@
         "download"
       ],
       "origins": [
-        "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
+        "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604",
+        "b3bd28742e43f6bd751bae667d91bfbcbe208439267953a5a5c483da3f01f1bb"
+      ],
+      "prior_holds": [
+        {
+          "headers": [
+            "PV859131.1"
+          ],
+          "kinds": [
+            "download"
+          ],
+          "origins": [
+            "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
+          ],
+          "reasons": [
+            "reference_review=KF764701"
+          ],
+          "registry_status_at_hold": "deferred"
+        }
       ],
       "reasons": [
-        "reference_review=KF764701"
+        "ready_for_validation"
       ],
-      "registry_status_at_hold": "deferred",
+      "recheck": {
+        "reference": "KF764701",
+        "request_id": "473808cc48cce9d68475db2de13c313f99d75f35e5240390b00998c718e5cd0c",
+        "sequence_sha256": "00e85199ae7bd4a558c6c56972dd0da7484118a9239b89376dd7db387af154bb",
+        "species": "Betatorquevirus-homini18"
+      },
+      "registry_status_at_hold": "review",
       "sequence_file": "sequences/2f0e9e03944da9c652aca8467f0f65059a1880bf44edb681d2548cda21496834.fasta",
       "sequence_sha256": "2f0e9e03944da9c652aca8467f0f65059a1880bf44edb681d2548cda21496834",
       "status": "open"
