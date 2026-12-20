@@ -9,12 +9,14 @@ from test_candidate_pages import GENUS, make_plan, pages, payload
 from test_group_check import three_groups
 
 
-def test_sample_table_alone_requests_new_render(repo):
+@pytest.mark.parametrize("table", ["config/sample_metadata.tsv", "config/ictv_exemplars.tsv"])
+def test_metadata_table_alone_requests_new_render(repo, table):
     service = Publisher(repo.root)
-    service.blob = lambda ref, path: b"metadata" if path == "config/sample_metadata.tsv" and ref == "after" else None
+    service.blob = lambda ref, path: b"metadata" if path == table and ref == "after" else None
     assert service.assets_changed("before", "after")
-    workflow = Path(__file__).parents[1] / ".github/workflows/prerelease-genus.yml"
-    assert "'config/sample_metadata.tsv'" in workflow.read_text()
+    for name in ("prerelease-genus.yml", "candidate-site.yml"):
+        workflow = Path(__file__).parents[1] / ".github/workflows" / name
+        assert f"'{table}'" in workflow.read_text()
 
 
 def test_display_prefers_curated_host_and_checks_versions():
@@ -114,3 +116,55 @@ def test_reused_group_refreshes_isolate_without_changing_genotype_or_identity(pa
     assert tip["node_attrs"]["isolate"]["value"] == "LAB-42"
     assert tip["node_attrs"]["genotype"]["value"] == data["proposed_metadata"]["XY100002"]["GENOTYPE"]
     assert data["newick"] == trees["groups"]["A"]["newick"]
+
+
+def test_exemplar_marks_require_the_matching_star(tmp_path):
+    from copy import deepcopy
+    from scanellome_db.visualization.sample_info import mark_exemplars
+
+    table = tmp_path / "config/ictv_exemplars.tsv"
+    table.parent.mkdir()
+    table.write_text(
+        "genus\tictv_species\taccession\taction\treplaces\treason\n"
+        f"{GENUS}\t{GENUS} a\tXY1\tprefer\t\tlisted\n"
+        f"{GENUS}\t{GENUS} b\tXY2\treplace\tXY3\tlisted\n"
+        f"{GENUS}\t{GENUS} c\tXY4\texception\t\ton hold\n"
+        f"{GENUS}\t{GENUS} d\tXY5\tprefer\t\tlisted\n"
+        f"{GENUS}\t{GENUS} e\tXY6\tprefer\t\tlisted\n"
+        "Betatorquevirus\tBetatorquevirus f\tXY7\tprefer\t\tlisted\n"
+    )
+    tips = [{"name": name, "node_attrs": {"representative": {"value": "Representative"},
+                                         "group": {"value": "E"}, "ictv": {"value": "True"}}}
+            for name in ("XY1.2", "XY2", "XY3", "XY4", "XY5", "XY6", "XY7", "XY8")]
+    tips[4]["node_attrs"]["representative"]["value"] = "Other accession"
+    tips[5]["node_attrs"]["review_status"] = {"value": "multiple_species"}
+    record = {"name": GENUS, "json": {"tree": {"children": tips}}}
+    original = deepcopy(record)
+    mark_exemplars(record, str(tmp_path))
+    assert record == dict(original, exemplars=["XY1.2", "XY2"])
+    table.unlink()
+    mark_exemplars(record, tmp_path)
+    assert record == original
+
+
+def test_exemplar_refresh_preserves_candidate_tree(pages, tmp_path):
+    from test_candidate_pages import COMMIT, apply_plan, plan
+    from scanellome_db.github_auth import refresh_pages
+
+    table = tmp_path / "config/ictv_exemplars.tsv"
+    table.parent.mkdir(exist_ok=True)
+    table.write_text("genus\tictv_species\taccession\taction\treplaces\treason\n"
+                     f"{GENUS}\t{GENUS} a\tXY100001\tprefer\t\tlisted\n")
+    bundle, trees = three_groups()
+    result = plan(pages, {GENUS: bundle}, {GENUS: trees}, latest_states={GENUS: bundle},
+                  producer_commit=COMMIT, repo=tmp_path)
+    page = "candidates/alphatorquevirus-a.html"
+    before = payload(result[page])["sets"][GENUS.lower()]
+    assert before["exemplars"] == ["XY100001"]
+    apply_plan(pages, result)
+    table.write_text(table.read_text().replace("prefer", "exception"))
+    updated = refresh_pages(pages, current_states={GENUS: bundle["files"]["state.json"]}, repo=tmp_path)
+    after = payload(updated[page])["sets"][GENUS.lower()]
+    assert "exemplars" not in after
+    assert after["json"] == before["json"]
+    assert after["newick"] == before["newick"]

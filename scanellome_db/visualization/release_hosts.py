@@ -9,7 +9,7 @@ from ..config import genus_directories
 from ..metadata import group_name, species_name
 from ..publication import read_fasta
 from ..sample_metadata import MISSING, validate_samples
-from .sample_info import enrich_tree
+from .sample_info import enrich_tree, mark_exemplars
 
 
 def _label(label):
@@ -147,6 +147,7 @@ def _snapshot_data(repo, genus, version, published, tips):
 def enrich_public(repo, record, history, release=None):
     repo = Path(repo)
     genus = record["name"]
+    mark_exemplars(record, repo)
     tips, pending = {}, [record["json"]["tree"]]
     while pending:
         node = pending.pop()

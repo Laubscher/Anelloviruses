@@ -4,6 +4,7 @@ path.star-rep{stroke:#000!important;stroke-width:.88px!important;stroke-linejoin
 path.star-rep[data-candidate="new"]{stroke-width:1.1px!important}
 .candidate-rim{stroke:#bc1681;stroke-width:2.8px;fill:none;pointer-events:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .candidate-rim.star-rim{stroke-width:4.4px}
+.exemplar-label{font:700 10px Arial,sans-serif;fill:#153c63;stroke:white;stroke-width:2.5px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
 .tip[data-review="no_hit"]{fill:#d60078!important;stroke:white!important;stroke-width:1.5px!important;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 1px #68003a)}
 .tip[data-review="no_hit"][data-located]{stroke:#460029!important;stroke-width:2px!important;filter:drop-shadow(0 0 2px white) drop-shadow(0 0 3px #d60078)}
 .tip[data-review="multiple_species"]{fill:#e87800!important;stroke:white!important;stroke-width:1.5px!important;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 1px #682d00)}
@@ -75,7 +76,7 @@ body:has(.panel .scan-diff) .tooltip{display:none!important}
 .scan-cluster button{padding:10px;border:1px solid #85d8fc;border-radius:8px;font-size:13px;margin:0}
 #scan-highlight{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);max-width:96vw;background:#17364d;color:white;border:2px solid white;border-radius:7px;padding:8px 12px;z-index:500;box-shadow:0 2px 8px #0003;cursor:pointer;font:600 13px/1.3 Arial,sans-serif;white-space:nowrap}
 #scan-highlight:focus-visible{outline:2px solid teal}
-#tips[data-focus] .tip:not([data-member]),#tips[data-focus] .candidate-rim:not(:has(+[data-member])){filter:opacity(.22)}
+#tips[data-focus] .tip:not([data-member]),#tips[data-focus] .exemplar-label:not([data-member]),#tips[data-focus] .candidate-rim:not(:has(+[data-member])){filter:opacity(.22)}
 .cluster-halo{pointer-events:none;fill:none;stroke-width:2;stroke:#005c68;filter:drop-shadow(0 0 1px white)}
 .scan-diff .calls{background:#13232c;border-radius:5px;max-height:118px;overflow-y:auto;scrollbar-width:thin;padding:8px 9px;color:#f1f8fa;font:13px/1.65 ui-monospace,Consolas,monospace;word-spacing:4px;user-select:text;-webkit-user-select:text}
 .scan-hover{font-size:13px;font-weight:400;padding:0 0 9px;color:#c6efe9}
@@ -125,6 +126,7 @@ body:has(.panel .scan-diff) div[style*="z-index: 9000"]{display:none!important}
 <script type="application/json" id="scan-navigation">{}</script>
 <script>
 const scanNavigation=JSON.parse(document.getElementById('scan-navigation').textContent);
+window.scanExemplars=new Set(scanNavigation.exemplars||[]);
 if(typeof scanNavigation.query==='string')window.__scanLocation.search=scanNavigation.query;
 window.__scanLocation.searchParams.set('lang','en');
 function scanNotifyNavigation(){
@@ -232,7 +234,7 @@ window.scanTipInfo=function(React,node,labelKey,heading,style){
  if(origin)fields.push(['Origin',origin]);
  if(a.group?.value)fields.push(['Group',a.group.value]);
  return h(React.Fragment,null,
-  h('div',{style},h('b',{className:'scan-title'},title),star?' ★':null),
+  h('div',{style},h('b',{className:'scan-title'},title),star?(window.scanExemplars?.has(key)?' ★ E':' ★'):null),
   h('div',{className:'scan-tip'},
    h('div',{className:'scan-fields'},...fields.flatMap(([name,value])=>[
     h('span',{key:name},name),h('b',{key:name+'Value',className:name==='Genotype'?'scan-gt':name==='Accession'?'scan-acc':undefined},value)])),
@@ -308,7 +310,7 @@ function scanClusterPanel(React,node,cluster){
  return h('div',{className:'scan-cluster'},
   h('details',null,h('summary',null,h('strong',null,'Cluster - '+members.length+(members.length===1?' sequence':' sequences'))),
    h('ul',{'aria-label':'Cluster members'},...members.map(key=>h('li',{key,'aria-current':key===node.name?'true':undefined},
-    key===representative?'★ ':'',key,scanIsolates.has(key)?' - '+scanIsolates.get(key):'')))),
+    key===representative?(window.scanExemplars?.has(key)?'★ E ':'★ '):'',key,scanIsolates.has(key)?' - '+scanIsolates.get(key):'')))),
   h('button',{type:'button',onClick:toggle},active?'Clear highlight':'Highlight cluster'));
 }
 window.scanChanges=function(React,node){
@@ -417,6 +419,7 @@ function scanMutations({React,node,counts}){
 
 
 window.scanTipLink=function(d){
+ if(window.scanExemplars.has(d.n.name))this.setAttribute('dx','13');
  const attrs=scanTips.get(d.n.name);
  if(!attrs?.url||![attrs.accession,attrs.isolate?.value].includes(this.textContent))return;
  const link=document.createElementNS('http://www.w3.org/2000/svg','a');
@@ -454,6 +457,7 @@ window.scanTipElement=function(d){
  const tip=document.createElementNS('http://www.w3.org/2000/svg',star?'path':'circle');
  tip.setAttribute('data-accession',d.n.name);
  if(star){
+  if(window.scanExemplars?.has(d.n.name))tip.setAttribute('data-exemplar','');
   tip.setAttribute('d','M0 -5.45 L1.53 -2.08 L5.19 -1.68 L2.46 .79 L3.21 4.4 L0 2.59 L-3.21 4.4 L-2.46 .79 L-5.19 -1.68 L-1.53 -2.08 Z');
   tip.setAttribute('stroke','#000');tip.setAttribute('stroke-width','.88');
   tip.setAttribute('stroke-linejoin','round');
@@ -497,6 +501,34 @@ function placeStars(){
   if(mark.style.strokeWidth!==width||mark.style.getPropertyPriority('stroke-width')!=='important')mark.style.setProperty('stroke-width',width,'important');
  }
 }
+function placeExemplars(){
+ if(!window.scanExemplars.size)return;
+ const layer=document.querySelector('#MainTree #tips');
+ if(!layer)return;
+ for(const label of layer.querySelectorAll('.exemplar-label')){
+  if(label.tip?.parentNode!==layer||!label.tip.hasAttribute('data-exemplar'))label.remove();
+ }
+ for(const mark of layer.querySelectorAll('.star-rep[data-exemplar]')){
+  let label=mark.exemplarLabel;
+  if(label?.parentNode!==layer){
+   label=document.createElementNS('http://www.w3.org/2000/svg','text');
+   label.tip=mark;
+   label.setAttribute('class','exemplar-label');
+   label.setAttribute('aria-label','ICTV exemplar');
+   label.textContent='E';
+   mark.exemplarLabel=label;
+   layer.appendChild(label);
+  }
+  const r=Number(mark.getAttribute('r'));
+  const x=Number(mark.getAttribute('cx'))+Math.min(7.4,r)*1.7+(mark.hasAttribute('data-candidate')?3:2);
+  const y=Number(mark.getAttribute('cy'))+3.5;
+  label.toggleAttribute('data-member',mark.hasAttribute('data-member'));
+  const visible=r>0&&mark.style.display!=='none'?(mark.style.visibility||mark.getAttribute('visibility')||'visible'):'hidden';
+  for(const [key,value] of [['x',String(x)],['y',String(y)],['visibility',visible],['opacity',mark.style.opacity||mark.getAttribute('opacity')||'1']]){
+   if(label.getAttribute(key)!==value)label.setAttribute(key,value);
+  }
+ }
+}
 let scheduled=false;
 const reviewSelector='#MainTree #tips .tip[data-review]';
 let pendingReview=scanNavigation.locate;
@@ -522,7 +554,7 @@ window.scanLocateNoHit=window.scanLocateReview=function(accession){
 function queue(){
  if(scheduled)return;
  scheduled=true;
- requestAnimationFrame(()=>{scheduled=false;placeStars();placeRims();placeReviewTips();placeCluster();
+ requestAnimationFrame(()=>{scheduled=false;placeStars();placeRims();placeReviewTips();placeCluster();placeExemplars();
  if(pendingReview&&window.scanLocateNoHit(pendingReview))pendingReview=null;
  const panel=document.querySelector('.panel:has(.scan-sample)');
  if(panel){
@@ -535,7 +567,7 @@ function queue(){
  });
 }
 document.addEventListener('DOMContentLoaded',()=>{
- new MutationObserver(changes=>{if(changes.some(c=>(!c.target.classList?.contains('star-rep')||c.attributeName!=='transform')))queue()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['cx','cy','transform','visibility','r','style','fill']});
+ new MutationObserver(changes=>{if(changes.some(c=>(!c.target.classList?.contains('star-rep')||c.attributeName!=='transform')))queue()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['cx','cy','transform','visibility','opacity','r','style','fill']});
  addEventListener('resize',queue);document.addEventListener('scroll',queue,true);queue()
 })
 </script>

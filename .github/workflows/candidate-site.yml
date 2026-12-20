@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/candidate-site.yml'
       - 'config/sample_metadata.tsv'
+      - 'config/ictv_exemplars.tsv'
       - 'scanellome_db/visualization/sample_info.py'
       - 'scanellome_db/visualization/reader.js'
       - 'scanellome_db/github_auth.py'

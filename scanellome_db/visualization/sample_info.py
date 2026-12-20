@@ -1,6 +1,7 @@
 """Add sample descriptors to tree tips without changing candidate labels."""
 
 from collections import defaultdict
+from pathlib import Path
 
 from ..sample_metadata import MISSING
 
@@ -25,6 +26,22 @@ def _tip_samples(record, samples, history):
                 "." not in key and len(candidates) > 1):
             prior = {}
         yield key, attrs, sample, prior
+
+
+def mark_exemplars(record, repo):
+    from ..ictv_representatives import preferences
+
+    record.pop("exemplars", None)
+    if repo is None:
+        return
+    approved = preferences(Path(repo), record["name"])
+    if approved:
+        keys = sorted(key for key, attrs, _, _ in _tip_samples(record, {}, {})
+                      if key.partition(".")[0] in approved
+                      and attrs.get("representative", {}).get("value") == "Representative"
+                      and attrs.get("review_status", {}).get("value") not in ("no_hit", "multiple_species"))
+        if keys:
+            record["exemplars"] = keys
 
 
 def add_isolates(record, samples, history):

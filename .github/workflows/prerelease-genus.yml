@@ -15,6 +15,7 @@ on:
       - 'FASTA/Memtorquevirus_20*.fasta'
       - 'FASTA/Samektorquevirus_20*.fasta'
       - 'config/sample_metadata.tsv'
+      - 'config/ictv_exemplars.tsv'
       - 'scanellome_db/visualization/sample_info.py'
       - 'scanellome_db/visualization/release_hosts.py'
       - 'scanellome_db/visualization/initial.json'

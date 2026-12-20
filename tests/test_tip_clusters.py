@@ -15,6 +15,8 @@ const React={createElement:(tag,props,...children)=>children.flat()};
 """ + helpers + """
 const hover=()=>window.scanTipInfo(React,node,'isolate',node.name,{}).flat(Infinity).filter(Boolean);
 const records=[hover()];
+window.scanExemplars=new Set([node.name]);
+const marked=hover();
 node.node_attrs.collection_date.value='2021';
 node.node_attrs.ictv.value='Not recognized';
 node.node_attrs.representative.value='Other accession';
@@ -24,6 +26,7 @@ delete node.node_attrs.ictv;
 records.push(hover());
 node.node_attrs.country.value='NA';
 records.push(hover());
+records.push(marked);
 console.log(JSON.stringify(records));
 """)
     assert rows[0] == [
@@ -33,6 +36,8 @@ console.log(JSON.stringify(records));
     assert 'Italy, 2021' in rows[1] and 'homin3 (ICTV=False)' in rows[1] and ' ★' not in rows[1]
     assert 'Italy' in rows[2] and 'homin3 (ICTV=Unknown)' in rows[2]
     assert 'Origin' not in rows[3]
+    assert rows[4] == ['Sample 1', ' ★ E', *rows[0][2:]]
+    assert all(' ★ E' not in row for row in rows[1:4])
 
 
 def test_cluster_members_require_current_unambiguous_snapshot():

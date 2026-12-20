@@ -63,12 +63,12 @@ def _refresh_review(directory, genus, catalog_entry, current_state=None, choices
     return refreshed if refreshed != previous else None
 
 
-def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(), review_registry=None):
+def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(), review_registry=None, repo=None):
     """Replace candidate UI without changing trees, sequences or releases."""
     from .candidate_pages import _open_accessions_link, _refresh_listing_header
     from .config import GENERA
     from .sample_metadata import validate_samples
-    from .visualization.sample_info import add_isolates
+    from .visualization.sample_info import add_isolates, mark_exemplars
     from .visualization.tree_assets import cached_comparison, restore_alignments
     from .visualization.render_pages import candidate_fasta_link, render_preview
 
@@ -150,6 +150,7 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
                             and hashlib.sha256(raw_samples).hexdigest() == json.loads(raw_state).get("samples_sha256")):
                         samples[slug] = validate_samples(json.loads(raw_samples))
             add_isolates(record, samples[slug], history)
+        mark_exemplars(record, repo)
         cached = cached_comparison(path, document, slug, web=web)
         files["candidates/" + path.name] = render_preview(
             record, public=True, cached_comparison=cached, assets=files if web else None
@@ -185,7 +186,7 @@ def publish_pages(repo, *, token):
             planned_states.clear()
             planned_states.update(states)
             hosts = (service.blob("origin/dev", "src/lookUpTable/HOST.csv") or b"").decode("utf-8-sig")
-            return refresh_pages(pages, current_states=states, history=read_table(repo), web=True,
+            return refresh_pages(pages, current_states=states, history=read_table(repo), web=True, repo=repo,
                                  host_rows=list(csv.reader(hosts.splitlines())), review_registry=registry)
 
         def before_push(_pages):

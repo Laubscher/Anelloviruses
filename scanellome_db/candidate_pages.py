@@ -24,7 +24,7 @@ from .registry import parse as parse_registry
 from .visualization.comparisons import comparisons
 from .visualization.render_pages import candidate_fasta_links, render_preview
 from .visualization.tree_assets import restore_alignments
-from .visualization.sample_info import enrich_tree
+from .visualization.sample_info import enrich_tree, mark_exemplars
 from .visualization.tip_history import mark_new_accessions, published_accessions
 from .sample_metadata import validate_samples
 
@@ -548,7 +548,7 @@ def _no_hit_context(genus, bundle, records, extras):
                 no_hit_next=proposals(genus, choices, existing))
 
 
-def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=None, baseline=None, *, web=False):
+def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=None, baseline=None, *, web=False, repo=None):
     samples = json.loads(bundle["files"].get("samples.json", b"{}"))
     state = bundle["state"]
     records, descriptor = tree_inputs(genus, bundle)
@@ -654,6 +654,7 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
             review_coloring(tree["json"], check)
         tree["candidate_publication"] = publication
         mark_new_accessions(tree, baseline)
+        mark_exemplars(tree, repo)
         return render_preview(tree, public=True, cached_comparison=tables.get(group), assets=files if web else None)
 
     whole_available = False
@@ -719,7 +720,7 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
     return files, entry
 
 
-def plan(pages, states, trees, *, latest_states, producer_commit, history=None, baselines=None, web=False):
+def plan(pages, states, trees, *, latest_states, producer_commit, history=None, baselines=None, web=False, repo=None):
     """Prepare one atomic Pages update from verified, current candidate states."""
     pages = Path(pages)
     if not COMMIT.fullmatch(producer_commit):
@@ -763,7 +764,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
             raise ValueError("Candidate parent state differs from the published state")
         if "all_sequences_sha256" in state:
             new_files, entry = _snapshot_pages(
-                pages, genus, bundle, trees.get(genus), producer_commit, history, (baselines or {}).get(genus), web=web
+                pages, genus, bundle, trees.get(genus), producer_commit, history, (baselines or {}).get(genus), web=web, repo=repo
             )
             files.update(new_files)
             key = genus.lower()
@@ -826,6 +827,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
             }
             samples = json.loads(bundle["files"].get("samples.json", b"{}"))
             enrich_tree(tree, samples, history, {k: v[1].get("HOST", "NA") for k, v in records.items()})
+            mark_exemplars(tree, repo)
             page = render_preview(tree, public=True, cached_comparison=table, assets=files if web else None)
         else:
             page = _page(genus + " candidate", '<p class="notice"><strong>Provisional candidate - generation ' + str(state["generation"]) +
@@ -996,7 +998,7 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
                     service.git("merge-base", "--is-ancestor", prior["producer_commit"], producer_commit)
         from .backfill_samples import read_table
         return plan(pages, states, trees, latest_states=authoritative(), producer_commit=producer_commit,
-                    history=read_table(repo), baselines=baselines, web=True)
+                    history=read_table(repo), baselines=baselines, web=True, repo=repo)
 
     if dry_run:
         return {"genera": genera, "states": {genus: item["state_sha256"] for genus, item in latest.items()}, "producer_commit": producer_commit}
