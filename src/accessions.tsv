@@ -18580,7 +18580,7 @@ PP255659	integrated	record_present	1	1	acc.csv|database
 PP255660	history_only	unknown	0	1	acc.csv
 PP255661	integrated	record_present	1	1	acc.csv|database
 PP255662	integrated	record_present	1	1	apply
-PP255663	review	possible_internal_stop	0	0	apply
+PP255663	integrated	review_accepted	1	1	apply|candidate_review
 PP255664	integrated	record_present	1	1	acc.csv|database
 PP255665	integrated	record_present	1	1	apply
 PP255666	integrated	record_present	1	1	acc.csv|database

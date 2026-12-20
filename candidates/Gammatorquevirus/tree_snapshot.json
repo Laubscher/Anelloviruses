@@ -2,7 +2,7 @@
   "fasta": "candidate_sequences.fasta",
   "groups": {
     "A": 2851,
-    "B": 2392,
+    "B": 2393,
     "C": 904,
     "D": 254,
     "E": 94,
@@ -3570,5 +3570,5 @@
     "PZ934794"
   ],
   "schema": "scanellome-candidate-tree-snapshot-v1",
-  "sha256": "745ef1f223a22aa80c651f2704250ee63857b2b773e2150f5e45b5de5a74b26e"
+  "sha256": "b56fd9c9ddbaa232a10023f632b3f974c9d51388df4518ab6dbe418872cb99f9"
 }

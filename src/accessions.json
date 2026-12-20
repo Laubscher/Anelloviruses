@@ -18580,7 +18580,7 @@
   "PP255660": {"status":"history_only","reasons":["unknown"],"in_database":false,"in_history":true,"sources":["acc.csv"]},
   "PP255661": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
   "PP255662": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},
-  "PP255663": {"status":"review","reasons":["possible_internal_stop"],"in_database":false,"in_history":false,"sources":["apply"]},
+  "PP255663": {"status":"integrated","reasons":["review_accepted"],"in_database":true,"in_history":true,"sources":["apply","candidate_review"]},
   "PP255664": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
   "PP255665": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},
   "PP255666": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
