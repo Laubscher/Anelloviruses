@@ -159,6 +159,26 @@
       "actor": "local-curation",
       "expected_state_sha256": "f00d7adb0fff020645f1a2b37951ee1e5e422a8c1e59fc3e2143785e62cdc6b2",
       "reason": "manual_withdrawal"
+    },
+    {
+      "action": "review_batch",
+      "actor": "Laubscher",
+      "decisions": [
+        {
+          "action": "accept_review",
+          "host": "Homo_sapiens",
+          "review_id": "8686fd6b75daeb118aa9b25e4898d351b7bc6cdf1bf052dc3facf72a7d8647e0"
+        }
+      ],
+      "expected_state_sha256": "0f5a0643e1f945391ae2f5e264feddc85e81854d8315ee2958bc62b4b054c22c",
+      "genus": "Betatorquevirus",
+      "ignore_accessions": [
+        "PX206785"
+      ],
+      "origin": "befeb0f548c045dbf2d26454ed9e133657390ad6",
+      "request_id": "cd1f3b89-e261-4969-b791-aa2a7aede77e",
+      "run_id": "50691629669",
+      "schema": "scanellome-candidate-curation-request-v1"
     }
   ],
   "genus": "Betatorquevirus",
@@ -13841,9 +13861,21 @@
         "species": "Betatorquevirus-homini18"
       },
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "accept_review",
+        "actor": "Laubscher",
+        "expected_state_sha256": "0f5a0643e1f945391ae2f5e264feddc85e81854d8315ee2958bc62b4b054c22c",
+        "genus": "Betatorquevirus",
+        "host": "Homo_sapiens",
+        "origin": "befeb0f548c045dbf2d26454ed9e133657390ad6",
+        "request_id": "cd1f3b89-e261-4969-b791-aa2a7aede77e",
+        "review_id": "8686fd6b75daeb118aa9b25e4898d351b7bc6cdf1bf052dc3facf72a7d8647e0",
+        "run_id": "50691629669",
+        "schema": "scanellome-candidate-curation-request-v1"
+      },
       "sequence_file": "sequences/00e85199ae7bd4a558c6c56972dd0da7484118a9239b89376dd7db387af154bb.fasta",
       "sequence_sha256": "00e85199ae7bd4a558c6c56972dd0da7484118a9239b89376dd7db387af154bb",
-      "status": "open"
+      "status": "validated"
     },
     "86e9c3078e17cdf31259ace190cf86b0acd0641a69fa9ae5141e8dfc5e910385": {
       "accession": "PV860334",
@@ -25309,9 +25341,21 @@
         "species": "Betatorquevirus-homini18"
       },
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "accept_review",
+        "actor": "Laubscher",
+        "expected_state_sha256": "0f5a0643e1f945391ae2f5e264feddc85e81854d8315ee2958bc62b4b054c22c",
+        "genus": "Betatorquevirus",
+        "host": "Homo_sapiens",
+        "origin": "befeb0f548c045dbf2d26454ed9e133657390ad6",
+        "request_id": "cd1f3b89-e261-4969-b791-aa2a7aede77e",
+        "review_id": "8686fd6b75daeb118aa9b25e4898d351b7bc6cdf1bf052dc3facf72a7d8647e0",
+        "run_id": "50691629669",
+        "schema": "scanellome-candidate-curation-request-v1"
+      },
       "sequence_file": "sequences/2f0e9e03944da9c652aca8467f0f65059a1880bf44edb681d2548cda21496834.fasta",
       "sequence_sha256": "2f0e9e03944da9c652aca8467f0f65059a1880bf44edb681d2548cda21496834",
-      "status": "open"
+      "status": "validated"
     },
     "fb109b22953357d001258d985ad432e19d649d4da2f78e11af7da5b23a814085": {
       "accession": "PV860678",

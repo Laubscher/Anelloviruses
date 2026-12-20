@@ -3,6 +3,7 @@
   "genus": "Betatorquevirus",
   "target_version": "2026.1",
   "ignored": [
-    "PV858476"
+    "PV858476",
+    "PX206785"
   ]
 }

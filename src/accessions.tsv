@@ -21790,7 +21790,7 @@ PV859127	integrated	record_present	1	1	apply
 PV859128	integrated	record_present	1	1	apply
 PV859129	integrated	record_present	1	1	acc.csv|database
 PV859130	integrated	record_present	1	1	acc.csv|database
-PV859131	review	ready_for_validation	0	0	apply
+PV859131	integrated	review_accepted	1	1	apply|candidate_review
 PV859132	integrated	record_present	1	1	apply
 PV859133	history_only	unknown	0	1	acc.csv
 PV859134	integrated	record_present	1	1	acc.csv|database

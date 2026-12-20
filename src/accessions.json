@@ -21790,7 +21790,7 @@
   "PV859128": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},
   "PV859129": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
   "PV859130": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
-  "PV859131": {"status":"review","reasons":["ready_for_validation"],"in_database":false,"in_history":false,"sources":["apply"]},
+  "PV859131": {"status":"integrated","reasons":["review_accepted"],"in_database":true,"in_history":true,"sources":["apply","candidate_review"]},
   "PV859132": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},
   "PV859133": {"status":"history_only","reasons":["unknown"],"in_database":false,"in_history":true,"sources":["acc.csv"]},
   "PV859134": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
