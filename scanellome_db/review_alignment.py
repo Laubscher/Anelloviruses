@@ -5,6 +5,7 @@ import json
 import re
 
 from .candidate_state import review_key
+from .codons import amino_options
 from .core import records
 
 
@@ -13,14 +14,12 @@ def _digest(data):
 
 
 def _translate(seq):
-    from .visualization.protein import _possibilities
-
     seq = seq.upper()
     if not re.fullmatch("[ACGTRYSWKMBDHVN]{3,}", seq):
         raise ValueError("Invalid ORF1 alphabet")
     residues = []
     for offset in range(0, len(seq) - 2, 3):
-        choices = _possibilities(seq[offset:offset + 3])
+        choices = amino_options(seq[offset:offset + 3])
         residues.append(next(iter(choices)) if len(choices) == 1 else "X")
     return "".join(residues)
 

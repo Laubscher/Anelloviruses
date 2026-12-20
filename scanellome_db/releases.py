@@ -1,9 +1,35 @@
 """Build the combined FASTA without publishing it."""
 
+import json
 from pathlib import Path
+import sys
+
+from .candidate_state import SCHEMA, directory
 from .config import GENERA, locked, save_json
 from .core import digest, read_ictv, write_fasta, write_tsv
 from .metadata import annotated_records, fields, previous, version
+
+
+def _candidate_warning(repo, genus, release, label, selected_sha):
+    """Compare the selected release to the declared snapshot without importing it."""
+    try:
+        manifest = directory(repo, genus) / "state.json"
+        if manifest.is_symlink():
+            raise ValueError
+        if not manifest.exists():
+            return ""
+        state = json.loads(manifest.read_bytes())
+        if (not isinstance(state, dict) or state.get("schema") != SCHEMA
+                or state.get("genus") != genus or not state.get("target_version")):
+            raise ValueError
+    except (OSError, ValueError, RecursionError):
+        return f"{genus} {label} selected. Could not verify candidate metadata."
+    if state["target_version"] == release and state.get("representatives_sha256") != selected_sha:
+        return (
+            f"{genus} {label} selected. The {release} candidate differs from this FASTA. "
+            "Check which representatives to include before publication."
+        )
+    return ""
 
 
 def assemble_global(repo, output, *, release, inputs=None, genera=None):
@@ -21,7 +47,9 @@ def assemble_global(repo, output, *, release, inputs=None, genera=None):
             "The combined release version must be newer than the previous one"
         )
     records, rows, hashes = {}, [], {}
+    warnings = []
     with locked(repo.src, shared=True):
+        ictv = read_ictv(repo.src)
         for genus in genera:
             # Each genus keeps its own release number.
             path = Path(inputs[genus]) if genus in inputs else previous(repo, genus)
@@ -30,7 +58,8 @@ def assemble_global(repo, output, *, release, inputs=None, genera=None):
                 raise ValueError(
                     f"Genus version is incompatible with the combined release - {path.name}"
                 )
-            batch = annotated_records(path, ictv=read_ictv(repo.src))
+            hashes[str(path)] = digest(path)
+            batch = annotated_records(path, ictv=ictv)
             if records.keys() & batch.keys() or any(
                 fields(h)["GENUS"] != genus for h, _ in batch.values()
             ):
@@ -39,8 +68,11 @@ def assemble_global(repo, output, *, release, inputs=None, genera=None):
                     + genus
                 )
             records.update(batch)
-            rows.append((genus, label, len(batch), str(path)))
-            hashes[str(path)] = digest(path)
+            warning = _candidate_warning(repo, genus, release, label, hashes[str(path)])
+            if warning:
+                warnings.append(warning)
+                print("::warning::" + warning, file=sys.stderr)
+            rows.append((genus, label, len(batch), str(path), warning))
         if any(digest(Path(path)) != sha for path, sha in hashes.items()):
             raise ValueError("An input FASTA changed during assembly")
         output.mkdir(parents=True)
@@ -48,7 +80,7 @@ def assemble_global(repo, output, *, release, inputs=None, genera=None):
         write_fasta(target, records.values())
         write_tsv(
             output / "summary.tsv",
-            ["genus", "version", "representatives", "source"],
+            ["genus", "version", "representatives", "source", "warning"],
             rows,
         )
         save_json(
@@ -57,6 +89,7 @@ def assemble_global(repo, output, *, release, inputs=None, genera=None):
                 schema="scanellome-global-v1",
                 version=release,
                 inputs=hashes,
+                warnings=warnings,
                 representatives=len(records),
                 fasta_sha256=digest(target),
             ),

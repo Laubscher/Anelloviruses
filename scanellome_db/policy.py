@@ -4,7 +4,8 @@ import csv
 from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
-from .align import amino_options, prepare_sequence
+from .align import coding_translation
+from .codons import amino_options
 from .core import InvalidORF1, accession
 
 POLICY = "scanellome-curation-v1"
@@ -56,11 +57,11 @@ class CurationPolicy:
         ):
             reasons.append("ambiguity_over_0.5pct")
         try:
-            translated = prepare_sequence(seq)
+            _, _, possible_stops = coding_translation(seq)
         except InvalidORF1 as exc:
             reasons.append("invalid_orf1: " + str(exc))
         else:
-            if translated.possible_stops:
+            if possible_stops:
                 stops = {
                     seq[i : i + 3]
                     for i in range(0, len(seq) - 3, 3)

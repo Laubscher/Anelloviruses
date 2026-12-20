@@ -14,10 +14,10 @@ from .metadata import accession_filename, fields, species_name
 from .no_hit import review_sets
 from .no_hit_review import _new_files, guard_additions, split_target, verify_assignment
 from .registry import Entry, reason_code
-from .review_edit import _stored_host, correction_host
+from .review_edit import ReviewLookup, correction_host
 from .review_monitor import clear_monitor, register_monitor, update_monitors
 from .review_reasons import eligible_rechecks
-from .review_removal import _checked, _verified, eligible_removals
+from .review_removal import _checked, _verified
 from .start_revision import source_file
 
 
@@ -25,29 +25,35 @@ WARNINGS = {"short_n_terminus", "long_n_terminus", "short_c_terminus", "long_c_t
             "possible_frameshift", "possible_internal_stop"}
 
 
-def validation_needs_host(bundle, acc):
-    return acc not in json.loads(bundle["files"]["members.json"]) and _stored_host(bundle, acc) is None
-
-
-def eligible_validations(genus, bundle):
+def eligible_validations(genus, bundle, lookup=None):
     result = {}
     try:
         files, state = bundle["files"], bundle["state"]
-        if state["genus"] != genus:
+        lookup = lookup or ReviewLookup(bundle)
+        review = lookup.review
+        if state["genus"] != genus or review["genus"] != genus:
             return {}
-        review = json.loads(_checked(files, state, "review.json"))
-        members = json.loads(_checked(files, state, "members.json"))
+        members = lookup.members
         reps = {accession(h): sha(s.encode()) for h, s in records(
             _checked(files, state, "representatives.fasta").decode())}
-        ready = eligible_rechecks(genus, bundle)
-        for key, acc in eligible_removals(genus, bundle).items():
+        ready = None
+        for key, acc in lookup.removals(genus).items():
             row = review["records"][key]
             reason, = row["reasons"]
-            if acc not in members and _stored_host(bundle, acc) == "":
+            try:
+                if acc not in members and lookup.stored(acc) == "":
+                    continue
+                if reason == "ready_for_validation":
+                    _check_prior(review, row, key)
+                    if ready is None:
+                        ready = eligible_rechecks(genus, bundle)
+                    if ready.get(key) == acc:
+                        result[key] = acc
+                    continue
+            except (AttributeError, KeyError, TypeError, ValueError):
+                # Bad evidence for one accession must not hide unrelated approvals.
                 continue
-            if reason == "ready_for_validation" and ready.get(key) == acc:
-                result[key] = acc
-            elif reason == "possible_internal_stop" or (
+            if reason == "possible_internal_stop" or (
                     reason.startswith(("terminal_qc:", "candidate_qc:")) and reason.split(":", 1)[1] in WARNINGS):
                 result[key] = acc
             elif reason.startswith("candidate_tree:") and reps.get(acc) == row["sequence_sha256"]:
@@ -72,6 +78,11 @@ def _check_prior(review, row, key):
     check = row.get("recheck", {})
     recorded = check.get("request_id")
     checks = [d for d in review.get("decisions", ()) if d.get("request_id") == recorded]
+    if recorded and not checks and recorded in review.get("automatic_rechecks", {}):
+        from .auto_reference_recheck import verified_recheck
+
+        require(verified_recheck(review, row, key), "No matching automatic recheck")
+        return
     require(recorded and len(checks) == 1 and checks[0].get("action") == "recheck"
             and key in checks[0].get("review_ids", ()) and sha(json_bytes(checks[0])) in row["origins"]
             and check.get("sequence_sha256") == row["sequence_sha256"], "No matching recheck decision")
@@ -154,9 +165,10 @@ def _assignments(repo, bundle, review, releases, output, replay):
 def apply_selection(repo, bundle, review, entries, choices, *, output=None, threads=None, changes=None):
     """Check the full selection before writing one new file. Replay never writes."""
     files, genus = bundle["files"], review["genus"]
-    members = json.loads(files["members.json"])
-    valid = eligible_validations(genus, bundle) if any(d["action"] == "accept_review" for d in choices) else {}
-    removable = eligible_removals(genus, bundle) if any(d["action"] == "exclude" for d in choices) else {}
+    lookup = ReviewLookup(bundle)
+    members = lookup.members
+    valid = eligible_validations(genus, bundle, lookup) if any(d["action"] == "accept_review" for d in choices) else {}
+    removable = lookup.removals(genus) if any(d["action"] == "exclude" for d in choices) else {}
     accepted, excluded, new, locations, selected = {}, set(), {}, {}, {}
     releases, folders, table = {}, (), None
     replay = changes is None
@@ -176,6 +188,9 @@ def apply_selection(repo, bundle, review, entries, choices, *, output=None, thre
         acc = (removable if exclude else valid).get(key)
         require(acc and acc in entries and acc not in selected, "Check eligibility before validation or exclusion. Reload Review.")
         row, entry = review["records"][key], entries[acc]
+        if decision.get("monitor") and acc in review.get("monitored", {}):
+            require(review["monitored"][acc].get("attention") is True,
+                    "This record is already monitored and has no new alternatives")
         selected[acc] = decision
         seq = records(files[row["sequence_file"]].decode("ascii"))[0][1]
         if acc in members:
@@ -195,7 +210,7 @@ def apply_selection(repo, bundle, review, entries, choices, *, output=None, thre
             accepted[acc] = (seq, None, None)
         else:
             _check_prior(review, row, key)
-            new[acc] = (seq, correction_host(repo, bundle, acc, decision), row)
+            new[acc] = (seq, correction_host(repo, bundle, acc, decision, lookup=lookup), row)
     if new:
         if replay:
             for acc in new:
@@ -227,7 +242,7 @@ def apply_selection(repo, bundle, review, entries, choices, *, output=None, thre
             if item["status"] == "open" and item["accession"] == acc:
                 item.update(status="rejected" if acc in excluded else "validated", resolution=decision)
         if decision.get("monitor"):
-            register_monitor(review, decision["review_id"], locations[acc].parent.name, files)
+            register_monitor(review, decision["review_id"], locations[acc].parent.name, {"members.json": members})
         else:
             clear_monitor(review, acc)
     if not replay:

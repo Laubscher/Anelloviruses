@@ -130,15 +130,18 @@ def build_previews(repo, input_dir, output_dir, *, threads=2, alignment="protein
                 options = dict(threads=threads, alignment=alignment)
                 if group is not None:
                     options["group"] = group
-                record = None
+                cached = None
                 if reuse_pages is not None and all_sequences:
-                    from .candidate_tree_cache import reuse_candidate
-                    record = reuse_candidate(repository.root, folder, destination, reuse_pages,
-                                             alignment=alignment, group=group)
-                if record is None:
+                    from .candidate_tree_cache import reuse_preview
+                    cached = reuse_preview(repository.root, folder, destination, reuse_pages,
+                                           alignment=alignment, group=group)
+                if cached is None:
                     record = build_candidate(repository.root, folder, destination, **options)
+                    table = None
+                else:
+                    record, table = cached
                 record.setdefault("preview", {})["run_provenance"] = origin
-                page = render_preview(record, source_href="../../viewer-source.zip") if group else render_preview(record)
+                page = render_preview(record, cached_comparison=table) if table is not None else render_preview(record)
                 atomic_bytes(destination / "preview.html", page.encode("utf-8"))
                 save_json(destination / "tree.json", record)
                 result.update(status="ready", preview=key + "/preview.html", sequences=record["n"])

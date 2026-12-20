@@ -2,7 +2,7 @@
 
 import json
 
-from .align import amino_options
+from .codons import amino_options
 from .candidate_state import review_key, sha
 from .config import GROUPS
 from .core import DNA, accession, records

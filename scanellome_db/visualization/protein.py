@@ -1,12 +1,11 @@
-from functools import lru_cache
-import itertools
 import re
 import subprocess
 
 from Bio import SeqIO
-from Bio.Data import CodonTable, IUPACData
 from Bio.Data.CodonTable import TranslationError
 from Bio.Seq import Seq
+
+from ..codons import amino_options as _possibilities
 
 
 class ORF1Error(ValueError):
@@ -39,16 +38,6 @@ def translate_orf1(seq, accession):
             "orf1_ambiguity", f"{accession} requires translation review"
         )
     return aa
-
-
-@lru_cache(maxsize=4096)
-def _possibilities(codon):
-    table = CodonTable.unambiguous_dna_by_id[1]
-    return frozenset(
-        "*" if dna in table.stop_codons else table.forward_table[dna]
-        for bases in itertools.product(*(IUPACData.ambiguous_dna_values[base] for base in codon))
-        for dna in ("".join(bases),)
-    )
 
 
 def translate_preview(seq, accession):

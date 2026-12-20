@@ -11,7 +11,7 @@ import subprocess
 from threading import Lock
 import time
 
-from .core import InvalidORF1, accession, records, validate_orf1, write_fasta, write_tsv
+from .core import InvalidORF1, accession, records, validate_extraction, write_fasta, write_tsv
 
 ORF_EXECUTION = {
     "revision": "2026-10-21-orf-parallel1",
@@ -104,7 +104,7 @@ def read_batch(rows, ids, work):
         if match is None or match[1] not in ids:
             raise RuntimeError("Invalid ORF header - " + header)
         try:
-            validate_orf1(seq, header)
+            validate_extraction(seq, header)
         except InvalidORF1 as exc:
             invalid.setdefault(match[1], []).append(str(exc))
             continue

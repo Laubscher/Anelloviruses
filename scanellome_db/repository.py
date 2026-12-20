@@ -5,6 +5,7 @@ from pathlib import Path
 import hashlib
 import os
 import subprocess
+from .config import reference_decisions_path
 from .registry import history_path
 
 
@@ -58,6 +59,9 @@ class Repository:
         policy = self.root / POLICY
         if policy.exists() or policy.is_symlink():
             paths.append(policy)
+        decisions = reference_decisions_path(self.root)
+        if decisions is not None:
+            paths.append(decisions)
         if self.curation != self.history:
             paths.append(self.curation)
         h = hashlib.sha256()

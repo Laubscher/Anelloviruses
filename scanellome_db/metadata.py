@@ -145,6 +145,18 @@ def accession_filename(repo, acc, host):
     return acc + "." + codes[0] + ".fasta"
 
 
+def individual_accession(genus, path):
+    """Read an accession from an individual file, including historical Beta names."""
+    stem = path.name.partition(".")[0]
+    if genus == "Betatorquevirus" and stem.startswith("Torque_teno_mini_virus_"):
+        legacy = re.fullmatch(r"Betatorquevirus-homini([0-9]+)", path.parent.name)
+        if legacy:
+            match = re.fullmatch(rf"Torque_teno_mini_virus_{legacy[1]}_([A-Z][A-Z0-9_]*[0-9])\.fasta", path.name)
+            if match:
+                return match[1]
+    return stem
+
+
 def database_records(repo, genus, historical, *, preview_labels=None):
     """Export src and keep previous genotypes when their context matches."""
     ictv = read_ictv(repo.src)
@@ -196,16 +208,8 @@ def database_records(repo, genus, historical, *, preview_labels=None):
             header, seq = rows[0]
             acc = accession(header)
             names = path.name.split(".")
-            if preview_labels is not None and names[0] != acc and len(names) == 2:
-                legacy = re.fullmatch(
-                    r"Betatorquevirus-homini([0-9]+)", path.parent.name
-                )
-                if (
-                    genus == "Betatorquevirus"
-                    and legacy
-                    and names[0] == f"Torque_teno_mini_virus_{legacy[1]}_{acc}"
-                ):
-                    names[0] = acc
+            if preview_labels is not None:
+                names[0] = individual_accession(genus, path)
             if acc in result or names[0] != acc or len(names) not in (2, 3):
                 raise ValueError("Inconsistent individual file - " + str(path))
             host = "Homo_sapiens" if len(names) == 2 else hosts[names[1]]

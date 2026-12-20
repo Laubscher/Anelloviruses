@@ -174,3 +174,37 @@ def test_cache_miss_falls_back_without_blocking_other_groups(repo, export, cache
     assert len(attempted) == 1
     assert not summary["exports"][0].get("reused_tree")
     assert summary["exports"][1]["reused_tree"]
+
+
+def test_cached_preview_clears_publication_data_and_uses_current_exemplars(repo, export, cached, tmp_path, monkeypatch):
+    from scanellome_db.visualization.full_tree import review_coloring
+
+    pages, trees, attempted = cached
+    old = trees["A"]
+    old["curation_context"] = {"state_sha256": "b" * 64}
+    old["exemplars"] = ["XY123451"]
+    review_coloring(old["json"], {"status": "assessed", "flags": [{"accessions": ["XY123451"]}]})
+    page(pages, "A", old)
+    (repo.root / "config/ictv_exemplars.tsv").write_text(
+        "genus\tictv_species\taccession\taction\treplaces\treason\n"
+        "Alphatorquevirus\tAlphatorquevirus homin1\tXY123453\tprefer\t\tapproved\n"
+    )
+    rendered = []
+
+    def render(record, *, cached_comparison):
+        assert cached_comparison == comparisons(record)
+        rendered.append(record)
+        return "preview"
+
+    monkeypatch.setattr("scanellome_db.visualization.render_pages.render_preview", render)
+    build_previews(repo, export, tmp_path / "reuse", reuse_pages=pages)
+    assert not attempted and len(rendered) == 2
+    current = rendered[0]
+    assert "curation_context" not in current
+    assert current["exemplars"] == ["XY123453"]
+    assert "group_review" not in current["json"]["meta"].get("filters", [])
+    assert all("group_review" not in attrs for attrs in tips(current).values())
+    assert "exemplars" not in rendered[1]
+
+    fresh = candidate.build_candidate(repo.root, export, tmp_path / "fresh", group="A")
+    assert fresh["exemplars"] == current["exemplars"]

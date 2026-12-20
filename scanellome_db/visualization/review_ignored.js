@@ -38,13 +38,12 @@ function createReviewIgnores({genus, version, digest, auth}, options={}) {
         typeof file.content!=='string' || file.content.length>1500000) throw new Error('Unsupported GitHub file.');
     const raw = Uint8Array.from(atob(file.content), c=>c.charCodeAt(0));
     const data = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
-    if (data?.genus!==genus || data.target_version!==version) throw new Error('Candidate version changed. Reload Review.');
+    const sameVersion = data?.genus===genus && data.target_version===version;
     if (name!==path) {
       const hash = await (options.crypto || globalThis.crypto).subtle.digest('SHA-256',raw);
-      if (Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')!==digest)
-        throw new Error('Candidate changed. Reload Review before saving.');
-      return;
+      return sameVersion && Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')===digest;
     }
+    if (!sameVersion) throw new Error('Candidate version changed. Reload Review.');
     if (data.schema!==schema || !Array.isArray(data.ignored) || !data.ignored.every(valid) ||
         new Set(data.ignored).size!==data.ignored.length) throw new Error('Invalid ignored list. No changes saved.');
     return {ids:new Set(data.ignored),sha:file.sha};
@@ -55,7 +54,8 @@ function createReviewIgnores({genus, version, digest, auth}, options={}) {
         new Set(items).size!==items.length || typeof ignore!=='boolean') throw new Error('Invalid accession or action.');
     const token = auth.credential();
     const {ids,sha} = await read(path,token);
-    await read('candidates/'+genus+'/state.json',token);
+    if (!await read('candidates/'+genus+'/state.json',token))
+      throw new Error('Candidate changed. Curation actions are temporarily unavailable. Reload Review after the interface update.');
     if (items.every(acc=>ids.has(acc)===ignore)) return ids;
     if (!auth.account() || auth.credential()!==token) throw new Error('GitHub connection changed. Reconnect and try again.');
     for(const acc of items){
@@ -73,6 +73,10 @@ function createReviewIgnores({genus, version, digest, auth}, options={}) {
   }
   return {
     available,requiresLogin,
+    async isCurrent() {
+      if (!available()) return false;
+      return read('candidates/'+genus+'/state.json',auth.credential()||'');
+    },
     async load() {
       if (!scope) return new Set();
       return (await read(path,auth?.credential()||'')).ids;

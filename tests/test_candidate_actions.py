@@ -194,6 +194,19 @@ def test_incomplete_genus_cycle_still_commits_finalized_other_genus(checkout, tm
     assert actions.git(checkout, "show", result["source_sha"] + ":candidates/Hetorquevirus/state.json") == b"{}\n"
 
 
+def test_shared_metadata_failure_blocks_even_ready_exports(checkout, tmp_path):
+    output = tmp_path / "artifact"
+    base = actions.git(checkout, "rev-parse", "HEAD").decode().strip()
+    summary = dict(status="incomplete", metadata_error="Repository inputs changed",
+                   exports=[dict(genus="Hetorquevirus", status="ready")],
+                   changed_files=["src/accessions.tsv"])
+    with pytest.raises(ValueError, match="metadata"):
+        actions.prepare_producer(checkout, output, summary, base_sha=base, origin_sha=base,
+                                 run_id=123, run_attempt=1)
+    assert not (output / actions.PRODUCER).exists()
+    assert not (output / "commit-files").exists()
+
+
 def test_legacy_request_suffix_is_parsed_explicitly():
     path = Path(__file__).parents[1] / ".github/scripts/run_database.py"
     spec = importlib.util.spec_from_file_location("candidate_run_database", path)

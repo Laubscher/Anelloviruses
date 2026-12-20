@@ -16,6 +16,7 @@ import tempfile
 import zipfile
 
 from .align import prepare_sequence
+from .core import SPECIES_BOUNDARY
 from .config import save_json
 from .core import accession, digest, read_fasta, write_fasta, write_tsv
 
@@ -252,7 +253,7 @@ def cases_from_run(run):
                     Fraction(
                         100 * int(row["identical_columns"]), int(row["max_raw_length"])
                     )
-                    > 69
+                    > SPECIES_BOUNDARY
                 ):
                     cases[accession(row["accession"])].add(row["species"])
     return {

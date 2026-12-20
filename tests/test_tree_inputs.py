@@ -157,3 +157,50 @@ def test_deep_tree_conversion_uses_iterative_traversal(tmp_path):
             observed.add(node["name"])
     assert observed == set(names)
     assert species == {"homin1": count}
+
+
+@pytest.mark.parametrize("slug,taxon", [
+    ("beta", "Unclassified-TTMV-047K"),
+    ("gamma", "Unclassified-TTMDV-003D"),
+    ("gamma", "Unclassified-TTMDV-012C"),
+])
+def test_unclassified_representative_uses_full_directory_label(repo, slug, taxon):
+    genus = GENERA[slug]
+    root = repo.src / f"db_{genus}-A"
+    (root / (genus + "-hominid1")).rename(root / taxon)
+    release = repo.fasta / f"{genus}_2025.3.fasta"
+    release.write_text(release.read_text().replace(genus + "_hominid1", taxon))
+    _, metadata, stats = read_genus(repo.root, genus, "2025.3")
+    assert stats["r"] == 1 and stats["review"]["exclusions"] == []
+    assert next(iter(metadata.values()))["species"] == taxon
+
+    release.write_text(release.read_text().replace(taxon, genus + "_" + taxon))
+    report = inspect_genus(repo.root, genus, "2025.3")
+    assert {issue["code"] for issue in report["issues"]} == {"representative_assignment", "empty_database"}
+
+
+def test_beta_legacy_name_is_specific_to_accession_and_species(repo):
+    from scanellome_db.metadata import database_records
+    from scanellome_db.visualization.release_hosts import _individual_metadata
+
+    genus = GENERA["beta"]
+    folder = repo.src / f"db_{genus}-A/{genus}-homini25"
+    folder.mkdir()
+    table = repo.src / "lookUpTable/ICTV.csv"
+    table.write_text(table.read_text() + f"{genus}-homini25,True\n")
+    name = "Torque_teno_mini_virus_25_XY123456.fasta"
+    write_fasta(folder / name, [("XY123456,HOST=Stored_host", "ATGCAATAA")])
+    records, _ = database_records(repo, genus, {}, preview_labels={})
+    assert "XY123456" in records
+    _, metadata, _ = read_genus(repo.root, genus, "2025.3")
+    assert metadata["XY123456"]["species"] == "homini25"
+    hosts, _ = _individual_metadata(repo.src, genus, {"XY123456"})
+    assert hosts == {"XY123456": "Stored_host"}
+    for other in (name.replace("_25_", "_24_"), name.replace("XY123456", "XY123457"),
+                  name.replace(".fasta", ".Pt.fasta")):
+        (folder / name).rename(folder / other)
+        report = inspect_genus(repo.root, genus, "2025.3")
+        assert [row["code"] for row in report["issues"]] == ["accession_filename"]
+        with pytest.raises(ValueError, match="Inconsistent individual file"):
+            database_records(repo, genus, {}, preview_labels={})
+        (folder / other).rename(folder / name)

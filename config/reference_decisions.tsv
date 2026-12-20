@@ -1,0 +1,2 @@
+genus	ictv_species	accession	source	sequence_sha256	reason	decision	justification
+Betatorquevirus	Betatorquevirus homini18	KF764701	db_Betatorquevirus-K/Betatorquevirus-homini18/KF764701.fasta	d233ac94e3aa0eb1172d15b42b6d29f7bc26a9929b069f7eeae1eca7445719e7	ambiguity_over_0.5pct	accepted	Retain this integrated ICTV exemplar and preferred representative for group K. Manual review accepted 12 ambiguous bases in 1989 nt (0.603%) without a possible internal stop.

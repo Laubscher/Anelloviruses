@@ -1,11 +1,13 @@
 """Read the accession set at publication without using candidate edits."""
 
 from hashlib import sha256
+from pathlib import PurePosixPath
 import re
 
 from ..candidate_actions import git
 from ..config import GENERA
 from ..core import accession
+from ..metadata import individual_accession
 
 
 def published_accessions(repo, genus, descriptor, ref):
@@ -40,7 +42,7 @@ def published_accessions(repo, genus, descriptor, ref):
             if entry.startswith(b"100"):
                 match = pattern.fullmatch(entry.partition(b"\t")[2].decode())
                 if match:
-                    baseline.add(match[1])
+                    baseline.add(individual_accession(genus, PurePosixPath(match[0])))
         return baseline | reps if baseline else None
     except (OSError, RuntimeError, ValueError, TypeError):
         return None
@@ -56,6 +58,9 @@ def mark_new_accessions(record, baseline):
 
 
 def mark_from_export(record, root):
+    from .sample_info import mark_exemplars
+
+    mark_exemplars(record, root)
     provenance = record["provenance"]
     snapshot = provenance.get("candidate_tree")
     baseline = published_accessions(root, record["name"], snapshot, provenance.get("revision"))

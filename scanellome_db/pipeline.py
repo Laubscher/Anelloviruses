@@ -17,7 +17,8 @@ from .core import (
     ictv_status,
     inventory,
     read_ictv,
-    validate_orf1,
+    validate_extraction,
+    SPECIES_BOUNDARY,
     InvalidORF1,
     write_fasta,
     write_tsv,
@@ -25,6 +26,7 @@ from .core import (
 from .metadata import accession_filename, annotation, prior
 from .policy import CurationPolicy
 from .reference_check import check_references
+from .reference_decisions import ReferenceFlags, accepted_references, matches_reference
 
 SHEET = ["genus", "accession", "status", "reason"]
 
@@ -40,7 +42,7 @@ def screen(repo, work, folder, ledger, threads, policy, *, orf1=False, keep=Fals
             unique, issues = [], []
             for header, seq in rows:
                 try:
-                    validate_orf1(seq, header)
+                    validate_extraction(seq, header)
                 except InvalidORF1 as exc:
                     issues.append((accession(header), "invalid_orf1: " + str(exc), 0))
                 else:
@@ -124,11 +126,22 @@ def reference_flags(repo, refs, raw, policy):
     for acc, (_, reason) in policy.rules.items():
         signals.setdefault(acc, set()).add(reason)
     flagged = {}
-    buckets = list(refs.by_root.values()) + [
-        r for groups in refs.groups.values() for r in groups.values()
-    ]
-    for entries in buckets:
-        for _, acc, seq in entries:
+    decisions = accepted_references(repo)
+    verified = set()
+    buckets = [(root, entries, True) for root, entries in refs.by_root.items()]
+    buckets += [(root, entries, False) for groups in refs.groups.values()
+                for root, entries in groups.items()]
+    for root, entries, species in buckets:
+        for label, acc, seq in entries:
+            if acc in decisions:
+                row = decisions[acc]
+                # A group alias must refer to the same sequence in the same database.
+                # Any conflicting copy invalidates the exception across both roles.
+                if (not matches_reference(row, root, seq)
+                        or (species and Path(row["source"]).parts[1] != label)):
+                    del decisions[acc]
+                elif species:
+                    verified.add(acc)
             reasons = set(signals.get(acc, ()))
             if set(seq) - set("ACGT"):
                 reasons.update(policy.quality(seq))
@@ -136,13 +149,20 @@ def reference_flags(repo, refs, raw, policy):
                 reasons.add("historical_boundary_warning")
             if reasons:
                 flagged.setdefault(acc, set()).update(reasons)
-    return flagged
+    accepted = {acc: row for acc, row in decisions.items()
+                if acc in verified and acc not in signals and flagged.get(acc) == {row["reason"]}}
+    return ReferenceFlags(flagged, accepted)
 
 
 def classify_batch(
     repo, passing, refs, compare, statuses, flags, raw, stage, reports, ledger,
     *, quality_gate=None, previous_by_genus=None, revision_paths=None, recheck=None,
 ):
+    if isinstance(flags, ReferenceFlags):
+        flags.write(reports / "reference_flags.tsv")
+        blocking = flags.blocking
+    else:
+        blocking = set(flags)
     previous_by_genus = previous_by_genus or {}
     species_meta = {g: prior(repo, g, previous_by_genus.get(g))[2] for g in refs.genera}
     ictv = {species: str(status).lower() for species, status in statuses.items()}
@@ -180,9 +200,9 @@ def classify_batch(
                     ictv_status(s, statuses),
                 )
                 for s, hit in sorted(hits.items())
-                if hit[0] >= 69
+                if hit[0] >= SPECIES_BOUNDARY
             ]
-            if quality_gate is not None and sum(h[0] > 69 for h in hits.values()) > 1:
+            if quality_gate is not None and sum(h[0] > SPECIES_BOUNDARY for h in hits.values()) > 1:
                 routing[acc] = (key, g, "", pass_id, "multiple_species", ";".join(steps))
                 ledger.append((g, key, "review", "multiple_species"))
                 classifier.forget(acc)
@@ -210,11 +230,10 @@ def classify_batch(
                 proposals[acc] = (key, decision, sp, ";".join(sources), command)
             group_refs = set()
             traced[acc] = []
-            for (a, genus), group in classifier.group_cache.items():
-                if a == acc:
-                    for root, hit in sorted(group.items()):
-                        group_refs.add(hit[1])
-                        traced[acc].append((key, genus, root, hit[1], "%.8f" % hit[0]))
+            for genus, group in classifier.group_cache.get(acc, {}).items():
+                for root, hit in sorted(group.items()):
+                    group_refs.add(hit[1])
+                    traced[acc].append((key, genus, root, hit[1], "%.8f" % hit[0]))
             if decision != "single_species":
                 unresolved.append((acc, seq, g, key))
                 continue
@@ -233,12 +252,12 @@ def classify_batch(
                 # A second disagreement goes back to the cross-genus queue.
                 reasons.append("other_genus" if acc in raw.get("genus_queue", {})
                                else "other_genus=" + dest)
-            if ref in flags:
+            if ref in blocking:
                 reasons.append("reference_review=" + ref)
-            if group_refs & flags.keys():
+            if group_refs & blocking:
                 reasons.append(
                     "group_reference_review="
-                    + ",".join(sorted(group_refs & flags.keys()))
+                    + ",".join(sorted(group_refs & blocking))
                 )
             if dest == g or g == UNCLASSIFIED:
                 _, issue = annotation(
@@ -397,11 +416,6 @@ def review(
                 refs, reports, skip_invalid=True, allow_empty=candidate_mode
             )
             flags = reference_flags(repo, refs, raw, policy)
-            write_tsv(
-                reports / "reference_flags.tsv",
-                ["accession", "reasons"],
-                [(a, "+".join(sorted(r))) for a, r in sorted(flags.items())],
-            )
             if prepared_inputs is None:
                 passing = screen(repo, work, reports / "orf", ledger, threads, policy,
                                  orf1=raw.get("orf1", False), keep=keep_intermediates)

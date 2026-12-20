@@ -83,3 +83,13 @@ def test_fresh_accessions_are_relative_to_the_release_even_in_a_cached_view():
     assert info["new_accessions"] == []
     mark_new_accessions(record, None)
     assert "new_accessions" not in info
+
+
+def test_beta_historical_filename_is_not_a_new_accession(tmp_path):
+    git(tmp_path, "init", "-q")
+    genus = "Betatorquevirus"
+    release = write(tmp_path, f"FASTA/{genus}_2025.3.fasta", ">XY100001\n")
+    write(tmp_path, f"src/db_{genus}-F/{genus}-homini36/Torque_teno_mini_virus_36_XY100002.fasta")
+    descriptor = dict(published_fasta_sha256=sha256(release.read_bytes()).hexdigest(),
+                      published_representatives=["XY100001"])
+    assert published_accessions(tmp_path, genus, descriptor, commit(tmp_path)) == {"XY100001", "XY100002"}

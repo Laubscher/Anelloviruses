@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from ..config import genus_directories
-from ..metadata import group_name, species_name
+from ..metadata import group_name, individual_accession, species_name
 from ..publication import read_fasta
 from ..sample_metadata import MISSING, validate_samples
 from .sample_info import enrich_tree, mark_exemplars
@@ -69,7 +69,8 @@ def _individual_metadata(src, genus, missing):
     hosts, genotypes = {}, {}
     for root in roots:
         for path in root.glob("*/*.fasta"):
-            key, suffix, code = path.stem.partition(".")
+            key = individual_accession(genus, path)
+            _, suffix, code = path.stem.partition(".")
             if key not in missing or path.is_symlink() or path.parent.is_symlink() or not path.is_file():
                 continue
             try:

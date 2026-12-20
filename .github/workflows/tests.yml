@@ -1,9 +1,9 @@
 name: SCANellome - tests
 on:
   push:
-    paths: ['scanellome_db/**', 'tests/**', 'pyproject.toml', '.github/workflows/**', '.github/scripts/**', 'src/accessions.*']
+    paths: ['scanellome_db/**', 'tests/**', 'pyproject.toml', '.github/workflows/**', '.github/scripts/**', 'src/accessions.*', 'config/reference_decisions.tsv']
   pull_request:
-    paths: ['scanellome_db/**', 'tests/**', 'pyproject.toml', '.github/workflows/**', '.github/scripts/**', 'src/accessions.*']
+    paths: ['scanellome_db/**', 'tests/**', 'pyproject.toml', '.github/workflows/**', '.github/scripts/**', 'src/accessions.*', 'config/reference_decisions.tsv']
 permissions:
   contents: read
 jobs:

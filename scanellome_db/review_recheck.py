@@ -66,8 +66,9 @@ def _sequence(bundle, row):
 
 
 def _evaluate(repo, genus, bundle, selected, output, threads, policy):
-    from .review_edit import _check_records, _stored_host
+    from .review_edit import ReviewLookup, _check_records
 
+    hosts = ReviewLookup(bundle)
     queries, results, details = {}, {}, {}
     for acc, row in selected.items():
         seq = _sequence(bundle, row)
@@ -79,7 +80,7 @@ def _evaluate(repo, genus, bundle, selected, output, threads, policy):
         if policy.quality(seq):
             results[acc] = ("recheck_unresolved", {"issue": "Quality checks incomplete"})
             continue
-        host = _stored_host(bundle, acc)
+        host = hosts.stored(acc)
         if host == "":
             results[acc] = ("host_unverified", {})
             continue

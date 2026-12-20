@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 import re
 import sys
-from scanellome_db.candidate_actions import REVIEW_REQUESTS
+from scanellome_db.candidate_actions import METADATA_ERROR, REVIEW_REQUESTS
 from scanellome_db.cli import main
 from scanellome_db.config import select_genera
 
@@ -111,6 +111,9 @@ def failure_summary(error):
             "The runner was busy. No candidate was committed. Start a new run when the runner is free.",
         "Processing baseline changed":
             "The dev branch changed after the checkpoint was created. Start a new update.",
+        "Reference data changed since the first job":
+            "An input changed after screening. Check the reference decisions and other inputs before starting a new update.",
+        METADATA_ERROR: METADATA_ERROR,
         "Candidate changed. Reload the candidate tree.":
             "Reload Review or the candidate tree and submit a new request.",
     }.get(message, "Check the failed step in the job log.")
@@ -118,6 +121,7 @@ def failure_summary(error):
     if env.get("REQUEST_MODE") == "update" or job != "database":
         if job != "database" and "checkpoint" not in message.lower() and message not in {
             "Processing baseline changed", "Mismatch between multiple assignments and held records",
+            "Reference data changed since the first job", METADATA_ERROR,
         }:
             stage = "screened" if job == "classification" else "classified"
             lines.append(f"For a temporary failure on unchanged dev, use **Re-run failed jobs** to reuse the {stage} checkpoint if available.")

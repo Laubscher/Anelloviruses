@@ -54,8 +54,12 @@ def _updated_record(old, report, fasta, stats, annotations):
             old.get("unique") != stats["unique"] or old.get("groups", {}) != stats.get("groups", {})):
         raise ValueError("Candidate cache counts differ")
     updated = deepcopy(old)
-    for name in ("candidate_snapshot", "candidate_publication", "annotation_context", "annotation_error"):
+    for name in ("candidate_snapshot", "candidate_publication", "annotation_context", "annotation_error",
+                 "curation_context", "exemplars"):
         updated.pop(name, None)
+    # The cross-group report belongs to the previous publication, not this group export.
+    from .visualization.full_tree import review_coloring
+    review_coloring(updated["json"], {})
     pending = [updated["json"]["tree"]]
     while pending:
         node = pending.pop()
@@ -93,13 +97,21 @@ def _updated_record(old, report, fasta, stats, annotations):
     meta["colorings"] = [row for row in meta.get("colorings", []) if row.get("key") != "genotype"]
     meta["colorings"].append({"key": "genotype", "title": "Genotype", "type": "categorical"})
     snapshot = report["provenance"]["candidate_tree"]
-    validate_tree(updated, genus, {"all_sequences_sha256": snapshot["sha256"], "target_version": report["version"]},
-                  {key: (sequence, annotations[key]) for key, sequence in dna.items()}, snapshot=snapshot, group=group)
-    return updated
+    table = validate_tree(
+        updated, genus, {"all_sequences_sha256": snapshot["sha256"], "target_version": report["version"]},
+        {key: (sequence, annotations[key]) for key, sequence in dna.items()}, snapshot=snapshot, group=group,
+    )
+    return updated, table
 
 
 def reuse_candidate(repo_root, export_dir, output_dir, pages, *, alignment="protein-x", group=None):
     """Return a reused tree, or None so a cache miss uses the regular builder."""
+    cached = reuse_preview(repo_root, export_dir, output_dir, pages, alignment=alignment, group=group)
+    return cached[0] if cached is not None else None
+
+
+def reuse_preview(repo_root, export_dir, output_dir, pages, *, alignment="protein-x", group=None):
+    """Keep the comparison table computed during validation for the offline viewer."""
     repo = Repository(repo_root)
     with locked(repo.src, shared=True):
         try:
@@ -107,7 +119,7 @@ def reuse_candidate(repo_root, export_dir, output_dir, pages, *, alignment="prot
             if not report["ready"] or report["scope"] != "candidate_sequences":
                 return None
             old = _cached_record(pages, report["genus"], group)
-            updated = _updated_record(old, report, fasta, stats, annotations)
+            updated, table = _updated_record(old, report, fasta, stats, annotations)
             from .visualization.tip_history import mark_from_export
             mark_from_export(updated, repo.root)
             after, _ = _inspect(repo.root, export_dir, alignment=alignment, group=group)
@@ -126,4 +138,4 @@ def reuse_candidate(repo_root, export_dir, output_dir, pages, *, alignment="prot
         atomic_bytes(output / "tree.nwk", updated["newick"].encode("utf-8"))
         for name, data in alignments.items():
             atomic_bytes(output / ("aligned-" + name + ".fasta"), data)
-        return updated
+        return updated, table

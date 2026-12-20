@@ -26,6 +26,19 @@ PRERELEASE_GENERA = (GENERA["alpha"], GENERA["beta"], GENERA["gamma"], *SMALL)
 GROUPS = {GENERA[x]: x.capitalize() for x in ("alpha", "beta", "gamma")}
 UNCLASSIFIED = "Unclassified"
 APPLICATION_MARKER = ".update2026-application.json"
+REFERENCE_DECISIONS = Path("config/reference_decisions.tsv")
+
+
+def reference_decisions_path(root):
+    """Return the optional versioned policy shared by processing and metadata checks."""
+    path = Path(root) / REFERENCE_DECISIONS
+    if not os.path.lexists(path):
+        return None
+    if path.is_symlink() or path.parent.is_symlink():
+        raise ValueError(f"Unexpected symlink in reference decisions path - {path}")
+    if not path.is_file():
+        raise ValueError(f"Expected a regular reference decisions file - {path}")
+    return path
 
 
 def select_genera(names, *, include_unclassified=True):
@@ -171,4 +184,9 @@ def source_fingerprint(src, ignore=(), acc_bytes=None):
         )
         h.update(b"FILE\0" + relative.encode() + b"\0")
         h.update(hashlib.sha256(data).digest())
+    # Keep the exact legacy digest for repositories without this optional file.
+    decisions = reference_decisions_path(src.parent)
+    if decisions is not None:
+        h.update(b"POLICY\0" + REFERENCE_DECISIONS.as_posix().encode() + b"\0")
+        h.update(hashlib.sha256(decisions.read_bytes()).digest())
     return h.hexdigest()

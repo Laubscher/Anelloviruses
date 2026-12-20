@@ -1,6 +1,8 @@
 """Recheck a curator-supplied replacement against the current candidate."""
 
+from collections import defaultdict
 import csv
+from functools import cached_property
 import json
 import os
 from pathlib import Path
@@ -39,18 +41,61 @@ def validate_correction(request):
     validate_orf1(seq, "correction")
 
 
-def _stored_host(bundle, acc):
+class ReviewLookup:
+    """Index one checked snapshot, scoped to a single render or decision."""
+
+    def __init__(self, bundle):
+        self.bundle = bundle
+        self.files = bundle["files"]
+        self.state = bundle["state"]
+        self._removals = {}
+
+    @cached_property
+    def review(self):
+        return json.loads(_checked(self.files, self.state, "review.json"))
+
+    def removals(self, genus):
+        from .review_removal import eligible_removals
+
+        if self.state.get("genus", genus) != genus:
+            return {}
+        if genus not in self._removals:
+            self._removals[genus] = eligible_removals(genus, self.bundle)
+        # Callers may add assignment keys locally, never to the exclusion list.
+        return self._removals[genus].copy()
+
+    @cached_property
+    def members(self):
+        return json.loads(_checked(self.files, self.state, "members.json"))
+
+    @cached_property
+    def samples(self):
+        hosts = defaultdict(set)
+        if "samples.json" in self.files:
+            raw = self.files["samples.json"]
+            require(sha(raw) == self.state.get("samples_sha256"), "Candidate samples changed")
+            for key, row in validate_samples(json.loads(raw)).items():
+                hosts[accession(key)].add(row["source_host"])
+        return hosts
+
+    @cached_property
+    def rows(self):
+        by_accession = defaultdict(list)
+        for key, row in self.review["records"].items():
+            by_accession[row["accession"]].append((key, row))
+        return by_accession
+
+    def stored(self, acc):
+        return _resolve_host(self.files, acc, self.samples.get(acc, ()), self.rows.get(acc, ()))
+
+    def needs_host(self, acc):
+        return acc not in self.members and self.stored(acc) is None
+
+
+def _resolve_host(files, acc, samples, rows):
     """None means missing. Conflicting or unrecognized values must not be overwritten."""
-    files = bundle["files"]
-    hosts, archived = set(), set()
-    if "samples.json" in files:
-        require(sha(files["samples.json"]) == bundle["state"].get("samples_sha256"), "Candidate samples changed")
-        samples = validate_samples(json.loads(files["samples.json"]))
-        hosts.update(row["source_host"] for key, row in samples.items() if accession(key) == acc)
-    review = json.loads(_checked(files, bundle["state"], "review.json"))
-    for key, row in review["records"].items():
-        if row["accession"] != acc:
-            continue
+    hosts, archived = set(samples), set()
+    for key, row in rows:
         for item in [row, *row.get("prior_holds", ())]:
             current = item is row and row["status"] == "open"
             target = hosts if current else archived
@@ -88,13 +133,14 @@ def _stored_host(bundle, acc):
 
 
 def review_host(bundle, acc):
-    return _stored_host(bundle, acc) or ""
+    return ReviewLookup(bundle).stored(acc) or ""
 
 
-def correction_host(repo, bundle, acc, request):
-    host = _stored_host(bundle, acc)
+def correction_host(repo, bundle, acc, request, *, lookup=None):
+    lookup = lookup or ReviewLookup(bundle)
+    host = lookup.stored(acc)
     if "host" in request:
-        require(host is None and acc not in json.loads(_checked(bundle["files"], bundle["state"], "members.json")),
+        require(host is None and acc not in lookup.members,
                 "The recorded host cannot be changed by this correction")
         host = request["host"]
     path = repo.src / "lookUpTable/HOST.csv"
@@ -108,9 +154,8 @@ def correction_host(repo, bundle, acc, request):
     return host
 
 
-def _assignment_edits(genus, bundle, members):
+def _assignment_edits(genus, bundle, lookup):
     files, state = bundle["files"], bundle["state"]
-    review = json.loads(_checked(files, state, "review.json"))
     tree = json.loads(_checked(files, state, "tree_snapshot.json"))
     reps = records(_checked(files, state, "representatives.fasta").decode())
     if state["genus"] != genus or sorted(accession(h) for h, _ in reps) != tree["representatives"]:
@@ -119,10 +164,9 @@ def _assignment_edits(genus, bundle, members):
     no_hits, multiple = review_sets(genus, bundle, existing)
     assignments = {}
     for acc, seq in (no_hits | multiple).items():
-        if acc in members:
+        if acc in lookup.members:
             continue
-        siblings = [(k, row) for k, row in review["records"].items()
-                    if row["accession"] == acc and row["status"] == "open"]
+        siblings = [(k, row) for k, row in lookup.rows.get(acc, ()) if row["status"] == "open"]
         if sorted(tuple(row["kinds"]) for _, row in siblings) not in (
                 [("orf1",)], [("download", "orf1")], [("download",), ("orf1",)]):
             continue
@@ -132,19 +176,18 @@ def _assignment_edits(genus, bundle, members):
     return assignments
 
 
-def eligible_corrections(genus, bundle, allow_missing_host=False):
-    from .review_removal import eligible_removals
-
-    eligible = eligible_removals(genus, bundle)
+def eligible_corrections(genus, bundle, allow_missing_host=False, lookup=None):
     try:
-        members = json.loads(_checked(bundle["files"], bundle["state"], "members.json"))
-        eligible.update(_assignment_edits(genus, bundle, members))
+        lookup = lookup or ReviewLookup(bundle)
+        eligible = lookup.removals(genus)
+        members = lookup.members
+        eligible.update(_assignment_edits(genus, bundle, lookup))
     except (AttributeError, TypeError, KeyError, ValueError):
         return {}
     checked = {}
     for key, acc in eligible.items():
         try:
-            host = _stored_host(bundle, acc) if acc not in members else None
+            host = lookup.stored(acc) if acc not in members else None
             if acc in members or host or (allow_missing_host and host is None):
                 checked[key] = acc
         except (TypeError, KeyError, ValueError):
@@ -223,11 +266,12 @@ def correct(repo, genus, request, bundle, review, entries, output, threads, chan
             and request.get("expected_state_sha256") == bundle["state_sha256"],
             "Submit the correction from the current candidate review")
     key, seq = request["review_id"], request["sequence"]
-    acc = eligible_corrections(genus, bundle, allow_missing_host="host" in request).get(key)
+    lookup = ReviewLookup(bundle)
+    acc = eligible_corrections(genus, bundle, allow_missing_host="host" in request, lookup=lookup).get(key)
     require(acc and acc in entries, "Select an open review with a verified host")
     row, entry = review["records"][key], entries[acc]
     require(row["sequence_sha256"] == request["sequence_sha256"], "The reviewed sequence has changed")
-    members = json.loads(bundle["files"]["members.json"])
+    members = lookup.members
     original, header = None, acc
     if acc in members:
         require("host" not in request, "The recorded host cannot be changed by this correction")
@@ -238,7 +282,7 @@ def correct(repo, genus, request, bundle, review, entries, output, threads, chan
     else:
         require(not entry.in_database and entry.status == "review" and acc not in inventory(repo.src)[1]
                 and entry.reason == reason_code(row["reasons"][0]), "Review hold is no longer current")
-        host = correction_host(repo, bundle, acc, request)
+        host = correction_host(repo, bundle, acc, request, lookup=lookup)
     require(not (repo.src / "accessions.json").is_symlink(), "Symlinked accession registry")
     policy = CurationPolicy.load(repo.curation)
     require(not policy.quality(seq), "The corrected sequence fails quality checks")

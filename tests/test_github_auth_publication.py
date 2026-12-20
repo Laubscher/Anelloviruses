@@ -140,3 +140,102 @@ def test_refresh_updates_isolates_without_recomputing_the_tree(pages, monkeypatc
         tip = next(t for t in after["json"]["tree"]["children"] if t["name"] == "XY100001")
         assert tip["node_attrs"].get("isolate", {}).get("value", "NA") == value
         apply_plan(pages, updated)
+
+
+@pytest.mark.parametrize("scenario", ["missing_revision", "stale_catalog", "stale_context"])
+def test_ui_refresh_requires_a_consistent_revision_for_editing(pages, scenario):
+    import json
+
+    bundle, files, record = public_record(pages)
+    states = {GENUS: bundle["files"]["state.json"]}
+    page = "candidates/alphatorquevirus-a.html"
+    if scenario == "stale_catalog":
+        catalog = json.loads(files["candidates/catalog.json"])
+        catalog["genera"][GENUS]["state_sha256"] = "c" * 64
+        files["candidates/catalog.json"] = json.dumps(catalog).encode()
+    else:
+        if scenario == "missing_revision":
+            states.clear()
+            record["candidate_publication"].pop("state_sha256")
+        for key in ("curation_context", "annotation_context"):
+            if key in record:
+                if scenario == "missing_revision":
+                    record[key].pop("state_sha256")
+                else:
+                    record[key]["state_sha256"] = "c" * 64
+        files[page] = render_preview(record, public=True).encode()
+    apply_plan(pages, files)
+    document = refresh_pages(pages, current_states=states)[page]
+    after = payload(document)["sets"][GENUS.lower()]
+    assert after["json"] == record["json"]
+    assert "annotation_context" not in after and "curation_context" not in after
+    assert b'id="annotationDialog"' not in document and b'id="curationDialog"' not in document
+
+
+def test_reference_alerts_stay_in_sync_on_full_and_ui_only_publications(pages, monkeypatch):
+    from scanellome_db import candidate_pages
+
+    references = {"XY100001": dict(genus=GENUS, accession="XY100001", ictv_species=GENUS + " homin1",
+                                    decision="accepted", reason="ambiguity_over_0.5pct", justification="accepted example",
+                                    sequence_sha256="3" * 64)}
+    monkeypatch.setattr(candidate_pages, "review_references", lambda repo: references)
+    bundle, files, _ = public_record(pages)
+    review = "candidates/alphatorquevirus/review.html"
+    assert b'id="referenceAlerts"' in files[review]
+    apply_plan(pages, files)
+    current = {GENUS: bundle["files"]["state.json"]}
+    # Force the UI refresh to restore the alert from the live decisions.
+    (pages / review).write_text("Old page")
+    assert refresh_pages(pages, current_states=current)[review] == files[review]
+    stale = refresh_pages(pages, current_states={GENUS: b"new-state"})[review]
+    assert b'id="referenceAlerts"' not in stale and b'id="syncStatus" role="status" hidden' not in stale
+
+
+@pytest.mark.parametrize("damage", ["review.json", "members.json", "missing_sequence", "changed_sequence"])
+def test_partial_review_refresh_stays_read_only(tmp_path, damage):
+    from scanellome_db.github_auth import _refresh_review
+    from test_review_alignment import example
+
+    bundle, (_, row) = example()
+    apply_plan(tmp_path, bundle["files"])
+    (tmp_path / "review.html").write_text("Old page")
+    catalog = {"state_sha256": bundle["state_sha256"]}
+    state = bundle["files"]["state.json"]
+    assert b"data-remove=" in _refresh_review(tmp_path, GENUS, catalog, state)
+    path = tmp_path / (row["sequence_file"] if damage.endswith("_sequence") else damage)
+    if damage == "missing_sequence":
+        path.unlink()
+    else:
+        path.write_bytes(path.read_bytes() + b" ")
+    refreshed = _refresh_review(tmp_path, GENUS, catalog, state)
+    assert b"data-remove=" not in refreshed
+    assert b'id="syncStatus"' in refreshed and b'id="syncStatus" role="status" hidden' not in refreshed
+
+
+def test_reference_display_requires_verified_files_at_producer_revision(tmp_path, monkeypatch):
+    from scanellome_db import candidate_pages, reference_decisions
+    from scanellome_db.registry import Entry
+
+    source = "db_Alphatorquevirus-A/Alphatorquevirus-homin1/XY100001.fasta"
+    references = {"XY100001": {"source": source}}
+    monkeypatch.setattr(reference_decisions, "accepted_references", lambda repo: references)
+    tracked = {"config/reference_decisions.tsv": b"decision", "config/ictv_exemplars.tsv": b"exemplar",
+               "src/" + source: b"unchanged"}
+    apply_plan(tmp_path, tracked)
+    registry = {"XY100001": Entry("integrated", "record_present", True, True, "database")}
+
+    class Service:
+        def blob(self, revision, path):
+            assert revision == "producer"
+            return tracked.get(path)
+
+    def verified():
+        return candidate_pages.review_references(tmp_path, service=Service(), ref="producer", registry=registry)
+
+    assert verified() == references
+    for path, original in tracked.items():
+        tracked[path] = b"changed"
+        assert verified() == {}
+        tracked[path] = original
+    registry["XY100001"] = Entry("deferred", "manual_review", True, True, "manual")
+    assert verified() == {}

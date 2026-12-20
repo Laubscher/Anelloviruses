@@ -19,6 +19,7 @@ PRODUCER = "candidate-producer.json"
 SCHEMA = "scanellome-candidate-producer-v1"
 SHA = re.compile(r"[0-9a-f]{40}")
 ICTV_TABLE = "src/lookUpTable/ICTV.csv"
+METADATA_ERROR = "Candidate metadata verification failed. Inspect cycle.json before retrying."
 REVIEW_REQUESTS = frozenset({"recheck", "accept_review", "review_batch"})
 
 
@@ -181,6 +182,9 @@ def check_delta(repo, base, names, payload, run_context=None):
 
 def prepare_producer(repo, output, summary, *, base_sha, origin_sha, run_id, run_attempt):
     require_finalized(repo)
+    # A per-genus failure can leave other exports usable. The final fingerprint
+    # check covers the entire batch, including exports already marked ready.
+    require("metadata_error" not in summary, METADATA_ERROR)
     require(SHA.fullmatch(base_sha) and SHA.fullmatch(origin_sha), "Invalid producer revision")
     names = summary.get("changed_files", [])
     check_delta(repo, base_sha, names, repo)
@@ -233,6 +237,22 @@ def restore_changes(repo, output, info, *, run_context=None, push=False):
     return request
 
 
+def _ignore_scope(genus, version):
+    return dict(schema="scanellome-ignored-reviews-v1", genus=genus, target_version=version)
+
+
+def ignored_accessions(saved, genus, version):
+    """Validate the saved ignore list against the exact candidate being processed."""
+    scope = _ignore_scope(genus, version)
+    require(isinstance(saved, dict) and set(saved) == {*scope, "ignored"}
+            and all(saved[k] == v for k, v in scope.items()), "Ignored reviews have a different scope")
+    prior = saved["ignored"]
+    require(isinstance(prior, list) and all(isinstance(a, str)
+            and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}", a) for a in prior)
+            and len(set(prior)) == len(prior), "Invalid ignored reviews")
+    return prior
+
+
 def _stage_review_ignores(repo, index, parent, request):
     """Derive the shared list from the verified batch and the actual commit parent, never the artifact."""
     if not request or request["action"] != "review_batch" or not request.get("ignore_accessions"):
@@ -244,24 +264,17 @@ def _stage_review_ignores(repo, index, parent, request):
     version = json.loads(state)["target_version"]
     name = f".github/requests/review-ignored/{genus}/{version}.json"
     require(queued_request_path(name), "Invalid candidate version for ignored reviews")
-    scope = dict(schema="scanellome-ignored-reviews-v1", genus=genus, target_version=version)
     entry = git(repo, "ls-tree", parent, "--", name)
     prior = []
     if entry:
         ref = parent + ":" + name
         require(entry.startswith(b"100644 blob ") and int(git(repo, "cat-file", "-s", ref)) <= 1024 * 1024,
                 "Unsupported ignored review file")
-        saved = json.loads(git(repo, "show", ref))
-        require(isinstance(saved, dict) and set(saved) == {*scope, "ignored"}
-                and all(saved[k] == v for k, v in scope.items()), "Ignored reviews have a different scope")
-        prior = saved["ignored"]
-        require(isinstance(prior, list) and all(isinstance(a, str)
-                and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}", a) for a in prior)
-                and len(set(prior)) == len(prior), "Invalid ignored reviews")
+        prior = ignored_accessions(json.loads(git(repo, "show", ref)), genus, version)
     merged = set(prior).union(request["ignore_accessions"])
     if len(merged) == len(prior):
         return None
-    raw = (json.dumps(dict(scope, ignored=sorted(merged)), indent=2) + "\n").encode()
+    raw = (json.dumps(dict(_ignore_scope(genus, version), ignored=sorted(merged)), indent=2) + "\n").encode()
     require(len(raw) <= 1024 * 1024, "Ignored reviews exceed the shared list limit")
     oid = git(repo, "hash-object", "-w", "--stdin", data=raw).decode().strip()
     git(repo, "update-index", "--add", "--cacheinfo", "100644", oid, name, index=index)

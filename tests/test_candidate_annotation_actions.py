@@ -302,6 +302,38 @@ def test_annotation_runner_does_not_silently_drop_a_busy_request(checkout, tmp_p
     assert not (tmp_path / "scanellome" / actions.PRODUCER).exists()
 
 
+@pytest.mark.parametrize("outcome", ["failed", "rejected", "partial"])
+def test_annotation_runner_distinguishes_rejection_from_processing_failure(checkout, tmp_path, monkeypatch, outcome):
+    module = script()
+    monkeypatch.chdir(checkout)
+    summary, output = tmp_path / "summary", tmp_path / "outputs"
+    for key, value in dict(RUNNER_TEMP=tmp_path, REQUEST_GENERA="", GITHUB_STEP_SUMMARY=summary,
+                           GITHUB_OUTPUT=output).items():
+        monkeypatch.setenv(key, str(value))
+    monkeypatch.delenv("GITHUB_SHA", raising=False)
+    result = dict(status="ready" if outcome == "rejected" else "incomplete",
+                  exports=[], requests=[dict(status="skipped")], changed_files=[])
+    if outcome == "partial":
+        result["requests"].append(dict(status="applied"))
+    result["requests"].append(dict(status="rejected" if outcome == "rejected" else "failed",
+                                   reason="private diagnostic text"))
+    if outcome != "failed":
+        result["exports"].append(dict(genus="Hetorquevirus", status="ready"))
+    monkeypatch.setattr(module, "apply_requests", lambda *a, **k: result)
+    if outcome == "failed":
+        with pytest.raises(RuntimeError, match="No annotation request"):
+            module.run()
+        assert not output.exists()
+        assert not (tmp_path / "scanellome" / actions.PRODUCER).exists()
+    else:
+        module.run()
+        assert "persist_ready=true" in output.read_text()
+    report = summary.read_text()
+    assert "private diagnostic text" not in report and "ready" not in report
+    assert ("1 rejected" if outcome == "rejected" else "1 failed") in report
+    assert ("1 applied" if outcome == "partial" else "0 applied") in report
+
+
 def test_tree_cli_passes_optional_candidate_page_cache(repo, tmp_path, monkeypatch):
     from scanellome_db.cli import execute, parser
     from scanellome_db import candidate_trees

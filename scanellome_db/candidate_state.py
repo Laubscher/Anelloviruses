@@ -131,7 +131,8 @@ def _bundle(folder):
         rep_records = {accession(header): (header, seq) for header, seq in rep_rows}
         if descriptor.get("schema") != "scanellome-candidate-tree-snapshot-v1" or descriptor.get("fasta") != "candidate_sequences.fasta" or descriptor.get("sha256") != state["all_sequences_sha256"]:
             raise ValueError("Invalid candidate tree snapshot descriptor")
-        if descriptor.get("representatives") != sorted(rep_records) or len(all_rows) != len(all_records):
+        if (descriptor.get("representatives") != sorted(rep_records)
+                or len(rep_rows) != len(rep_records) or len(all_rows) != len(all_records)):
             raise ValueError("Candidate tree record identity mismatch")
         published = descriptor.get("published_representatives")
         if not isinstance(published, list) or not all(isinstance(a, str) for a in published) or published != sorted(set(published)) or not re.fullmatch(r"[0-9a-f]{64}", descriptor.get("published_fasta_sha256", "")):
@@ -146,6 +147,13 @@ def _bundle(folder):
     review = json.loads(files["review.json"])
     if review.get("schema") != "scanellome-candidate-review-v1" or review.get("genus") != state["genus"] or not isinstance(review.get("records"), dict):
         raise ValueError("Invalid candidate review ledger")
+    if all(tree_keys):
+        members = json.loads(files["members.json"])
+        totals = dict(representatives=len(rep_records),
+                      eligible_sequences=sum(row.get("status") == "eligible" for row in members.values()),
+                      open_review=sum(row.get("status") == "open" for row in review["records"].values()))
+        if any(state["counts"].get(name) != total for name, total in totals.items()):
+            raise ValueError("Candidate snapshot counts differ from the representative, member or review records")
     for key, entry in review["records"].items():
         if entry.get("status") not in {"open", "validated", "rejected", "superseded"} or not re.fullmatch(r"[0-9a-f]{64}", entry.get("sequence_sha256", "")):
             raise ValueError("Invalid candidate review record")

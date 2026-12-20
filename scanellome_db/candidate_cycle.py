@@ -42,7 +42,19 @@ def _tracked_inputs(repo):
     paths += [repo.src / "accessions.tsv", repo.src / "accessions.json", repo.src / "lookUpTable/ICTV.csv"]
     paths += [p for p in (repo.root / "candidates").glob("*/*") if p.is_file()]
     paths += [p for p in (repo.root / "candidates").glob("*/sequences/*.fasta") if p.is_file()]
+    paths += list((repo.root / ".github/requests/review-ignored").glob("*/*.json"))
     return {p.relative_to(repo.root).as_posix(): sha(p.read_bytes()) for p in paths if p.is_file()}
+
+
+def _completion_digest(output, inputs, metadata, snapshot):
+    """Bind a reusable result to the post-cycle repository and its exported files."""
+    reports = [output / "cycle.json", output / "changed-files.json"]
+    for pattern in ("*.fasta", "run.json", "summary.tsv"):
+        reports.extend((output / "representatives").glob("*/" + pattern))
+    exports = {p.relative_to(output).as_posix(): sha(p.read_bytes()) for p in reports}
+    supplied = ({p.name: sha(p.read_bytes()) for p in snapshot.iterdir() if p.is_file()}
+                if snapshot is not None else None)
+    return sha(json_bytes([inputs, metadata, exports, supplied]))
 
 
 def _record_hash(record):
@@ -184,6 +196,28 @@ def _default_version(repo, genus):
     return f"{year}.{minor + 1}"
 
 
+def _target_version(repo, genus, published, existing, requested):
+    if requested:
+        return requested
+    if existing and parse_version(existing) > parse_version(published):
+        return existing
+    return _default_version(repo, genus)
+
+
+def _ignored(repo, genus, bundle, version):
+    published = previous(repo, genus).stem[len(genus) + 1:]
+    target = _target_version(repo, genus, published, bundle["state"]["target_version"], version)
+    path = repo.root / ".github/requests/review-ignored" / genus / (target + ".json")
+    if any(p.is_symlink() for p in (path, *path.parents)):
+        raise ValueError("Unsupported link in ignored reviews")
+    if not path.exists():
+        return ()
+    if not path.is_file() or path.stat().st_size > 1024 * 1024:
+        raise ValueError("Unsupported ignored review file")
+    from .candidate_actions import ignored_accessions
+    return ignored_accessions(_read(path), genus, target)
+
+
 def _tree_snapshot(current, final, members, published_path, review, sequences, previous_bundle=None):
     """Freeze eligible source records and retained representative variants for trees."""
     proposed = {a: record for a, record in current.items() if members[a]["status"] == "eligible"}
@@ -258,12 +292,13 @@ def _correct_representative(repo, genus, change, protected, ledger):
             rule["sequence_sha256"] = change["revised_sha256"]
 
 
-def _build_genus(repo, genus, output, *, requested_version, threads, observations, review_edit=None, samples=None, retries=()):
+def _build_genus(repo, genus, output, *, requested_version, threads, observations, review_edit=None, samples=None, retries=(), automatic_review=None):
     bundle = load_candidate(repo, genus)
+    initial_hash = bundle["state_sha256"] if bundle else None
     published_path = previous(repo, genus)
     published = published_path.stem[len(genus) + 1:]
     existing_target = bundle["state"]["target_version"] if bundle else None
-    target = requested_version or (existing_target if existing_target and parse_version(existing_target) > parse_version(published) else _default_version(repo, genus))
+    target = _target_version(repo, genus, published, existing_target, requested_version)
     if parse_version(target) <= parse_version(published):
         raise ValueError("Candidate version must be later than the latest published genus version")
     if bundle and parse_version(target) < parse_version(bundle["state"]["target_version"]):
@@ -274,6 +309,8 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         from .candidate_review import published_members
         historical = published_members(repo, genus, published_path, published)
     review, sequences = _reviews(repo, genus, bundle)
+    if automatic_review is not None and review_edit is None:
+        review = automatic_review
     restored = {}
     returning = set()
     if review_edit is not None:
@@ -509,7 +546,8 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         shutil.copytree(staged, output)
         if (output / f"{genus}_{target}.fasta").read_bytes() != bundle["files"]["representatives.fasta"]:
             raise ValueError("Candidate export differs from persistent representatives")
-    return dict(genus=genus, version=target, status="ready", generation=bundle["state"]["generation"], state_sha256=bundle["state_sha256"], export=str(output), changed=changed)
+    return dict(genus=genus, version=target, status="ready", generation=bundle["state"]["generation"],
+                state_sha256=bundle["state_sha256"], export=str(output), changed=bundle["state_sha256"] != initial_hash)
 
 
 def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", input=None, refresh_only=False, resolution=None, ci_stage=None):
@@ -536,7 +574,7 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
         raise ValueError("Save cycle artifacts outside reference directories")
     if repo.src == output or repo.src in output.parents:
         raise ValueError("Save cycle artifacts outside src")
-    if output == repo.root or output == repo.src or repo.fasta == output or repo.fasta in output.parents or (repo.root / "candidates") in output.parents:
+    if output == repo.root or output.is_relative_to(repo.fasta) or output.is_relative_to(repo.root / "candidates"):
         raise ValueError("Keep cycle artifacts outside published FASTA and persistent candidates")
     if input is not None:
         input = Path(input).resolve()
@@ -557,11 +595,19 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                 required = {"classify": "screened", "assemble": "classified"}.get(ci_stage)
                 if not required or plan.get("status") != required or repo.revision() != plan["base_commit"]:
                     raise ValueError("Wrong stage or baseline for this update")
-                if plan["before"] != _tracked_inputs(repo):
+                if (plan["before"] != _tracked_inputs(repo)
+                        or plan.get("metadata_sha256") != repo.metadata_fingerprint(include_annotations=False)):
                     raise ValueError("Reference data changed since the first job")
             if plan["parameters"] != parameters:
                 raise ValueError("Cycle output belongs to a different request")
             if plan.get("status") == "complete":
+                try:
+                    actual = _completion_digest(output, _tracked_inputs(repo),
+                                                repo.metadata_fingerprint(include_annotations=False), input)
+                except OSError as exc:
+                    raise ValueError("Completed cycle files are missing. Choose a new output directory.") from exc
+                if plan.get("completion_sha256") != actual:
+                    raise ValueError("Completed cycle no longer matches its inputs or exports. Choose a new output directory.")
                 return _read(output / "cycle.json")
         else:
             if ci_stage in {"classify", "assemble"}:
@@ -569,6 +615,8 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             if any(output.iterdir()):
                 raise ValueError("Choose an empty cycle artifact directory")
             plan = dict(schema="scanellome-candidate-cycle-plan-v1", parameters=parameters, before=_tracked_inputs(repo), status="running", base_commit=repo.revision())
+            if ci_stage:
+                plan["metadata_sha256"] = repo.metadata_fingerprint(include_annotations=False)
             _save(plan_path, plan)
         if ci_stage == "prepare":
             from .pipeline import prepare_inputs
@@ -653,6 +701,13 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             review_args[selected[0]] = decide(repo, selected[0], resolution, output, threads, **options)
         elif not refresh_only:
             review_args = apply_pending(repo, selected, observations, output, threads, changes)
+        automatic = {}
+        if resolution is None:
+            from .auto_reference_recheck import recheck_references
+            automatic = recheck_references(
+                repo, selected, observations, output, threads, changes, review_args,
+                ignored=lambda genus, bundle: _ignored(repo, genus, bundle, version if genus in requested else None),
+            )
         metadata_before = repo.metadata_fingerprint(include_annotations=False)
         source_before = source_fingerprint(repo.src)
         result = dict(schema="scanellome-candidate-cycle-v1", status="ready", base_commit=plan["base_commit"], exports=[], changed_files=[])
@@ -668,8 +723,11 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                 else:
                     item = _build_genus(repo, genus, destination, requested_version=requested_version, threads=threads,
                                         observations=observations.get(genus, []), samples=batches.get(genus),
-                                        review_edit=review_args.get(genus), retries=retries.get(genus, ()))
+                                        review_edit=review_args.get(genus), retries=retries.get(genus, ()),
+                                        automatic_review=automatic.get(genus))
             except (ValueError, RuntimeError, OSError) as exc:
+                if genus in automatic:
+                    raise ValueError("Automatic reference recheck could not be finalized: " + str(exc)) from exc
                 if genus in review_args and (resolution is None or resolution["action"] == "revise_start"):
                     raise ValueError("Start revision could not be finalized: " + str(exc)) from exc
                 item = dict(genus=genus, status="failed", error=str(exc))
@@ -678,7 +736,7 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
         try:
             finalize_export_metadata(repo, result["exports"], metadata_before=metadata_before, source_before=source_before)
         except (ValueError, OSError) as exc:
-            if review_args:
+            if review_args or automatic:
                 raise
             result["status"] = "incomplete"
             result["metadata_error"] = str(exc)
@@ -692,5 +750,7 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
         _save(output / "changed-files.json", result["changed_files"])
         _save(output / "cycle.json", result)
         plan["status"] = "complete" if result["status"] == "ready" else "incomplete"
+        if plan["status"] == "complete":
+            plan["completion_sha256"] = _completion_digest(output, after, metadata_before, input)
         _save(plan_path, plan)
         return result

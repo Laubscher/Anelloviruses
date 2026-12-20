@@ -5,10 +5,10 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from fractions import Fraction
 from functools import lru_cache
-from itertools import product
 import importlib.metadata
 from threading import Lock
-from .core import InvalidORF1
+from .codons import CODON_TABLE, IUPAC, amino_options
+from .core import GROUP_MIN, SPECIES_BOUNDARY, InvalidORF1
 
 METHOD = {
     "revision": "2026-10-21-protein1",
@@ -24,48 +24,10 @@ METHOD = {
     "terminal_stop": "Removed before translation and included in nucleotide identity",
     "identity": "100 * identical_nucleotide_columns / max_raw_nucleotide_length",
     "ambiguity": "Unresolved residues use X. Nucleotide identity uses exact IUPAC symbol matches.",
-    "species_threshold": ">69",
-    "group_threshold": ">=64",
+    "species_threshold": f">{SPECIES_BOUNDARY}",
+    "group_threshold": f">={GROUP_MIN}",
     "pair_order": "Lexicographic on nucleotide strings",
 }
-
-BASES = "TCAG"
-CODON_TABLE = dict(
-    zip(
-        ("".join(c) for c in product(BASES, repeat=3)),
-        "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
-    )
-)
-IUPAC = dict(
-    zip(
-        "ACGTRYSWKMBDHVN",
-        (
-            "A",
-            "C",
-            "G",
-            "T",
-            "AG",
-            "CT",
-            "CG",
-            "AT",
-            "GT",
-            "AC",
-            "CGT",
-            "AGT",
-            "ACT",
-            "ACG",
-            "ACGT",
-        ),
-    )
-)
-
-
-@lru_cache(maxsize=3375)
-def amino_options(codon):
-    return frozenset(
-        CODON_TABLE["".join(c)] for c in product(*(IUPAC[b] for b in codon))
-    )
-
 
 @dataclass(frozen=True)
 class Translation:
@@ -76,10 +38,8 @@ class Translation:
 
 
 @lru_cache(maxsize=32768)
-def prepare_sequence(sequence):
-    """Keep all bases unchanged. ORF detection rules live in core.py."""
-    import numpy as np
-
+def coding_translation(sequence):
+    """Pure Python checks also used by the review site without NumPy."""
     if not sequence or set(sequence) - IUPAC.keys():
         raise ValueError("Empty sequence or invalid IUPAC nucleotide")
     if len(sequence) % 3:
@@ -99,8 +59,17 @@ def prepare_sequence(sequence):
         protein.append(next(iter(options)) if len(options) == 1 else "X")
         ambiguous += int(codon not in CODON_TABLE)
         possible_stops += int("*" in options)
+    return "".join(protein), ambiguous, possible_stops
+
+
+@lru_cache(maxsize=32768)
+def prepare_sequence(sequence):
+    """Keep all bases unchanged. ORF detection rules live in core.py."""
+    import numpy as np
+
+    protein, ambiguous, possible_stops = coding_translation(sequence)
     return Translation(
-        "".join(protein),
+        protein,
         np.frombuffer(sequence.encode("ascii"), dtype=np.uint8),
         ambiguous,
         possible_stops,

@@ -196,6 +196,54 @@ def test_stale_resume_stops_before_classification(jobs, monkeypatch, tmp_path):
     assert "new update" in report and "Re-run failed jobs" not in report
 
 
+def test_new_reference_decisions_invalidate_screened_checkpoint(jobs, monkeypatch, tmp_path):
+    monkeypatch.setattr(candidate_cycle, "collect", lambda source, genera, output, **kw:
+                        acquisition.collect(source, genera, output, client=Client({})))
+    first = jobs("prepare")
+    monkeypatch.setattr(candidate_cycle, "prepare_review", forbidden)
+    with pytest.raises(ValueError, match="Reference data changed"):
+        jobs("classify", first, mutate=lambda _, work:
+             (work / "config/reference_decisions.tsv").write_text("new policy\n"))
+    report = (tmp_path / "classify/summary").read_text()
+    assert "reference decisions" in report and "Re-run failed jobs" not in report
+
+
+def test_reference_decisions_are_optional_and_bound_to_all_fingerprints(repo):
+    from scanellome_db.config import source_fingerprint
+
+    def fingerprints():
+        return (source_fingerprint(repo.src), repo.metadata_fingerprint(),
+                repo.metadata_fingerprint(include_annotations=False))
+
+    path = repo.root / "config/reference_decisions.tsv"
+    legacy = fingerprints()
+    path.write_bytes(b"first\n")
+    original = fingerprints()
+    path.write_bytes(b"revised\n")
+    assert all(len(set(values)) == 3 for values in zip(legacy, original, fingerprints()))
+    path.unlink()
+    assert fingerprints() == legacy
+    path.symlink_to(repo.root / "config/curation.tsv")
+    with pytest.raises(ValueError, match="symlink"):
+        source_fingerprint(repo.src)
+    with pytest.raises(ValueError, match="symlink"):
+        repo.metadata_fingerprint()
+
+
+def test_reference_decisions_refresh_the_interface_and_tests_only():
+    root = ROOT / ".github/workflows"
+
+    def triggers(filename):
+        return yaml.load((root / filename).read_text(), Loader=yaml.BaseLoader)["on"]
+
+    policy = "config/reference_decisions.tsv"
+    paths = triggers("candidate-site.yml")["push"]["paths"]
+    assert policy in paths and "scanellome_db/reference_decisions.py" in paths
+    for event in ("push", "pull_request"):
+        assert policy in triggers("tests.yml")[event]["paths"]
+    assert policy not in triggers("database.yml")["push"]["paths"]
+
+
 def test_failure_summary_points_to_checkpoint_without_echoing_raw_secrets(tmp_path, monkeypatch):
     path = tmp_path / "summary"
     for k, v in dict(GITHUB_STEP_SUMMARY=str(path), GITHUB_RUN_ID="125", GITHUB_RUN_ATTEMPT="2",

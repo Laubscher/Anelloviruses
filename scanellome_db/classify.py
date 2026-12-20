@@ -2,8 +2,24 @@
 
 from collections import defaultdict
 import time
-from .core import accession, read_fasta, classification_decision
+from .core import GROUP_MIN, SPECIES_BOUNDARY, accession, read_fasta, classification_decision
 from .config import GENERA, GROUPS, UNCLASSIFIED, genus_directories
+
+
+def group_references(src, genus):
+    """Read group aliases with the same database mapping for QC and classification."""
+    folder = src / ("db_Group-" + GROUPS[genus])
+    if folder.is_symlink():
+        raise ValueError("Symlinked reference - " + str(folder))
+    for path in sorted(folder.glob("*/*.fasta")):
+        if path.is_symlink() or path.parent.is_symlink():
+            raise ValueError("Symlinked reference - " + str(path))
+        label = path.parent.name
+        group = label.rsplit("-", 1)[-1]
+        # Beta-B2 maps to the 2025 NA folder.
+        suffix = "NA" if genus == GENERA["beta"] and group == "B2" else group
+        for header, sequence in read_fasta(path):
+            yield "db_" + genus + "-" + suffix, label, accession(header), sequence, path
 
 
 class References:
@@ -47,22 +63,11 @@ class References:
             if genus in GROUPS:
                 group_path = src / ("db_Group-" + GROUPS[genus])
                 refs = self.groups[genus] = defaultdict(list)
-                for path in sorted(group_path.glob("*/*.fasta")):
-                    label = path.parent.name
-                    group = label.rsplit("-", 1)[-1]
-                    # Beta-B2 maps to the 2025 NA folder.
-                    suffix = (
-                        "NA" if genus == GENERA["beta"] and group == "B2" else group
-                    )
-                    root = "db_" + genus + "-" + suffix
+                for root, label, acc, sequence, path in group_references(src, genus):
                     if root not in self.roots[genus]:
-                        raise ValueError(
-                            "Missing group database - " + label + " -> " + root
-                        )
-                    for header, sequence in read_fasta(path):
-                        acc = accession(header)
-                        self.reference_paths[("group", root, label, acc)] = path
-                        refs[root].append((label, acc, sequence))
+                        raise ValueError("Missing group database - " + label + " -> " + root)
+                    self.reference_paths[("group", root, label, acc)] = path
+                    refs[root].append((label, acc, sequence))
                 if not refs:
                     raise ValueError("Missing group references - " + str(group_path))
 
@@ -80,49 +85,58 @@ def better(hits, species, hit):
 class Classifier:
     def __init__(self, references, comparator, statuses):
         self.refs, self.comparator, self.statuses = references, comparator, statuses
+        self.queries = {}
         self.group_cache = {}
         self.scan_cache = {}
         self.exhaustive_groups = False
-        self.expanded_groups = set()
+        self.expanded_groups = defaultdict(set)
         self.expanded_genera = set()
         self.last_progress = time.monotonic()
 
+    def _query(self, acc, sequence):
+        # Only append-only reference growth can reuse earlier pair scores.
+        if acc in self.queries and self.queries[acc] != sequence:
+            self.forget(acc)
+        self.queries[acc] = sequence
+
     def preclassify(self, acc, sequence, genus):
-        key = (acc, genus)
-        if key not in self.group_cache:
+        self._query(acc, sequence)
+        groups = self.group_cache.setdefault(acc, {})
+        if genus not in groups:
             found = {}
             for root, refs in self.refs.groups.get(genus, {}).items():
                 best = {}
                 results = self.comparator.compare_many(
-                    (r[2] for r in refs), sequence, minimum=64
+                    (r[2] for r in refs), sequence, minimum=GROUP_MIN
                 )
                 for (label, ref_acc, reference), result in zip(refs, results):
                     if result is not None:
                         score, matches, denominator = result
                         better(best, root, (score, ref_acc, matches, denominator))
-                if root in best and best[root][0] >= 64:
+                if root in best and best[root][0] >= GROUP_MIN:
                     found[root] = best[root]
-            self.group_cache[key] = found
-        return self.group_cache[key]
+            groups[genus] = found
+        return groups[genus]
 
     def scan(self, acc, sequence, roots):
+        self._query(acc, sequence)
+        scans = self.scan_cache.setdefault(acc, {})
         hits = {}
         for root in roots:
-            key = (acc, root)
-            processed, previous = self.scan_cache.get(key, (0, {}))
+            processed, previous = scans.get(root, (0, {}))
             refs = self.refs.by_root[root]
             new_refs = refs[processed:]
             results = self.comparator.compare_many(
-                (r[2] for r in new_refs), sequence, minimum=69
+                (r[2] for r in new_refs), sequence, minimum=SPECIES_BOUNDARY
             )
             for (species, ref_acc, reference), result in zip(new_refs, results):
-                if result is not None and result[0] >= 69:
+                if result is not None and result[0] >= SPECIES_BOUNDARY:
                     score, matches, denominator = result
                     better(previous, species, (score, ref_acc, matches, denominator))
                 if time.monotonic() - self.last_progress >= 30:
                     print(f"{acc} - {root}", flush=True)
                     self.last_progress = time.monotonic()
-            self.scan_cache[key] = (len(refs), previous)
+            scans[root] = (len(refs), previous)
             for species, hit in previous.items():
                 better(hits, species, hit)
         return hits
@@ -133,10 +147,9 @@ class Classifier:
         first = sorted(groups) if groups else roots
         hits = self.scan(acc, sequence, first)
         stages = [genus + (":predicted_group" if groups else ":all_groups")]
-        key = (acc, genus)
-        if set(first) != set(roots) and (self.exhaustive_groups or not any(h[0] > 69 for h in hits.values())):
-            self.expanded_groups.add(key)
-        if key in self.expanded_groups:
+        if set(first) != set(roots) and (self.exhaustive_groups or not any(h[0] > SPECIES_BOUNDARY for h in hits.values())):
+            self.expanded_groups[acc].add(genus)
+        if genus in self.expanded_groups.get(acc, ()):
             for species, hit in self.scan(
                 acc, sequence, [r for r in roots if r not in first]
             ).items():
@@ -148,7 +161,7 @@ class Classifier:
         hits, stages = {}, []
         if source_genus != UNCLASSIFIED:
             hits, stages = self.within_genus(acc, sequence, source_genus)
-        if not any(h[0] > 69 for h in hits.values()):
+        if not any(h[0] > SPECIES_BOUNDARY for h in hits.values()):
             self.expanded_genera.add(acc)
         if acc in self.expanded_genera:
             for genus in self.refs.genera:
@@ -158,7 +171,7 @@ class Classifier:
                 stages.extend(path)
                 for species, hit in more.items():
                     better(hits, species, hit)
-        qualifying = {s: h for s, h in hits.items() if h[0] > 69}
+        qualifying = {s: h for s, h in hits.items() if h[0] > SPECIES_BOUNDARY}
         genera = {self.refs.species_genus[s] for s in qualifying}
         if len(genera) > 1:
             return hits, None, "cross_genus_ambiguity", [], stages
@@ -166,8 +179,8 @@ class Classifier:
         return hits, species, decision, sources, stages
 
     def forget(self, acc):
-        self.expanded_groups = {key for key in self.expanded_groups if key[0] != acc}
+        self.expanded_groups.pop(acc, None)
         self.expanded_genera.discard(acc)
-        for cache in (self.scan_cache, self.group_cache):
-            for key in [k for k in cache if k[0] == acc]:
-                del cache[key]
+        self.queries.pop(acc, None)
+        self.scan_cache.pop(acc, None)
+        self.group_cache.pop(acc, None)

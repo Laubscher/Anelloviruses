@@ -153,19 +153,48 @@ def reason_text(row):
     return list(dict.fromkeys(label(s) for r in row["reasons"] for s in r.split("+"))) or ["Unspecified"]
 
 
+def reference_alerts(genus, decisions):
+    """Render accepted warnings separately from the actionable observation table."""
+    items = []
+    for acc, item in sorted(decisions.items()):
+        if item["genus"] != genus or item["accession"] != acc or item["decision"] != "accepted":
+            continue
+        reason = escape(label(item["reason"]))
+        species = escape(item["ictv_species"])
+        explanation = escape(item["justification"])
+        identity = escape(item["sequence_sha256"])
+        name = escape(acc)
+        if re.fullmatch(r"[A-Za-z0-9_.-]+", acc):
+            name = (f'<a href="https://www.ncbi.nlm.nih.gov/nuccore/{name}" '
+                    f'target="_blank" rel="noopener noreferrer">{name}</a>')
+        items.append(f'<li><strong>{name}</strong> · <i>{species}</i>'
+                     f'<p><b>{reason}</b> — {explanation}</p>'
+                     f'<small>ORF1 SHA-256 <code>{identity}</code></small></li>')
+    if not items:
+        return ""
+    return ('<details id="referenceAlerts"><summary>Reference alerts '
+            f'<span>{len(items)} accepted</span></summary>'
+            '<p>Informational only. Each decision covers one warning on the exact ICTV exemplar sequence. '
+            'Other warnings still require review.</p><ul>' + "".join(items) + '</ul></details>')
+
+
 def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header, assignments=None):
     from .review_reasons import previous_reasons
     from .review_recheck import normalized_bundle
 
-    bundle = normalized_bundle(bundle, bundle.get("review_registry"))
+    outdated = bundle.get("review_outdated", False)
+    if outdated:
+        bundle = dict(bundle, state_sha256="")
+        assignments = {}
+    else:
+        bundle = normalized_bundle(bundle, bundle.get("review_registry"))
     assignments = assignments or {}
     assignable = set(assignments.get("cases", {})) | set(assignments.get("no_hits", {}).values())
     review = json.loads(bundle["files"]["review.json"])
     valid = {"no_hit": set(no_hits), "multiple_species": set(multiple_species)}
     from .review_alignment import comparisons
-    from .review_edit import eligible_corrections
-    from .review_removal import eligible_removals
-    from .review_validation import eligible_validations, validation_needs_host
+    from .review_edit import ReviewLookup, eligible_corrections
+    from .review_validation import eligible_validations
 
     from .review_profile import profiles
 
@@ -181,20 +210,17 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
     alignments = comparisons(genus, bundle, pending)
     state_hash = bundle.get("state_sha256", "")
     current_state = re.fullmatch("[a-f0-9]{64}", state_hash)
-    removable = eligible_removals(genus, bundle) if current_state else {}
-    approvals = eligible_validations(genus, bundle) if current_state else {}
-    editable = eligible_corrections(genus, bundle) if removable or assignable else {}
+    lookup = ReviewLookup(bundle)
+    removable = lookup.removals(genus) if current_state else {}
+    approvals = eligible_validations(genus, bundle, lookup) if current_state else {}
     host_rows = bundle.get("review_lookup", {}).get("HOST", ())
     codes = Counter(row[0] for row in host_rows if len(row) == 2)
     names = Counter(row[1] for row in host_rows if len(row) == 2)
     hosts = sorted(row[1] for row in host_rows if len(row) == 2 and codes[row[0]] == names[row[1]] == 1
                    and re.fullmatch(r"[A-Za-z0-9_-]+", row[0]) and row[1] != "NA"
                    and re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,127}", row[1]))
-    needs_host = {key for key, acc in approvals.items() if validation_needs_host(bundle, acc)}
-    if hosts and (removable or assignable):
-        possible = eligible_corrections(genus, bundle, allow_missing_host=True)
-        needs_host.update(possible.keys() - editable.keys())
-        editable = possible
+    editable = eligible_corrections(genus, bundle, bool(hosts), lookup) if removable or assignable else {}
+    needs_host = {key for key, acc in (approvals | editable).items() if lookup.needs_host(acc)}
     if hosts and needs_host:
         assignments = {**assignments, "edit_hosts": hosts}
     snapshot = bundle["files"].get("tree_snapshot.json", b"")
@@ -404,7 +430,9 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
     template = template.replace("@@CLIENT@@", client)
     program = template.split("<script>", 1)[1].split("</script>", 1)[0]
     policy_hash = base64.b64encode(hashlib.sha256(program.encode()).digest()).decode()
+    alerts = reference_alerts(genus, bundle.get("accepted_references", {})) if not outdated else ""
     parts = dict(DIGEST=state_hash if actions else "", VERSION=escape(version),
+                 ALERTS=alerts, SYNC="" if outdated else "hidden",
                  ASSIGN=escape(json.dumps(assignments, separators=(",", ":"))), SITESTYLE=header[0], SITEHEADER=header[1], HASH=policy_hash, GENUS=escape(genus), GENERATION=str(int(bundle["state"]["generation"])),
                  OPEN=str(len(ids["open"])), HISTORY=str(len(ids["history"])),
                  CURRENT="".join(rows["open"]), PREVIOUS="".join(rows["history"]))

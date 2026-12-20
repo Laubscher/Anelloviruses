@@ -74,7 +74,7 @@ def tip_digest(keys):
 
 def _inspect(repo, genus, release):
     from ..core import accession
-    from ..metadata import group_name, species_name
+    from ..metadata import group_name, individual_accession, species_name
     from ..registry import BLOCKED, history_path, migrate_bytes, parse
     from .protein import ORF1Error, translate_public
 
@@ -149,7 +149,7 @@ def _inspect(repo, genus, release):
             if not entries:
                 continue
             key, tags, seq = entries[0]
-            if key != path.name.split(".")[0]:
+            if key != individual_accession(genus, path):
                 add("accession_filename", path, "Filename differs from FASTA accession", key)
             if key in seqs:
                 add("duplicate_accession", path, "Accession occurs more than once in the genus", key)
@@ -159,7 +159,7 @@ def _inspect(repo, genus, release):
                 add("database_assignment", path, "GENUS or SPECIES differs from its directory", key)
             if genus in GROUPS and tags.get("GROUP", annotated_group) != annotated_group:
                 add("database_group", path, "GROUP differs from its directory assignment", key)
-            seqs[key], species[key] = seq, taxon.removeprefix(genus + "_")
+            seqs[key], species[key] = seq, taxon
             if genus in GROUPS:
                 groups[key] = group
             entry = registry.get(accession(key))
@@ -190,7 +190,7 @@ def _inspect(repo, genus, release):
             continue
         if seqs[key] != seq:
             add("representative_sequence", rep_path, "Representative sequence differs from the database", key)
-        if tags.get("GENUS") != genus or tags.get("SPECIES") != f"{genus}_{species[key]}":
+        if tags.get("GENUS") != genus or tags.get("SPECIES") != species[key]:
             add("representative_assignment", rep_path, "GENUS or SPECIES differs from the database", key)
         if genus in GROUPS:
             try:
@@ -204,7 +204,7 @@ def _inspect(repo, genus, release):
     taxa = {species[key] for key in kept}
     represented = {species[key] for key in stars}
     for taxon in sorted(taxa - represented):
-        add("species_without_representative", rep_path, taxon, severity="warning")
+        add("species_without_representative", rep_path, taxon.removeprefix(genus + "_"), severity="warning")
     if not kept:
         add("empty_database", repo / "src", "No usable FASTA records for this genus", severity="error")
     if not reps:
@@ -238,7 +238,7 @@ def _inspect(repo, genus, release):
         tips_sha256=tip_digest(kept),
     )
     meta = {
-        key: dict(species=species[key], representative=key in stars)
+        key: dict(species=species[key].removeprefix(genus + "_"), representative=key in stars)
         for key in sorted(kept)
     }
     for key in kept.keys() & groups.keys():

@@ -15,11 +15,12 @@ import urllib.parse
 import urllib.request
 
 from .config import PRERELEASE_GENERA
+from .core import DNA, accession as canonical_accession
+from .metadata import fields, version
 
 BRANCH = "db_Anellovirus"
 PAGES_BRANCH = "gh-pages"
 NAME = re.compile("FASTA/([A-Z][A-Za-z]+)_(20\\d{2}\\.\\d+)\\.fasta\\Z")
-FIELDS = {"GENUS", "GROUP", "SPECIES", "GENOTYPE", "HOST", "ICTV"}
 
 
 def run(*args, cwd=None):
@@ -29,12 +30,9 @@ def run(*args, cwd=None):
     return result.stdout
 
 
-def version(value):
-    return tuple(map(int, value.split(".")))
-
-
 def read_fasta(data, genus, strict=True):
     records = {}
+    seen = set()
     accession = None
     sequence = []
     metadata = {}
@@ -43,7 +41,7 @@ def read_fasta(data, genus, strict=True):
         if accession is None:
             return
         seq = "".join(sequence).upper()
-        if not seq or not re.fullmatch("[ACGTRYSWKMBDHVN]+", seq):
+        if not seq or not DNA.issuperset(seq):
             raise ValueError(f"Empty sequence or invalid alphabet for {accession}")
         records[accession] = (seq, metadata.copy())
 
@@ -53,26 +51,16 @@ def read_fasta(data, genus, strict=True):
             continue
         if line.startswith(">"):
             finish()
-            parts = line[1:].split(",")
-            accession = parts[0]
+            accession = line[1:].partition(",")[0]
             if not re.fullmatch("[A-Za-z0-9_]+(?:\\.\\d+)?", accession):
                 raise ValueError(f"Invalid accession - {accession}")
-            if accession in records:
+            key = canonical_accession(accession) if strict else accession
+            if key in seen:
                 raise ValueError(f"Duplicate accession - {accession}")
-            metadata = {}
-            for field in parts[1:]:
-                key, separator, value = field.partition("=")
-                if not separator or not value or key in metadata:
-                    raise ValueError(f"Invalid header for {accession}")
-                metadata[key] = value
+            seen.add(key)
+            metadata = fields(line[1:], strict=strict)
             if metadata.get("GENUS") != genus:
                 raise ValueError(f"GENUS does not match the filename for {accession}")
-            if strict and (
-                set(metadata) != FIELDS or metadata["ICTV"] not in {"True", "False"}
-            ):
-                raise ValueError(
-                    f"Incomplete or invalid SCANellome fields for {accession}"
-                )
             sequence = []
         else:
             if accession is None:
@@ -396,7 +384,8 @@ class Publisher:
 
     def tag_commit(self, tag):
         result = subprocess.run(
-            ["git", "show-ref", "--verify", "--quiet", f"refs/tags/{tag}"]
+            ["git", "show-ref", "--verify", "--quiet", f"refs/tags/{tag}"],
+            cwd=self.repo,
         )
         if result.returncode == 1:
             return None

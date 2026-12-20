@@ -12,9 +12,10 @@ import re
 HERE = Path(__file__).parent / "visualization"
 
 
-def _refresh_review(directory, genus, catalog_entry, current_state=None, choices=None, host_rows=(), review_registry=None, history=None):
+def _refresh_review(directory, genus, catalog_entry, current_state=None, choices=None, host_rows=(),
+                    review_registry=None, history=None, references=None):
     """Refresh a published snapshot, enabling actions only when its revision matches dev."""
-    from .candidate_pages import render_review
+    from .candidate_pages import render_review, state_files
 
     page = directory / "review.html"
     review = directory / "review.json"
@@ -29,13 +30,20 @@ def _refresh_review(directory, genus, catalog_entry, current_state=None, choices
     records = review_data.get("records")
     state_raw = state.read_bytes()
     digest = hashlib.sha256(state_raw).hexdigest()
+    snapshot = json.loads(state_raw)
+    current = current_state == state_raw and catalog_entry.get("state_sha256") == digest
     if records:
+        checksums = state_files(snapshot)
+        current = current and snapshot.get("review_sha256") == hashlib.sha256(data["review.json"]).hexdigest()
         for filename in ("representatives.fasta", "all_sequences.fasta", "members.json", "tree_snapshot.json", "samples.json"):
             source = directory / filename
             if source.is_symlink():
                 raise ValueError("Candidate file cannot be a symlink")
             if source.is_file():
                 data[filename] = source.read_bytes()
+            if filename in checksums:
+                current = (current and filename in data and
+                           hashlib.sha256(data[filename]).hexdigest() == snapshot.get(checksums[filename]))
     if not isinstance(records, dict):
         return None
     for row in records.values():
@@ -46,26 +54,32 @@ def _refresh_review(directory, genus, catalog_entry, current_state=None, choices
         if path.is_symlink():
             raise ValueError("Review sequence cannot be a symlink")
         if not path.is_file():
-            return None
+            current = False
+            continue
         data[name] = path.read_bytes()
+        current = current and hashlib.sha256(data[name]).hexdigest() == row.get("file_sha256")
     no_hits = set(catalog_entry.get("no_hit_accessions", []))
     no_hits.update(re.findall(r'\?no_hit=([A-Za-z0-9_.-]+)"', previous.decode()))
-    bundle = {"files": data, "state": json.loads(state_raw), "review_history": history}
-    if current_state == state_raw and catalog_entry.get("state_sha256") == digest:
+    bundle = {"files": data, "state": snapshot, "review_history": history}
+    if current:
         bundle["state_sha256"] = digest
+        bundle["accepted_references"] = references or {}
         bundle["review_lookup"] = {"HOST": host_rows}
         if review_registry is not None:
             bundle["review_registry"] = review_registry
         if choices:
             bundle["published_choices"] = choices
+    else:
+        bundle["review_outdated"] = True
     multiple = catalog_entry.get("multiple_species_accessions", [])
     refreshed = render_review(genus, bundle, no_hits, multiple).encode()
     return refreshed if refreshed != previous else None
 
 
-def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(), review_registry=None, repo=None):
+def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(), review_registry=None, repo=None,
+                  references=None):
     """Replace candidate UI without changing trees, sequences or releases."""
-    from .candidate_pages import _open_accessions_link, _refresh_listing_header
+    from .candidate_pages import _open_accessions_link, _refresh_listing_header, review_references
     from .config import GENERA
     from .sample_metadata import validate_samples
     from .visualization.sample_info import add_isolates, mark_exemplars
@@ -79,6 +93,8 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
     if catalog.is_symlink():
         raise ValueError("Candidate catalog cannot be a symlink")
     entries = json.loads(catalog.read_bytes())["genera"] if catalog.is_file() else {}
+    if references is None:
+        references = review_references(repo)
     choices = {}
     samples = {}
     for path in sorted((pages / "candidates").glob("*.html")):
@@ -130,9 +146,14 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
         publication = record.get("candidate_publication", {})
         raw = current_states.get(genus)
         digest = hashlib.sha256(raw).hexdigest() if raw is not None else None
-        if publication.get("status") != "current" or publication.get("state_sha256") != digest:
-            record.pop("annotation_context", None)
-            record.pop("curation_context", None)
+        current = (digest is not None and publication.get("status") == "current"
+                   and publication.get("state_sha256") == digest
+                   and entries.get(genus, {}).get("state_sha256") == digest)
+        for field in ("annotation_context", "curation_context"):
+            context = record.get(field)
+            if (not current or not isinstance(context, dict) or context.get("genus") != genus
+                    or context.get("state_sha256") != digest):
+                record.pop(field, None)
         context = record.get("curation_context") or {}
         if expected == "whole" and digest and context.get("state_sha256") == digest and context.get("no_hits"):
             choices[slug] = {k: context[k] for k in ("no_hit_groups", "no_hit_hosts", "no_hit_next", "no_hit_species")
@@ -157,7 +178,7 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
         ).encode()
     for slug, name in known.items():
         updated = _refresh_review(pages / "candidates" / slug, name, entries.get(name, {}),
-                                  current_states.get(name), choices.get(slug), host_rows, review_registry, history)
+                                  current_states.get(name), choices.get(slug), host_rows, review_registry, history, references)
         if updated is not None:
             files[f"candidates/{slug}/review.html"] = updated
     return files
@@ -166,6 +187,7 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
 def publish_pages(repo, *, token):
     from .backfill_samples import read_table
     from .candidate_actions import git_credentials
+    from .candidate_pages import review_references
     from .config import GENERA
     from .publication import GitHub, Publisher
     from .registry import parse
@@ -178,6 +200,7 @@ def publish_pages(repo, *, token):
         service.git("fetch", "origin", "+refs/heads/dev:refs/remotes/origin/dev")
         registry_data = service.blob("origin/dev", "src/accessions.tsv")
         registry = parse(registry_data) if registry_data else None
+        references = review_references(repo, service=service, ref="origin/dev", registry=registry)
         planned_states = {}
 
         def planner(pages):
@@ -187,12 +210,15 @@ def publish_pages(repo, *, token):
             planned_states.update(states)
             hosts = (service.blob("origin/dev", "src/lookUpTable/HOST.csv") or b"").decode("utf-8-sig")
             return refresh_pages(pages, current_states=states, history=read_table(repo), web=True, repo=repo,
-                                 host_rows=list(csv.reader(hosts.splitlines())), review_registry=registry)
+                                 host_rows=list(csv.reader(hosts.splitlines())), review_registry=registry,
+                                 references=references)
 
         def before_push(_pages):
             service.git("fetch", "origin", "+refs/heads/dev:refs/remotes/origin/dev")
             if service.blob("origin/dev", "src/accessions.tsv") != registry_data:
                 raise ValueError("Accession registry changed. Refresh the candidate interface again.")
+            if references != review_references(repo, service=service, ref="origin/dev", registry=registry):
+                raise ValueError("Reference decisions changed. Refresh the candidate interface again.")
             for genus, state in planned_states.items():
                 if service.blob("origin/dev", "candidates/" + genus + "/state.json") != state:
                     raise ValueError("Candidate state changed; run the interface publication again")

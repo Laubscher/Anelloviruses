@@ -32,7 +32,7 @@ def reviewed_terminal_alert(row, record, promotions):
     )
 
 
-def preferences(root, genus):
+def exemplar_rows(root):
     path = root / POLICY
     if path.is_symlink() or path.parent.is_symlink():
         raise ValueError("Refusing a symlink in the ICTV preference path")
@@ -57,11 +57,16 @@ def preferences(root, genus):
             seen.add(key)
             if old:
                 retired.add(old)
-            if row["genus"] == genus and action != "exception":
-                planned[key] = old
+            if action != "exception":
+                planned[key] = row
     if retired & seen:
         raise ValueError("An ICTV exemplar cannot also be a replacement target")
     return planned
+
+
+def preferences(root, genus):
+    return {key: row["replaces"] for key, row in exemplar_rows(root).items()
+            if row["genus"] == genus}
 
 
 def plan(root, genus, current, protected, members, registry, blocked, ledger):

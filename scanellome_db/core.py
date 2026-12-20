@@ -6,8 +6,12 @@ from pathlib import Path
 import re
 import tempfile
 
+from .codons import IUPAC, amino_options
+
 BASE_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
-DNA = set("ACGTRYSWKMBDHVN")
+DNA = set(IUPAC)
+GROUP_MIN = 64
+SPECIES_BOUNDARY = 69
 
 
 class InvalidORF1(ValueError):
@@ -136,11 +140,11 @@ def ictv_status(species, statuses):
 
 
 def classification_decision(hits, statuses):
-    qualifying = {species: hit for species, hit in hits.items() if hit[0] > 69}
+    qualifying = {species: hit for species, hit in hits.items() if hit[0] > SPECIES_BOUNDARY}
     if not qualifying:
         return (
             None,
-            "exactly_69" if any(h[0] == 69 for h in hits.values()) else "no_hit",
+            "exactly_69" if any(h[0] == SPECIES_BOUNDARY for h in hits.values()) else "no_hit",
             [],
         )
     if len(qualifying) == 1:
@@ -240,10 +244,12 @@ def extract_orfs(rows, src, folder, threads=1):
     return extract_parallel(rows, src, folder, threads=threads)
 
 
-def validate_orf1(sequence, header):
+def validate_extraction(sequence, header):
+    """Check the legacy extraction contract before the independent quality screen."""
     if (
         len(sequence) < 1800
         or len(sequence) % 3
+        or not DNA.issuperset(sequence)
         or sequence[:3] not in {"ATG", "ACG"}
         or sequence[-3:] not in {"TAG", "TAA", "TGA"}
         or any(
@@ -252,6 +258,14 @@ def validate_orf1(sequence, header):
         )
     ):
         raise InvalidORF1("Invalid ORF1 - " + header)
+
+
+def validate_orf1(sequence, header):
+    """Reject definite internal stops even on manual paths outside the quality screen."""
+    validate_extraction(sequence, header)
+    for i in range(3, len(sequence) - 3, 3):
+        if amino_options(sequence[i:i + 3]) == {"*"}:
+            raise InvalidORF1(f"Internal stop at codon {i // 3 + 1} - {header}")
 
 
 import os

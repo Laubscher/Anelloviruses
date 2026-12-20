@@ -1,5 +1,6 @@
 """Apply queued candidate annotations and prepare their persistence artifact."""
 
+from collections import Counter
 import os
 from pathlib import Path
 
@@ -20,6 +21,16 @@ def run():
     result = apply_requests(repo, root, genera=genera)
     if result.get("reason") == "busy":
         raise RuntimeError("Candidate state is locked; retry the saved annotation requests")
+    counts = Counter(row["status"] for row in result.get("requests", []))
+    totals = ", ".join(f"{counts[key]} {key}" for key in ("applied", "rejected", "failed", "skipped"))
+    needs_review = result["status"] == "incomplete" or counts["rejected"] + counts["failed"] > 0
+    if env.get("GITHUB_STEP_SUMMARY"):
+        with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+            stream.write(f"### Candidate annotations\n\n{totals}.\n\n")
+            if needs_review:
+                stream.write("Inspect cycle.json for the requests that need review.\n\n")
+    if counts["failed"] and not result["exports"] and not result["changed_files"]:
+        raise RuntimeError("No annotation request could be finalized. Inspect cycle.json before retrying.")
     root.mkdir(parents=True, exist_ok=True)
     prepare_producer(
         repo, root, result, base_sha=base, origin_sha=env.get("GITHUB_SHA") or base,
@@ -29,12 +40,11 @@ def run():
     if env.get("GITHUB_OUTPUT"):
         with open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
             stream.write("base_sha=" + base + "\npersist_ready=true\n")
-    if env.get("GITHUB_STEP_SUMMARY"):
+    if result["changed_files"] and env.get("GITHUB_STEP_SUMMARY"):
         with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
-            stream.write("Candidate annotations: " + result["status"] + ".\n\n")
-            stream.write("Accepted metadata and request receipts are prepared for commit. Published FASTA files are unchanged.\n")
-            if result["status"] == "incomplete":
-                stream.write("\nSome requests need review. Valid changes and rejection receipts are retained; inspect the annotation reports.\n")
+            stream.write("Valid changes and rejection receipts are prepared for commit. Published FASTA files are unchanged.\n")
+    if needs_review:
+        print(f"::warning::Candidate annotation requests need review. {totals}. Inspect cycle.json.")
     return result
 
 

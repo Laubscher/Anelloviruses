@@ -720,6 +720,29 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
     return files, entry
 
 
+def review_references(repo, *, service=None, ref=None, registry=None):
+    """Only advertise decisions verified against the publication's reference data."""
+    from .config import REFERENCE_DECISIONS
+    from .ictv_representatives import POLICY
+    from .reference_decisions import accepted_references
+
+    references = accepted_references(repo) if repo is not None else {}
+    if not references or service is None:
+        return references
+
+    # The trusted publisher checkout may differ from the producer commit.
+    def matches(path):
+        return service.blob(ref, path.as_posix()) == (Path(repo) / path).read_bytes()
+
+    if not registry or not matches(REFERENCE_DECISIONS) or not matches(POLICY):
+        return {}
+    return {
+        key: row for key, row in references.items()
+        if key in registry and registry[key].status == "integrated" and registry[key].in_database
+        and matches(Path("src") / row["source"])
+    }
+
+
 def plan(pages, states, trees, *, latest_states, producer_commit, history=None, baselines=None, web=False, repo=None):
     """Prepare one atomic Pages update from verified, current candidate states."""
     pages = Path(pages)
@@ -746,7 +769,12 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
             raise ValueError("Invalid candidate catalogue tree status")
     catalog = deepcopy(catalog)
     files = {}
+    references = None
     for genus, bundle in sorted(states.items()):
+        if "accepted_references" not in bundle:
+            if references is None:
+                references = review_references(repo)
+            bundle = dict(bundle, accepted_references=references)
         records = validate_state(genus, bundle)
         current = latest_states.get(genus)
         if current is None:
@@ -970,8 +998,10 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
         (service.blob(producer_commit, "src/lookUpTable/HOST.csv") or b"").decode("utf-8-sig"))))
     registry_data = service.blob(producer_commit, "src/accessions.tsv")
     registry = parse_registry(registry_data) if registry_data is not None else None
+    references = review_references(repo, service=service, ref=producer_commit, registry=registry)
     for genus, bundle_state in states.items():
         bundle_state["review_lookup"] = {"HOST": host_rows}
+        bundle_state["accepted_references"] = references
         if registry is not None:
             bundle_state["review_registry"] = registry
         if genus in GROUPS and "all_sequences_sha256" in bundle_state["state"]:
