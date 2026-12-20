@@ -383,6 +383,21 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
             bundle = install_candidate(repo, genus, files, expected_state_hash=bundle["state_sha256"] if bundle else None)
     held = {a for a, digest in open_holds(review) if a in current and sha(current[a][1].encode()) == digest and a not in protected}
     members = json.loads(bundle["files"]["members.json"]) if bundle else {}
+    # A manual review must not also refresh previously excluded registry releases.
+    # Keep their exact candidate membership until the next regular refresh.
+    pending_releases = set()
+    if review_edit and bundle and review.get("decisions"):
+        decision = review["decisions"][-1]
+        if (decision.get("action") in {"review_batch", "accept_review", "exclude"}
+                and decision.get("expected_state_sha256") == bundle["state_sha256"]):
+            pending_releases = {
+                acc for acc, member in members.items()
+                if member["status"] == "excluded" and acc not in protected and acc in current
+                and acc in registry and registry[acc].status == "integrated"
+                and registry[acc].reason == "manual_release" and registry[acc].in_database
+                and member["record_sha256"] == _record_hash(current[acc])
+            }
+            held.update(pending_releases)
     waiting = {}
     for key, (leader, digest) in pending_links(review).items():
         if key in current and registry.get(key) and registry[key].status == "integrated" and key not in held:
@@ -440,6 +455,9 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
             decisions = {row["accession"]: row for row in csv.DictReader(stream, delimiter="\t")}
         next_members = {}
         for acc, record in current.items():
+            if acc in pending_releases:
+                next_members[acc] = dict(members[acc])
+                continue
             old = members.get(acc, {})
             leader = acc if acc in final else decisions.get(acc, {}).get("final_representative", old.get("representative"))
             status = "review" if acc in holds else "eligible"

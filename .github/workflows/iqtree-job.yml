@@ -33,6 +33,7 @@ jobs:
       contents: read
     concurrency:
       group: iqtree-${{ inputs.genus }}-${{ inputs.scope }}-${{ inputs.molecule }}
+      queue: max
       cancel-in-progress: false
     outputs:
       complete: ${{ steps.tree.outputs.complete }}

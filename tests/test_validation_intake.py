@@ -136,6 +136,99 @@ def test_monitored_release_keeps_selected_species_and_host(registered, tmp_path,
     finalize(source, output, env, MULTIPLE)
 
 
+@pytest.mark.parametrize("case", [
+    "unchanged", "version", "species", "screen", "related", "registry", "stale", "replay", "monitor", "pending",
+])
+def test_queued_multiple_species_release(registered, runner, tmp_path, monkeypatch, case):
+    from dataclasses import replace
+    from scanellome_db.queued_recheck import current_request
+    from scanellome_db.registry import encode, parse
+    from test_candidate_recombination import FIRST
+    from test_review_batch_intake import Runs
+
+    fake_screen(monkeypatch)
+    process(registered, tmp_path, genome=True, host="Pan_troglodytes")
+    bundle = load_candidate(registered, GENUS)
+    data = request("release", bundle)
+    data.update(review_id=MULTIPLE, species=SECOND)
+    if case != "monitor":
+        data.pop("monitor")
+    if case == "species":
+        data["species"] = GENUS + "-hominid3"
+    if case == "stale":
+        data["expected_state_sha256"] = "f" * 64
+    monkeypatch.chdir(registered.root)
+    actions.git(".", "init", "-q", "--initial-branch=dev")
+    parent = commit()
+    REQUEST.parent.mkdir(parents=True)
+    REQUEST.write_text(json.dumps(data))
+    origin = commit()
+    event = tmp_path / "push.json"
+    event.write_text(json.dumps(dict(before=parent, after=origin)))
+    monkeypatch.setenv("GITHUB_SHA", origin)
+    monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary"))
+
+    state = dict(bundle["state"], generation=bundle["state"]["generation"] + 1,
+                 parent_state_sha256=bundle["state_sha256"], base_commit=origin)
+    review = json.loads(bundle["files"]["review.json"])
+    if case == "version":
+        state["target_version"] = "2026.2"
+    elif case == "screen":
+        review["records"][MULTIPLE]["recombination"]["host"] = "Homo_sapiens"
+    elif case == "related":
+        other, = [row for key, row in review["records"].items() if key != MULTIPLE and row["accession"] == ACC]
+        other["headers"].append("changed")
+    elif case == "registry":
+        entries = parse(registered.history.read_bytes())
+        entries[ACC] = replace(entries[ACC], source="changed")
+        registered.history.write_bytes(encode(entries))
+        refresh_json(registered.src)
+    elif case == "replay":
+        review.setdefault("decisions", []).append(data)
+    elif case == "pending":
+        newer_id = "b" + ID[1:]
+        newer = dict(data, request_id=newer_id, species=FIRST)
+        REQUEST.with_name(newer_id + ".json").write_text(json.dumps(newer))
+        commit()
+    path = STATE.with_name("review.json")
+    path.write_text(json.dumps(review))
+    state["review_sha256"] = sha(path.read_bytes())
+    STATE.write_text(json.dumps(state))
+    base = commit()
+    digest = sha(STATE.read_bytes())
+    if case != "unchanged":
+        with pytest.raises(actions.ArtifactError, match="Candidate changed"):
+            current_request(".", data, origin, base, digest)
+        with pytest.raises(actions.ArtifactError, match="Candidate changed"):
+            actions.processing_guard(Runs(origin), 20, 1)
+        return
+    effective = dict(data, expected_state_sha256=digest)
+    # Even another matching species cannot replace the curator's committed choice.
+    with pytest.raises(actions.ArtifactError, match="Candidate changed"):
+        current_request(".", dict(data, species=FIRST), origin, base, digest)
+    assert current_request(".", data, origin, base, digest) == effective
+    assert actions.processing_guard(Runs(origin), 20, 1)["ready"]
+    assert runner.pushed_request(os.environ) == ("release", GENUS, effective)
+    assert json.loads(REQUEST.read_bytes()) == data and data["expected_state_sha256"] != digest
+    output, source = tmp_path / "release", tmp_path / "pristine"
+    decision = dict(effective, actor="tester", origin=origin, run_id="20")
+    result = run_cycle(registered, output, decision)
+    actions.prepare_producer(registered.root, output, result, base_sha=base, origin_sha=origin,
+                             run_id=20, run_attempt=1)
+    actions.git(".", "clone", "-q", str(registered.root), str(source))
+    env = dict(GITHUB_RUN_ATTEMPT="1", GITHUB_REPOSITORY=actions.REPOSITORY, GITHUB_EVENT_NAME="push",
+               GITHUB_ACTOR="tester", GITHUB_EVENT_PATH=str(event), GITHUB_REF="refs/heads/dev",
+               GITHUB_SHA=origin, GITHUB_RUN_ID="20")
+    with pytest.raises(ValueError):
+        actions.finalize_candidates(source, output, restore=True, run_context=env | {"GITHUB_ACTOR": "other"})
+    finalize(source, output, env, MULTIPLE, monitored=False)
+    assert (source / "src" / f"db_{GENUS}-B" / SECOND / f"{ACC}.Pt.fasta").is_file()
+    ledger = json.loads(load_candidate(source, GENUS)["files"]["review.json"])
+    assert ledger["decisions"][-1] == decision
+    assert all(row["resolution"] == decision for row in ledger["records"].values() if row["accession"] == ACC)
+
+
 def test_monitored_new_approval(repo, tmp_path, monkeypatch):
     bundle = make_deferred(repo, tmp_path / "start")
     run_cycle(repo, tmp_path / "checked", recheck_request(bundle))

@@ -77,7 +77,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN_ID: ${{ github.run_id }}
           SOURCE_RUN_ATTEMPT: ${{ github.run_attempt }}
-          REQUEST_MODE: ${{ inputs.mode }}
         run: |
           python3 -m scanellome_db.candidate_actions guard \
             --run-id "$SOURCE_RUN_ID" --run-attempt "$SOURCE_RUN_ATTEMPT" \

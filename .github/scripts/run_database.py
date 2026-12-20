@@ -32,7 +32,7 @@ CURATION = REVIEW_REQUESTS | {"revise_start", "correct_orf1", "withdraw", "resto
 
 
 def pushed_request(env):
-    from scanellome_db.candidate_actions import pushed_input
+    from scanellome_db.candidate_actions import checked_request, pushed_input
 
     path, data = pushed_input(env)
     if path is None:
@@ -65,6 +65,8 @@ def pushed_request(env):
             or not isinstance(request["expected_state_sha256"], str)
             or not re.fullmatch("[0-9a-f]{64}", request["expected_state_sha256"])):
         raise ValueError("Invalid candidate review request")
+    if action in {"recheck", "release"}:
+        request = checked_request(request, path, env["GITHUB_SHA"])
     return action, genus, request
 
 
@@ -105,6 +107,8 @@ def failure_summary(error):
             "The checkpoint manifest is missing or has changed.",
         "No requested candidate could be finalized. Review cycle.json before retrying.":
             "No candidate was finalized. See cycle.json in the diagnostics.",
+        "Candidate processing was blocked by an active local process.":
+            "The runner was busy. No candidate was committed. Start a new run when the runner is free.",
         "Processing baseline changed":
             "The dev branch changed after the checkpoint was created. Start a new update.",
         "Candidate changed. Reload the candidate tree.":
@@ -216,8 +220,7 @@ def _run():
         if result.get("reason") == "busy" or result.get("status") == "skipped" and not root.exists():
             if resolution is not None:
                 raise RuntimeError("Review request not applied. Wait for the current run to finish and reload the candidate.")
-            print("Candidate processing skipped: another process is active")
-            return
+            raise RuntimeError("Candidate processing was blocked by an active local process.")
         if stage in {"prepare", "classify"}:
             from scanellome_db.job_checkpoint import save
             status = "screened" if stage == "prepare" else "classified"

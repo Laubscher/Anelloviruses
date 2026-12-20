@@ -33,9 +33,12 @@ def prior(*, ended="2026-12-17T12:00:00Z", status="completed", conclusion="succe
 
 
 @pytest.mark.parametrize("status", ["completed", "in_progress", "queued"])
-def test_overlapping_request_skips_even_after_waiting_for_concurrency(status):
-    result = actions.processing_guard(Runs(previous=[prior(status=status)]), 20, 1)
-    assert result["status"] == "skipped" and result["overlapping_run_id"] == 10
+@pytest.mark.parametrize("mode", ["check", "download", "representatives", "update", "global", "tree"])
+def test_queued_request_runs_after_waiting_for_concurrency(status, mode, monkeypatch):
+    monkeypatch.setenv("REQUEST_MODE", mode)
+    api = Runs(previous=[prior(status=status)])
+    result = actions.processing_guard(api, 20, 1)
+    assert result == dict(ready=True, status="ready", source_run_id=20, run_attempt=1)
 
 
 def test_fresh_request_after_failed_completion_is_allowed():
@@ -43,7 +46,7 @@ def test_fresh_request_after_failed_completion_is_allowed():
     assert actions.processing_guard(api, 20, 1)["ready"]
 
 
-def test_rerun_after_failure_uses_new_attempt_request_time():
+def test_rerun_after_failure_checks_new_attempt():
     api = Runs(created="2026-12-17T11:00:00Z", started="2026-12-17T12:01:00Z",
                attempt=2, previous=[prior(conclusion="failure")])
     assert actions.processing_guard(api, 20, 2)["ready"]
@@ -213,6 +216,16 @@ def test_writer_jobs_share_pages_lock_while_build_jobs_do_not():
     assert "concurrency" not in trees["jobs"]["preview"]
     assert database["concurrency"]["cancel-in-progress"] == "false"
     assert "always()" in trees["jobs"]["publish"]["if"]
+    site, annotations, iq = map(workflow, ["candidate-site.yml", "candidate-annotations.yml", "iqtree-job.yml"])
+    shared = database["concurrency"]
+    writers = releases["concurrency"]
+    assert shared["group"] != writers["group"]
+    assert shared == trees["concurrency"] == site["concurrency"] == annotations["concurrency"]
+    for task in (site["jobs"]["publish"], annotations["jobs"]["persist"],
+                 trees["jobs"]["publish"], database["jobs"]["persist"], iq["jobs"]["publish"]):
+        assert task["concurrency"] == writers
+    assert iq["jobs"]["compute"]["concurrency"]["queue"] == "max"
+    assert iq["jobs"]["compute"]["concurrency"]["group"] not in {shared["group"], writers["group"]}
 
 
 def test_declared_commit_requires_parent_provenance_and_dev_ancestry(tmp_path):
@@ -310,6 +323,7 @@ def test_verified_state_with_zero_tree_exports_can_still_publish_review_counts(t
     assert calls[0][0][1] == bundle / "trees"
     assert calls[0][1]["genera"] == ["Hetorquevirus"]
     assert calls[0][1]["dry_run"] is False
+    assert calls[0][1]["allow_superseded"] is True
 
 
 def test_manual_updates_use_the_workflow_queue_after_identity_check(monkeypatch):
@@ -325,3 +339,17 @@ def test_manual_updates_use_the_workflow_queue_after_identity_check(monkeypatch)
                                  "cancel-in-progress": "false"}
     assert db["jobs"]["database"]["steps"][0]["with"]["ref"] == "dev"
     assert "inputs.genera" in db["run-name"]
+
+
+def test_superseded_pages_do_not_announce_a_commit(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(actions, "publish_pages", lambda *a, **kw: None)
+    assert actions.main(["publish-pages", "--input", str(tmp_path)]) == 0
+    assert "Pages commit" not in capsys.readouterr().out
+
+
+def test_queued_parent_can_only_include_exact_legacy_request_path():
+    from scanellome_db.candidate_artifacts import annotation_request_path, queued_request_path
+
+    name = ".github/requests/beta-gamma.txt"
+    assert queued_request_path(name) and not annotation_request_path(name)
+    assert not any(queued_request_path(path) for path in [name + ".bak", name + "/x", "src/accessions.tsv", None])

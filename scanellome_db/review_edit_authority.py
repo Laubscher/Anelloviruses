@@ -49,7 +49,11 @@ def _trigger(repo, info, env, push):
     request = json.loads(data)
     action = request.get("action")
     monitored_release = action == "release" and "monitor" in request
-    if action not in REVIEW_REQUESTS and action != "correct_orf1" and not monitored_release:
+    queued_release = False
+    if action == "release" and not monitored_release and origin != base and request.get("review_id"):
+        digest = sha(git(repo, "show", base + ":candidates/" + Path(name).parent.name + "/state.json"))
+        queued_release = digest != request.get("expected_state_sha256")
+    if action not in REVIEW_REQUESTS and action != "correct_orf1" and not (monitored_release or queued_release):
         return None
     require(not push or env is not None, MISMATCH)
     if env is not None:
@@ -61,9 +65,15 @@ def _trigger(repo, info, env, push):
     if action in REVIEW_REQUESTS:
         require(env is not None and env.get("GITHUB_EVENT_PATH"), MISMATCH)
         allowed |= review_fields(request)
-    elif monitored_release:
-        require(env is not None and env.get("GITHUB_EVENT_PATH") and request["monitor"] is True, MISMATCH)
-        allowed |= {"review_id", "species", "monitor"}
+    elif monitored_release or queued_release:
+        require(env is not None and env.get("GITHUB_EVENT_PATH"), MISMATCH)
+        allowed |= {"review_id", "species"}
+        if monitored_release:
+            require(request["monitor"] is True, MISMATCH)
+            allowed.add("monitor")
+        else:
+            from .queued_recheck import current_request
+            request = current_request(repo, request, origin, base, digest)
     else:
         allowed |= {"review_id", "sequence_sha256", "sequence", "note"}
         if "host" in request:
@@ -156,13 +166,16 @@ def _checkout_individuals(stage, base, request, original, files):
 
 
 def _verify_review(stage, info, request, env, sources, original, current, files):
+    from .queued_recheck import current_request
     from .review_recheck import verify_transition
 
     base, origin, genus = info["base_sha"], info["origin_sha"], request["genus"]
-    require(original and current and info["cycle_status"] == "ready" and info["genera"] == [genus]
-            and original["state_sha256"] == request["expected_state_sha256"]
-            and git(stage, "show", f"{origin}:candidates/{genus}/state.json") == original["files"]["state.json"],
-            MISMATCH)
+    require(original and current and info["cycle_status"] == "ready" and info["genera"] == [genus], MISMATCH)
+    if request["expected_state_sha256"] != original["state_sha256"]:
+        request = current_request(stage, request, origin, base, original["state_sha256"])
+    else:
+        require(git(stage, "show", f"{origin}:candidates/{genus}/state.json") == original["files"]["state.json"],
+                MISMATCH)
     ledger = json.loads(current["files"]["review.json"])
     decision = dict(request, actor=env["GITHUB_ACTOR"], origin=origin, run_id=str(info["run_id"]))
     require(ledger.get("decisions", [])[-1:] == [decision]
@@ -220,10 +233,12 @@ def _verify_release(repo, info, payload, request, old, watch):
                 and result.get("sequence_sha256") == old["sequence_sha256"]
                 and path.name == accession_filename(Repository(repo), old["accession"], result["host"])
                 and git(repo, "ls-tree", info["base_sha"], "--", str(path.parent)), MISMATCH)
-    require(path.parent.name == species == watch.get("species")
-            and watch.get("review_id") == request["review_id"]
-            and old["sequence_sha256"] == watch.get("sequence_sha256")
-            and changes[name] and file_digest(payload, name) == changes[name], MISMATCH)
+    if request.get("monitor"):
+        require(species == watch.get("species") and watch.get("review_id") == request["review_id"]
+                and old["sequence_sha256"] == watch.get("sequence_sha256"), MISMATCH)
+    else:
+        require(not watch and old["reasons"] == ["multiple_species"], MISMATCH)
+    require(path.parent.name == species and changes[name] and file_digest(payload, name) == changes[name], MISMATCH)
     lines = (payload / path).read_bytes().splitlines()
     require(len(lines) == 2 and lines[0] == b">" + old["accession"].encode()
             and sha(lines[1]) == old["sequence_sha256"], MISMATCH)
@@ -260,7 +275,13 @@ def _guard_unrequested_decisions(repo, info, payload, release=None, env=None):
                     and ledger["records"].get(key) == dict(old, status="validated", resolution=decision)
                     and ledger["decisions"] == prior.get("decisions", []) + [decision], MISMATCH)
             _verify_release(repo, info, payload, release, old, ledger.get("monitored", {}).get(old["accession"], {}))
-            expected.append(decision)
+            if release.get("monitor"):
+                expected.append(decision)
+            else:
+                for sibling, row in prior["records"].items():
+                    if row["accession"] == old["accession"] and row["status"] == "open":
+                        require(ledger["records"].get(sibling) == dict(row, status="validated", resolution=decision),
+                                MISMATCH)
         require(decisions == expected, MISMATCH)
     require(not pending, MISMATCH)
 

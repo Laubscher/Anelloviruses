@@ -94,3 +94,57 @@ def test_member_check_only_applies_known_annotations_to_new_members(prepared, tm
         modified = after | {"files": {**after["files"], name: json_bytes(data)}}
         with pytest.raises(ValueError):
             verify_members(repo, before, modified, accepted, set(), paths, changed)
+
+
+def test_unrequested_addition_is_blocked_with_recovery_in_summary(quality_repo, tmp_path, monkeypatch):
+    from scanellome_db import candidate_actions as actions
+    from scanellome_db.review_batch_verify import _check_exports, UnrequestedAdditions
+
+    _, original = quality_repo
+    new = dict(original["files"])
+    record = new["all_sequences.fasta"].split(b">")[1]
+    new["all_sequences.fasta"] += b">XY123499," + record.split(b",", 1)[1]
+    (tmp_path / actions.PRODUCER).write_text("{}")
+    summary = tmp_path / "summary"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    monkeypatch.setattr(actions, "finalize_candidates",
+                        lambda *a, **kw: _check_exports(original, {"files": new}, set(), set()))
+    with pytest.raises(UnrequestedAdditions, match="XY123499"):
+        actions.main(["finalize", "--input", str(tmp_path)])
+    assert "No decisions were committed" in summary.read_text()
+    assert "run representatives" in summary.read_text()
+
+
+def test_review_preserves_outside_registry_release_until_refresh(quality_repo, tmp_path):
+    from dataclasses import replace
+    from scanellome_db.registry import Entry, encode, refresh_json
+
+    repo, _ = quality_repo
+    path, = repo.src.glob("db_Alphatorquevirus-*/*/XY123451.fasta")
+    (_, seq), *_ = read_fasta(repo.fasta / f"{GENUS}_2025.3.fasta")
+    other = "XY123459"
+    write_fasta(path.with_name(other + ".fasta"), [(other, seq)])
+    entries = parse(repo.history.read_bytes())
+    entries[other] = Entry("excluded", "manual_exclusion", True, True, "database")
+    repo.history.write_bytes(encode(entries))
+    refresh_json(repo.src)
+    candidate_cycle(repo, [GENUS], tmp_path / "before", refresh_only=True)
+    previous = load_candidate(repo, GENUS)
+    assert json.loads(previous["files"]["members.json"])[other]["status"] == "excluded"
+
+    entries[other] = replace(entries[other], status="integrated", reason="manual_release")
+    repo.history.write_bytes(encode(entries))
+    refresh_json(repo.src)
+    request = dict(action="review_batch", request_id="b" * 32, actor="curator",
+                   expected_state_sha256=previous["state_sha256"],
+                   decisions=[dict(action="exclude", species="", review_id=decision(previous, "XY123451")["review_id"])])
+    paths = files(repo)
+    submit(repo, tmp_path / "decide", request)
+    current = load_candidate(repo, GENUS)
+    registry = parse(repo.history.read_bytes())
+    assert registry[other] == entries[other]
+    verify_batch(repo, previous, current, request, entries, registry, paths, [])
+    assert other.encode() not in current["files"]["all_sequences.fasta"]
+    candidate_cycle(repo, [GENUS], tmp_path / "after", refresh_only=True)
+    final = load_candidate(repo, GENUS)
+    assert other.encode() in final["files"]["all_sequences.fasta"]

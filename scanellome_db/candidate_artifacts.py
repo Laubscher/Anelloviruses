@@ -39,6 +39,16 @@ def annotation_request_path(name):
     return bool(match and match[1] in GENERA.values())
 
 
+def queued_request_path(name):
+    from .config import GENERA
+
+    if name == ".github/requests/beta-gamma.txt" or annotation_request_path(name):
+        return True
+    match = isinstance(name, str) and re.fullmatch(
+        r"\.github/requests/review-ignored/([A-Za-z]+)/20[0-9]{2}\.[1-9][0-9]*(?:\.rc[1-9][0-9]*)?\.json", name)
+    return bool(match and match[1] in GENERA.values())
+
+
 class ArtifactError(ValueError):
     """A validation error with a fixed message safe to include in reports."""
 
@@ -303,7 +313,7 @@ def committed_source(root, run, api):
             require(advancement.get("status") == "ahead"
                     and advancement.get("merge_base_commit", {}).get("sha") == base
                     and isinstance(changes, list) and 0 < len(changes) < 300
-                    and all(annotation_request_path(row.get("filename"))
+                    and all(queued_request_path(row.get("filename"))
                             and row.get("status") in {"added", "modified"}
                             and not row.get("previous_filename") for row in changes),
                     "Candidate commit parent includes changes beyond annotation requests")

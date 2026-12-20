@@ -12,7 +12,7 @@ import shutil
 import subprocess
 import tempfile
 
-from .candidate_artifacts import ArtifactError, GitHub, REPOSITORY, WORKFLOW, annotation_request_path, require, timestamp
+from .candidate_artifacts import ArtifactError, GitHub, REPOSITORY, WORKFLOW, annotation_request_path, queued_request_path, require
 from .config import GENERA
 
 PRODUCER = "candidate-producer.json"
@@ -85,6 +85,18 @@ def pushed_input(env):
     return path, data
 
 
+def checked_request(request, path, origin):
+    digest = file_digest(".", f"candidates/{path.parent.name}/state.json")
+    if digest and digest == request.get("expected_state_sha256"):
+        return request
+    if (digest and request.get("action") in {"recheck", "release"} and request.get("genus") == path.parent.name
+            and request.get("request_id") == path.stem):
+        from .queued_recheck import current_request
+        base = git(".", "rev-parse", "HEAD").decode().strip()
+        return current_request(".", request, origin, base, digest)
+    raise ArtifactError("Candidate changed. Reload Review or the candidate tree and submit a new request.")
+
+
 def processing_guard(api, run_id, attempt):
     current = api.get(f"/actions/runs/{run_id}")
     require(current.get("id") == run_id and current.get("run_attempt") == attempt,
@@ -99,30 +111,16 @@ def processing_guard(api, run_id, attempt):
         require(current.get("head_sha") == os.getenv("GITHUB_SHA"), "Processing revision changed")
         path, data = pushed_input(os.environ)
         if path is not None:
-            expected = json.loads(data).get("expected_state_sha256")
-            state = file_digest(".", f"candidates/{path.parent.name}/state.json")
-            require(state and state == expected,
-                    "Candidate changed. Reload Review or the candidate tree and submit a new request.")
-            return dict(ready=True, status="ready", source_run_id=run_id, run_attempt=attempt)
-    elif os.environ.get("REQUEST_MODE") in {"update", "withdraw", "restore", "release", "rescreen", "exclude"}:
-        return dict(ready=True, status="ready", source_run_id=run_id, run_attempt=attempt)
-    requested = timestamp(current["run_started_at"] if attempt > 1 else current["created_at"])
-    for page in range(1, 101):
-        runs = api.get(f"/actions/workflows/database.yml/runs?branch=dev&per_page=100&page={page}")["workflow_runs"]
-        for prior in runs:
-            if prior["id"] == run_id or prior.get("event") not in {"push", "workflow_dispatch"}:
-                continue
-            created = timestamp(prior["created_at"])
-            if (created, prior["id"]) >= (requested, run_id):
-                continue
-            started = timestamp(prior.get("run_started_at") or prior["created_at"])
-            ended = timestamp(prior["updated_at"]) if prior.get("status") == "completed" else None
-            if started <= requested and (ended is None or requested <= ended):
-                return dict(ready=False, status="skipped", reason="Another processing run was active when this request was made",
-                            source_run_id=run_id, overlapping_run_id=prior["id"])
-        if len(runs) < 100:
-            return dict(ready=True, status="ready", source_run_id=run_id, run_attempt=attempt)
-    raise ValueError("Too many processing runs to verify the request window")
+            request = json.loads(data)
+            effective = checked_request(request, path, current["head_sha"])
+            if effective != request:
+                notice = "Queued request verified on the current candidate. Selected records are unchanged."
+                print(notice)
+                if os.getenv("GITHUB_STEP_SUMMARY"):
+                    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as stream:
+                        stream.write(notice + "\n")
+    # The shared Actions queue already granted this run its turn.
+    return dict(ready=True, status="ready", source_run_id=run_id, run_attempt=attempt)
 
 
 def allowed_path(name):
@@ -242,7 +240,7 @@ def require_request_changes(repo, base, parent):
     require(changed[-1:] == [b""] and len(changed[:-1]) % 2 == 0,
             "Cannot verify candidate persistence parent")
     pairs = list(zip(changed[:-1:2], changed[1:-1:2]))
-    require(pairs and all(status in {b"A", b"M"} and annotation_request_path(name.decode())
+    require(pairs and all(status in {b"A", b"M"} and queued_request_path(name.decode())
                           for status, name in pairs),
             "Dev changed beyond annotation requests; retry against the latest candidate state")
     for _, name in pairs:
@@ -412,7 +410,8 @@ def publish_pages(repo, bundle, *, token):
     with git_credentials(token):
         return publish_candidates(repo, bundle / "trees", source,
                                   api=PublicationAPI(REPOSITORY, token),
-                                  genera=provenance["producer"].get("genera") or None, dry_run=False)
+                                  genera=provenance["producer"].get("genera") or None, dry_run=False,
+                                  allow_superseded=True)
 
 
 def main(argv=None):
@@ -444,22 +443,26 @@ def main(argv=None):
         if os.getenv("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
                 stream.write("ready=" + str(result["ready"]).lower() + "\n")
-        if not result["ready"]:
-            print(result["reason"])
-            if os.getenv("GITHUB_STEP_SUMMARY"):
-                with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as stream:
-                    stream.write("Processing skipped: " + result["reason"] + ".\n")
     elif args.command == "finalize":
         if not (args.input / PRODUCER).is_file():
             require(not args.push, "Missing candidate producer manifest")
             print("No candidate state changes to persist")
             return 0
         context = os.environ if args.push and os.getenv("GITHUB_ACTIONS") == "true" else None
-        result = finalize_candidates(args.repo, args.input, push=args.push, token=token, restore=args.restore,
-                                     run_context=context)
+        from .review_batch_verify import UnrequestedAdditions
+        try:
+            result = finalize_candidates(args.repo, args.input, push=args.push, token=token, restore=args.restore,
+                                         run_context=context)
+        except UnrequestedAdditions as error:
+            if os.getenv("GITHUB_STEP_SUMMARY"):
+                with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as stream:
+                    stream.write(f"### Review not applied\n\n{error}\n")
+            raise
         print("Candidate source commit: " + result["source_sha"])
     else:
-        print("Candidate Pages commit: " + publish_pages(args.repo, args.input, token=token))
+        result = publish_pages(args.repo, args.input, token=token)
+        if result is not None:
+            print("Candidate Pages commit: " + result)
     return 0
 
 

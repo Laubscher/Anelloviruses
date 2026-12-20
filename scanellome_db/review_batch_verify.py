@@ -5,12 +5,16 @@ import json
 from pathlib import Path
 
 from .candidate_annotations import _group, _records, apply_rules, ledger_for, with_genotype
-from .candidate_artifacts import require
+from .candidate_artifacts import ArtifactError, require
 from .candidate_state import sha
 from .core import accession, read_ictv, records
 from .metadata import accession_filename, fields, group_name, species_name
 
 MISMATCH = "Changes do not match the submitted review request"
+
+
+class UnrequestedAdditions(ArtifactError):
+    """The candidate refresh would also admit records outside this decision."""
 
 
 def _record_hash(record):
@@ -59,6 +63,14 @@ def _check_exports(original, current, admitted, excluded):
     after = _records(new["all_sequences.fasta"])
     reps = _records(old["representatives.fasta"])
     final = _records(new["representatives.fasta"])
+    outside = after.keys() - before.keys() - admitted
+    if outside:
+        names = ", ".join(sorted(outside)[:12])
+        raise UnrequestedAdditions(
+            f"{MISMATCH}. Unexpected additions ({len(outside)}): {names}. "
+            "No decisions were committed. Check these records in the registry. "
+            "If intended, run representatives for this genus, then reload Review and resubmit open decisions."
+        )
     require(not (admitted & before.keys()) and after.keys() == (before.keys() - excluded) | admitted
             and all(after.get(k) == row for k, row in before.items() if k not in excluded), MISMATCH)
     retained = {k: v for k, v in reps.items() if k not in excluded}

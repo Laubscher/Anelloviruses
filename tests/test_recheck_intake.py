@@ -92,7 +92,7 @@ def test_review_routes_one_pinned_request(submit, runner, monkeypatch, tmp_path,
     assert "persist_ready=true" in (tmp_path / "outputs").read_text()
 
 
-def artifact(repo, tmp_path, monkeypatch, action, *, missing=False, override=None):
+def artifact(repo, tmp_path, monkeypatch, action, *, missing=False, override=None, queued=None):
     bundle = make_deferred(repo, tmp_path / "initial", host=not missing)
     if action == "accept_review":
         run_cycle(repo, tmp_path / "check", recheck_request(bundle))
@@ -109,12 +109,25 @@ def artifact(repo, tmp_path, monkeypatch, action, *, missing=False, override=Non
     parent = commit()
     REQUEST.parent.mkdir(parents=True)
     REQUEST.write_text(json.dumps(data | (override or {})))
-    origin = commit()
+    base = origin = commit()
+    if queued:
+        state = dict(bundle["state"], generation=bundle["state"]["generation"] + 1,
+                     parent_state_sha256=bundle["state_sha256"], base_commit=origin)
+        if queued == "related":
+            review = STATE.with_name("review.json")
+            ledger = json.loads(review.read_bytes())
+            download, = [r for k, r in ledger["records"].items() if k != KEY and r["accession"] == ACC]
+            download["headers"].append("changed")
+            review.write_text(json.dumps(ledger))
+            state["review_sha256"] = hashlib.sha256(review.read_bytes()).hexdigest()
+        STATE.write_text(json.dumps(state))
+        base = commit()
+        data["expected_state_sha256"] = hashlib.sha256(STATE.read_bytes()).hexdigest()
     event = tmp_path / "push.json"
     event.write_text(json.dumps(dict(before=parent, after=origin)))
     output = tmp_path / "artifact"
     result = run_cycle(repo, output, dict(data, actor="tester", origin=origin, run_id="123"))
-    info = actions.prepare_producer(repo.root, output, result, base_sha=origin, origin_sha=origin,
+    info = actions.prepare_producer(repo.root, output, result, base_sha=base, origin_sha=origin,
                                     run_id=123, run_attempt=1)
     source = tmp_path / "pristine"
     actions.git(".", "clone", "-q", str(repo.root), str(source))
@@ -122,6 +135,43 @@ def artifact(repo, tmp_path, monkeypatch, action, *, missing=False, override=Non
                    GITHUB_EVENT_NAME="push", GITHUB_ACTOR="tester", GITHUB_EVENT_PATH=str(event),
                    GITHUB_REF="refs/heads/dev", GITHUB_SHA=origin, GITHUB_RUN_ID="123")
     return source, output, context, info
+
+
+@pytest.mark.parametrize("action,queued", [
+    ("recheck", "unrelated"), ("recheck", "related"), ("accept_review", "unrelated"),
+])
+def test_queued_request_checked_again_at_persistence(repo, tmp_path, monkeypatch, runner, action, queued):
+    from scanellome_db.queued_recheck import current_request
+    from test_review_batch_intake import Runs
+
+    source, output, env, info = artifact(repo, tmp_path, monkeypatch, action, queued=queued)
+    monkeypatch.chdir(source)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary"))
+    api = Runs(info["origin_sha"])
+    raw = (source / REQUEST).read_bytes()
+    request = json.loads(raw)
+    digest = load_candidate(source, GENUS)["state_sha256"]
+    args = (source, request, info["origin_sha"], info["base_sha"], digest)
+    if action != "recheck" or queued == "related":
+        with pytest.raises(actions.ArtifactError, match="Candidate changed"):
+            actions.processing_guard(api, 20, 1)
+        with pytest.raises(actions.ArtifactError, match="Candidate changed"):
+            current_request(*args)
+        with pytest.raises(actions.ArtifactError, match="Candidate changed"):
+            actions.finalize_candidates(source, output, restore=True, run_context=env)
+        assert not actions.git(source, "status", "--porcelain")
+        return
+    assert actions.processing_guard(api, 20, 1)["ready"]
+    assert runner.pushed_request(os.environ) == ("recheck", GENUS, dict(request, expected_state_sha256=digest))
+    assert current_request(*args) == dict(request, expected_state_sha256=digest)
+    assert request == json.loads(raw) and request["expected_state_sha256"] != digest
+    result = actions.finalize_candidates(source, output, restore=True, run_context=env)
+    assert result["status"] == "committed" and (source / REQUEST).read_bytes() == raw
+    ledger = json.loads(load_candidate(source, GENUS)["files"]["review.json"])
+    assert ledger["decisions"][-1] == dict(request, expected_state_sha256=digest,
+                                           actor="tester", origin=info["origin_sha"], run_id="123")
 
 
 @pytest.mark.parametrize("action,missing", [("recheck", False), ("accept_review", False), ("accept_review", True)])

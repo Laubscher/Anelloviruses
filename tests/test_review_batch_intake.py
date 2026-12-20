@@ -124,9 +124,9 @@ def test_batch_intake_refuses_invalid_contract(submit, runner, invalid):
         runner.pushed_request(os.environ)
 
 
-def test_legacy_trigger_keeps_overlap_guard(submit, runner):
+def test_legacy_trigger_runs_after_queue_wait(submit, runner):
     api = submit(None, legacy=True)
-    assert not actions.processing_guard(api, 20, 1)["ready"]
+    assert actions.processing_guard(api, 20, 1)["ready"]
     assert runner.pushed_request(os.environ) == ("check", "alpha", None)
 
 
@@ -172,3 +172,16 @@ def test_batch_intake_passes_all_ids_to_one_candidate_cycle(submit, runner, monk
     runner.run()
     assert calls == [([GENUS], dict(data, actor="curator", origin=os.environ["GITHUB_SHA"], run_id="20"))]
     assert "persist_ready=true" in (tmp_path / "outputs").read_text()
+
+
+def test_busy_runner_fails_instead_of_reporting_success(submit, runner, monkeypatch, tmp_path):
+    summary = tmp_path / "summary"
+    monkeypatch.setenv("REQUEST_MODE", "representatives")
+    monkeypatch.setenv("REQUEST_GENERA", "beta gamma")
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    monkeypatch.setattr("scanellome_db.candidate_cycle.candidate_cycle",
+                        lambda *args, **kwargs: {"status": "skipped", "reason": "busy"})
+    with pytest.raises(RuntimeError, match="active local process"):
+        runner.run()
+    assert "No candidate was committed" in summary.read_text()

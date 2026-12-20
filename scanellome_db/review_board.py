@@ -394,14 +394,16 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
     template = Path(__file__).with_name("review_board.html").read_text(encoding="utf-8")
     scripts = Path(__file__).parent / "visualization"
     client = ""
-    actions = removable or assignable or rechecks or approvals
+    version = bundle["state"].get("target_version", "")
+    actions = removable or assignable or rechecks or approvals or (current_state and version and ids["open"])
     if actions or drafts:
         client = "\n".join((scripts / filename).read_text(encoding="utf-8") for filename in
                            ("github_auth.js", "annotation_client.js", "curation_client.js"))
+    client += "\n" + (scripts / "review_ignored.js").read_text(encoding="utf-8")
     template = template.replace("@@CLIENT@@", client)
     program = template.split("<script>", 1)[1].split("</script>", 1)[0]
     policy_hash = base64.b64encode(hashlib.sha256(program.encode()).digest()).decode()
-    parts = dict(DIGEST=state_hash if actions else "",
+    parts = dict(DIGEST=state_hash if actions else "", VERSION=escape(version),
                  ASSIGN=escape(json.dumps(assignments, separators=(",", ":"))), SITESTYLE=header[0], SITEHEADER=header[1], HASH=policy_hash, GENUS=escape(genus), GENERATION=str(int(bundle["state"]["generation"])),
                  OPEN=str(len(ids["open"])), HISTORY=str(len(ids["history"])),
                  CURRENT="".join(rows["open"]), PREVIOUS="".join(rows["history"]))

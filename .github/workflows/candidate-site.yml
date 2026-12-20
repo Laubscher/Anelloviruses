@@ -20,6 +20,7 @@ on:
       - 'scanellome_db/review_validation.py'
       - 'scanellome_db/review_monitor.py'
       - 'scanellome_db/review_board.html'
+      - 'scanellome_db/visualization/review_ignored.js'
       - 'scanellome_db/visualization/github_auth.js'
       - 'scanellome_db/visualization/annotation_client.js'
       - 'scanellome_db/visualization/curation_client.js'
@@ -36,12 +37,16 @@ permissions:
   pages: write
 
 concurrency:
-  group: publication-db-anellovirus
+  group: scanellome-processing
   queue: max
   cancel-in-progress: false
 
 jobs:
   publish:
+    concurrency:
+      group: publication-db-anellovirus
+      queue: max
+      cancel-in-progress: false
     if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-24.04
     timeout-minutes: 20

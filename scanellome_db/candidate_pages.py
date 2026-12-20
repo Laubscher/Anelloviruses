@@ -9,6 +9,7 @@ import hashlib
 from html import escape
 import json
 import io
+import os
 from pathlib import Path
 import re
 
@@ -877,7 +878,8 @@ def _state_at(service, ref, genus):
     return result
 
 
-def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, dry_run=True):
+def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, dry_run=True,
+                       allow_superseded=False):
     """Project committed candidate states to Pages without creating releases."""
     service = Publisher(repo)
     if not COMMIT.fullmatch(producer_commit):
@@ -924,6 +926,44 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
     states = {genus: _state_at(service, producer_commit, genus) for genus in genera}
     if any(value is None for value in states.values()):
         raise ValueError("Producer commit does not contain the candidate state")
+    for state in states.values():
+        service.git("merge-base", "--is-ancestor", state["state"]["base_commit"], producer_commit)
+
+    def authoritative(*, filter_newer=False):
+        service.git("fetch", "origin", "+refs/heads/dev:refs/remotes/origin/dev")
+        service.git("merge-base", "--is-ancestor", producer_commit, "origin/dev")
+        latest = {}
+        for genus, source in states.items():
+            current = _state_at(service, "origin/dev", genus)
+            if current and current["state_sha256"] == source["state_sha256"]:
+                latest[genus] = current
+                continue
+            if filter_newer and current:
+                previous, now = source["state"], current["state"]
+                if now["generation"] > previous["generation"]:
+                    if (now["generation"] == previous["generation"] + 1
+                            and now["parent_state_sha256"] != source["state_sha256"]):
+                        raise ValueError("Candidate parent state differs from the producer state")
+                    continue
+            raise ValueError("Candidate state changed before publication")
+        return latest
+
+    # Filter once under the publication lock. Any later change must abort the prepared commit.
+    latest = authoritative(filter_newer=allow_superseded)
+    superseded = [name for name in genera if name not in latest]
+    if superseded:
+        message = "Newer candidates on dev. Superseded results omitted for " + ", ".join(superseded) + "."
+        if not latest:
+            message += " No candidate pages published."
+        print("::warning::" + message)
+        if os.getenv("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary_file:
+                summary_file.write("### Superseded tree results\n\n" + message + "\n")
+        genera = list(latest)
+        states = {name: states[name] for name in genera}
+        trees = {name: tree for name, tree in trees.items() if name in states}
+        if not genera and not dry_run:
+            return None
     host_rows = list(csv.reader(io.StringIO(
         (service.blob(producer_commit, "src/lookUpTable/HOST.csv") or b"").decode("utf-8-sig"))))
     registry_data = service.blob(producer_commit, "src/accessions.tsv")
@@ -943,18 +983,6 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
                 path = bundle / (genus + "_" + version) / "group_review.json"
                 if not path.parent.is_symlink():
                     trees.setdefault(genus, {"groups": {}})["group_review"] = group_check.read_check(path)
-    for state in states.values():
-        service.git("merge-base", "--is-ancestor", state["state"]["base_commit"], producer_commit)
-
-    def authoritative():
-        service.git("fetch", "origin", "+refs/heads/dev:refs/remotes/origin/dev")
-        service.git("merge-base", "--is-ancestor", producer_commit, "origin/dev")
-        latest = {genus: _state_at(service, "origin/dev", genus) for genus in genera}
-        if any(latest[genus] is None or latest[genus]["state_sha256"] != states[genus]["state_sha256"] for genus in genera):
-            raise ValueError("Candidate state changed before publication")
-        return latest
-
-    latest = authoritative()
     baselines = {
         name: published_accessions(repo, name, json.loads(candidate["files"]["tree_snapshot.json"]), producer_commit)
         for name, candidate in states.items() if "tree_snapshot.json" in candidate["files"]
