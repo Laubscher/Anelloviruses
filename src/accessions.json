@@ -23898,7 +23898,7 @@
   "PV861237": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
   "PV861238": {"status":"excluded","reasons":["partial_orf1_3prime"],"in_database":false,"in_history":false,"sources":["apply"]},
   "PV861239": {"status":"history_only","reasons":["unknown"],"in_database":false,"in_history":true,"sources":["acc.csv"]},
-  "PV861240": {"status":"review","reasons":["candidate_qc_long_c_terminus"],"in_database":false,"in_history":false,"sources":["apply"]},
+  "PV861240": {"status":"excluded","reasons":["manual_exclusion"],"in_database":false,"in_history":false,"sources":["apply","candidate_review"]},
   "PV861241": {"status":"excluded","reasons":["partial_orf1_3prime"],"in_database":false,"in_history":false,"sources":["apply"]},
   "PV861242": {"status":"history_only","reasons":["unknown"],"in_database":false,"in_history":true,"sources":["acc.csv"]},
   "PV861243": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},

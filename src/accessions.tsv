@@ -23898,7 +23898,7 @@ PV861236	integrated	record_present	1	1	apply
 PV861237	integrated	record_present	1	1	acc.csv|database
 PV861238	excluded	partial_orf1_3prime	0	0	apply
 PV861239	history_only	unknown	0	1	acc.csv
-PV861240	review	candidate_qc_long_c_terminus	0	0	apply
+PV861240	excluded	manual_exclusion	0	0	apply|candidate_review
 PV861241	excluded	partial_orf1_3prime	0	0	apply
 PV861242	history_only	unknown	0	1	acc.csv
 PV861243	integrated	record_present	1	1	acc.csv|database
