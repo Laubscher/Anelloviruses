@@ -16525,21 +16525,23 @@
       }
     },
     "MN776760": {
-      "cluster_sha256": "7e1aa0f34717952aca4b3676cc94f6b9886ead6af3791d92038a897137b56aaf",
-      "count": 1,
+      "cluster_sha256": "50b43f2b90698bdb892bba2f91f582ccf07dadd038c224d3493d339ca9d3e61f",
+      "count": 2,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
       ],
       "group": "B",
       "members": [
-        "MN776760"
+        "MN776760",
+        "PP255663"
       ],
       "representative": "MN776760",
       "sequence_sha256": "8d404a0e146e74e6f763b5e65811481e02956bee96f04093da048a023fb73898",
       "species": "Gammatorquevirus_homidi7",
       "values": {
-        "MN776760": "n/a"
+        "MN776760": "n/a",
+        "PP255663": "n/a"
       }
     },
     "MN776763": {
@@ -43210,7 +43212,7 @@
     }
   },
   "conflicts": {},
-  "generation": 8,
+  "generation": 9,
   "genus": "Gammatorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -48952,6 +48954,7 @@
     "PP255602": "Homo_sapiens",
     "PP255603": "Homo_sapiens",
     "PP255662": "Homo_sapiens",
+    "PP255663": "Homo_sapiens",
     "PP255707": "Homo_sapiens",
     "PP255708": "Homo_sapiens",
     "PP255714": "Homo_sapiens",
@@ -49750,6 +49753,6 @@
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Gammatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "d10d7cd6d5d1f83978e69f47f09240d9d00ceb59baec1d1b3be69133dce5dfbe",
+  "state_sha256": "a568ed38c77e751c9b64aa37c50297d4b3f6de874b715accefa6b3100f2a147b",
   "target_version": "2026.1"
 }

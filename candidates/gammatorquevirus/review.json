@@ -49,6 +49,23 @@
       "run_id": "50562748772",
       "schema": "scanellome-candidate-curation-request-v1",
       "species": ""
+    },
+    {
+      "action": "review_batch",
+      "actor": "Laubscher",
+      "decisions": [
+        {
+          "action": "accept_review",
+          "host": "Homo_sapiens",
+          "review_id": "950ddee3b5c3148c03aed2007dc21e66abfba08eb8b4566d6475c3349128cbd8"
+        }
+      ],
+      "expected_state_sha256": "d10d7cd6d5d1f83978e69f47f09240d9d00ceb59baec1d1b3be69133dce5dfbe",
+      "genus": "Gammatorquevirus",
+      "origin": "8ae030703d8609be8857b4e6eae64af6752e765f",
+      "request_id": "c50e7c0f-f7a7-4266-a12e-22a29125c730",
+      "run_id": "50568781790",
+      "schema": "scanellome-candidate-curation-request-v1"
     }
   ],
   "genus": "Gammatorquevirus",
@@ -3486,9 +3503,21 @@
         "possible_internal_stop"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "accept_review",
+        "actor": "Laubscher",
+        "expected_state_sha256": "d10d7cd6d5d1f83978e69f47f09240d9d00ceb59baec1d1b3be69133dce5dfbe",
+        "genus": "Gammatorquevirus",
+        "host": "Homo_sapiens",
+        "origin": "8ae030703d8609be8857b4e6eae64af6752e765f",
+        "request_id": "c50e7c0f-f7a7-4266-a12e-22a29125c730",
+        "review_id": "950ddee3b5c3148c03aed2007dc21e66abfba08eb8b4566d6475c3349128cbd8",
+        "run_id": "50568781790",
+        "schema": "scanellome-candidate-curation-request-v1"
+      },
       "sequence_file": "sequences/477b2003775d3049d84badef43d1df9e56fe97738f789d4631b0c67c283dc8ba.fasta",
       "sequence_sha256": "477b2003775d3049d84badef43d1df9e56fe97738f789d4631b0c67c283dc8ba",
-      "status": "open"
+      "status": "validated"
     },
     "576d3fb4ab9954186f311cf87ea5ad2d8c7ef983582e936f264d06a77885b874": {
       "accession": "PX693168",
@@ -6285,9 +6314,21 @@
         "possible_internal_stop"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "accept_review",
+        "actor": "Laubscher",
+        "expected_state_sha256": "d10d7cd6d5d1f83978e69f47f09240d9d00ceb59baec1d1b3be69133dce5dfbe",
+        "genus": "Gammatorquevirus",
+        "host": "Homo_sapiens",
+        "origin": "8ae030703d8609be8857b4e6eae64af6752e765f",
+        "request_id": "c50e7c0f-f7a7-4266-a12e-22a29125c730",
+        "review_id": "950ddee3b5c3148c03aed2007dc21e66abfba08eb8b4566d6475c3349128cbd8",
+        "run_id": "50568781790",
+        "schema": "scanellome-candidate-curation-request-v1"
+      },
       "sequence_file": "sequences/30c6a9f26709153c47d4054ce6910f92b4c016cd3afa4777b20aec03b0b90487.fasta",
       "sequence_sha256": "30c6a9f26709153c47d4054ce6910f92b4c016cd3afa4777b20aec03b0b90487",
-      "status": "open"
+      "status": "validated"
     },
     "9534008a1e9f9c3605f2ddfb419d763fec18055070d3ab316ca089dbeb123cad": {
       "accession": "PV858400",
