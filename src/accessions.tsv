@@ -151,12 +151,12 @@ AM712030	integrated	record_present	1	1	acc.csv|database
 AM712031	integrated	record_present	1	1	acc.csv|database
 AM712032	history_only	unknown	0	1	acc.csv
 AM712033	integrated	record_present	1	1	acc.csv|database
-AX025718	excluded	patent	1	1	acc.csv|curation.tsv|database
+AX025718	integrated	manual_release	1	1	acc.csv|curation.tsv|database
 AX025730	excluded	patent_or_synthetic	0	1	Patent_or_SYNT_AC.txt|acc.csv
 AX025738	excluded	patent_or_synthetic	0	1	Patent_or_SYNT_AC.txt|acc.csv
 AX025739	excluded	patent_or_synthetic	0	1	Patent_or_SYNT_AC.txt|acc.csv
 AX025761	excluded	patent_or_synthetic	0	1	Patent_or_SYNT_AC.txt|acc.csv
-AX025830	excluded	patent	1	1	acc.csv|curation.tsv|database
+AX025830	integrated	manual_release	1	1	acc.csv|curation.tsv|database
 AX025838	excluded	manual_exclusion	1	1	acc.csv|database|candidate_review
 AX025842	excluded	patent_or_synthetic	0	1	Patent_or_SYNT_AC.txt|acc.csv
 AX174942	excluded	invalid_orf|patent	0	1	acc.csv|config/alpha_2026_1/retraits.tsv|curation.tsv
