@@ -68,6 +68,83 @@
       "run_id": "50573195407",
       "schema": "scanellome-candidate-curation-request-v1",
       "species": "Betatorquevirus-homini9"
+    },
+    {
+      "action": "review_batch",
+      "actor": "Laubscher",
+      "decisions": [
+        {
+          "action": "release",
+          "review_id": "ca2b82f528a61328aecb607f42c5b5c8bf62784db904e3f72af1ce2c82e1de1e",
+          "species": "Betatorquevirus-homini9"
+        },
+        {
+          "action": "release",
+          "review_id": "4ee1ee5d46f60436c225c6a7a92019b5ba92630bef219ff8011775b77cde3d53",
+          "species": "Betatorquevirus-homini9"
+        },
+        {
+          "action": "release",
+          "review_id": "dadf3265e4c69859e5e0725a579cc3edd275b8d5ae9961227afd18239b931822",
+          "species": "Betatorquevirus-homini9"
+        },
+        {
+          "action": "release",
+          "review_id": "c6aade84fba93fc5ae7984598544e5a8a555129a226c778d17c19da19bd16df6",
+          "species": "Betatorquevirus-homini9"
+        },
+        {
+          "action": "release",
+          "review_id": "69d2e0c55f1bf7faf64794c8c84288f7590c6325cffaaaebd732d9ef4c64435b",
+          "species": "Betatorquevirus-homini9"
+        },
+        {
+          "action": "release",
+          "review_id": "033716e19e5d000e9275bda39c817c10e7577407f58b2af2c581abee023e4242",
+          "species": "Betatorquevirus-homini9"
+        },
+        {
+          "action": "release",
+          "review_id": "424dfb523431b2e572c3341913deeab7081f4fa34864526e6f88cf032440e8dd",
+          "species": "Betatorquevirus-homini9"
+        },
+        {
+          "action": "exclude",
+          "review_id": "3de991d8bfb931f36c46d78295248c4b0acbce4df830fa1888a8b1b2d0642b4d",
+          "species": ""
+        },
+        {
+          "action": "exclude",
+          "review_id": "20068249e915c410b834b164e52f68034e16ccfffae04f9eb758218d234456ce",
+          "species": ""
+        },
+        {
+          "action": "exclude",
+          "review_id": "07c9cd0351ef7330c0219ca2cbad70619ccc64cd9f19b04629fc0d26dc9c3c1f",
+          "species": ""
+        },
+        {
+          "action": "exclude",
+          "review_id": "b74430bc8fd392dab738b50d51ad197a5eb9032f479d0550fa4cdbaf93d12e5c",
+          "species": ""
+        },
+        {
+          "action": "exclude",
+          "review_id": "edd1e7b7c3a811cf12b591f2fa41b07983571c48d8bc347cdf149a0a252b7aad",
+          "species": ""
+        },
+        {
+          "action": "exclude",
+          "review_id": "ba72990f14cbebe404d9af2faa929c8352b8f795b1c9adeca77a86b0ab7e27cd",
+          "species": ""
+        }
+      ],
+      "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+      "genus": "Betatorquevirus",
+      "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+      "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+      "run_id": "50678258757",
+      "schema": "scanellome-candidate-curation-request-v1"
     }
   ],
   "genus": "Betatorquevirus",
@@ -374,9 +451,21 @@
         "version": "Version 1.9.1 beta build 261218"
       },
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "release",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "033716e19e5d000e9275bda39c817c10e7577407f58b2af2c581abee023e4242",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": "Betatorquevirus-homini9"
+      },
       "sequence_file": "sequences/2ef720ce2fee39498b403009ce2ba15f92ac779c92841cba00aa7c7f57e9f971.fasta",
       "sequence_sha256": "2ef720ce2fee39498b403009ce2ba15f92ac779c92841cba00aa7c7f57e9f971",
-      "status": "open"
+      "status": "validated"
     },
     "03e112ba4d2bbd4772b97c6d500c55a8deaf090eae7d3977373bc5777177b08d": {
       "accession": "PV860392",
@@ -1034,9 +1123,21 @@
         "candidate_qc:possible_frameshift"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "07c9cd0351ef7330c0219ca2cbad70619ccc64cd9f19b04629fc0d26dc9c3c1f",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/d91ab9ab44a5ae109fb447cf5b5b1aa4726fad1ae4e9f50a86fabff7922ddfd6.fasta",
       "sequence_sha256": "d91ab9ab44a5ae109fb447cf5b5b1aa4726fad1ae4e9f50a86fabff7922ddfd6",
-      "status": "open"
+      "status": "rejected"
     },
     "07cf51fbbbcfa44a622632719e8ab78c8948f1fc818b129b294b1370d2c82886": {
       "accession": "PV860656",
@@ -2818,9 +2919,21 @@
         "multiple_species"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "release",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "69d2e0c55f1bf7faf64794c8c84288f7590c6325cffaaaebd732d9ef4c64435b",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": "Betatorquevirus-homini9"
+      },
       "sequence_file": "sequences/b111e2acd9dc57b1a4f31abe5f66866baa61c3ef67450b0d3ca016716ac71bcf.fasta",
       "sequence_sha256": "b111e2acd9dc57b1a4f31abe5f66866baa61c3ef67450b0d3ca016716ac71bcf",
-      "status": "open"
+      "status": "validated"
     },
     "18d3570fd4ba1781687328b2e021bdc44e6b82fff8b1d8e13250f970cb605e2f": {
       "accession": "PV860280",
@@ -3366,9 +3479,21 @@
         "multiple_species"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "release",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "dadf3265e4c69859e5e0725a579cc3edd275b8d5ae9961227afd18239b931822",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": "Betatorquevirus-homini9"
+      },
       "sequence_file": "sequences/f69a16eea89dcd57450a7d1d3e5ae4aa8493e691913328ac103568b554a791fb.fasta",
       "sequence_sha256": "f69a16eea89dcd57450a7d1d3e5ae4aa8493e691913328ac103568b554a791fb",
-      "status": "open"
+      "status": "validated"
     },
     "1f298b43d09fad0cdf5f901aa4b74fe9378756e4f38268c59d6c978dbef7ac60": {
       "accession": "PV860321",
@@ -3449,9 +3574,21 @@
         "candidate_qc:possible_frameshift"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "20068249e915c410b834b164e52f68034e16ccfffae04f9eb758218d234456ce",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/4370149930af296caa6bf3d0b20c68c325e50a52a3f41bdcb0f492b18100e7cd.fasta",
       "sequence_sha256": "4370149930af296caa6bf3d0b20c68c325e50a52a3f41bdcb0f492b18100e7cd",
-      "status": "open"
+      "status": "rejected"
     },
     "205ef8de908a7c0ea92a9fdfd1419fc7d56a70befaa91fbd02391bdfd496bbed": {
       "accession": "PV858327",
@@ -3737,9 +3874,21 @@
         "candidate_qc:possible_frameshift"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "07c9cd0351ef7330c0219ca2cbad70619ccc64cd9f19b04629fc0d26dc9c3c1f",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/d2e28b22667a9e297ff58e1ed658d2b3180280c83914dd6c5f9fab4191e3a3c3.fasta",
       "sequence_sha256": "d2e28b22667a9e297ff58e1ed658d2b3180280c83914dd6c5f9fab4191e3a3c3",
-      "status": "open"
+      "status": "rejected"
     },
     "230af3de714276da678461465b2667956e3688aed9a36f8ff23ffc9f96a3f92d": {
       "accession": "PV861230",
@@ -3800,9 +3949,21 @@
         "candidate_qc:possible_frameshift"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "20068249e915c410b834b164e52f68034e16ccfffae04f9eb758218d234456ce",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/c3da70d7866e5c7980bd7eee23e4d7f78bf5843a12267e0b5b982ebe5f92cc19.fasta",
       "sequence_sha256": "c3da70d7866e5c7980bd7eee23e4d7f78bf5843a12267e0b5b982ebe5f92cc19",
-      "status": "open"
+      "status": "rejected"
     },
     "238eb0d0a9b05192e5a9bfb345513e0413c9e2c1e5162cc754eb3a94f249f5a0": {
       "accession": "PV859902",
@@ -6324,9 +6485,21 @@
         "candidate_qc:possible_frameshift"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "3de991d8bfb931f36c46d78295248c4b0acbce4df830fa1888a8b1b2d0642b4d",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/cb6f557d09f72dc6831d3c5b1d11d0b9d08df883c16fb8ce2408c27adbb366c9.fasta",
       "sequence_sha256": "cb6f557d09f72dc6831d3c5b1d11d0b9d08df883c16fb8ce2408c27adbb366c9",
-      "status": "open"
+      "status": "rejected"
     },
     "3df015e056cdc3c6ff6b044d7fbd2b5dd1899adb4d486ebdd5594c7c609d69c2": {
       "accession": "PV859061",
@@ -6656,9 +6829,21 @@
         "multiple_species"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "release",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "ca2b82f528a61328aecb607f42c5b5c8bf62784db904e3f72af1ce2c82e1de1e",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": "Betatorquevirus-homini9"
+      },
       "sequence_file": "sequences/060000aadefb2abb07b0b1338bc74bb53848cbb4b935b537805e2dbf89879615.fasta",
       "sequence_sha256": "060000aadefb2abb07b0b1338bc74bb53848cbb4b935b537805e2dbf89879615",
-      "status": "open"
+      "status": "validated"
     },
     "417c33694c0f04dcb8295ab3360b87579432198d16f795ae5583e723616ccc38": {
       "accession": "PV860574",
@@ -6906,9 +7091,21 @@
         "version": "Version 1.9.1 beta build 261218"
       },
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "release",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "424dfb523431b2e572c3341913deeab7081f4fa34864526e6f88cf032440e8dd",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": "Betatorquevirus-homini9"
+      },
       "sequence_file": "sequences/691e01c45cfec4198f7ba26a60747a2232a83162c49ae16f6ba49a9b06a552bf.fasta",
       "sequence_sha256": "691e01c45cfec4198f7ba26a60747a2232a83162c49ae16f6ba49a9b06a552bf",
-      "status": "open"
+      "status": "validated"
     },
     "430c5991ddb6ef537a68577f0d6afe81c6b193f042228c76fe636c4a09940e21": {
       "accession": "PX206740",
@@ -8074,9 +8271,21 @@
         "version": "Version 1.9.1 beta build 261218"
       },
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "release",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "4ee1ee5d46f60436c225c6a7a92019b5ba92630bef219ff8011775b77cde3d53",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": "Betatorquevirus-homini9"
+      },
       "sequence_file": "sequences/db403549d5de758c15b63bd016e20572898ff2e6a0360378beed8beccc0bdb50.fasta",
       "sequence_sha256": "db403549d5de758c15b63bd016e20572898ff2e6a0360378beed8beccc0bdb50",
-      "status": "open"
+      "status": "validated"
     },
     "4f1fc6b214688f433e031438d3c319f5d1aba7af3f5471987ff56cfbc697554c": {
       "accession": "PV859917",
@@ -9838,9 +10047,21 @@
         "multiple_species"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "release",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "424dfb523431b2e572c3341913deeab7081f4fa34864526e6f88cf032440e8dd",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": "Betatorquevirus-homini9"
+      },
       "sequence_file": "sequences/a5e23782b872173f9f078a096a08cb18606b08701fb9e99cec8237d60b27d575.fasta",
       "sequence_sha256": "a5e23782b872173f9f078a096a08cb18606b08701fb9e99cec8237d60b27d575",
-      "status": "open"
+      "status": "validated"
     },
     "62e160313c502ecf74e0df2c28945792a684e19043106aadbb307d6ce241897a": {
       "accession": "PV861161",
@@ -10466,9 +10687,21 @@
         "version": "Version 1.9.1 beta build 261218"
       },
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "release",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "69d2e0c55f1bf7faf64794c8c84288f7590c6325cffaaaebd732d9ef4c64435b",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": "Betatorquevirus-homini9"
+      },
       "sequence_file": "sequences/def0877034a1ab64ea343fdb166ddf132484a128ff9d5f77f2f5e89df181a364.fasta",
       "sequence_sha256": "def0877034a1ab64ea343fdb166ddf132484a128ff9d5f77f2f5e89df181a364",
-      "status": "open"
+      "status": "validated"
     },
     "69ea461ce046aeb49773970fd1b33a665417c5418e6ea71c654030837169f769": {
       "accession": "PV857872",
@@ -10782,9 +11015,21 @@
         "multiple_species"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "release",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "c6aade84fba93fc5ae7984598544e5a8a555129a226c778d17c19da19bd16df6",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": "Betatorquevirus-homini9"
+      },
       "sequence_file": "sequences/68363e4364fd8c1f2e189f61da97f088ff5d23459eccd5d684abdc8ba12ac6c9.fasta",
       "sequence_sha256": "68363e4364fd8c1f2e189f61da97f088ff5d23459eccd5d684abdc8ba12ac6c9",
-      "status": "open"
+      "status": "validated"
     },
     "6d457fec3d2eea5a93501aa490936df4ae8455282cde91051f0718514fe5278b": {
       "accession": "PV860103",
@@ -13730,9 +13975,21 @@
         "candidate_qc:long_c_terminus"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "ba72990f14cbebe404d9af2faa929c8352b8f795b1c9adeca77a86b0ab7e27cd",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/177746948ea6497ebb78f7db261d4638adba926846548abf5856f888e91be176.fasta",
       "sequence_sha256": "177746948ea6497ebb78f7db261d4638adba926846548abf5856f888e91be176",
-      "status": "open"
+      "status": "rejected"
     },
     "89587ad3f80df5341843cfe27e9ce84d12dc2cbea8e81adf5a08285211c67b5f": {
       "accession": "PV861458",
@@ -18079,9 +18336,21 @@
         "terminal_qc:short_n_terminus"
       ],
       "registry_status_at_hold": "integrated",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "b74430bc8fd392dab738b50d51ad197a5eb9032f479d0550fa4cdbaf93d12e5c",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/c699331fd897393d3982d607ed0669c1a7561cd6a1de9b04afa0f486ccfe0b11.fasta",
       "sequence_sha256": "c699331fd897393d3982d607ed0669c1a7561cd6a1de9b04afa0f486ccfe0b11",
-      "status": "open"
+      "status": "rejected"
     },
     "b767114b176b832a20215b9e66e339e8a3c49c61a05ba414d1dcac76a9ab9d51": {
       "accession": "PV861487",
@@ -18395,9 +18664,21 @@
         "candidate_qc:long_c_terminus"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "ba72990f14cbebe404d9af2faa929c8352b8f795b1c9adeca77a86b0ab7e27cd",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/6e98e27325085afd7fa64edf21dafa66533355b665efe5ca0cf300280ad67efa.fasta",
       "sequence_sha256": "6e98e27325085afd7fa64edf21dafa66533355b665efe5ca0cf300280ad67efa",
-      "status": "open"
+      "status": "rejected"
     },
     "ba8bc8dcf7a9a0409378842d4fcaefebe1876c210726d07ef5f8a4b675993169": {
       "accession": "PV859322",
@@ -19529,9 +19810,21 @@
         "version": "Version 1.9.1 beta build 261218"
       },
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "release",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "c6aade84fba93fc5ae7984598544e5a8a555129a226c778d17c19da19bd16df6",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": "Betatorquevirus-homini9"
+      },
       "sequence_file": "sequences/fb8e10239865e3ef85a60a323edfaae0b70edd90332b24a9d34054b469edaea4.fasta",
       "sequence_sha256": "fb8e10239865e3ef85a60a323edfaae0b70edd90332b24a9d34054b469edaea4",
-      "status": "open"
+      "status": "validated"
     },
     "c70ba4e21b1c7ff713872e8981f7130c9946a6b4a096ed07a3f903f239ef323e": {
       "accession": "PV860081",
@@ -19979,9 +20272,21 @@
         "version": "Version 1.9.1 beta build 261218"
       },
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "release",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "ca2b82f528a61328aecb607f42c5b5c8bf62784db904e3f72af1ce2c82e1de1e",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": "Betatorquevirus-homini9"
+      },
       "sequence_file": "sequences/086fbe77394ed7a4326e9ead43b98071abdcd7b7197989e97eecb30a477390ed.fasta",
       "sequence_sha256": "086fbe77394ed7a4326e9ead43b98071abdcd7b7197989e97eecb30a477390ed",
-      "status": "open"
+      "status": "validated"
     },
     "ca493205c4a0702161d4e681400e345f0ad3642c392905613d05796db4e333cb": {
       "accession": "PV857932",
@@ -21777,9 +22082,21 @@
         "version": "Version 1.9.1 beta build 261218"
       },
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "release",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "dadf3265e4c69859e5e0725a579cc3edd275b8d5ae9961227afd18239b931822",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": "Betatorquevirus-homini9"
+      },
       "sequence_file": "sequences/693bda5fb46cce7cd08338b99fd67ab8322f8e6305d49c2f1e2ea1109b925ec7.fasta",
       "sequence_sha256": "693bda5fb46cce7cd08338b99fd67ab8322f8e6305d49c2f1e2ea1109b925ec7",
-      "status": "open"
+      "status": "validated"
     },
     "dae47f2899053a87235a3b5aea7aba81ac78baa1b5a7e94ab3dce1b81d7adfd9": {
       "accession": "PV858940",
@@ -23739,9 +24056,21 @@
         "candidate_qc:short_n_terminus"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "edd1e7b7c3a811cf12b591f2fa41b07983571c48d8bc347cdf149a0a252b7aad",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/dc95b2be8ad48f926fa2819a54a5dd17a99719629ec8a388c0d87a6de1409fbb.fasta",
       "sequence_sha256": "dc95b2be8ad48f926fa2819a54a5dd17a99719629ec8a388c0d87a6de1409fbb",
-      "status": "open"
+      "status": "rejected"
     },
     "edd21273ec55b1b39f7a6cca8b1193a5b2f8fd10a87fc1dd7a1c5c20669eca48": {
       "accession": "PV858843",
@@ -24146,9 +24475,21 @@
         "candidate_qc:short_n_terminus"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "edd1e7b7c3a811cf12b591f2fa41b07983571c48d8bc347cdf149a0a252b7aad",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/ae02f413579a9c44ad46b14f06b97af8131d937f9d2d073e5ac4a11ea688f468.fasta",
       "sequence_sha256": "ae02f413579a9c44ad46b14f06b97af8131d937f9d2d073e5ac4a11ea688f468",
-      "status": "open"
+      "status": "rejected"
     },
     "f0ff512baa83ab49657cdb808fe34a59efb4eea7247b381da60ec0c54a99bfa1": {
       "accession": "PV860019",
@@ -24526,9 +24867,21 @@
         "multiple_species"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "release",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "033716e19e5d000e9275bda39c817c10e7577407f58b2af2c581abee023e4242",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": "Betatorquevirus-homini9"
+      },
       "sequence_file": "sequences/e39577804db4f35c14f5319e8ff061f5a8476280f5fad769cd38a5c6041580d7.fasta",
       "sequence_sha256": "e39577804db4f35c14f5319e8ff061f5a8476280f5fad769cd38a5c6041580d7",
-      "status": "open"
+      "status": "validated"
     },
     "f626cc3a7c2c868878a6abd731364b1f024f0b4e0d999321aa5bc925385a6213": {
       "accession": "PV861034",
@@ -24566,9 +24919,21 @@
         "candidate_qc:possible_frameshift"
       ],
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "8271d5037f608be29ff1597062877efbe3db66a7015c79bbff4e34e0b23bc848",
+        "genus": "Betatorquevirus",
+        "origin": "6dac20f597a3f463bad10a1622695bb76f78675d",
+        "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
+        "review_id": "3de991d8bfb931f36c46d78295248c4b0acbce4df830fa1888a8b1b2d0642b4d",
+        "run_id": "50678258757",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/06d67a2f24ad3cb7a8623823f4afa9d9659b8fff07f073b149a5b3c9d05e2053.fasta",
       "sequence_sha256": "06d67a2f24ad3cb7a8623823f4afa9d9659b8fff07f073b149a5b3c9d05e2053",
-      "status": "open"
+      "status": "rejected"
     },
     "f69604d3134f33c23f3c729e9c55a2f4c4cd4238d1124f34c521807b27f40969": {
       "accession": "PV858759",
