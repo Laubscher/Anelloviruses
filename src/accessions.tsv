@@ -18485,7 +18485,7 @@ PI264521	excluded	patent	0	0	apply
 PI264522	excluded	patent	0	0	apply
 PI264523	excluded	patent|patent_or_synthetic	0	0	Patent_or_SYNT_AC.txt|curation.tsv
 PP255566	integrated	record_present	1	1	acc.csv|database
-PP255567	review	candidate_qc_possible_frameshift	0	0	apply
+PP255567	excluded	manual_exclusion	0	0	apply|candidate_review
 PP255568	integrated	record_present	1	1	apply
 PP255569	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
 PP255570	integrated	record_present	1	1	acc.csv|database
@@ -21533,7 +21533,7 @@ PV858870	integrated	record_present	1	1	apply
 PV858871	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
 PV858872	excluded	partial_orf1_3prime	0	0	apply
 PV858873	integrated	record_present	1	1	apply
-PV858874	review	candidate_qc_possible_frameshift	0	0	apply
+PV858874	excluded	manual_exclusion	0	0	apply|candidate_review
 PV858875	integrated	record_present	1	1	apply
 PV858876	integrated	record_present	1	1	apply
 PV858877	excluded	partial_orf1_3prime	0	0	apply
