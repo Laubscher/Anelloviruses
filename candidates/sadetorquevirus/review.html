@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RLT9zD6LAGQt96lMT0gyXYV1Yq9co+lArsP9uuZ5rUw='; img-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p+HqfGTNFdMnBrNNi1W9JAvSRKNvgX85DkRUR9mn5Mc='; img-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Sadetorquevirus review - SCANellome Database</title>
 <link rel="icon" type="image/png" href="../../blue.png">
 <style>
@@ -379,6 +379,15 @@ th:has(.staged) :is(.accept,.monitor,.remove){display:none}
  .recordMeta dd{font-size:13px}
 }
 @media(max-height:490px){#proteinView[open]{display:block;overflow:auto}.recordOverview,.aaScroll{overflow:visible}}
+#syncStatus{margin:0 0 16px;padding:11px 14px;border:1px solid #e8bd88;border-radius:8px;color:#73390e;background:#fff5e7}
+#referenceAlerts{margin:0 0 17px;padding:10px 14px;border:1px solid var(--edge);border-radius:8px;background:#f2f8fd;font-size:13px}
+#referenceAlerts summary{color:var(--deep);font-weight:600}
+#referenceAlerts summary span{margin-left:6px;padding:2px 7px;border-radius:5px;background:#deebf5;font-size:12px}
+#referenceAlerts>p{margin:8px 0;color:var(--soft)}
+#referenceAlerts ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:10px}
+#referenceAlerts li{background:white;padding:12px;border-radius:6px;overflow-wrap:anywhere}
+#referenceAlerts li p{margin:4px 0}
+#referenceAlerts small{color:var(--soft)}
 </style></head>
 <body>
 <header><div class="brand"><img alt="" src="../../blue.png"><div>SCANellome <span>Database</span></div></div><nav aria-label="Database"><a href="../../index.html">Published databases</a><a aria-current="page" href="../index.html">Candidates</a><span class="here">Review</span></nav><button type="button" id="menuToggle" popovertarget="siteLinks" aria-label="Links and account"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div id="siteLinks" popover="auto"><button id="reviewConnect" type="button" hidden>Connect GitHub</button><div class="external">
@@ -388,6 +397,8 @@ th:has(.staged) :is(.accept,.monitor,.remove){display:none}
 <main class="wrap" data-genus="Sadetorquevirus" data-digest="" data-version="2025.4" data-assign="{}">
 <div class="tops"><div class="flex"><h1>Sadetorquevirus <span>review</span></h1><span class="generation">Generation 2</span></div>
 <div class="downloads"><span>Full review</span><a download href="review.tsv">TSV ↓</a><a download href="review.json">JSON ↓</a></div></div>
+<p id="syncStatus" role="status" hidden><strong>Curation actions are temporarily unavailable.</strong> This candidate is out of sync with the dev branch. You can still inspect records and download files. Reload Review after the interface update finishes.</p>
+
 <div class="tabs ui" role="group" aria-label="Review status">
 <button id="openTab" aria-pressed="true">Open <b>0</b></button>
 <button id="ignoredTab" aria-pressed="false" hidden>Ignored <b>0</b></button>
@@ -600,7 +611,7 @@ th:has(.staged) :is(.accept,.monitor,.remove){display:none}
 </dialog>
 <div hidden><button id="githubSignIn"></button><button id="githubSignOut"></button><span id="githubAccount"></span><span id="githubStatus"></span></div>
 <script>
-(() => {
+(async () => {
 "use strict";
 
 'use strict';
@@ -643,13 +654,12 @@ function createReviewIgnores({genus, version, digest, auth}, options={}) {
         typeof file.content!=='string' || file.content.length>1500000) throw new Error('Unsupported GitHub file.');
     const raw = Uint8Array.from(atob(file.content), c=>c.charCodeAt(0));
     const data = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
-    if (data?.genus!==genus || data.target_version!==version) throw new Error('Candidate version changed. Reload Review.');
+    const sameVersion = data?.genus===genus && data.target_version===version;
     if (name!==path) {
       const hash = await (options.crypto || globalThis.crypto).subtle.digest('SHA-256',raw);
-      if (Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')!==digest)
-        throw new Error('Candidate changed. Reload Review before saving.');
-      return;
+      return sameVersion && Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')===digest;
     }
+    if (!sameVersion) throw new Error('Candidate version changed. Reload Review.');
     if (data.schema!==schema || !Array.isArray(data.ignored) || !data.ignored.every(valid) ||
         new Set(data.ignored).size!==data.ignored.length) throw new Error('Invalid ignored list. No changes saved.');
     return {ids:new Set(data.ignored),sha:file.sha};
@@ -660,7 +670,8 @@ function createReviewIgnores({genus, version, digest, auth}, options={}) {
         new Set(items).size!==items.length || typeof ignore!=='boolean') throw new Error('Invalid accession or action.');
     const token = auth.credential();
     const {ids,sha} = await read(path,token);
-    await read('candidates/'+genus+'/state.json',token);
+    if (!await read('candidates/'+genus+'/state.json',token))
+      throw new Error('Candidate changed. Curation actions are temporarily unavailable. Reload Review after the interface update.');
     if (items.every(acc=>ids.has(acc)===ignore)) return ids;
     if (!auth.account() || auth.credential()!==token) throw new Error('GitHub connection changed. Reconnect and try again.');
     for(const acc of items){
@@ -678,6 +689,10 @@ function createReviewIgnores({genus, version, digest, auth}, options={}) {
   }
   return {
     available,requiresLogin,
+    async isCurrent() {
+      if (!available()) return false;
+      return read('candidates/'+genus+'/state.json',auth.credential()||'');
+    },
     async load() {
       if (!scope) return new Set();
       return (await read(path,auth?.credential()||'')).ids;
@@ -779,7 +794,7 @@ function configure() {
   signal.value = "";
   signal.hidden = !pool.some(r => matches(r,mode) && r.d.signal);
   $("#blurb").textContent = mode==="review" && pool.some(r=>r.d.remove&&!r.d.rep) ?
-    "Checkboxes select records for exclusion only. Open a decision to add it to a batch." :
+    "Select records to see available batch actions. You can also add individual decisions to a batch." :
     descriptions[mode || (tab === "open" ? "all" : tab)];
   for (const [name, el] of Object.entries(tabs)) {
     el.setAttribute("aria-pressed",String(tab===name));
@@ -940,7 +955,28 @@ function overview(r){
 }
 const protein=$("#proteinView"), scrollPanel=$(".aaScroll"), alignment=$("#alignment");
 const removal=$("#removeView"), confirmBox=$("#agreeRemove"), msg=$("#removeMsg");
-const digest=$("main").dataset.digest, genus=$("main").dataset.genus;
+const main=$("main"),genus=main.dataset.genus,version=main.dataset.version;
+let digest=main.dataset.digest;
+const github=digest?mountGitHubAuth({el:id=>document.getElementById(id),publicPage:true}):null;
+const ignoreStore=version?createReviewIgnores({genus,version,digest,auth:github}):null;
+let canIgnore=ignoreStore?.available();
+// Pages can still serve a previous snapshot while the interface workflow is running.
+if(canIgnore){
+  try{
+    if(!await ignoreStore.isCurrent()){
+      $("#syncStatus").hidden=false;
+      digest=main.dataset.digest="";
+      canIgnore=false;
+      for(const {tr,d} of all){
+        for(const key of ["original","remove","withdraw","accept","assignment","draft"])delete d[key];
+        for(const el of tr.querySelectorAll(".pick,.remove,.edit"))el.remove();
+      }
+    }
+  }catch{
+    $("#ignoreStatus").textContent="Could not check the current dev generation. GitHub will verify it again before saving.";
+  }
+}
+const auth=digest?github:null;
 const holds=Object.fromEntries(all.filter(r=>r.d.remove).map(r=>[r.d.remove,r.d.acc]));
 const edits=Object.fromEntries(all.filter(r=>r.d.original&&!r.d.draft).map(r=>[r.d.remove||r.d.assignment,r.d]));
 const editor=$("#editView"),proposal=$("#editSequence"),note=$("#editNote"),agreed=$("#agreeEdit");
@@ -953,10 +989,6 @@ const acceptReviews=Object.fromEntries(openRows.filter(r=>r.d.accept)
   .map(({d})=>[d.accept,{acc:d.acc,needs_host:!!d.needs_host,monitored:d.kind==="monitored",attention:d.attention==="true",omitted:!!d.omitted}]));
 const watched=Object.fromEntries(openRows.filter(r=>r.d.withdraw).map(({d})=>[d.acc,true]));
 const representatives=Object.fromEntries(openRows.filter(r=>r.d.rep&&(r.d.accept||r.d.remove)).map(({d})=>[d.accept||d.remove,d.acc]));
-const auth=digest?mountGitHubAuth({el:id=>document.getElementById(id),publicPage:true}):null;
-const version=$("main").dataset.version;
-const ignoreStore=version&&typeof createReviewIgnores==="function"?createReviewIgnores({genus,version,digest,auth}):null;
-let canIgnore=ignoreStore?.available();
 const ignoreView=$("#ignoreView"),saveIgnore=$("#saveIgnore"),ignoreToggle=$("#ignoreToggle");
 let ignoreTarget=null,ignored=new Set();
 const context={cases:{},...JSON.parse($("main").dataset.assign),schema:"scanellome-candidate-curation-context-v1",state_sha256:digest,genus,review_removals:holds,batch_removals:batch,review_edits:edits,ignorable:new Set(openRows.map(r=>r.d.acc)),accept_reviews:acceptReviews,review_representatives:representatives,eligible:watched};
@@ -2077,6 +2109,9 @@ function followHash() {
       else if(target[1]==="edit"&&r.d.original&&r.tab==="open")openEditor(r);
       else inspect(r);
     });
+  } else if (id==="referenceAlerts"&&$("#referenceAlerts")) {
+    $("#referenceAlerts").open=true;
+    $("#referenceAlerts").scrollIntoView({block:"nearest"});
   } else if (id==="monitored") choose("open","monitored");
   else if (id==="ignored"&&!tabs.ignored.hidden) choose("ignored","");
   else if (id==="history") choose("history","");
