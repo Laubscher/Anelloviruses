@@ -21,7 +21,7 @@ def _record_hash(record):
     return sha("\n".join(record).encode("ascii"))
 
 
-def _sources(repo, genus, previous, accepted, files, sources):
+def _sources(repo, genus, previous, accepted, files, sources, new_folders):
     folders, existing = defaultdict(set), {}
     for name in files:
         if not name.startswith("src/db_") or name.startswith("src/db_Group") or not name.endswith(".fasta"):
@@ -43,8 +43,13 @@ def _sources(repo, genus, previous, accepted, files, sources):
             row, = records((repo.root / path).read_text())
             require(accession(row[0]) == acc and row[1] == seq, MISMATCH)
         else:
-            require(acc not in existing and host and species and len(folders[species]) == 1, MISMATCH)
-            folder, = folders[species]
+            require(acc not in existing and host and species, MISMATCH)
+            if acc in new_folders:
+                folder = new_folders[acc]
+                require(not folders[species] and folder.name == species, MISMATCH)
+            else:
+                require(len(folders[species]) == 1, MISMATCH)
+                folder, = folders[species]
             filename = accession_filename(repo, acc, host)
             require(filename, MISMATCH)
             path = folder / filename
@@ -85,14 +90,14 @@ def _check_exports(original, current, admitted, excluded):
     return after, final
 
 
-def verify_members(repo, original, current, accepted, excluded, files, sources):
+def verify_members(repo, original, current, accepted, excluded, files, sources, *, new_folders=None):
     genus = original["state"]["genus"]
     previous = json.loads(original["files"]["members.json"])
     members = json.loads(current["files"]["members.json"])
     excluded = set(excluded)
     require(not accepted.keys() & excluded and members.keys() == previous.keys() | accepted.keys(), MISMATCH)
     admitted = {k for k in accepted if previous.get(k, {}).get("status") != "eligible"}
-    paths = _sources(repo, genus, previous, accepted, files, sources)
+    paths = _sources(repo, genus, previous, accepted, files, sources, new_folders or {})
     after, final = _check_exports(original, current, admitted, excluded)
     ledger = ledger_for(genus, original)
     source = dict(after)
@@ -107,7 +112,8 @@ def verify_members(repo, original, current, accepted, excluded, files, sources):
         tags = fields(header)
         folder = paths[acc].parent
         leader = members[acc].get("representative")
-        require(leader in final and (leader == acc) == (acc in final), MISMATCH)
+        require(leader in final and (leader == acc) == (acc in final)
+                and (acc not in final or final[acc] == after[acc]), MISMATCH)
         parent = fields(final[leader][0])
         require(exported == seq and tags["GENUS"] == genus
                 and tags["GROUP"] == group_name(genus, folder.parent.name)
@@ -137,8 +143,23 @@ def verify_members(repo, original, current, accepted, excluded, files, sources):
 
 
 def verify_batch(repo, original, current, decision, before, after, files, sources):
+    from .no_hit_review import split_target, verify_assignment
     from .review_batch import replay_batch
 
     ledger, entries, accepted, excluded = replay_batch(repo, original, current, decision, before)
     require(json.loads(current["files"]["review.json"]) == ledger and entries == after, MISMATCH)
-    verify_members(repo, original, current, accepted, excluded, files, sources)
+    genus = original["state"]["genus"]
+    new_folders = {}
+    for item in decision["decisions"]:
+        if item["action"] != "release":
+            continue
+        row = ledger["records"][item["review_id"]]
+        acc = row["accession"]
+        if row["reasons"] == ["no_hit"]:
+            group, species, host = split_target(genus, item["species"])
+            verify_assignment(genus, current, item, row)
+            new_folders[acc] = Path("src") / f"db_{genus}-{group}" / species
+        else:
+            species, host = item["species"], row["recombination"]["host"]
+        require(acc in accepted and accepted[acc][1:] == (host, species), MISMATCH)
+    verify_members(repo, original, current, accepted, excluded, files, sources, new_folders=new_folders)

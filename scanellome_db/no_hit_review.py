@@ -37,7 +37,7 @@ def _reserved_names(repo, genus, bundle):
     return names
 
 
-def _new_files(repo, genus, bundle, target, acc, sequence):
+def _new_files(repo, genus, bundle, target, acc, sequence, *, previous=None):
     group, species, host = split_target(genus, target)
     require(re.fullmatch(r"[A-Z][A-Z0-9_]*[0-9]", acc), "Invalid individual accession")
     validate_orf1(sequence, acc)
@@ -57,26 +57,26 @@ def _new_files(repo, genus, bundle, target, acc, sequence):
     path = root / species / filename
     require(not os.path.lexists(path.parent), "Species already exists or is reserved")
     verify_number(genus, group, species, _reserved_names(repo, genus, bundle))
-    previous = ictv.read_bytes()
+    if previous is None:
+        previous = ictv.read_bytes()
     newline = b"" if not previous or previous.endswith(b"\n") else b"\n"
     return ictv, previous + newline + f"{species},FALSE\n".encode("ascii"), path
 
 
 @contextmanager
-def _guard(repo, genus, files):
+def guard_additions(repo, genus, paths, new_folders=()):
     from .start_revision import guard_revisions
 
-    paths = [files[0], files[2]] if files else []
-    created = False
+    created = []
     try:
         with guard_revisions(repo, [genus], paths):
-            if files:
-                files[2].parent.mkdir()
-                created = True
+            for folder in new_folders:
+                folder.mkdir()
+                created.append(folder)
             yield
     except BaseException:
-        if created:
-            files[2].parent.rmdir()
+        for folder in reversed(created):
+            folder.rmdir()
         raise
 
 
@@ -98,7 +98,9 @@ def resolve(repo, genus, request, bundle, review, entries, changes):
     require(not (repo.src / "accessions.json").is_symlink(), "Symlinked accession registry")
     release = action == "release"
     files = _new_files(repo, genus, bundle, target, acc, seq) if release else None
-    changes.enter_context(_guard(repo, genus, files))
+    paths = [files[0], files[2]] if files else []
+    folders = [files[2].parent] if files else []
+    changes.enter_context(guard_additions(repo, genus, paths, folders))
     if release:
         ictv, updated, path = files
         with path.open("xb") as stream:

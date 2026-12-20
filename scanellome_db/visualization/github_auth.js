@@ -132,7 +132,7 @@ function mountGitHubAuth({el,publicPage}){
   const active=++operation;busy=true;controls();status.textContent='Checking the saved GitHub connection...';
   try{
    const login=await session.restore();if(active!==operation)return;
-   status.textContent=login?connectedMessage():session.storageAvailable()?'Connect once to edit candidates in this tab.':'Browser session storage is unavailable. Connect for this page only.';
+   status.textContent=login?connectedMessage():session.storageAvailable()?'':'Browser session storage is unavailable. Connect for this page only.';
   }catch(error){if(active===operation)status.textContent=error.message}
   finally{if(active===operation){busy=false;controls()}}
  }

@@ -1361,6 +1361,7 @@ MH649017	integrated	record_present	1	1	acc.csv|database
 MH649022	integrated	record_present	1	1	acc.csv|database
 MH649023	integrated	record_present	1	1	acc.csv|database
 MH649028	integrated	record_present	1	1	acc.csv|database
+MH649029	integrated	ictv_exemplar_short_orf1	1	1	database|ictv_exemplars.tsv
 MH649039	excluded	invalid_orf	0	1	AC_badORF.txt|acc.csv
 MH649040	integrated	record_present	1	1	acc.csv|database
 MH649042	integrated	record_present	1	1	acc.csv|database

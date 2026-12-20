@@ -25,6 +25,7 @@ from .core import (
     write_tsv,
     write_fasta as plain_fasta,
 )
+from .ictv_representatives import reviewed_terminal_alert
 from .metadata import annotated_records, database_records, fields, previous, version
 from .policy import CurationPolicy
 from .representative_review import fasta_bytes, load_review
@@ -468,7 +469,15 @@ def build_representatives(
             candidate_holds = set()
             if candidate_mode and not bootstrap_review:
                 with (stage / "precluster_review.tsv").open(newline="") as stream:
-                    flagged = [row for row in csv.DictReader(stream, delimiter="\t") if row["accession"] in candidates and row["source"] == "candidate" and row["accession"] not in set(approved_accessions)]
+                    approved = set(approved_accessions)
+                    flagged = [
+                        row for row in csv.DictReader(stream, delimiter="\t")
+                        if row["source"] == "candidate" and row["accession"] in candidates
+                        and row["accession"] not in approved
+                        and not reviewed_terminal_alert(
+                            row, candidates[row["accession"]], exemplar_promotions
+                        )
+                    ]
                 candidate_holds = {row["accession"] for row in flagged}
                 candidates = {a: r for a, r in candidates.items() if a not in candidate_holds}
                 excluded = set(excluded) | candidate_holds

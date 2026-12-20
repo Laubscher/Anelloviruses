@@ -211,7 +211,7 @@ def restore_changes(repo, output, info, *, run_context=None, push=False):
                 "A new species cannot delete any candidate data")
     check_delta(repo, info["base_sha"], names, Path(output) / "commit-files", run_context)
     from .review_edit_authority import verify_database_edits
-    verify_database_edits(repo, info, Path(output) / "commit-files", run_context, push)
+    request = verify_database_edits(repo, info, Path(output) / "commit-files", run_context, push)
     planned = []
     for row in info["changes"]:
         name = row["path"]
@@ -230,6 +230,42 @@ def restore_changes(repo, output, info, *, run_context=None, push=False):
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
             atomic_bytes(target, raw)
+    return request
+
+
+def _stage_review_ignores(repo, index, parent, request):
+    """Derive the shared list from the verified batch and the actual commit parent, never the artifact."""
+    if not request or request["action"] != "review_batch" or not request.get("ignore_accessions"):
+        return None
+    genus = request["genus"]
+    state = git(repo, "show", f"{parent}:candidates/{genus}/state.json")
+    require(hashlib.sha256(state).hexdigest() == request["expected_state_sha256"],
+            "Candidate changed before applying ignored reviews")
+    version = json.loads(state)["target_version"]
+    name = f".github/requests/review-ignored/{genus}/{version}.json"
+    require(queued_request_path(name), "Invalid candidate version for ignored reviews")
+    scope = dict(schema="scanellome-ignored-reviews-v1", genus=genus, target_version=version)
+    entry = git(repo, "ls-tree", parent, "--", name)
+    prior = []
+    if entry:
+        ref = parent + ":" + name
+        require(entry.startswith(b"100644 blob ") and int(git(repo, "cat-file", "-s", ref)) <= 1024 * 1024,
+                "Unsupported ignored review file")
+        saved = json.loads(git(repo, "show", ref))
+        require(isinstance(saved, dict) and set(saved) == {*scope, "ignored"}
+                and all(saved[k] == v for k, v in scope.items()), "Ignored reviews have a different scope")
+        prior = saved["ignored"]
+        require(isinstance(prior, list) and all(isinstance(a, str)
+                and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}", a) for a in prior)
+                and len(set(prior)) == len(prior), "Invalid ignored reviews")
+    merged = set(prior).union(request["ignore_accessions"])
+    if len(merged) == len(prior):
+        return None
+    raw = (json.dumps(dict(scope, ignored=sorted(merged)), indent=2) + "\n").encode()
+    require(len(raw) <= 1024 * 1024, "Ignored reviews exceed the shared list limit")
+    oid = git(repo, "hash-object", "-w", "--stdin", data=raw).decode().strip()
+    git(repo, "update-index", "--add", "--cacheinfo", "100644", oid, name, index=index)
+    return dict(path=name, sha256=hashlib.sha256(raw).hexdigest())
 
 
 def require_request_changes(repo, base, parent):
@@ -327,7 +363,7 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False, ru
     if not restore:
         check_delta(repo, base, names, repo, run_context)
         from .review_edit_authority import verify_database_edits
-        verify_database_edits(repo, info, repo, run_context, push)
+        request = verify_database_edits(repo, info, repo, run_context, push)
     recovered = None
     if push:
         require(token, "Set GH_TOKEN to persist candidates")
@@ -338,10 +374,11 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False, ru
     else:
         parent = base
     if restore:
-        restore_changes(repo, output, info, run_context=run_context, push=push)
+        request = restore_changes(repo, output, info, run_context=run_context, push=push)
     for row in changes:
         require(file_digest(repo, row["path"]) == row["sha256"], "Candidate data changed after preparation")
     source = base
+    ignored = None
     for attempt in range(3):
         if not names:
             break
@@ -349,8 +386,10 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False, ru
             index = Path(tmp) / "index"
             git(repo, "read-tree", parent, index=index)
             git(repo, "--literal-pathspecs", "add", "-A", "--", *names, index=index)
+            ignored = _stage_review_ignores(repo, index, parent, request)
             staged = {p.decode() for p in git(repo, "diff", "--cached", "--name-only", "--no-renames", "-z", parent, index=index).split(b"\0") if p}
-            require(staged <= set(names), "Unexpected path entered the candidate commit")
+            derived = {ignored["path"]} if ignored else set()
+            require(derived <= staged <= set(names) | derived, "Unexpected path entered the candidate commit")
             if recovered:
                 require(staged and git(repo, "write-tree", index=index) == git(repo, "rev-parse", recovered + "^{tree}"),
                         "Previous candidate commit differs from the prepared data")
@@ -372,6 +411,8 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False, ru
         previous_parent = parent
         parent, recovered, prior_attempt = persistence_parent(repo, info, token=token)
         require(recovered or parent != previous_parent, "Candidate push was rejected without a new annotation request")
+    if ignored:
+        changes.append(ignored)
     info.update(source_sha=source, commit_parent_sha=parent if source != base else base,
                 status="committed" if source != base else "unchanged", persisted=push)
     write_json(output / PRODUCER, info)

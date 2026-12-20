@@ -7,16 +7,18 @@ from pathlib import Path
 import tempfile
 
 from .acquisition import require
-from .candidate_state import json_bytes, sha
+from .candidate_state import json_bytes, review_key, sha
 from .config import genus_directories
-from .core import accession, inventory, records, validate_orf1
-from .metadata import accession_filename
+from .core import accession, atomic_bytes, inventory, records, validate_orf1
+from .metadata import accession_filename, fields, species_name
+from .no_hit import review_sets
+from .no_hit_review import _new_files, guard_additions, split_target, verify_assignment
 from .registry import Entry, reason_code
 from .review_edit import _stored_host, correction_host
 from .review_monitor import clear_monitor, register_monitor, update_monitors
 from .review_reasons import eligible_rechecks
 from .review_removal import _checked, _verified, eligible_removals
-from .start_revision import guard_revisions, source_file
+from .start_revision import source_file
 
 
 WARNINGS = {"short_n_terminus", "long_n_terminus", "short_c_terminus", "long_c_terminus",
@@ -108,20 +110,71 @@ def _targets(repo, genus, new, output, threads):
     return paths
 
 
+def _assignments(repo, bundle, review, releases, output, replay):
+    """Plan all assignments against the same holds, references and species numbers."""
+    from .candidate_quality import CandidateQualityGate
+    from .candidate_review import _release, _release_references
+
+    files, genus = bundle["files"], review["genus"]
+    existing = (h for h, _ in records(_checked(files, bundle["state"], "all_sequences.fasta").decode()))
+    unassigned, multiple = review_sets(genus, bundle, existing)
+    planned, folders, table = {}, {}, None
+    gate = None
+    for acc, decision in releases.items():
+        key, target = decision["review_id"], decision["species"]
+        row = review["records"][key]
+        seq = unassigned.get(acc) or multiple.get(acc)
+        require(seq and review_key(acc, seq) == key, "Choose a verified open assignment for " + acc)
+        if acc in unassigned:
+            group, species, host = split_target(genus, target)
+            require(species not in folders, "Choose each new species only once per batch")
+            folders[species] = repo.src / f"db_{genus}-{group}" / species
+            if not replay:
+                _, table, path = _new_files(repo, genus, bundle, target, acc, seq, previous=table)
+        else:
+            result = row["recombination"]
+            species, host = target, result.get("host")
+            require(result["status"] in {"signal", "no_signal"} and species in result["species"]
+                    and species.startswith(genus + "-") and isinstance(host, str) and host.strip(),
+                    "Choose a screened matching species with a known host for " + acc)
+            if not replay:
+                if gate is None:
+                    refs, policy = _release_references(repo, output)
+                    gate = CandidateQualityGate(refs, policy.rules)
+                path = _release(repo, genus, acc, seq, target, result, refs, policy, gate)
+        if replay:
+            path, _, original = source_file(repo, genus, acc)
+            require(original == seq and path.name == accession_filename(repo, acc, host)
+                    and path.parent.name == species and (acc not in unassigned or path.parent == folders[species]),
+                    "Unexpected assignment for " + acc)
+        planned[acc] = (seq, host, species, path)
+    return planned, folders.values(), table
+
+
 def apply_selection(repo, bundle, review, entries, choices, *, output=None, threads=None, changes=None):
     """Check the full selection before writing one new file. Replay never writes."""
     files, genus = bundle["files"], review["genus"]
     members = json.loads(files["members.json"])
-    valid = eligible_validations(genus, bundle)
-    removable = eligible_removals(genus, bundle)
+    valid = eligible_validations(genus, bundle) if any(d["action"] == "accept_review" for d in choices) else {}
+    removable = eligible_removals(genus, bundle) if any(d["action"] == "exclude" for d in choices) else {}
     accepted, excluded, new, locations, selected = {}, set(), {}, {}, {}
+    releases, folders, table = {}, (), None
     replay = changes is None
     present = None if replay else inventory(repo.src)[1]
     for decision in choices:
         key = decision["review_id"]
+        if decision["action"] == "release":
+            row = review["records"][key]
+            acc = row["accession"]
+            entry = entries.get(acc)
+            require(entry and acc not in selected and acc not in members and not entry.in_database
+                    and entry.status == "review" and row["reasons"] == [entry.reason]
+                    and (replay or acc not in present), "Assignment hold is no longer current for " + acc)
+            selected[acc] = releases[acc] = decision
+            continue
         exclude = decision["action"] == "exclude"
         acc = (removable if exclude else valid).get(key)
-        require(acc and acc in entries and acc not in selected, "Recheck this record before validation or exclusion")
+        require(acc and acc in entries and acc not in selected, "Check eligibility before validation or exclusion. Reload Review.")
         row, entry = review["records"][key], entries[acc]
         selected[acc] = decision
         seq = records(files[row["sequence_file"]].decode("ascii"))[0][1]
@@ -153,13 +206,20 @@ def apply_selection(repo, bundle, review, entries, choices, *, output=None, thre
         for acc, (seq, host, row) in new.items():
             species = locations[acc].parent.name
             require(species == row.get("recheck", {}).get("species", species),
-                    "Assignment changed. Recheck before validation.")
+                    "Assignment changed for " + acc + ". Reload Review before validation.")
+            accepted[acc] = (seq, host, species)
+    if releases:
+        planned, folders, table = _assignments(repo, bundle, review, releases, output, replay)
+        for acc, (seq, host, species, path) in planned.items():
+            locations[acc] = path
             accepted[acc] = (seq, host, species)
     for acc, decision in selected.items():
         old = entries[acc]
         source = old.source if old.source.endswith("|candidate_review") else old.source + "|candidate_review"
         if acc in excluded:
             entries[acc] = replace(old, status="excluded", reason="manual_exclusion", source=source)
+        elif acc in releases:
+            entries[acc] = Entry("integrated", "manual_release", True, True, "candidate_review")
         else:
             reason = "monitored" if decision.get("monitor") else "review_accepted"
             entries[acc] = Entry("integrated", reason, True, old.in_history or acc in new, source)
@@ -172,10 +232,18 @@ def apply_selection(repo, bundle, review, entries, choices, *, output=None, thre
             clear_monitor(review, acc)
     if not replay:
         require(not (repo.src / "accessions.json").is_symlink(), "Symlinked accession registry")
-        changes.enter_context(guard_revisions(repo, [genus], [locations[acc] for acc in new]))
-        for acc, (seq, _, _) in new.items():
+        additions = [acc for acc in accepted if acc not in members]
+        paths = [locations[acc] for acc in additions]
+        ictv = repo.src / "lookUpTable/ICTV.csv"
+        if table is not None:
+            paths.append(ictv)
+        changes.enter_context(guard_additions(repo, genus, paths, folders))
+        for acc in additions:
+            seq = accepted[acc][0]
             with locations[acc].open("xb") as stream:
                 stream.write(f">{acc}\n{seq}\n".encode("ascii"))
+        if table is not None:
+            atomic_bytes(ictv, table)
     return accepted, excluded
 
 
@@ -190,7 +258,9 @@ def refresh_monitors(review, files, previous, decision=None):
 def verify_selection(bundle, request, review, members):
     require(review.get("decisions", [])[-1:] == [request], "Review decision missing")
     files = bundle["files"]
-    exports = {accession(h): sha(s.encode()) for h, s in records(files["all_sequences.fasta"].decode())}
+    rows = records(files["all_sequences.fasta"].decode())
+    exports = {accession(h): sha(s.encode()) for h, s in rows}
+    headers = {accession(h): h for h, _ in rows}
     reps = {accession(h): sha(s.encode()) for h, s in records(files["representatives.fasta"].decode())}
     omitted = {row["accession"] for row in json.loads(files["tree_snapshot.json"])["omitted_records"]}
     for item in request.get("decisions", [request]):
@@ -205,5 +275,16 @@ def verify_selection(bundle, request, review, members):
                     and member.get("sequence_sha256") == digest
                     and (exports.get(acc) == digest or acc in omitted and reps.get(acc) == digest),
                     "Validation failed for " + acc)
+        if item["action"] == "release":
+            species = item["species"]
+            if row["reasons"] == ["no_hit"]:
+                verify_assignment(review["genus"], bundle, item, row)
+                species = split_target(review["genus"], species)[1]
+            else:
+                require(acc in headers and fields(headers[acc])["SPECIES"] == species_name(review["genus"], species),
+                        "Species differs from the assignment for " + acc)
+            if item.get("monitor"):
+                require(review.get("monitored", {}).get(acc, {}).get("species") == species,
+                        "Monitoring the wrong species for " + acc)
         require((acc in review.get("monitored", {})) == bool(item.get("monitor")),
                 "Monitoring status changed for " + acc)

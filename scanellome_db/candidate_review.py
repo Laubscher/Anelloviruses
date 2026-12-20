@@ -76,7 +76,18 @@ def screen_new(run, passing, raw, baseline, comparator, ledger):
     return {a: result["status"] for a, result in results.items()}
 
 
-def _release(repo, genus, acc, seq, target, result, refs, policy):
+def _release_references(repo, output):
+    policy = CurationPolicy.load(repo.curation)
+    refs = References(repo.src)
+    hidden = set(policy.rules)
+    for other in (repo.root / "candidates").glob("*/review.json"):
+        hidden.update(a for a, _ in open_holds(json.loads(other.read_bytes())))
+    exclude_references(refs, hidden)
+    check_references(refs, output, skip_invalid=True, allow_empty=True)
+    return refs, policy
+
+
+def _release(repo, genus, acc, seq, target, result, refs, policy, gate=None):
     require(result["status"] in {"signal", "no_signal"}, "Complete 3SEQ before release")
     require(target in result["species"] and refs.species_genus.get(target) == genus,
             "Choose a matching species from the current genus")
@@ -91,7 +102,7 @@ def _release(repo, genus, acc, seq, target, result, refs, policy):
     _, issue = annotation(dict(genus=genus, species=target, database=folder.parent.name,
                                accession=acc, host=host), metadata, read_ictv(repo.src))
     require(not issue, "Cannot validate release metadata: " + str(issue))
-    quality = CandidateQualityGate(refs, policy.rules).evaluate(acc, seq, target)
+    quality = (gate or CandidateQualityGate(refs, policy.rules)).evaluate(acc, seq, target)
     require(quality.accepted, "ORF1 quality review required: " + quality.status)
     path = folder / filename
     require(not os.path.lexists(path) and path.parent.resolve() == folder, "Individual FASTA path conflict")
@@ -115,13 +126,7 @@ def _case(repo, genus, request, bundle, review, entries, output, threads):
     seq = records(bundle["files"][row["sequence_file"]].decode())[0][1]
     require(action == "release" or not target, "Only a release accepts a target species")
     if action in {"release", "rescreen"}:
-        policy = CurationPolicy.load(repo.curation)
-        refs = References(repo.src)
-        hidden = set(policy.rules)
-        for other in (repo.root / "candidates").glob("*/review.json"):
-            hidden.update(a for a, _ in open_holds(json.loads(other.read_bytes())))
-        exclude_references(refs, hidden)
-        check_references(refs, output, skip_invalid=True, allow_empty=True)
+        refs, policy = _release_references(repo, output)
         if action == "rescreen":
             comparator = Comparator(threads=threads)
             try:

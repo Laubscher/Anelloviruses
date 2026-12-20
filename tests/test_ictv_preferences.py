@@ -22,7 +22,7 @@ def refresh(repo, out):
 
 
 def policy(repo, action, replaces=""):
-    (repo.root / "config/ictv_representatives.tsv").write_text(
+    (repo.root / "config/ictv_exemplars.tsv").write_text(
         "genus\tictv_species\taccession\taction\treplaces\treason\n"
         f"{GENUS}\t{GENUS} hominid1\t{EXEMPLAR}\t{action}\t{replaces}\ttest\n"
     )
@@ -157,7 +157,7 @@ def test_global_threshold_rechecks_cd_hit_links_only_for_displaced_members():
 def test_duplicate_policy_does_not_alter_members(repo, tmp_path, cluster):
     old, _, before = cluster
     policy(repo, "replace", old)
-    path = repo.root / "config/ictv_representatives.tsv"
+    path = repo.root / "config/ictv_exemplars.tsv"
     path.write_text(path.read_text() + path.read_text().splitlines(keepends=True)[1])
     result = candidate_cycle(repo, [GENUS], tmp_path / "dup", refresh_only=True)
     assert result["status"] == "incomplete"
@@ -183,3 +183,31 @@ def test_withdraw_and_restore_former_representative_as_member(repo, tmp_path, cl
     again = refresh(repo, tmp_path / "again")
     assert again["files"]["all_sequences.fasta"] == promoted["files"]["all_sequences.fasta"]
     assert published.read_bytes() == released
+
+
+def test_mh649029_only_accepts_reviewed_terminal_alert():
+    from pathlib import Path
+
+    from scanellome_db.core import InvalidORF1, validate_orf1
+    from scanellome_db.ictv_representatives import preferences, reviewed_terminal_alert
+    from scanellome_db.visualization.protein import translate_public
+
+    root = Path(__file__).resolve().parents[1]
+    folder = root / "src/db_Betatorquevirus-E/Betatorquevirus-homini33"
+    (key, seq), = read_fasta(folder / "MH649029.fasta")
+    assert key == "MH649029" and len(seq) == 1497
+    assert len(translate_public(seq, key)[0]) == 498
+    with pytest.raises(InvalidORF1):
+        validate_orf1(seq, key)
+    header = (key + ",GENUS=Betatorquevirus,GROUP=E,SPECIES=Betatorquevirus_homini33,"
+              "GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True")
+    row = {"accession": key, "status": "short_c_terminus"}
+    active = preferences(root, "Betatorquevirus")
+    assert reviewed_terminal_alert(row, (header, seq), active)
+    assert not reviewed_terminal_alert(row, (header, seq), {})
+    assert not reviewed_terminal_alert(row, (header, seq), {key: "PV860837"})
+    assert not reviewed_terminal_alert(row, (header, seq[:-3] + "TAA"), active)
+    assert not reviewed_terminal_alert(row, (header.replace("homini33", "homini3"), seq), active)
+    assert not reviewed_terminal_alert(dict(row, accession="PV860837"), (header, seq), active)
+    for status in ("short_n_terminus", "possible_frameshift", "invalid_orf"):
+        assert not reviewed_terminal_alert(dict(row, status=status), (header, seq), active)

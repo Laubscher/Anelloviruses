@@ -10,8 +10,26 @@ from .candidate_annotations import _group
 from .config import GENERA
 from .metadata import fields
 
-POLICY = Path("config/ictv_representatives.tsv")
+POLICY = Path("config/ictv_exemplars.tsv")
 COLUMNS = ["genus", "ictv_species", "accession", "action", "replaces", "reason"]
+
+
+def reviewed_terminal_alert(row, record, promotions):
+    """Keep the QC report, accepting only the reviewed end of the exact deposited CDS."""
+    key = row["accession"]
+    if (key != "MH649029" or row["status"] != "short_c_terminus"
+            or not promotions or promotions.get(key) != ""):
+        return False
+    header, sequence = record
+    tags = fields(header)
+    return (
+        header.split(",", 1)[0] == key
+        and tags["GENUS"] == "Betatorquevirus"
+        and tags["SPECIES"] == "Betatorquevirus_homini33"
+        and tags["GROUP"] == "E" and tags["ICTV"] == "True"
+        and sha256(sequence.encode()).hexdigest()
+        == "90ab7d39d18ab749108661c51c115c2d6b0d85a5afe17fadfcb6c68575ee2588"
+    )
 
 
 def preferences(root, genus):

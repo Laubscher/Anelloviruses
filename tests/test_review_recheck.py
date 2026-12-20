@@ -63,7 +63,8 @@ def test_ready_needs_an_explicit_decision_and_host(repo, tmp_path):
         assert row["prior_holds"][0]["reasons"] == ["missing_ictv_status"]
     bundle["review_lookup"] = {"HOST": [["Pt", "Pan_troglodytes"]]}
     page = render_review(GENUS, bundle)
-    for action in ["recheck", "accept", "remove"]:
+    assert "data-recheck=" not in page
+    for action in ["accept", "remove"]:
         assert f'data-{action}="{KEY}"' in page
     assert 'data-needs_host="true"' in page and 'data-previous="missing_ictv_status"' in page
     assert 'data-species="' + GENUS + '-hominid1"' in page

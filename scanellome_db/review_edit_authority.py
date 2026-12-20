@@ -190,6 +190,11 @@ def _verify_review(stage, info, request, env, sources, original, current, files)
     action = request["action"]
     if action == "review_batch":
         from .review_batch import verify_batch
+        records_before = json.loads(original["files"]["review.json"])["records"]
+        new_species = any(item["action"] == "release"
+                          and records_before[item["review_id"]]["reasons"] == ["no_hit"]
+                          for item in request["decisions"])
+        require(new_species == any(change["path"] == ICTV_TABLE for change in info["changes"]), MISMATCH)
         verify_batch(repo, original, current, decision, before, after, files, sources)
     else:
         accepted = verify_transition(repo, original, current, decision, before, after)
@@ -315,6 +320,9 @@ def verify_database_edits(repo, info, payload, env, push):
                     all(name not in files and name.startswith("src/db_" + genus + "-") for name in sources), MISMATCH)
             allowed.update({*sources, prefix + "members.json", prefix + "all_sequences.fasta",
                             prefix + "tree_snapshot.json", prefix + "representatives.fasta", prefix + "annotations.json"})
+            if action == "review_batch":
+                # check_delta verifies the exact append against the committed no-hit choices.
+                allowed.add(ICTV_TABLE)
             if sources:
                 required.update({"src/accessions.tsv", "src/accessions.json", prefix + "members.json",
                                  prefix + "all_sequences.fasta", prefix + "tree_snapshot.json"})
@@ -347,6 +355,7 @@ def verify_database_edits(repo, info, payload, env, push):
         for row in info["changes"]:
             name = row["path"]
             if not (name in sources or name.startswith("src/accessions.") or
+                    (action == "review_batch" and name == ICTV_TABLE) or
                     name.startswith("candidates/") and Path(name).parts[1] in genera):
                 continue
             require(row["sha256"] and file_digest(payload, name) == row["sha256"], MISMATCH)
@@ -362,3 +371,4 @@ def verify_database_edits(repo, info, payload, env, push):
             from .start_revision import verify_replacement
             for source in existing:
                 verify_replacement(stage, base, source, names)
+    return request

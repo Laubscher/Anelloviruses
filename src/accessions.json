@@ -1361,6 +1361,7 @@
   "MH649022": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
   "MH649023": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
   "MH649028": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
+  "MH649029": {"status":"integrated","reasons":["ictv_exemplar_short_orf1"],"in_database":true,"in_history":true,"sources":["database","ictv_exemplars.tsv"]},
   "MH649039": {"status":"excluded","reasons":["invalid_orf"],"in_database":false,"in_history":true,"sources":["AC_badORF.txt","acc.csv"]},
   "MH649040": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
   "MH649042": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},

@@ -57,7 +57,7 @@ Betatorquevirus	Betatorquevirus homini29	KX810064	prefer		VMR_MSL41.v1.20260729
 Betatorquevirus	Betatorquevirus homini30	MH648912	prefer		VMR_MSL41.v1.20260729
 Betatorquevirus	Betatorquevirus homini31	MH649017	prefer		VMR_MSL41.v1.20260729
 Betatorquevirus	Betatorquevirus homini32	KU041847	prefer		VMR_MSL41.v1.20260729
-Betatorquevirus	Betatorquevirus homini33	MH649029	exception		short_record_pending_review
+Betatorquevirus	Betatorquevirus homini33	MH649029	prefer		VMR_MSL41.v1.20260729 MH649029.1 ORF1 complement(75..1571) 1497 nt, atypical length, manually retained
 Betatorquevirus	Betatorquevirus homini34	MH649114	prefer		VMR_MSL41.v1.20260729
 Betatorquevirus	Betatorquevirus homini35	MH648966	exception		processed_no_complete_orf1
 Betatorquevirus	Betatorquevirus homini36	LC381845	replace	MN768723	VMR_MSL41.v1.20260729

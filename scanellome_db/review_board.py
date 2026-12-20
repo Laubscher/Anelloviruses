@@ -15,7 +15,7 @@ from .core import records as fasta_records
 TITLES = {
     "ready_for_validation": "Ready for validation",
     "recheck_assignment_changed": "Assignment needs review",
-    "recheck_unresolved": "Recheck incomplete",
+    "recheck_unresolved": "Checks incomplete",
     "multiple_species": "Multiple species",
     "no_hit": "No species match",
     "no_complete_ORF": "No complete ORF1",
@@ -40,8 +40,9 @@ BADGES = {"review": "Review", "queue": "Queued", "processed": "Processed",
 
 
 def label(code):
-    if code.startswith("reference_review="):
-        return "Reference " + code.split("=", 1)[1]
+    if code.startswith(("reference_review=", "group_reference_review=")):
+        label = "Group reference flagged" if code.startswith("group_") else "Species reference flagged"
+        return label + " - " + code.split("=", 1)[1].replace(",", ", ")
     if code.split("=")[0] == "other_genus":
         return "Other genus"
     short = code.split(":")[-1].strip()
@@ -122,6 +123,9 @@ def row_note(review, entry, bucket):
         return "Source retained"
     if bucket == "review" and entry.get("registry_status_at_hold") == "integrated":
         return "Already integrated when flagged"
+    if bucket == "review" and len(entry["reasons"]) == 1 and entry["reasons"][0].startswith(
+            ("reference_review=", "group_reference_review=")):
+        return "Assignment on hold. This warning concerns the reference sequence."
     if bucket == "review" and len(entry["reasons"]) > 1:
         return "All flags in details"
     return ""
@@ -150,7 +154,7 @@ def reason_text(row):
 
 
 def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header, assignments=None):
-    from .review_reasons import eligible_rechecks, previous_reasons
+    from .review_reasons import previous_reasons
     from .review_recheck import normalized_bundle
 
     bundle = normalized_bundle(bundle, bundle.get("review_registry"))
@@ -178,7 +182,6 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
     state_hash = bundle.get("state_sha256", "")
     current_state = re.fullmatch("[a-f0-9]{64}", state_hash)
     removable = eligible_removals(genus, bundle) if current_state else {}
-    rechecks = eligible_rechecks(genus, bundle) if current_state else {}
     approvals = eligible_validations(genus, bundle) if current_state else {}
     editable = eligible_corrections(genus, bundle) if removable or assignable else {}
     host_rows = bundle.get("review_lookup", {}).get("HOST", ())
@@ -287,7 +290,7 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
         if check.get("reference"):
             details.append("<span>Reference</span><code>" + escape(check["reference"]) + "</code>")
         if check.get("issue"):
-            details.append("<span>Recheck</span><code>" + escape(check["issue"]) + "</code>")
+            details.append("<span>Last check</span><code>" + escape(check["issue"]) + "</code>")
         if corrected and decision.get("note"):
             details.append("<span>Correction</span><code>" + escape(str(decision["note"])) + "</code>")
         if linked:
@@ -320,8 +323,6 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
         tools = ""
         if prior:
             attrs["previous"] = prior
-        if rechecks.get(key) == acc:
-            attrs["recheck"] = key
         if watch:
             attrs["attention"] = "true" if watch.get("attention") else "false"
             attrs["alternatives"] = ", ".join(watch.get("alternatives", []))
@@ -395,7 +396,7 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
     scripts = Path(__file__).parent / "visualization"
     client = ""
     version = bundle["state"].get("target_version", "")
-    actions = removable or assignable or rechecks or approvals or (current_state and version and ids["open"])
+    actions = removable or assignable or approvals or (current_state and version and ids["open"])
     if actions or drafts:
         client = "\n".join((scripts / filename).read_text(encoding="utf-8") for filename in
                            ("github_auth.js", "annotation_client.js", "curation_client.js"))

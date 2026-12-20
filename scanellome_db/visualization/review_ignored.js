@@ -49,29 +49,38 @@ function createReviewIgnores({genus, version, digest, auth}, options={}) {
         new Set(data.ignored).size!==data.ignored.length) throw new Error('Invalid ignored list. No changes saved.');
     return {ids:new Set(data.ignored),sha:file.sha};
   }
+  async function saveMany(items,ignore=true){
+    if (!available() || requiresLogin()) throw new Error('Connect to GitHub on the current candidate.');
+    if (!Array.isArray(items) || !items.length || items.length>100 || !items.every(valid) ||
+        new Set(items).size!==items.length || typeof ignore!=='boolean') throw new Error('Invalid accession or action.');
+    const token = auth.credential();
+    const {ids,sha} = await read(path,token);
+    await read('candidates/'+genus+'/state.json',token);
+    if (items.every(acc=>ids.has(acc)===ignore)) return ids;
+    if (!auth.account() || auth.credential()!==token) throw new Error('GitHub connection changed. Reconnect and try again.');
+    for(const acc of items){
+      if (ignore) ids.add(acc); else ids.delete(acc);
+    }
+    const title=items.length===1?items[0]:items.length+' accessions';
+    const data = {schema,genus,target_version:version,ignored:[...ids].sort()};
+    const result = await call(path,token,{
+      message:(ignore?'Ignore ':'Restore ')+title+' in '+genus+' '+version+' review',
+      branch:'dev',content:btoa(JSON.stringify(data,null,2)+'\n'),...(sha?{sha}:{})
+    });
+    if (!/^[a-f0-9]{40}$/.test(result?.commit?.sha) || result?.content?.path!==path)
+      throw new Error('GitHub did not confirm this change. Reload Review.');
+    return ids;
+  }
   return {
     available,requiresLogin,
     async load() {
       if (!scope) return new Set();
       return (await read(path,auth?.credential()||'')).ids;
     },
-    async save(acc,ignore) {
-      if (!available() || requiresLogin()) throw new Error('Connect to GitHub on the current candidate.');
-      if (!valid(acc) || typeof ignore!=='boolean') throw new Error('Invalid accession or action.');
-      const token = auth.credential();
-      const {ids,sha} = await read(path,token);
-      await read('candidates/'+genus+'/state.json',token);
-      if (ids.has(acc)===ignore) return ids;
-      if (!auth.account() || auth.credential()!==token) throw new Error('GitHub connection changed. Reconnect and try again.');
-      if (ignore) ids.add(acc); else ids.delete(acc);
-      const data = {schema,genus,target_version:version,ignored:[...ids].sort()};
-      const result = await call(path,token,{
-        message:(ignore?'Ignore ':'Restore ')+acc+' in '+genus+' '+version+' review',
-        branch:'dev',content:btoa(JSON.stringify(data,null,2)+'\n'),...(sha?{sha}:{})
-      });
-      if (!/^[a-f0-9]{40}$/.test(result?.commit?.sha) || result?.content?.path!==path)
-        throw new Error('GitHub did not confirm this change. Reload Review.');
-      return ids;
-    }
+    save(acc,ignore) {
+      if (typeof ignore!=='boolean') return Promise.reject(new Error('Invalid accession or action.'));
+      return saveMany([acc],ignore);
+    },
+    ignoreMany(items) { return saveMany(items) }
   };
 }

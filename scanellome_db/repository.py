@@ -54,7 +54,8 @@ class Repository:
         if include_annotations:
             paths += list((self.root / "candidates").glob("*/annotations.json"))
         paths.append(self.src / "lookUpTable/HOST.csv")
-        policy = self.root / "config/ictv_representatives.tsv"
+        from .ictv_representatives import POLICY
+        policy = self.root / POLICY
         if policy.exists() or policy.is_symlink():
             paths.append(policy)
         if self.curation != self.history:
