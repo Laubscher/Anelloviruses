@@ -102,6 +102,15 @@
       "request_id": "14c867ae-6eee-433c-b00a-1c792e35df03",
       "run_id": "50634345644",
       "schema": "scanellome-candidate-curation-request-v1"
+    },
+    {
+      "accessions": [
+        "PP255663"
+      ],
+      "action": "withdraw",
+      "actor": "local-curation",
+      "expected_state_sha256": "ea35526c14b0f0857b73bfa1841d4e48ec953ad3533276f68e3c4b5be462c7f5",
+      "reason": "manual_withdrawal"
     }
   ],
   "genus": "Gammatorquevirus",
@@ -11216,6 +11225,19 @@
       },
       "reason": "manual_withdrawal",
       "sequence_sha256": "40ed32057c432f16b3329e5523fc154762ce41a7341bdb8402b6dbe3091c881a"
+    },
+    "PP255663": {
+      "actor": "local-curation",
+      "header": null,
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "review_accepted",
+        "source": "apply|candidate_review",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "30c6a9f26709153c47d4054ce6910f92b4c016cd3afa4777b20aec03b0b90487"
     }
   }
 }

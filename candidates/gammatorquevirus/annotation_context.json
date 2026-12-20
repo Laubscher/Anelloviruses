@@ -391,7 +391,7 @@
       }
     },
     "AB303566": {
-      "cluster_sha256": "4ee501cb26fa2b0df3e4cfca64ffb95172f4e8c9f016bad2610f4a15d2f6fac2",
+      "cluster_sha256": "e1bf77041c8a7e13b7019b4e6de730c403b767f21ac3ee1f18a3bd25d9de00d6",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -405,7 +405,7 @@
       ],
       "representative": "AB303566",
       "sequence_sha256": "d54c77da31d7073a9347afa1fe9adb81575d74809adff4c1f23410014d2db674",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "AB303566": "n/a",
         "BK069161": "n/a",
@@ -467,7 +467,7 @@
       }
     },
     "BK066571": {
-      "cluster_sha256": "d0fbeb337eba17fda3b3cae36a8cba9a3feca225b869e50c23a2f65995d2c55e",
+      "cluster_sha256": "b84fe93f51ce600159c045fca63cc931f5e6e0e0531b1b69704fef987cb04849",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -480,7 +480,7 @@
       ],
       "representative": "BK066571",
       "sequence_sha256": "0ba5278e23732d7bb44b8598a630ac15ad38cdca296cec8f4d8e4bcddb88e14d",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK066571": "n/a",
         "BK069266": "n/a"
@@ -525,7 +525,7 @@
       }
     },
     "BK069094": {
-      "cluster_sha256": "57915f5d896909f69f1f43e76334e5fef05ea99ea800f28b4466804d3f7dfc15",
+      "cluster_sha256": "0b5f6ec3edb5ff30b285547e49c15c9ff9856762cb4f3ae5cacc67bb1558f1be",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -537,7 +537,7 @@
       ],
       "representative": "BK069094",
       "sequence_sha256": "7ab8bde8d69e8f71fd218291fcec969c1984af54dc75ab7b3536cf472224d934",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069094": "n/a"
       }
@@ -621,7 +621,7 @@
       }
     },
     "BK069102": {
-      "cluster_sha256": "7af2bb8c2800ef177cc74b9b9dd3e10b3e109b37469bdeab311f393823137592",
+      "cluster_sha256": "343adde08fdd10b3c4d0058f23e519192b6e5b86de23aeb3b9b7a5a2e79ee94d",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -634,7 +634,7 @@
       ],
       "representative": "BK069102",
       "sequence_sha256": "061ed39f760527790755b0263abb2f8bf11f910c73260598c3383dd042724e54",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069102": "n/a",
         "PV861190": "n/a"
@@ -695,7 +695,7 @@
       }
     },
     "BK069110": {
-      "cluster_sha256": "a96a5241ffd28d33eb131c1e1467b891d8d1ff1c07b3fc2a4601cd961e75c032",
+      "cluster_sha256": "c692ccd4c11fcc56c5c028307af01269192fdf0f62bfd2455a4aef4c586c9790",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -707,7 +707,7 @@
       ],
       "representative": "BK069110",
       "sequence_sha256": "28441de9b65d2ef99929f63f206ea79851bf0520f739da16df7f7c4c3ccf517c",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069110": "n/a"
       }
@@ -767,7 +767,7 @@
       }
     },
     "BK069114": {
-      "cluster_sha256": "085f01bf17affded425b0d62977c61de0cb0d2281415d2932cbdf0ea207d8d69",
+      "cluster_sha256": "b618a735d71ef20cb086d7dc4748b89eaa1ea5ab42f2f2dc323dc2f84cf74669",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -780,7 +780,7 @@
       ],
       "representative": "BK069114",
       "sequence_sha256": "2bd1bef2de1c45a7f14f5a369cc4301d6e327f914ea94cd60e6ba5b383b91bc6",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069114": "n/a",
         "PV858866": "n/a"
@@ -991,7 +991,7 @@
       }
     },
     "BK069169": {
-      "cluster_sha256": "7d5af3aaad5d58a3bb2ae637cab58f3bd6a3f0fce1bf8652b0c6ce36bfcaa1b4",
+      "cluster_sha256": "fad3d5032df0b39ece86ae26b079de3a7123bf81069b7390974980c8aee7d9d9",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -1004,7 +1004,7 @@
       ],
       "representative": "BK069169",
       "sequence_sha256": "440b31f68caf001f834cc713688fabb8aeb76b19f82e59bbc923978f7f2e850a",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069169": "n/a",
         "PV861170": "n/a"
@@ -1113,7 +1113,7 @@
       }
     },
     "BK069229": {
-      "cluster_sha256": "26b1825de66e79db0cfa3dc485ed02b49de0cedb8209d952d8ff447955bbac0c",
+      "cluster_sha256": "a06503d29e2e6f3ccb7d108f297108415c581203e9938892717b09d89e68c296",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -1125,7 +1125,7 @@
       ],
       "representative": "BK069229",
       "sequence_sha256": "5e79dbf8730e6b7d08f6e4e5c59e242b568c1d56a1bb073e5f24e862f0439963",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069229": "n/a"
       }
@@ -1395,7 +1395,7 @@
       }
     },
     "BK069282": {
-      "cluster_sha256": "b2978d690cd962cf401af0054acef887b3cc5a58c45633a4c9ac683aed39a75f",
+      "cluster_sha256": "fea2591f1cb391ef678c919a230794f9eb984054ee512d8513d27b8d73c04677",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -1407,7 +1407,7 @@
       ],
       "representative": "BK069282",
       "sequence_sha256": "dbacc7cb2b82669273cc858a5ded88f04790a9b1e439a2a295ced93c8ea2139c",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069282": "n/a"
       }
@@ -1723,7 +1723,7 @@
       }
     },
     "BK069310": {
-      "cluster_sha256": "055c82fedf134349de0b3dee670f18e9abc67d923cfea649f9c01c7e607af50c",
+      "cluster_sha256": "d5ac1f4a56942cf9445f73cb4e25b250098f768e3c6121b7ad6a157616231e97",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -1735,7 +1735,7 @@
       ],
       "representative": "BK069310",
       "sequence_sha256": "02eb2a9872042d6f311e907d4beb6b6396b1103e3b1984d3f461692f64fdefc7",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069310": "n/a"
       }
@@ -1925,7 +1925,7 @@
       }
     },
     "BK069324": {
-      "cluster_sha256": "750a61c6359efc16eec0dc2f6aa0d04a9bbb94d5e6249bdf17158b8eeb6ea775",
+      "cluster_sha256": "61119ade6b23e5439ba425f08296a54deaec7d38a407a61676d69925510471b9",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -1937,7 +1937,7 @@
       ],
       "representative": "BK069324",
       "sequence_sha256": "589fae37f7699fec338b4c88beeb87d550e470f6913bc351285949076af93831",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069324": "n/a"
       }
@@ -2089,7 +2089,7 @@
       }
     },
     "BK069338": {
-      "cluster_sha256": "8aff6494f9006b60a7681c2e11de5eecf41c8aa5697dfbe13f4c205676307c7c",
+      "cluster_sha256": "48eb424b502ceb6cd735945484b2723f66ad9b429e190eedd91db3f47a43f57e",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -2103,7 +2103,7 @@
       ],
       "representative": "BK069338",
       "sequence_sha256": "6a98f63a00c87742280a37d0dd77808e619b045df16f2d7177c1b575d7909815",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069338": "n/a",
         "PV858479": "n/a",
@@ -2299,7 +2299,7 @@
       }
     },
     "BK069354": {
-      "cluster_sha256": "61479164008d24974152599fb4300d51a197a29311bd3ffc4c3268569debaa02",
+      "cluster_sha256": "81bbf7ab1942ae27b6b1bc82c19f469cbb7ef7551d087f2ef18d761c2997b1cf",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -2311,7 +2311,7 @@
       ],
       "representative": "BK069354",
       "sequence_sha256": "948915ba1c423a24c530906cd1469b932f59cb313426b26af37568d7fd5a4b46",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069354": "n/a"
       }
@@ -2437,7 +2437,7 @@
       }
     },
     "BK069364": {
-      "cluster_sha256": "4eca8c20aeb07457923c199e45a74f044f5ad97a58e8f66ded81532df246466b",
+      "cluster_sha256": "8fe74c70feb2629c94fa4ee36457a7b8fee9440e9b4c1bec843d3ab4af3f2efe",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -2449,7 +2449,7 @@
       ],
       "representative": "BK069364",
       "sequence_sha256": "d8d9da822a3e5694d2086b3cfc2989df4460bbe5bfb3d2ff71ba3869c8be4258",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069364": "n/a"
       }
@@ -2473,7 +2473,7 @@
       }
     },
     "BK069367": {
-      "cluster_sha256": "26ef1a1eea90c39f630fe059bc7db05e482064850e18263fc0d9b43b7af599e5",
+      "cluster_sha256": "c05c4329e030c2bba935f57eb42d96902dd226f8dd726c0f3a7cd1ac3a697723",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -2485,13 +2485,13 @@
       ],
       "representative": "BK069367",
       "sequence_sha256": "e7e469e115c4d5c22485fdceccd21c0023bc999aa51e82887806177ac0b11412",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069367": "n/a"
       }
     },
     "BK069371": {
-      "cluster_sha256": "24099fb0064c61bb65ee27e946ac8ca20fd6d58ec53f38a2fdfb4ed8d1da69d2",
+      "cluster_sha256": "7d7344408c4605e9ec336a6901b5d191fef306f2b95973010258cf40fdab0a81",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -2505,7 +2505,7 @@
       ],
       "representative": "BK069371",
       "sequence_sha256": "1627b15dcae8eb8aa239e0085019e0e59c586e78af20216f83191c40ee794744",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069371": "n/a",
         "PV858779": "n/a",
@@ -2605,7 +2605,7 @@
       }
     },
     "BK069425": {
-      "cluster_sha256": "171be2dde6f120d6bdb3a10a05632d631833dc79c074bc96fa92da9947d3f3c9",
+      "cluster_sha256": "13515f715198e6dd93e4e2d0d581b69d2bd5e93a9cd635412383c5fe12934e40",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -2617,7 +2617,7 @@
       ],
       "representative": "BK069425",
       "sequence_sha256": "b6fbbb5ba48b5b0ce6d4cc36e5d3ce7f4f72e1ff7078a527a7bd790b3e57648e",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069425": "n/a"
       }
@@ -2785,7 +2785,7 @@
       }
     },
     "BK069800": {
-      "cluster_sha256": "46524d5b5ab475dd7a88e9b5f7509018c41c5d4fe6a91172fc7cfa13ee813c93",
+      "cluster_sha256": "3ea11b77f474c7de74da082ce06f16754a24545cb8a57e0b2148f7ec787c3af4",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -2797,13 +2797,13 @@
       ],
       "representative": "BK069800",
       "sequence_sha256": "23201b273c1790dbf1a5ce585a6e038bb188f8563402ebae73c1d96afd871e16",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069800": "n/a"
       }
     },
     "BK069805": {
-      "cluster_sha256": "00e814fe50b19061923c2e64ec17d7c5bbbb27168bb39a378d2084f2d364c268",
+      "cluster_sha256": "bc3c808ff9cd579e02b24dd517a5d85bb9cfaa00c2603460d4e29472f2de0e44",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -2816,7 +2816,7 @@
       ],
       "representative": "BK069805",
       "sequence_sha256": "21f9a110b9988b3f0154627a2a6f1cc7a7b59ed187319fd970ac10b669498cfa",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069805": "n/a",
         "PV861192": "n/a"
@@ -4473,7 +4473,7 @@
       }
     },
     "MN774985": {
-      "cluster_sha256": "169acb6760b7c86ce36f5af4d560d9f9e391019a0e8b19ad1c7d66dcf8647626",
+      "cluster_sha256": "5f88d174b954227ff498c00e2c9c905d28e67ef57d1d0f002a5e64d546a16632",
       "count": 6,
       "genotype": "n/a",
       "genotypes": [
@@ -4490,7 +4490,7 @@
       ],
       "representative": "MN774985",
       "sequence_sha256": "994ec62f4894a3830439c4b6362218cb9bcbe03b98eb689e1e72b776b05b45d7",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN774985": "n/a",
         "MN780267": "n/a",
@@ -5409,7 +5409,7 @@
       }
     },
     "MN775082": {
-      "cluster_sha256": "a0b62ee471d109e95b6fad3a10b2e00c387fd7a82de73c8092a5cf7ef5b30a52",
+      "cluster_sha256": "60b870d4545e8190e429870a31de76aef60e212931d97de47c2e0d11abcbc073",
       "count": 4,
       "genotype": "n/a",
       "genotypes": [
@@ -5424,7 +5424,7 @@
       ],
       "representative": "MN775082",
       "sequence_sha256": "14aad12f60af886776ab8320ef5e3b971a0dcd3e0d26157048fe89616c3e7e80",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775082": "n/a",
         "MN775083": "n/a",
@@ -5433,7 +5433,7 @@
       }
     },
     "MN775084": {
-      "cluster_sha256": "0a68df3b5ff7cae0fbd9daac118ea200c8e26bc2a12b9a7013aadf125507ca80",
+      "cluster_sha256": "da190d2e00925060a86390110a82399c8d11a6d500178491b545ff5d9a98e69d",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -5445,7 +5445,7 @@
       ],
       "representative": "MN775084",
       "sequence_sha256": "75dd7bea23c8e9ae23c5d8ca6c6c4fb3f75447cf86006e55a9260cfd8c26cc94",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775084": "n/a"
       }
@@ -7391,7 +7391,7 @@
       }
     },
     "MN775395": {
-      "cluster_sha256": "e3139213c66f9c63be892f91110e80c2dbd4c2b8e075dd6b8792ea8a021f22bd",
+      "cluster_sha256": "ef5a87c31a748b3af63794cb497d87fd469f5bbb932c2848ea461d3c9d94a00a",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -7403,13 +7403,13 @@
       ],
       "representative": "MN775395",
       "sequence_sha256": "0f5f1ddaf3563985c1a5fe89feec7e9dd50398dac5d7ac09dd3f93a0013bde5d",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775395": "n/a"
       }
     },
     "MN775396": {
-      "cluster_sha256": "817d4490abd19b563548b461aac7e0cbfaa009a21e3f2f161b398acc96b3f4c0",
+      "cluster_sha256": "2f507668b289c055a57c36eeec840bb8e7403d968f6afcfc32343c10675a34d9",
       "count": 4,
       "genotype": "n/a",
       "genotypes": [
@@ -7424,7 +7424,7 @@
       ],
       "representative": "MN775396",
       "sequence_sha256": "9d96e901ffa579b083bf06dc56b2a6c7a9d6e07fb8eba10dbad6fa5dc3da3605",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775396": "n/a",
         "MN775447": "n/a",
@@ -7433,7 +7433,7 @@
       }
     },
     "MN775397": {
-      "cluster_sha256": "c4188bc44b96dd810f6f13f3a61fe34b8c8504140170fd3dd28fa7dfcd5f5d71",
+      "cluster_sha256": "2aee6cf974e3f4faa457ad4b7eda6821aa9864d515bd45d6d3c385927693b909",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -7446,14 +7446,14 @@
       ],
       "representative": "MN775397",
       "sequence_sha256": "c25dedb008174e45149472b809a330616e2c7add6835b74b9047a8b9a5d04773",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775397": "n/a",
         "MN775426": "n/a"
       }
     },
     "MN775398": {
-      "cluster_sha256": "606ceca901affcd921bdac655afa7de34aa48a9d5699b30aa9f693fc32cc2803",
+      "cluster_sha256": "7a5945ca1d307599bf79f8b63fc04e400cc4cb13a308ba9afd60ed1c2ab6a49a",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -7467,7 +7467,7 @@
       ],
       "representative": "MN775398",
       "sequence_sha256": "77eaa78fad0a63a07ed9ca86ed9df49e41bc192d2ae1a2b9ed4200f5120b118e",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775398": "n/a",
         "MN775401": "n/a",
@@ -7475,7 +7475,7 @@
       }
     },
     "MN775399": {
-      "cluster_sha256": "8aadafe2f3cd588aa32d16fd728573f30c0e2c25876ab40231ea0f72126a33fc",
+      "cluster_sha256": "70734e5c82ddfeac11ffa8dec5f70bd0d85430728a513b6bab5097cc0df805d8",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -7487,13 +7487,13 @@
       ],
       "representative": "MN775399",
       "sequence_sha256": "ce897dbe701d7bc89448522202d3946992afa351d99d0ad5b074bd24f5d8e3a1",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775399": "n/a"
       }
     },
     "MN775400": {
-      "cluster_sha256": "770a6a102fbe96b7302cdfccf7cdc9d023bc506b85a0e5386c0cf4430a6b49dd",
+      "cluster_sha256": "2ee60281e0ce299fa0cdec470a7531a5765d7067ef2d7d6f90e09088b23a8c37",
       "count": 8,
       "genotype": "n/a",
       "genotypes": [
@@ -7512,7 +7512,7 @@
       ],
       "representative": "MN775400",
       "sequence_sha256": "c9ad75225fb595a01f5d79e7d08e2a304cd5ebdf7a579d298d681d1b90e53709",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775400": "n/a",
         "MN775404": "n/a",
@@ -7525,7 +7525,7 @@
       }
     },
     "MN775402": {
-      "cluster_sha256": "798adc0d403221682e23f19b4ad45a4a448befc200a41ed57238e298f3cd71f0",
+      "cluster_sha256": "569fff90b3e691e9a27874adc52c1296ac4f0cf782d042a94e820abdd7e5dad6",
       "count": 7,
       "genotype": "n/a",
       "genotypes": [
@@ -7543,7 +7543,7 @@
       ],
       "representative": "MN775402",
       "sequence_sha256": "a08141ca4789c8782ebe608f7e3132e819c90eb03818be130b03684c317e1ab2",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775402": "n/a",
         "MN775405": "n/a",
@@ -7555,7 +7555,7 @@
       }
     },
     "MN775403": {
-      "cluster_sha256": "50a823bcbacebf49d6cca0a42a1501ca2a2085b4b6972a05c3a404c7e8bb37b6",
+      "cluster_sha256": "3ff6ddc4f989a0461914b465d68a7c344907faafad298cb34b650f28a9837e36",
       "count": 5,
       "genotype": "n/a",
       "genotypes": [
@@ -7571,7 +7571,7 @@
       ],
       "representative": "MN775403",
       "sequence_sha256": "5883792d94f87c2996901e2836f2e4c31aefa77c7b0f3c3683a62eefbc61af0c",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775403": "n/a",
         "MN775419": "n/a",
@@ -7581,7 +7581,7 @@
       }
     },
     "MN775407": {
-      "cluster_sha256": "568a7818d9398b47df20265a848f25e03edf4ac0794dca3dda915fc345bcba11",
+      "cluster_sha256": "9c4a631fa4732cf75c75e4a4e3913919215c502e28acd9bd56e00b858a0cb3e1",
       "count": 5,
       "genotype": "n/a",
       "genotypes": [
@@ -7597,7 +7597,7 @@
       ],
       "representative": "MN775407",
       "sequence_sha256": "d608705489a18e3c3315a4e17c279d434dcd3c56cca27e53d2bd5310ca03af5f",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775407": "n/a",
         "MN775451": "n/a",
@@ -7607,7 +7607,7 @@
       }
     },
     "MN775408": {
-      "cluster_sha256": "169a35aa582d2384a2b3f98a278f4c5c4f7f6630f67feff13cc08f1bbb864658",
+      "cluster_sha256": "38e19069e2c77fe1f8e5330697b298e188463a1b3ae450ad0411bc655039bf29",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -7621,7 +7621,7 @@
       ],
       "representative": "MN775408",
       "sequence_sha256": "0c1ba854475a3a4ed796ed127fd5aaadd7d55254be15daa10af1c146a7f23223",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775408": "n/a",
         "MN775428": "n/a",
@@ -7629,7 +7629,7 @@
       }
     },
     "MN775411": {
-      "cluster_sha256": "0169216d779e577b2557e1b4358b0f76918c5009805d728426b46874783be9ea",
+      "cluster_sha256": "3197a10c02736d758aa35a443089568b408d02a5644098dee6d49762dacbf893",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -7643,7 +7643,7 @@
       ],
       "representative": "MN775411",
       "sequence_sha256": "8037c97b018dd706f77c769c95fa955e7e511957fb9edfa2a40ab515dd060097",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775411": "n/a",
         "MN775413": "n/a",
@@ -7651,7 +7651,7 @@
       }
     },
     "MN775414": {
-      "cluster_sha256": "a31c195184e0b8ee3c3f2e570eec37019cd37bcd604fa268503bb040ba48955b",
+      "cluster_sha256": "d32fb6b1504fd58800b4ca2f626b497ded94391d0ef8d5cba0b0210d1d1bbcce",
       "count": 4,
       "genotype": "n/a",
       "genotypes": [
@@ -7666,7 +7666,7 @@
       ],
       "representative": "MN775414",
       "sequence_sha256": "561c03aa48efcf8dd19d6cd0e24db5a85a43af8593a8f9a75b7c619a1d01b744",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775414": "n/a",
         "MN775422": "n/a",
@@ -7675,7 +7675,7 @@
       }
     },
     "MN775416": {
-      "cluster_sha256": "2e353659e734988b8d6714e458551806afe1a8636aabafd29b430dce78abf6a7",
+      "cluster_sha256": "ff9faa071e705ac6897229cea87a5f040ebbdd8c922f1d07a109ee75d5a65f21",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -7688,14 +7688,14 @@
       ],
       "representative": "MN775416",
       "sequence_sha256": "75488c45a392aa86673422884a9e955a8ced7735ddc157f1568fe65bdb3ced73",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775416": "n/a",
         "MN780332": "n/a"
       }
     },
     "MN775417": {
-      "cluster_sha256": "7a981833c6b00588faadf3898bcd5e0d9cde76c919faab627872177f123ea7d6",
+      "cluster_sha256": "eb338e043e5fa387dd2bbc04ddcb41dd9390b8e98a8fe1ffc136ebcc470cb020",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -7707,13 +7707,13 @@
       ],
       "representative": "MN775417",
       "sequence_sha256": "f51c0ae9c73942f273aadd2a0c980dab38f087ca928763a11a72485345f9a6a2",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775417": "n/a"
       }
     },
     "MN775418": {
-      "cluster_sha256": "3356c216228a239381448b0972c8220d0ccc4858af6ce7d0b1dde2a27cc373b4",
+      "cluster_sha256": "e567bcddbbfe44bd119acacd3ee29de429221565a314ded7b2ec482e78505f6c",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -7727,7 +7727,7 @@
       ],
       "representative": "MN775418",
       "sequence_sha256": "092ded58216d5d425668f82eca0d31151a3c6b058f82f7ceda162ce429262172",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775418": "n/a",
         "MN775432": "n/a",
@@ -7735,7 +7735,7 @@
       }
     },
     "MN775423": {
-      "cluster_sha256": "704f8c1c24782072b74c7d1024969fbad88cbd72647b524d68f2b6c2e7cc70d0",
+      "cluster_sha256": "1e56400f774ea0c60439925cf9d0c956c77d51683de26af0c2696917776650cd",
       "count": 5,
       "genotype": "n/a",
       "genotypes": [
@@ -7751,7 +7751,7 @@
       ],
       "representative": "MN775423",
       "sequence_sha256": "8995327951fdca3ec3235183b929255637ccbc2e816e1ea2daaf2180e6bca57d",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775423": "n/a",
         "MN776772": "n/a",
@@ -7761,7 +7761,7 @@
       }
     },
     "MN775425": {
-      "cluster_sha256": "81bfaa5fc35affe9cfaa56f603f0f750ad9738e4c4143cfb3403f7cd846cd5ac",
+      "cluster_sha256": "db96103e780d1edbe3055072db7b926ab854e5df9437ee0dba4269ca5c0eeb84",
       "count": 8,
       "genotype": "n/a",
       "genotypes": [
@@ -7780,7 +7780,7 @@
       ],
       "representative": "MN775425",
       "sequence_sha256": "5cf5016aa1f94e05cdef9fabe49b2a05be2fad84910d56aedbd72c5c2636832f",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775425": "n/a",
         "MN775427": "n/a",
@@ -7793,7 +7793,7 @@
       }
     },
     "MN775429": {
-      "cluster_sha256": "b489fc9200a7eebd4812077b00eb3a0228683e6b48a7687bd4226c5656654e2b",
+      "cluster_sha256": "11696f594e4da1f26b2c01d02339a19070d139197d71a54d7084da1900bb1386",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -7807,7 +7807,7 @@
       ],
       "representative": "MN775429",
       "sequence_sha256": "8cccc2f8042aa486d9e02d18abe85193ebd95dde0d5d04889d05137e5c82a412",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775429": "n/a",
         "MW455405": "n/a",
@@ -7815,7 +7815,7 @@
       }
     },
     "MN775437": {
-      "cluster_sha256": "9dfa56b95c098e514de4aedfc0a12e8deab88d7bfef7bbd3d99a13ef1c50d2b3",
+      "cluster_sha256": "4be4fba47740acd701984ec5e6ee2cf6b456757aa0acb8629d69e68d0e2e49d0",
       "count": 4,
       "genotype": "n/a",
       "genotypes": [
@@ -7830,7 +7830,7 @@
       ],
       "representative": "MN775437",
       "sequence_sha256": "2add38dcc8e37b473d59fe82ebd2fbe1a3bcc8da6e897dc8439b1f8d4cbef8b6",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775437": "n/a",
         "MN775439": "n/a",
@@ -7839,7 +7839,7 @@
       }
     },
     "MN775440": {
-      "cluster_sha256": "5997fd8a4745cbb52bdc1e605379100071d7f373c679b032440a5d469b07cbab",
+      "cluster_sha256": "513d54e20824bc01914ccf21e4bf3783b1c0ffd4b5b6263d7fa043e229add583",
       "count": 4,
       "genotype": "n/a",
       "genotypes": [
@@ -7854,7 +7854,7 @@
       ],
       "representative": "MN775440",
       "sequence_sha256": "90a96e9e7c0ab3d640955aa0f0f89635c50e7f1da38b8fdaeeb107ac302767e5",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775440": "n/a",
         "MN779441": "n/a",
@@ -7897,7 +7897,7 @@
       }
     },
     "MN775446": {
-      "cluster_sha256": "59709c33dbeb5828a5a1a9aa933ee5e3b0c0685d9add60d0d03bda2a5ccdc078",
+      "cluster_sha256": "c47151dacadf6f8f0492ac6b50c160f175ed80f87c179d41e5f10ebcf96403df",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -7910,14 +7910,14 @@
       ],
       "representative": "MN775446",
       "sequence_sha256": "d4ace5941649cb528f798b2b52e12e7ea0cf1117fa2135817c9f3e4de6f5a605",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775435": "n/a",
         "MN775446": "n/a"
       }
     },
     "MN775448": {
-      "cluster_sha256": "3a261ddd611f8f582fd76f1bf8d2cb63b2081da05c0dcbb42fbc34c8f4f10095",
+      "cluster_sha256": "7900ff76aa3636c8446a6b4cfde11505e097fc956df9ad7d68f50f2a4cca1d07",
       "count": 4,
       "genotype": "n/a",
       "genotypes": [
@@ -7932,7 +7932,7 @@
       ],
       "representative": "MN775448",
       "sequence_sha256": "7c7d72332f7a7004defecd3aa034810e7497bfe46bd3bc98f2dd5473d759e322",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775448": "n/a",
         "MN779413": "n/a",
@@ -7965,7 +7965,7 @@
       }
     },
     "MN775454": {
-      "cluster_sha256": "55bf024961628e480fc2030e83aaf6fafddce6bf7a660175881cbf9cdb84695a",
+      "cluster_sha256": "7873a233e7b8ce80dce37430bb22c39130e7ba5c47d72a903ba0cfebaad1a75a",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -7979,7 +7979,7 @@
       ],
       "representative": "MN775454",
       "sequence_sha256": "748cc702bcd44417d3493fc5af2237942203a749d5c7cf92efe88d218ae08370",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775454": "n/a",
         "MN780015": "n/a",
@@ -11479,7 +11479,7 @@
       }
     },
     "MN775975": {
-      "cluster_sha256": "4cb260ead40ef4ec556681b6b0b7267f41237ad2c59ab8390c5e12cd14b95dc4",
+      "cluster_sha256": "7c996d7aec5c24f33a25b730a66e33b5df4d3a92659f3a7af88440cdb7083ca2",
       "count": 6,
       "genotype": "n/a",
       "genotypes": [
@@ -11496,7 +11496,7 @@
       ],
       "representative": "MN775975",
       "sequence_sha256": "6b14ecb116167bf2993ecfa3a0e9c5ad3e8859a8dd9d912a65d4fc7dd942b329",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775975": "n/a",
         "MN776380": "n/a",
@@ -11507,7 +11507,7 @@
       }
     },
     "MN775976": {
-      "cluster_sha256": "2d515ad29fc4a81a08736a49846742e6f3d5837a81eb1139f25d7aca28ce58cd",
+      "cluster_sha256": "93595180c862cd83421eb89d9136ca8e1fba74ab4f1bbac139e0c1b2c778cd5e",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -11519,13 +11519,13 @@
       ],
       "representative": "MN775976",
       "sequence_sha256": "6682b7909145b0de59a3e80332c98ee8f7bee17f0adc63d2a23c8d4408c86f00",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775976": "n/a"
       }
     },
     "MN775977": {
-      "cluster_sha256": "ab9472c1d481aaeb8c8c00f5cf4a608ceb4fee085264cd495f8d2833ead71cf1",
+      "cluster_sha256": "75cd865d5779aafd5a23be3f62856d20435f834c5223718a5256a2b63c52575b",
       "count": 9,
       "genotype": "n/a",
       "genotypes": [
@@ -11545,7 +11545,7 @@
       ],
       "representative": "MN775977",
       "sequence_sha256": "0afbad0c429107411691ec816718b6fac11e87e07162d9e2cdd32b33b80b476f",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN775977": "n/a",
         "MN776762": "n/a",
@@ -11917,7 +11917,7 @@
       }
     },
     "MN776007": {
-      "cluster_sha256": "bb3c0e7dac05a63173192b33e8434e4639f2d71cf3ba8ee287ab54fdcb7d355d",
+      "cluster_sha256": "4ec25681234579a3a41ace282611a022cc09f6af7ff3f3a48a024de957647874",
       "count": 21,
       "genotype": "n/a",
       "genotypes": [
@@ -11949,7 +11949,7 @@
       ],
       "representative": "MN776007",
       "sequence_sha256": "b3449d56ca2f90992db03c163feacaf054e04addab7623eb783b965bf7f28f12",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776007": "n/a",
         "MN780153": "n/a",
@@ -11975,7 +11975,7 @@
       }
     },
     "MN776010": {
-      "cluster_sha256": "d6e316ccd685f54ad20c447f1ca476f09792f1c0b9f4a827bcd683e2bc3d323d",
+      "cluster_sha256": "dd0e23ec0c3c230691bb10f2bf7174a14e216bf04f98fc55e31846b1cec8a26f",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -11989,7 +11989,7 @@
       ],
       "representative": "MN776010",
       "sequence_sha256": "5a02a79113e881a9f0ee3cb17b602926f350361fe94a813f0247dc99b4d3fb9b",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776010": "n/a",
         "MN780039": "n/a",
@@ -13843,7 +13843,7 @@
       }
     },
     "MN776368": {
-      "cluster_sha256": "bd1f9f21f9f5be7ca5e0361c2efbb6c54535d45ad2be8155b2ee644b74ca4c8b",
+      "cluster_sha256": "5861527cbe28767a8cc8366967dde0010574a5658a6d8fa026202edb1bba2498",
       "count": 7,
       "genotype": "n/a",
       "genotypes": [
@@ -13861,7 +13861,7 @@
       ],
       "representative": "MN776368",
       "sequence_sha256": "5c5648ae8fce380d377220a20207378b5023c6385d912583eafa7b5be3a81614",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776368": "n/a",
         "MN776369": "n/a",
@@ -13873,7 +13873,7 @@
       }
     },
     "MN776370": {
-      "cluster_sha256": "a067aec33beb4467f71f6994702075f51dc50d81e21e8c80888a07c8ecd26d7c",
+      "cluster_sha256": "24c33230ee6ac2a98405f444fb8e064d851bef8f5f2fc75fe48c35e61f36dbca",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -13886,14 +13886,14 @@
       ],
       "representative": "MN776370",
       "sequence_sha256": "c2112a749ae6a3d3ccbed85fcc9fc08d69f18a9a04d5eca92db5cbc6d8e711f9",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776370": "n/a",
         "MN776372": "n/a"
       }
     },
     "MN776371": {
-      "cluster_sha256": "bf4bc763359106e92211fbc0ce453122bebd1a07dc8a8753305d64a945b4c21c",
+      "cluster_sha256": "bb76d3aed3a8f6ed22b72bbbf4e0e99eb5e6be50ada4f764e252741c60f769d8",
       "count": 5,
       "genotype": "n/a",
       "genotypes": [
@@ -13909,7 +13909,7 @@
       ],
       "representative": "MN776371",
       "sequence_sha256": "d6cc283ec30eb29c638f573285a169c5053ababea6adfbdc9ef45dd5640fce60",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776371": "n/a",
         "MN776374": "n/a",
@@ -13919,7 +13919,7 @@
       }
     },
     "MN776376": {
-      "cluster_sha256": "ce28558ec3f9a0b9258462a372f7fda39dd2381f8c778da39228c2b0942ab464",
+      "cluster_sha256": "94aa53809aa7fef9de2e189e061ee22dd634b6002f0cb7df1330fd917764aea7",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -13933,7 +13933,7 @@
       ],
       "representative": "MN776376",
       "sequence_sha256": "77a4cecb08c529ff2e48ebd81861ce59caba2ba5a5e5512f1d562478905e997b",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776376": "n/a",
         "MN776378": "n/a",
@@ -16525,27 +16525,25 @@
       }
     },
     "MN776760": {
-      "cluster_sha256": "50b43f2b90698bdb892bba2f91f582ccf07dadd038c224d3493d339ca9d3e61f",
-      "count": 2,
+      "cluster_sha256": "7e1aa0f34717952aca4b3676cc94f6b9886ead6af3791d92038a897137b56aaf",
+      "count": 1,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
       ],
       "group": "B",
       "members": [
-        "MN776760",
-        "PP255663"
+        "MN776760"
       ],
       "representative": "MN776760",
       "sequence_sha256": "8d404a0e146e74e6f763b5e65811481e02956bee96f04093da048a023fb73898",
       "species": "Gammatorquevirus_homidi7",
       "values": {
-        "MN776760": "n/a",
-        "PP255663": "n/a"
+        "MN776760": "n/a"
       }
     },
     "MN776763": {
-      "cluster_sha256": "3fdf9f89e32f136b32046ad920d802115ad52fb95e146c56f259372ff38091d7",
+      "cluster_sha256": "54a583168e4a4adec4106d845c83f853604c6b818fcfb6a08e67ab16ca5706da",
       "count": 5,
       "genotype": "n/a",
       "genotypes": [
@@ -16561,7 +16559,7 @@
       ],
       "representative": "MN776763",
       "sequence_sha256": "44b5302397fea3fd281b4bee8cfc1b0245829339058566845e59017e78be127d",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776763": "n/a",
         "MN776771": "n/a",
@@ -16649,7 +16647,7 @@
       }
     },
     "MN776769": {
-      "cluster_sha256": "3a330eb2440bed93c9b3e9e3a18f81d637e7355d101eefc92501ab80fc2e7b92",
+      "cluster_sha256": "d6d1f651d91033f8631c52f067c43e49c206efc6b9abd1a78b298733b1fa1fc7",
       "count": 7,
       "genotype": "n/a",
       "genotypes": [
@@ -16667,7 +16665,7 @@
       ],
       "representative": "MN776769",
       "sequence_sha256": "92101fab0f0c7fbdc3136210ba38c153dca26675464c0be58f155f74f88fd5e1",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776769": "n/a",
         "MN776774": "n/a",
@@ -16699,7 +16697,7 @@
       }
     },
     "MN776776": {
-      "cluster_sha256": "c12b0d75357a18d0f177b485d49de9c11a8938a23ee26525aa14f506922996f3",
+      "cluster_sha256": "359b6283cc93c362c143081e4793356af5cc139c337192f30c39159dc7d2d908",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -16711,7 +16709,7 @@
       ],
       "representative": "MN776776",
       "sequence_sha256": "b7d4190800c2264a4aecdd95e7b6e5df0fac6c2817e5e27caee5c2cf8ef5a307",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776776": "n/a"
       }
@@ -16793,7 +16791,7 @@
       }
     },
     "MN776787": {
-      "cluster_sha256": "6c11abce6afd1f3410fecb17945d521f467555e3633a8cca8b362ccb5d5cc4dc",
+      "cluster_sha256": "affcbc61de49bd7b4ebc7b24fa89e6230be002d891d5ce097956d246c14e02c0",
       "count": 6,
       "genotype": "n/a",
       "genotypes": [
@@ -16810,7 +16808,7 @@
       ],
       "representative": "MN776787",
       "sequence_sha256": "1cebb19f3851950b72171d2f49878e1b917e5b951291561c4d6ff12eed349e42",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776787": "n/a",
         "MN776807": "n/a",
@@ -16879,7 +16877,7 @@
       }
     },
     "MN776794": {
-      "cluster_sha256": "1f45877648fb93493a18344a55f4e5c34f78973474b70744fc733e8020508ec8",
+      "cluster_sha256": "01fa1acfeb6c45714bbc77187576f256d32389089e1434d04ac56d001a2dad1c",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -16893,7 +16891,7 @@
       ],
       "representative": "MN776794",
       "sequence_sha256": "e2bfded3dabc4a3f71384d279f0e187e02b0c0eaaca0e7a23f3191a67be35b19",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776794": "n/a",
         "MN776824": "n/a",
@@ -16977,7 +16975,7 @@
       }
     },
     "MN776806": {
-      "cluster_sha256": "a38322f8f8eff1a9a129f8ba96b4a2bb237bee5582635402a9bf54e5c65a179e",
+      "cluster_sha256": "8887201393c3559cfcc8502f55f97a2f0f6cdc97515d1e2875135cec54fd7670",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -16991,7 +16989,7 @@
       ],
       "representative": "MN776806",
       "sequence_sha256": "68e6dfc714530ae28c65a06273bc6d52e1fb5bdd822f6bbba80d0d069f5424d0",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776806": "n/a",
         "MN776821": "n/a",
@@ -16999,7 +16997,7 @@
       }
     },
     "MN776817": {
-      "cluster_sha256": "99e15754278d5664b1df08439487b12516cb7729abcbfb72e7ff78c14d2aedd0",
+      "cluster_sha256": "070560eaedbc889ebe0e42a8bc856d2a16304223e8fdd545e189d9b75cc0e5c3",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -17011,7 +17009,7 @@
       ],
       "representative": "MN776817",
       "sequence_sha256": "9451e3162153653f04644c58c76d6261dc967eb7b19466f68bbfb9053f8ae3b9",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776817": "n/a"
       }
@@ -17071,7 +17069,7 @@
       }
     },
     "MN776840": {
-      "cluster_sha256": "87dac073c28805bd6b67e285ddd82ff9547fc0e37ccf2421fb8edc8b12d84660",
+      "cluster_sha256": "412226a3a59a1decca33b7bd1a8ad00fc7b57677c4808de200a8a8808c2ee264",
       "count": 4,
       "genotype": "n/a",
       "genotypes": [
@@ -17086,7 +17084,7 @@
       ],
       "representative": "MN776840",
       "sequence_sha256": "879fe62bdec4f52718f7d1cf76744f6af05898b18599956ceb317a3f4a3191d4",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776765": "n/a",
         "MN776840": "n/a",
@@ -17265,7 +17263,7 @@
       }
     },
     "MN776882": {
-      "cluster_sha256": "ceea071cf3e972faffcedcd2a810de77ebc378827b10c9e1650b6f080df39bfc",
+      "cluster_sha256": "68cb23dcfe710db330202b00ab592c20c8ec3da169ffcfb44bbfb3426bc7a4bb",
       "count": 4,
       "genotype": "n/a",
       "genotypes": [
@@ -17280,7 +17278,7 @@
       ],
       "representative": "MN776882",
       "sequence_sha256": "9dd3bfc83bc75f8d7cc45f7185d33cfdba38a80fc5f3078e9a9b358cfd7ab32f",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776882": "n/a",
         "MN776898": "n/a",
@@ -17321,7 +17319,7 @@
       }
     },
     "MN776891": {
-      "cluster_sha256": "2b1064a25b8c39836d42d2abeaa17becf96480635a2607082195da4ef58a46a9",
+      "cluster_sha256": "1e27a820efb5326ce6a5179e7e4adb138d90c73fbfd789e36a88955db706b52b",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -17333,13 +17331,13 @@
       ],
       "representative": "MN776891",
       "sequence_sha256": "9a8719999bec63687d562f4989ce3f783d4663d0a15044cd918c9dde26dab5d1",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776891": "n/a"
       }
     },
     "MN776892": {
-      "cluster_sha256": "5686739d1346c57379ba9d5690836b814097ec4212846c5599186732fb7cf2a9",
+      "cluster_sha256": "07bb711d739a1011f5693934f9ecf6976a5958d811f885f835935ab3b7ccdf0b",
       "count": 21,
       "genotype": "n/a",
       "genotypes": [
@@ -17371,7 +17369,7 @@
       ],
       "representative": "MN776892",
       "sequence_sha256": "4846f8f68c5e1c06f2067220855f60e4c4ab2e0c8bda77f2d24d91adb6f94e5f",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN776892": "n/a",
         "MN776895": "n/a",
@@ -30727,7 +30725,7 @@
       }
     },
     "MN779418": {
-      "cluster_sha256": "644eaa978b63fd9972274de43e19af655eeff978fcd2c770ea6446c9afddec00",
+      "cluster_sha256": "84c4d7d44a128154ba0f90412569b32b71aa2d00dbc355400597c4d6b01aa1af",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -30740,7 +30738,7 @@
       ],
       "representative": "MN779418",
       "sequence_sha256": "e812dc0656a56461363382ccc0cfd098248cd1eda55962f674dc0c4d43bf0e12",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN779418": "n/a",
         "MN779472": "n/a"
@@ -30819,7 +30817,7 @@
       }
     },
     "MN779427": {
-      "cluster_sha256": "3197ef40a9e8f2571a45ffda1bf1864df920b89830f3d4507c2ee63fe8566cd4",
+      "cluster_sha256": "b79d97e258cabfb323062d2ce9bfd94512738fe148f2dee351c13eba6781f335",
       "count": 5,
       "genotype": "n/a",
       "genotypes": [
@@ -30835,7 +30833,7 @@
       ],
       "representative": "MN779427",
       "sequence_sha256": "4d8f882fd9d6f1092f4731e44827550c3f98cf5231c7f303925d752535d41a58",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN779427": "n/a",
         "MN779443": "n/a",
@@ -30865,7 +30863,7 @@
       }
     },
     "MN779433": {
-      "cluster_sha256": "47b1d845504800d9932c6e47b28420b581c82ff41126ae7fedaa56e392b6b761",
+      "cluster_sha256": "b37596534d1f26c8394c957b7cb959959dc673d8f87ece40b598a1cff6bf7a39",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -30878,14 +30876,14 @@
       ],
       "representative": "MN779433",
       "sequence_sha256": "3150576c7aa159b9a2f27906446b424c9ef84d3065131cf056e43cf79ec35e6a",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN779433": "n/a",
         "MN779454": "n/a"
       }
     },
     "MN779436": {
-      "cluster_sha256": "c7d660abef654d0b442c1b721f447205182fd63b7d930c869eb9e0bcb03e6f41",
+      "cluster_sha256": "b70dfdd9ddad8c056beb7a42f19ad62909b50d1c6349399d28cd23834f5c787f",
       "count": 4,
       "genotype": "n/a",
       "genotypes": [
@@ -30900,7 +30898,7 @@
       ],
       "representative": "MN779436",
       "sequence_sha256": "501d11ecf578ed8cbb67be2b973829f0f6bb126b0d632663c1b318d1dd89ea3f",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN779436": "n/a",
         "MN779440": "n/a",
@@ -30945,7 +30943,7 @@
       }
     },
     "MN779450": {
-      "cluster_sha256": "d9434c44fc08107c6d9bd68e263c918f0526f0b2c60d06ef2ae1899f9f56903b",
+      "cluster_sha256": "d0b77cfa007a12bd39b0d2543503cc442ec33ff42fa5bec5e646155043a7c5ef",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -30958,7 +30956,7 @@
       ],
       "representative": "MN779450",
       "sequence_sha256": "d6dbc96d95c90ee3f8e9eb0d4368aeda5b73fa5f094622138a8dc8a58bbbc1c7",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN779450": "n/a",
         "MN779464": "n/a"
@@ -30983,7 +30981,7 @@
       }
     },
     "MN779459": {
-      "cluster_sha256": "3f4403b198cc7fc7ac61265e97b34dafce9841bc2ec953a43fbfec687f09bd71",
+      "cluster_sha256": "9169367e456ac0a9d5e4a384c42ac2a5156684dce54217b786ddba1218d46a85",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -30996,7 +30994,7 @@
       ],
       "representative": "MN779459",
       "sequence_sha256": "83b8cf5f98fe60f87fc19a2813425030463871669ed69fe81fd7ab0fe13bbeab",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069299": "n/a",
         "MN779459": "n/a"
@@ -31021,7 +31019,7 @@
       }
     },
     "MN779473": {
-      "cluster_sha256": "d955a94a043cbfe78a5eec35cc29ba97d3dcc92995abb51b5628b25c0da5bac5",
+      "cluster_sha256": "156b15171e9a020f996441b96810bd70c8647f5e8e1635bff8b944dfe4fb19f2",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -31033,7 +31031,7 @@
       ],
       "representative": "MN779473",
       "sequence_sha256": "802d47ab066b2046f1a02ca9c20ec3a02f7755537f7ab8d94a5f575b04c86a7a",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN779473": "n/a"
       }
@@ -33815,7 +33813,7 @@
       }
     },
     "MN780016": {
-      "cluster_sha256": "56267589b66ab270dee11d00cbcda496bec46836bfcbbcfba8de2664c0f0ef14",
+      "cluster_sha256": "435e8b9be88f9a05944e5a0e39cd812e45de6bd45ef710e8407de81f768bbe39",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -33829,7 +33827,7 @@
       ],
       "representative": "MN780016",
       "sequence_sha256": "c0f26599a2c51fa0b1cf46595f1ad1a6cd8ab9c1b5deceaea35bdf8e5eb6f753",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780016": "n/a",
         "MN780238": "n/a",
@@ -33837,7 +33835,7 @@
       }
     },
     "MN780017": {
-      "cluster_sha256": "7aeacb667795a08a3ba57582cde39f379b7f1c947c1f4da6d5ac6e9158d9b842",
+      "cluster_sha256": "5bb90ee5aa2221fe4162d7d97d0e69259b0576cdfe7d562514891f232b0c611e",
       "count": 5,
       "genotype": "n/a",
       "genotypes": [
@@ -33853,7 +33851,7 @@
       ],
       "representative": "MN780017",
       "sequence_sha256": "68f11089eae475dc52a175a97b70a676ea587363bcf9713808396513130b73a8",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780017": "n/a",
         "MN780028": "n/a",
@@ -33863,7 +33861,7 @@
       }
     },
     "MN780018": {
-      "cluster_sha256": "3234377c9778aaafedb59bbafee5c870935d2674187053ce071fb3acd326231d",
+      "cluster_sha256": "2748f10545a84997a3e1cfc162e15ae303a8987135cf8dfb0824082238329a48",
       "count": 17,
       "genotype": "n/a",
       "genotypes": [
@@ -33891,7 +33889,7 @@
       ],
       "representative": "MN780018",
       "sequence_sha256": "68e9ca1ec8e671c0bb9dd8b329424f84dae6b0bb2b84c3fb8ee6443fa0aaa3b8",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780018": "n/a",
         "MN780019": "n/a",
@@ -33913,7 +33911,7 @@
       }
     },
     "MN780022": {
-      "cluster_sha256": "b2f1866cae10d9e3128df93248e179ed8ba7ea92a51332eca001ec6a0eb3c7a5",
+      "cluster_sha256": "220a196031149769bd782257ddd47d8505996fbfd8841e25545915598495ec9b",
       "count": 10,
       "genotype": "n/a",
       "genotypes": [
@@ -33934,7 +33932,7 @@
       ],
       "representative": "MN780022",
       "sequence_sha256": "59ad2312ec9b3d2a64c792545699016c728e54968838bc938a4a162a63f5cb67",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780022": "n/a",
         "MN780034": "n/a",
@@ -33949,7 +33947,7 @@
       }
     },
     "MN780025": {
-      "cluster_sha256": "6eff5c8cb7ed3bf6e582af94e4d9c1e94d13e3acbf713d9b87efbaddf21451af",
+      "cluster_sha256": "66c69cf9d22fb9092d977b9be2179ff32282b1de79dcf8f5b085c8e6d46b29f8",
       "count": 4,
       "genotype": "n/a",
       "genotypes": [
@@ -33964,7 +33962,7 @@
       ],
       "representative": "MN780025",
       "sequence_sha256": "43502ebebd0151e4d579e35109e07146afd082c3250caaee7764ad29f437e889",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780025": "n/a",
         "MN780036": "n/a",
@@ -33973,7 +33971,7 @@
       }
     },
     "MN780029": {
-      "cluster_sha256": "1da61bac8fca2c09aba004ac17141614a83983b953d01acae0ba3fc9a86a8fad",
+      "cluster_sha256": "b0242e909bdb882f66b52b2dfafe87577685b54c260a640890c2105b420c910e",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -33985,13 +33983,13 @@
       ],
       "representative": "MN780029",
       "sequence_sha256": "d3ed71a430086f57998527252a71b3da6c3d7a31a6e5f776e8b9c89083178802",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780029": "n/a"
       }
     },
     "MN780030": {
-      "cluster_sha256": "348d22d591fdddff48479b86c0ce479d6d832a4e396b9fee2a1c248cb859df43",
+      "cluster_sha256": "d4a6d99af4af2ff77e94237010c4d94603b9e5c54be83bd71329fafa7206d7c6",
       "count": 5,
       "genotype": "n/a",
       "genotypes": [
@@ -34007,7 +34005,7 @@
       ],
       "representative": "MN780030",
       "sequence_sha256": "3be2670e8e2df7ab9b369c9d0e289fb88a28fecdc330202eb8952a5d1d821197",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780030": "n/a",
         "MN780049": "n/a",
@@ -34017,7 +34015,7 @@
       }
     },
     "MN780042": {
-      "cluster_sha256": "4e1800b929a45bdabff84dbadd977f9e72e28ab118fe218e7e2f46367fa52dcf",
+      "cluster_sha256": "0cb3edad335ab242fe196295c7cd5b212fffc405ef2b3c8dfe7a9b4d6477178c",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -34029,13 +34027,13 @@
       ],
       "representative": "MN780042",
       "sequence_sha256": "be66913c82c99a841dce9e91ee7887297e4bd02e150be4a0112177076ec592bc",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780042": "n/a"
       }
     },
     "MN780043": {
-      "cluster_sha256": "e56c121c6d12bf7f87142b5f0b0dda626859bbc9edb41ad01624d21996d266ac",
+      "cluster_sha256": "c38134b12dc9a6401366ff6d6b46ff5e27407bab1da8699642d0aef391a221dd",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -34047,13 +34045,13 @@
       ],
       "representative": "MN780043",
       "sequence_sha256": "353ed54f39a6e4b9888b941558fc8e8c330357bdf57a87ce3d9a761951fbdaa0",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780043": "n/a"
       }
     },
     "MN780047": {
-      "cluster_sha256": "d676bef872daf7ae184f7bcc0d51e9f7d455b00a69a635071e4a33f2df83ef9f",
+      "cluster_sha256": "6b3f89e68618aeed7a8b5240ed89b2590eb6f175d83b4c8052a75fc2e40ccc7e",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -34065,13 +34063,13 @@
       ],
       "representative": "MN780047",
       "sequence_sha256": "1483e66e8f7e582627cf8278df20f1aed0b422a01f62834bbff28e80597c99db",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780047": "n/a"
       }
     },
     "MN780054": {
-      "cluster_sha256": "f42f0eb5a99ce45272f8f3d88e8c23bf987e42089a57403afb07dfa39e5a9022",
+      "cluster_sha256": "f2087ef01d8d3dfeb20fec43974bd9e33e654015bd2e89d6a12b7fb131c320c3",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -34083,7 +34081,7 @@
       ],
       "representative": "MN780054",
       "sequence_sha256": "896766690148067a40d0605a39a36ec4732f4cdb92234fc57bfa2758c20a526e",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780054": "n/a"
       }
@@ -34635,7 +34633,7 @@
       }
     },
     "MN780151": {
-      "cluster_sha256": "e3f2973e06dca07697420cb90d000a3fa9bd2008b06505385b8014490717697d",
+      "cluster_sha256": "25f5b5eb7f747a6a86e770aae996313b44c6a0391ecfb82e2288b7f6b0acc1c9",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -34647,7 +34645,7 @@
       ],
       "representative": "MN780151",
       "sequence_sha256": "2ce9bc21b64e540f05e89eb40be48d7c8460aef3633a35b1df827c53e35cd280",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780151": "n/a"
       }
@@ -34869,7 +34867,7 @@
       }
     },
     "MN780169": {
-      "cluster_sha256": "41a96ba3eebba135f5b6db2e5069e0270eaf907955444a88e4ce41e6d664a2bc",
+      "cluster_sha256": "d417fdab022926f2aebaeb98658e9368a3fe4bcd6974261881b3d26f75d3bc97",
       "count": 5,
       "genotype": "n/a",
       "genotypes": [
@@ -34885,7 +34883,7 @@
       ],
       "representative": "MN780169",
       "sequence_sha256": "4accf5f5a0b43963217e4c8bd8e2fc5023c568a2b8621aa88624c967a939c5d4",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780169": "n/a",
         "MN780247": "n/a",
@@ -35023,7 +35021,7 @@
       }
     },
     "MN780179": {
-      "cluster_sha256": "d99e182fbf36f7927d8eb836444b3fecc9fc7692b88005fade642ad432acd577",
+      "cluster_sha256": "c141ff243759409c7f0f6d0d7eb34fae4a51c46d36e6ab7a6d46019e27fe127f",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -35035,13 +35033,13 @@
       ],
       "representative": "MN780179",
       "sequence_sha256": "65f6bd64bd72c20d18f1072cbeed35ad9ee2389ba946401d6944767bb302eb7c",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780179": "n/a"
       }
     },
     "MN780181": {
-      "cluster_sha256": "1005d17ee663bc8dd110dac5e77a18c2eac4ac11ae61610900019424fbc884b9",
+      "cluster_sha256": "5e6ff3d3d82655a931c21ed882de2d537d11cd96f2f15f81970dd12e16736f09",
       "count": 4,
       "genotype": "n/a",
       "genotypes": [
@@ -35056,7 +35054,7 @@
       ],
       "representative": "MN780181",
       "sequence_sha256": "b6acdf83504c1fd5d3f78ed1d11a0de3d298512e678c9e3249742e955404d7a7",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780181": "n/a",
         "MN780278": "n/a",
@@ -35089,7 +35087,7 @@
       }
     },
     "MN780184": {
-      "cluster_sha256": "573b19fed7463befc2282c093a43a518e092c6687ecfc6e97a8eebc9b18d90db",
+      "cluster_sha256": "18d063249989f4acea6ef17a2a885713417119df8db81bb414da300ee41e18d1",
       "count": 4,
       "genotype": "n/a",
       "genotypes": [
@@ -35104,7 +35102,7 @@
       ],
       "representative": "MN780184",
       "sequence_sha256": "60f37b7d85c7c119b498896d30b9a0cec2308e18d78c67b1b8f09093795e4470",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780184": "n/a",
         "MN780263": "n/a",
@@ -35113,7 +35111,7 @@
       }
     },
     "MN780186": {
-      "cluster_sha256": "658be45591ae89e933abf7f4d9dd1bab6a2ebeb1b3506834c42c77cef24b8016",
+      "cluster_sha256": "304871cf17cdd4b7b316dd3a6089e8fd5bbf08ff4bcc16bd3dc3f4f004d8e7ca",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -35126,7 +35124,7 @@
       ],
       "representative": "MN780186",
       "sequence_sha256": "93dada32cf088d1a96e7478b67ebb6373a204842d1b33e8e4a2c2fbbf9f82ae0",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780186": "n/a",
         "MN780273": "n/a"
@@ -35343,7 +35341,7 @@
       }
     },
     "MN780251": {
-      "cluster_sha256": "52ae24d3931d073fbda12c6fca187bf6ee97640fa4b1f6299554437e81da8cd4",
+      "cluster_sha256": "233e4d99ad1645aed344a20a0500364ee69d172e0a801252f3e93b5807736ea3",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -35356,7 +35354,7 @@
       ],
       "representative": "MN780251",
       "sequence_sha256": "c55d7f17959c68a49ce69efd07b91670a13e6ff2796f3e14d2aef49953b8a05c",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780251": "n/a",
         "MN780342": "n/a"
@@ -35453,7 +35451,7 @@
       }
     },
     "MN780300": {
-      "cluster_sha256": "acecff4b6d474eb63c854196f1df3ce5df114189629d502aab60d717ef6d87e4",
+      "cluster_sha256": "5276102abfc8a0c4a276ba5401fa9b6820916832d320b02b4d25e37092bffe08",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -35467,7 +35465,7 @@
       ],
       "representative": "MN780300",
       "sequence_sha256": "a2f1bba20c6169ae3195a09ff5bc684f225045ad785ca2ac9fb0d847c82d69eb",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780300": "n/a",
         "MN780304": "n/a",
@@ -35537,7 +35535,7 @@
       }
     },
     "MN780317": {
-      "cluster_sha256": "66a28b83ab3c0c72d273a5ad529e2d595683844b6888cdf4a06d8e12d6146b40",
+      "cluster_sha256": "f4064a99ef144abb7850fdc48ce98550e30db82e9ccd69070518c85c51be5f8a",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -35550,7 +35548,7 @@
       ],
       "representative": "MN780317",
       "sequence_sha256": "7711dde0013916f34beaf958d809bf5d3633f3de655c146eb2b79b8660a74d21",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780317": "n/a",
         "PP255707": "n/a"
@@ -35655,7 +35653,7 @@
       }
     },
     "MN780370": {
-      "cluster_sha256": "39623fe7c2f1d663ab4d83a4f9cdb98075d82307f5cbf0244b4ecb77442035d0",
+      "cluster_sha256": "46d79e6cb587c334f49e9ec12f91058abbaf6013960c9b00df91ec9224dfaef8",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -35667,7 +35665,7 @@
       ],
       "representative": "MN780370",
       "sequence_sha256": "93278bca6d75b9e82011246f6fc16ae99786c0d01c0b207a7aeab2e5233c0101",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MN780370": "n/a"
       }
@@ -36057,7 +36055,7 @@
       }
     },
     "MZ286001": {
-      "cluster_sha256": "94512071f13d7798ab4aaf519376d916b46944652a907bb8e6113092d0bc8934",
+      "cluster_sha256": "e0a58280b293a108b4e0c0628cff0130dad09c7f3bdbea9edfbf3c34e3114c3f",
       "count": 5,
       "genotype": "n/a",
       "genotypes": [
@@ -36073,7 +36071,7 @@
       ],
       "representative": "MZ286001",
       "sequence_sha256": "1b5935340d42c9447312d903e9845410a63a4ddbc15c2f2c3238cf389f5bf8f9",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MZ286001": "n/a",
         "MZ824837": "n/a",
@@ -36311,7 +36309,7 @@
       }
     },
     "MZ286096": {
-      "cluster_sha256": "242c536d108d18a28e7b2f2801b9b9869f145984eafe7c9ca6e65e43ebf99dbb",
+      "cluster_sha256": "5e0a006476a9aac96a66ae3089e3012f2cb5350bd42a68cf663e5fe507f919bc",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -36323,7 +36321,7 @@
       ],
       "representative": "MZ286096",
       "sequence_sha256": "d30a75da6f735b7b4e3b0b3521285d123162d4752fb5df3ab32bcb65bae59670",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MZ286096": "n/a"
       }
@@ -36739,7 +36737,7 @@
       }
     },
     "MZ824836": {
-      "cluster_sha256": "23d8968f45127ab6fd0824898400a93cc877affbca3a7766b296335008fad1cf",
+      "cluster_sha256": "eb257f66170bb4b7103cbe57f9a98e0b4f19820c6e6fe4132d53393217ffe3c9",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -36751,13 +36749,13 @@
       ],
       "representative": "MZ824836",
       "sequence_sha256": "22b50256a11e788e039ac67d8cf79f79bc3c2e8db5dad2bdd12977c47121984f",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MZ824836": "n/a"
       }
     },
     "MZ824838": {
-      "cluster_sha256": "3076b9fe0075a7e2f55e1ee314613d5666dd70a46cb1e91138971003624a01f4",
+      "cluster_sha256": "416559de7ce19a08d3249b4132e24e32fc883b81b308d4bea707806dea489a05",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -36769,7 +36767,7 @@
       ],
       "representative": "MZ824838",
       "sequence_sha256": "21f08914b5d001e4f38ae82e1222840f50d45949295a18f33813e99e9a2a1ab7",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MZ824838": "n/a"
       }
@@ -36989,7 +36987,7 @@
       }
     },
     "MZ825115": {
-      "cluster_sha256": "78aa2f7c09d7e43e3e6736cf8fb7e58af8342cb4e449fb1902635ca63d7e2c43",
+      "cluster_sha256": "9368d495a78ce649ec62bb8e13069bb5d747dbfbe32ba773aeb5bdbe70f58b21",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -37002,7 +37000,7 @@
       ],
       "representative": "MZ825115",
       "sequence_sha256": "b86d34659b3c071f4731cf20edcf017b1704094fcb8a6018815b112ba303e366",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "MZ825115": "n/a",
         "OK574372": "n/a"
@@ -37089,7 +37087,7 @@
       }
     },
     "OK574354": {
-      "cluster_sha256": "e9ed9d101d3c56f5071fe12dd95f486cfd2097af801ef41f0bd38ff661637c68",
+      "cluster_sha256": "a5a2e1f091ddffae9519b00eff2c63ac61315d8ed528bed658421b4d80341dc7",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -37101,7 +37099,7 @@
       ],
       "representative": "OK574354",
       "sequence_sha256": "6fb67de83ae7cb21a562b9a5ae2c18088f959c5c1244d5567f61a5bed630eea6",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "OK574354": "n/a"
       }
@@ -37161,7 +37159,7 @@
       }
     },
     "OK574368": {
-      "cluster_sha256": "a7da8c4580859f84869e830112d06608acf9a237c60a982b99507a112ab0e0e3",
+      "cluster_sha256": "b85d4190924d881cce95221138a031b09fca289f89a9b5a64bd88b6910685945",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -37175,7 +37173,7 @@
       ],
       "representative": "OK574368",
       "sequence_sha256": "03ab3e6418de607caf0dbcaa1a2e82082cef9bfa5e9ece3f3dc0696098e50ba8",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "OK574368": "n/a",
         "PV860542": "n/a",
@@ -37339,7 +37337,7 @@
       }
     },
     "OK574425": {
-      "cluster_sha256": "e5706ec26f3691e2bb03e90b209a6500859818b917c6a9a6b1f242bafe7ebfea",
+      "cluster_sha256": "6671e2fd16c23631e58896a40927b014a16ac10c17aa02c311cc8e4a98f0499f",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -37351,7 +37349,7 @@
       ],
       "representative": "OK574425",
       "sequence_sha256": "ffbf7a606ef360c12481c9b9bc18d1bdc5f0ca246cf31e692b116f3627a42d5a",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "OK574425": "n/a"
       }
@@ -37483,7 +37481,7 @@
       }
     },
     "OP721147": {
-      "cluster_sha256": "5c33dc7de43a079be866f26f33a7377df33f43dd89e39340f80b8e7fd23ddecf",
+      "cluster_sha256": "0cdcb57548a37398e1492bd7b3cba612d2f2022f53056655459a86d776940ff6",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -37495,7 +37493,7 @@
       ],
       "representative": "OP721147",
       "sequence_sha256": "e568c4e82dd04369c84457fd819427a60af85fc45aa39ee17f4ee6506a8829a8",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "OP721147": "n/a"
       }
@@ -37615,7 +37613,7 @@
       }
     },
     "OQ971817": {
-      "cluster_sha256": "2112a74199dcd7d77aed5842ca677d0646ceb1f668c95de35e95fa2066650ad6",
+      "cluster_sha256": "b18cd2d74da147ad6e072f94eec315095cc5822ad47bef673de7f3782a48d3ec",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -37627,7 +37625,7 @@
       ],
       "representative": "OQ971817",
       "sequence_sha256": "0e28b6ed37013c9af2e49b8a7fa219262d9b458f6bbbdf69464de1a81483a099",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "OQ971817": "n/a"
       }
@@ -37651,7 +37649,7 @@
       }
     },
     "OZ258698": {
-      "cluster_sha256": "df6ff73d02ead8da5c97bc25ab883d566ec75257f028ab91128ee3e672466ad0",
+      "cluster_sha256": "f5240e120cd8c94334000a7ef0bad71f5e965185d6f05b54bd6af1340cbe8c61",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -37663,7 +37661,7 @@
       ],
       "representative": "OZ258698",
       "sequence_sha256": "340d640df95cae26c61d766ca348d9115cc48aa6e6d4dca6880202b84d1c8b16",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "OZ258698": "n/a"
       }
@@ -37705,7 +37703,7 @@
       }
     },
     "PP255719": {
-      "cluster_sha256": "06eabcae88b0b5a208285f333ac2d260622122b7ba3429a6f6d49d6c135323ff",
+      "cluster_sha256": "d6a6b8a9110eac2c38242cfcf6f56d318fc261d4006e3873c438030f40c21186",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -37717,7 +37715,7 @@
       ],
       "representative": "PP255719",
       "sequence_sha256": "2bc51ba17576e8be7f9acfdbb21c8f2f0416d895c7e2051ced428864a5958fa9",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PP255719": "n/a"
       }
@@ -37815,7 +37813,7 @@
       }
     },
     "PP816713": {
-      "cluster_sha256": "fe83c92f2825d8d9363612540d7d8dcffa5495b790ca572728fba9e6329ac316",
+      "cluster_sha256": "93e9956f5fa8c1ff8ffe6c91c041bf198179c5803cb334cedc1b3ada423b5969",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -37827,7 +37825,7 @@
       ],
       "representative": "PP816713",
       "sequence_sha256": "2ada9bc8e1830fea59d355a8a5267875a9801977d360d608e7729233322e354b",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PP816713": "n/a"
       }
@@ -37869,7 +37867,7 @@
       }
     },
     "PP857074": {
-      "cluster_sha256": "48510efd9c710e77077b2ce25eef39917787014003243e6a7239aeceb57966ec",
+      "cluster_sha256": "a61bfab75df51fe3732569d0ebab2149d44454bfce48dcb576b3424f195ddb22",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -37881,7 +37879,7 @@
       ],
       "representative": "PP857074",
       "sequence_sha256": "86abf5042edeb139b29a9e65b6e7c29711821896e8d579e825a055c6de5b7342",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PP857074": "n/a"
       }
@@ -38037,7 +38035,7 @@
       }
     },
     "PP857105": {
-      "cluster_sha256": "35c1cf03e5f0b2aadd4cbf2898e2268e033c52060bff372bdcbdb8a72cc2ab2d",
+      "cluster_sha256": "b88f286e0f0556309a118e2594119b2940aae999ab12543ea87df82b7e07f616",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -38051,7 +38049,7 @@
       ],
       "representative": "PP857105",
       "sequence_sha256": "176e91075150485651e4891e1d03c77102047514821f948585e25148b0393077",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PP857105": "n/a",
         "PV859334": "n/a",
@@ -38059,7 +38057,7 @@
       }
     },
     "PQ580906": {
-      "cluster_sha256": "a490eb424c82ea13efa1c80216c20fabf9a08faca5d1869f559cb456eca40148",
+      "cluster_sha256": "749d6138c9fdd73accf8689a820cb098005278ee4eda45850d51bfb3410816a7",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -38073,7 +38071,7 @@
       ],
       "representative": "PQ580906",
       "sequence_sha256": "541d9e77c62915fb5f2c014831315fe99dfcf9bbd822fc99e46cef20bffcf74b",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "BK069296": "n/a",
         "PQ580906": "n/a",
@@ -38143,7 +38141,7 @@
       }
     },
     "PQ580949": {
-      "cluster_sha256": "5bd8a15678d7dd344cc8cabe23852632e991cb0f29993e09f000b0ba2fbbf1ce",
+      "cluster_sha256": "43b3a8f8ae4a422f437db8c773e67e8b2cd28063dfe12c164d173d276fe9c834",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -38156,7 +38154,7 @@
       ],
       "representative": "PQ580949",
       "sequence_sha256": "cfb3f86cae7bbacf3900a7807955415b6c6b7de6a10cb88aec58537d7d1dfd28",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PQ580949": "n/a",
         "PV859427": "n/a"
@@ -38441,7 +38439,7 @@
       }
     },
     "PQ754008": {
-      "cluster_sha256": "c1a09b0e42362a324374b4f9b832d019b1621855f1c9f53e5be4548ed9684eb0",
+      "cluster_sha256": "3e587b256fcf5629438075e643a9ff11c41f5bbb0d1b2fdfa05e54a63a9a0564",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -38453,7 +38451,7 @@
       ],
       "representative": "PQ754008",
       "sequence_sha256": "adb2bfd0073996c9e8d6669c6fa46ac2071a76a13fdef303fb9a166c991cf415",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PQ754008": "n/a"
       }
@@ -38649,7 +38647,7 @@
       }
     },
     "PQ754074": {
-      "cluster_sha256": "2c6d39439eefad37ddb2200936bd3b48ea75222caaf18ad427d519a0a7627bf2",
+      "cluster_sha256": "05153536782b0e242aa4c1a426fec1467f5da3f5a6ad3d8738f2658c137f8787",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -38661,13 +38659,13 @@
       ],
       "representative": "PQ754074",
       "sequence_sha256": "e2bdbe0ef7e9844a9a58daae8fb5a4b9e999e5ad3097e39633602a028b147d9a",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PQ754074": "n/a"
       }
     },
     "PQ754079": {
-      "cluster_sha256": "e744050f761121b6e99619f297fb8bb65b225ac9979b41f79f489f6ad464a21e",
+      "cluster_sha256": "d48f5331afeccf16b4205447ed885a85a199ad9520341c84107c56748a117ea8",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -38680,7 +38678,7 @@
       ],
       "representative": "PQ754079",
       "sequence_sha256": "e691b20f4c480b53568624263c1a93d8479a843deaf015b0cd382fb7c13b2958",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PQ754079": "n/a",
         "PX206729": "n/a"
@@ -38723,7 +38721,7 @@
       }
     },
     "PQ754087": {
-      "cluster_sha256": "4d0f24101fb23c2f626d5168d64dcf5ae829665e8514a1d501f86006f44ac72a",
+      "cluster_sha256": "364ec2c003d265b27d739150619a983fa9b4d7991601f3a050f47ea441df6223",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -38737,7 +38735,7 @@
       ],
       "representative": "PQ754087",
       "sequence_sha256": "db2867ecc0dff1b2220d3550b125de329f21d4daa04bd90ffdc4f389ae9efcf3",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PQ754087": "n/a",
         "PV859244": "n/a",
@@ -39007,7 +39005,7 @@
       }
     },
     "PQ754157": {
-      "cluster_sha256": "b22a606b582fc08a0a60f1adbbff7ffbb6b42685b6f3281247486be944fde6d7",
+      "cluster_sha256": "e920342891f77ceffbe65f0e666d7989da18237cc0f2d0da638f4149a657f280",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -39019,7 +39017,7 @@
       ],
       "representative": "PQ754157",
       "sequence_sha256": "9bc76015ffac31f59c415ede4c6e51e2e003ff798e07bdad0217e08d2eefd8ed",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PQ754157": "n/a"
       }
@@ -39479,7 +39477,7 @@
       }
     },
     "PV858013": {
-      "cluster_sha256": "aa35e43d635ab7222717d9cbe4167702d50714e2ebc3993e1a567e7dcaa95c9f",
+      "cluster_sha256": "5272bf296783ad238f22c64efa4e60ede26e574c34c541a56dad7fb749a15aba",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -39491,7 +39489,7 @@
       ],
       "representative": "PV858013",
       "sequence_sha256": "bb0a58435c82fbbeff0e820f3838a0c71ba248800d63133959cbad2d3971c871",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV858013": "n/a"
       }
@@ -39851,7 +39849,7 @@
       }
     },
     "PV858200": {
-      "cluster_sha256": "4fd92084aa6e6720656782084a3bb808f4a65388cac004cc95bd5893fcbe7cf4",
+      "cluster_sha256": "a328d33c1c09a4f35639e4c4bdc1af8f5604f5c78f1877443254a197d4d57aaf",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -39863,7 +39861,7 @@
       ],
       "representative": "PV858200",
       "sequence_sha256": "3b011863852ebf53dd4aac605a69182caf58a48d95f54a518b37b1bd6ee98b47",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV858200": "n/a"
       }
@@ -40259,7 +40257,7 @@
       }
     },
     "PV858547": {
-      "cluster_sha256": "ebb296d2df363800fd70b5766bd2199ee83ce4bd32fe7294804a1b380719a54b",
+      "cluster_sha256": "a25f71c1be0b994187c856d5a34eb5774fd10b0120ffdb92bcea94996d7c9200",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -40271,7 +40269,7 @@
       ],
       "representative": "PV858547",
       "sequence_sha256": "bf53a7f6e44952c277966cb73b40284936f97912cc405447c99a94a920848dd0",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV858547": "n/a"
       }
@@ -40403,7 +40401,7 @@
       }
     },
     "PV858597": {
-      "cluster_sha256": "71ddee87b9a2a1cdd6d7af2c6401c4739a73625cd5cd37812cd188369a0fde12",
+      "cluster_sha256": "7ef3dab9cb4152824352d6c5c93d3c2d85295fe2f550cd969326207bcc7b1969",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -40415,7 +40413,7 @@
       ],
       "representative": "PV858597",
       "sequence_sha256": "b2424293ada179b519394265890169992e58e3316f99aa87728097061d545b1e",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV858597": "n/a"
       }
@@ -40589,7 +40587,7 @@
       }
     },
     "PV858801": {
-      "cluster_sha256": "306270d2cd164c82bf133115683c3e4f7c11ac7924bedb4ca07f85992dfe8529",
+      "cluster_sha256": "d6a9435eb8d4650a15b0b58c50407edff6fe8403f292b68ca5025476f0bc61db",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -40602,7 +40600,7 @@
       ],
       "representative": "PV858801",
       "sequence_sha256": "c93e459519e32eadca71cfa9a885164ebe9129e8504f89c8fe70c860f3c6fd72",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV858801": "n/a",
         "PV859415": "n/a"
@@ -40957,7 +40955,7 @@
       }
     },
     "PV858988": {
-      "cluster_sha256": "867177c9c160f48d837a9af2effe9af6e8bd7af9b889411faef583751880e706",
+      "cluster_sha256": "4d4c05463e49e3f16a0c54596a494d2075b4f6726bce29d099f1c229e6ba32d1",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -40969,7 +40967,7 @@
       ],
       "representative": "PV858988",
       "sequence_sha256": "b3a8776bcca788a610aeffbf9866109e156efc5c728e458b2d9438556ce0ba1c",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV858988": "n/a"
       }
@@ -41013,7 +41011,7 @@
       }
     },
     "PV859003": {
-      "cluster_sha256": "1176adc4ffa07c358aeddab45caa9ee49c206a702e440a04de91409c1b73350c",
+      "cluster_sha256": "09d60aaf7255bc400e57f5c64666d4184638b61542eb34abeb9c027879c611fe",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -41027,7 +41025,7 @@
       ],
       "representative": "PV859003",
       "sequence_sha256": "cd1f1c263a673aa1a1ce101dafc19f781ce6f21720aa69977c382f3119ba4537",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV859003": "n/a",
         "PV859930": "n/a",
@@ -41241,7 +41239,7 @@
       }
     },
     "PV859179": {
-      "cluster_sha256": "7da52cbb9d950e206b79f4d26095cb4460549e3c853ba795dcf920799540fe7d",
+      "cluster_sha256": "a7caa2bfdca085e83ae805098316af645f9c26696e1b6b46370c1c14e7fa37f9",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -41253,13 +41251,13 @@
       ],
       "representative": "PV859179",
       "sequence_sha256": "af9bf204c7a5710685c69562c4577eb19094e485378e24e5bd3a679fea584065",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV859179": "n/a"
       }
     },
     "PV859183": {
-      "cluster_sha256": "0dd868697579466848a2960faf67c15fc7f43ea0ab14a717492d17db311ab483",
+      "cluster_sha256": "c18ff97d02cab04ac8aa64ee56fe63e7194a6d286e5eed74d4bbebdd5e3257a5",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -41272,7 +41270,7 @@
       ],
       "representative": "PV859183",
       "sequence_sha256": "013339cbb1b2659d6e1643798178f2a6b0f5743e5d33270d6ef08f0c654be4ed",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV859183": "n/a",
         "PV859212": "n/a"
@@ -41369,7 +41367,7 @@
       }
     },
     "PV859239": {
-      "cluster_sha256": "daf6b60af13778994395b4e4123f0f938979ff76a02791922ef2eddf1669bbbd",
+      "cluster_sha256": "bf3acd77bc9ce7242a4bc6d63f8e0e590d4b2ab8fc4d158ef7b97f80b4bdbab3",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -41382,14 +41380,14 @@
       ],
       "representative": "PV859239",
       "sequence_sha256": "85e1c222a45ed140902123fb695a181b837a444924182ccf7be535b22558ed55",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV859239": "n/a",
         "PV861329": "n/a"
       }
     },
     "PV859247": {
-      "cluster_sha256": "129db2bae81cba197f188412d4c6205203ab6316b16429747b69b597abbb19a7",
+      "cluster_sha256": "afcdad8022a6d9cc2057cb151311685c653e23a75c9f59e5b920ea1ff7945924",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -41401,7 +41399,7 @@
       ],
       "representative": "PV859247",
       "sequence_sha256": "fef9ce7a66a887c14807f4aba45e678a78ee1a2c63d38cd40ffa5afd25a93917",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV859247": "n/a"
       }
@@ -41447,7 +41445,7 @@
       }
     },
     "PV859264": {
-      "cluster_sha256": "2d8c64c21f0359500c4b8922bf0957b91f1cd4efb944bb1cab3e581da262dbf3",
+      "cluster_sha256": "8b2f4edf8b10fbc5e649736995d0e81a01580200f25419977cdd6a5a47720661",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -41459,7 +41457,7 @@
       ],
       "representative": "PV859264",
       "sequence_sha256": "099e20393f40147445568420bc80f3681100de01fd846af3d88473d69c55351e",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV859264": "n/a"
       }
@@ -41501,7 +41499,7 @@
       }
     },
     "PV859303": {
-      "cluster_sha256": "794a6e09377da6faa6ad0cbbc118dadf85b8de01d86d471f63b1e16263997406",
+      "cluster_sha256": "5fd6bcaa6990caedad920cf4515ecfd38da2993a01662a275409fdaab14d390e",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -41513,7 +41511,7 @@
       ],
       "representative": "PV859303",
       "sequence_sha256": "40d1925999f4ff50c7cdca484306cf494d6d8da920862d807106822ba8b343de",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV859303": "n/a"
       }
@@ -41555,7 +41553,7 @@
       }
     },
     "PV859311": {
-      "cluster_sha256": "4c19c3171e35b67134164916953719afa252e16f2aaeafb4a5b0dfb117f3125f",
+      "cluster_sha256": "e21ca541a970faf65b5ff682868bc075766b9a1a80bd20d04410d81d3ec5f5c8",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -41567,7 +41565,7 @@
       ],
       "representative": "PV859311",
       "sequence_sha256": "7bdc6f414304a1e8079890d27a241ff093d108e25ae050602d3667dbcda1c608",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV859311": "n/a"
       }
@@ -41611,7 +41609,7 @@
       }
     },
     "PV859331": {
-      "cluster_sha256": "cf91869bc442a2d9d0a64db1d42d5ff812dfccf0486721eb243f2fdea922a2c9",
+      "cluster_sha256": "09555f57924c7af64ee46e8d4e14e03b420491614e003f83618fd1905cfdc5af",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -41623,13 +41621,13 @@
       ],
       "representative": "PV859331",
       "sequence_sha256": "5ebd3a2d77840adecf694f2cbad8ffc0db9a7162f62fe3a5eaadebef7ad67a6f",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV859331": "n/a"
       }
     },
     "PV859342": {
-      "cluster_sha256": "34d530226f34cee2bb31230b01b337b8d6d5455e8c114d70d1bd78e1cbac69dd",
+      "cluster_sha256": "2d8b6de32a9db2dd3b1dc2e4509d914be738763af7d50a70efcb3aff140dabae",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -41641,7 +41639,7 @@
       ],
       "representative": "PV859342",
       "sequence_sha256": "db61e86ea889250f75e6bfa14cf88e9a492960a6d988787bde66629016bb86ef",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV859342": "n/a"
       }
@@ -41689,7 +41687,7 @@
       }
     },
     "PV859386": {
-      "cluster_sha256": "21b29989151074ef6188e61a37e8c9ded5a63e73fd21fcd48602f337616c4bf7",
+      "cluster_sha256": "e82e41675867c7e747e71ae517431f8a77ee34a239040ade333df01b0a9898a4",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -41701,7 +41699,7 @@
       ],
       "representative": "PV859386",
       "sequence_sha256": "7440748b6a3a474cfcd0bc4b660ed3922a8d791ea64a574dfca1b3ce3f232311",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV859386": "n/a"
       }
@@ -41855,7 +41853,7 @@
       }
     },
     "PV859451": {
-      "cluster_sha256": "ecdd2121510981b1521bd790bf6e11fc36e21fe4b167bf0678496dcc8237e85c",
+      "cluster_sha256": "afb66f1b4c04e3170efc68da39f3c2ba11451c7dc9e28a7cd449b0b5305c28bf",
       "count": 2,
       "genotype": "n/a",
       "genotypes": [
@@ -41868,7 +41866,7 @@
       ],
       "representative": "PV859451",
       "sequence_sha256": "76156eb2782fafd3dbef936cfd6522e840287df6d7d57d80eea7c1495dd519e0",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV859262": "n/a",
         "PV859451": "n/a"
@@ -42061,7 +42059,7 @@
       }
     },
     "PV860508": {
-      "cluster_sha256": "5b002e89536d7325e8f65359ae6c89f6ed30ac559ecdcdebc6a62b5b30f645fe",
+      "cluster_sha256": "987f6ed254bf4c744fb985a3c4b4fc09273e42a1213b42ec3afcff5092ff40d3",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -42073,13 +42071,13 @@
       ],
       "representative": "PV860508",
       "sequence_sha256": "ffb94e3c2a6175ebbcc45b605241d1c9767159052eea4eb8bc064d8cf4e30eff",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV860508": "n/a"
       }
     },
     "PV860568": {
-      "cluster_sha256": "b70b1472860b972f347a30d91140929151b0e72b1a6e9d1a70b4e207f1a34c3a",
+      "cluster_sha256": "92f08ee2d09a471f1de5c6a33362de0c50534b3a0839feb803e535dd5084bcf1",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -42091,7 +42089,7 @@
       ],
       "representative": "PV860568",
       "sequence_sha256": "7852bc318cce5436c092a591557b82c03f9404d017fd945ec15356c34f8aeee3",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV860568": "n/a"
       }
@@ -42341,7 +42339,7 @@
       }
     },
     "PV861152": {
-      "cluster_sha256": "cc8e7bfd387abe0510c68c17277ac84890fae707e2f391c719123e25af9e7d88",
+      "cluster_sha256": "6688d74a6c8a6e34c00eb35a61720b7bb67f8b9cf33ef8e8d91aa111f0b29046",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -42353,7 +42351,7 @@
       ],
       "representative": "PV861152",
       "sequence_sha256": "30e945e75941775b06ac130f604d609da04a845c781bea11f4eea19c7926b9ef",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV861152": "n/a"
       }
@@ -42377,7 +42375,7 @@
       }
     },
     "PV861163": {
-      "cluster_sha256": "1ba69d81689c017dcf87ca12762a1900e875b663796b4ca2a71337210fbd0565",
+      "cluster_sha256": "d286afcf5bbb2dde48c9c85951ca761d7c7fba2c4f0a23d66be3ad8192cbe534",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -42389,7 +42387,7 @@
       ],
       "representative": "PV861163",
       "sequence_sha256": "a08dd3dbd6b5900e0eecf2c884bfb6ac9bea0b45c4388a883b6ee80fbd23de05",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV861163": "n/a"
       }
@@ -42449,7 +42447,7 @@
       }
     },
     "PV861178": {
-      "cluster_sha256": "73bf52e48569e9183665d8b51efceed1ca0d5a94f50bc8a022d931ab50bc1f3c",
+      "cluster_sha256": "31d951a43e7374623b3dc12e51c9ed93dc55d1d5e87f8a3e7ece56dd2c69d72b",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -42461,13 +42459,13 @@
       ],
       "representative": "PV861178",
       "sequence_sha256": "88221ffc7e22abe82fcbc5fcfcf76d05d3840cdfd9fcce527bae8e4a05f96e29",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV861178": "n/a"
       }
     },
     "PV861195": {
-      "cluster_sha256": "7c267e21596f95de1fc13b946b383a151aac7f2b891cf867e242bb377eba2fdf",
+      "cluster_sha256": "2b766fce60afa49d650a8b862f3030269d9f0c5b702c6cd06e11c8b2a8d50213",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -42479,7 +42477,7 @@
       ],
       "representative": "PV861195",
       "sequence_sha256": "9cca43d7b0f6a9d494bf05af909b12049e3df02ab923122111d30f047926851b",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PV861195": "n/a"
       }
@@ -42773,7 +42771,7 @@
       }
     },
     "PX206699": {
-      "cluster_sha256": "eb8bfbee0a0b7d35ddd4bdc44e91dde9ef7a0a036fb1d5d5a54396877d778ebf",
+      "cluster_sha256": "ac3d598354674e94e418f48568d20ea9c6909f4374ec9d31f3d4bb52b7c48889",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -42785,7 +42783,7 @@
       ],
       "representative": "PX206699",
       "sequence_sha256": "a797c781ea06e3204c9eee6686b8fa66325d873bd8ac2aab61d5ac5051cd5201",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PX206699": "n/a"
       }
@@ -42971,7 +42969,7 @@
       }
     },
     "PX206750": {
-      "cluster_sha256": "9575138b3a027b0d47d1d854daaa2b76cca0039c8a4b31c10f469f0d78d9baeb",
+      "cluster_sha256": "a5210b0c25c12afe763ad7cd71d46a38d1df5047ecbfd831d88b14bcf3b235cd",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -42983,7 +42981,7 @@
       ],
       "representative": "PX206750",
       "sequence_sha256": "57852ef2b47460365258cac39596dad9f112f34f4f556464e7beccee4379d8ef",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PX206750": "n/a"
       }
@@ -43063,7 +43061,7 @@
       }
     },
     "PX206779": {
-      "cluster_sha256": "6ec799649da387ac8de506454516146208c11b831faf9e30f3e368280a4b1cbd",
+      "cluster_sha256": "173d20298db9671769a1dd178e97ea1247bef1a8d229ea192ad59b6df28edc6c",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -43075,7 +43073,7 @@
       ],
       "representative": "PX206779",
       "sequence_sha256": "c42fc556741ec9cdb985984ec1941e054b8d24a002b9882f9b8b944fd18985d6",
-      "species": "Gammatorquevirus_homidi7",
+      "species": "Gammatorquevirus_homidi14",
       "values": {
         "PX206779": "n/a"
       }
@@ -43212,7 +43210,7 @@
     }
   },
   "conflicts": {},
-  "generation": 11,
+  "generation": 12,
   "genus": "Gammatorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -48954,7 +48952,6 @@
     "PP255602": "Homo_sapiens",
     "PP255603": "Homo_sapiens",
     "PP255662": "Homo_sapiens",
-    "PP255663": "Homo_sapiens",
     "PP255707": "Homo_sapiens",
     "PP255708": "Homo_sapiens",
     "PP255714": "Homo_sapiens",
@@ -49753,6 +49750,6 @@
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Gammatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "ea35526c14b0f0857b73bfa1841d4e48ec953ad3533276f68e3c4b5be462c7f5",
+  "state_sha256": "a33cd84b2c0f217251cba1de9ad6e73dd7a99da9c07ef051c3cf8a6007f7d346",
   "target_version": "2026.1"
 }

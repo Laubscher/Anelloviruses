@@ -145,6 +145,20 @@
       "request_id": "b5b7c4af-428d-4bdc-91fa-7df42cc17534",
       "run_id": "50678258757",
       "schema": "scanellome-candidate-curation-request-v1"
+    },
+    {
+      "accessions": [
+        "BK069388",
+        "OZ258814",
+        "OZ258817",
+        "OZ258943",
+        "PP666856",
+        "PV857872"
+      ],
+      "action": "withdraw",
+      "actor": "local-curation",
+      "expected_state_sha256": "f00d7adb0fff020645f1a2b37951ee1e5e422a8c1e59fc3e2143785e62cdc6b2",
+      "reason": "manual_withdrawal"
     }
   ],
   "genus": "Betatorquevirus",
@@ -26056,5 +26070,84 @@
       }
     ]
   },
-  "withdrawn": {}
+  "withdrawn": {
+    "BK069388": {
+      "actor": "local-curation",
+      "header": "BK069388,GENUS=Betatorquevirus,GROUP=A,SPECIES=Betatorquevirus_homini1,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True",
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "27df2dd50098fdeecdca3d548b6464bcba88a6f7e51c4c383a5ed26ec315a1a4"
+    },
+    "OZ258814": {
+      "actor": "local-curation",
+      "header": null,
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "0c619bd09c760009780005d83f9a9f062c13389c50e6f4afaa5a722a3df439bd"
+    },
+    "OZ258817": {
+      "actor": "local-curation",
+      "header": "OZ258817,GENUS=Betatorquevirus,GROUP=K,SPECIES=Betatorquevirus_homini5/22,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True",
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "bbd45fc1df5aaa37e97e17c12371f09d5a195505955bbcb7cf129b5347fe9876"
+    },
+    "OZ258943": {
+      "actor": "local-curation",
+      "header": "OZ258943,GENUS=Betatorquevirus,GROUP=K,SPECIES=Betatorquevirus_homini23,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True",
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "1da23615ac2ee0f1477d548f7ee40817e1293f46029214797434087e596449f0"
+    },
+    "PP666856": {
+      "actor": "local-curation",
+      "header": null,
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "672571198972505e19e59ff099c4aaade971c7bceabecfd88374ac9ca1bad15d"
+    },
+    "PV857872": {
+      "actor": "local-curation",
+      "header": "PV857872,GENUS=Betatorquevirus,GROUP=G,SPECIES=Betatorquevirus_homini721,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=False",
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "apply",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "975a3a13174ba4679585c12657898920c743cd705d0d9f7e6c970120bf68c8be"
+    }
+  }
 }

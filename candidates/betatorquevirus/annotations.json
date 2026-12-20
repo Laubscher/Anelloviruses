@@ -44,5 +44,19 @@
     }
   },
   "rules": {},
-  "schema": "scanellome-candidate-annotations-v1"
+  "schema": "scanellome-candidate-annotations-v1",
+  "species_corrections": {
+    "MN770940": {
+      "group": "F",
+      "previous_species": "Betatorquevirus_homini36/38",
+      "sequence_sha256": "a1478f5d0905fd552a1b7edf912433c3087bc9fc4c56d2a75efaa63dc820945a",
+      "species": "Betatorquevirus_homini38"
+    },
+    "MZ825118": {
+      "group": "G",
+      "previous_species": "Betatorquevirus_homini9/27",
+      "sequence_sha256": "67544a2e2325636dfa5050f7387d7071af224f36d6a575bfb601f1f53b794957",
+      "species": "Betatorquevirus_homini9"
+    }
+  }
 }
