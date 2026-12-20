@@ -1,0 +1,8 @@
+{
+  "schema": "scanellome-ignored-reviews-v1",
+  "genus": "Betatorquevirus",
+  "target_version": "2026.1",
+  "ignored": [
+    "PV858476"
+  ]
+}
