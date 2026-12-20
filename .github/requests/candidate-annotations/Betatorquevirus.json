@@ -1,0 +1,23 @@
+{
+  "schema": "scanellome-candidate-annotation-request-v1",
+  "genus": "Betatorquevirus",
+  "request_id": "90e17ea1-cd62-410d-916a-54cd00d3cd77",
+  "base_state_sha256": "bb32a9048e47778c3e0b457aaa3e36d216b650abdd321777c5e561cfcf7a2ea0",
+  "edits": [
+    {
+      "accession": "KT027938",
+      "field": "HOST",
+      "value": "Pan_troglodytes"
+    },
+    {
+      "accession": "MT350347",
+      "field": "HOST",
+      "value": "Pan_troglodytes"
+    },
+    {
+      "accession": "ON706338",
+      "field": "HOST",
+      "value": "Pan_troglodytes"
+    }
+  ]
+}
