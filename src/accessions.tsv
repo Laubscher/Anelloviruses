@@ -47,7 +47,7 @@ AB041960	integrated	record_present	1	1	acc.csv|database
 AB041961	integrated	record_present	1	1	acc.csv|database
 AB041962	integrated	record_present	1	1	acc.csv|database
 AB041963	integrated	record_present	1	1	acc.csv|database
-AB049607	integrated	record_present	1	1	acc.csv|database
+AB049607	integrated	monitored	1	1	acc.csv|database|candidate_review
 AB049608	integrated	record_present	1	1	acc.csv|database
 AB050448	integrated	record_present	1	1	acc.csv|database
 AB054647	integrated	record_present	1	1	acc.csv|database
@@ -123,7 +123,7 @@ AF345528	history_only	unknown	0	1	acc.csv
 AF345529	integrated	record_present	1	1	acc.csv|database
 AF348409	integrated	record_present	1	1	acc.csv|database
 AF351132	integrated	record_present	1	1	acc.csv|database
-AF371370	integrated	record_present	1	1	acc.csv|database
+AF371370	excluded	manual_exclusion	1	1	acc.csv|database|candidate_review
 AF435014	integrated	record_present	1	1	acc.csv|database
 AJ620212	integrated	record_present	1	1	acc.csv|database
 AJ620213	integrated	record_present	1	1	acc.csv|database
@@ -18097,7 +18097,7 @@ OZ258626	integrated	record_present	1	1	acc.csv|database
 OZ258627	integrated	record_present	1	1	acc.csv|database
 OZ258628	integrated	record_present	1	1	acc.csv|database
 OZ258629	integrated	record_present	1	1	acc.csv|database
-OZ258630	integrated	record_present	1	1	acc.csv|database
+OZ258630	excluded	manual_exclusion	1	1	acc.csv|database|candidate_review
 OZ258631	integrated	record_present	1	1	acc.csv|database
 OZ258632	integrated	record_present	1	1	acc.csv|database
 OZ258633	integrated	record_present	1	1	acc.csv|database
