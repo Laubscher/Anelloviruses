@@ -80,6 +80,28 @@
       ],
       "run_id": "50572903736",
       "schema": "scanellome-candidate-curation-request-v1"
+    },
+    {
+      "action": "review_batch",
+      "actor": "Laubscher",
+      "decisions": [
+        {
+          "action": "exclude",
+          "review_id": "d8eaa4953d4caaa2c4830fdb5b7024246760e031e704a56e1b9b326893e1b34e",
+          "species": ""
+        },
+        {
+          "action": "exclude",
+          "review_id": "83048df45b7e2c5268b9122acbcc8e9946b2b73c24fed881fbc4cea356528a9d",
+          "species": ""
+        }
+      ],
+      "expected_state_sha256": "4dad087241f3a0086f028f93b4237092ffe7ec0ec21ffb816d12f14adc8b2820",
+      "genus": "Gammatorquevirus",
+      "origin": "b9a18251a4185371e6d1faea8a6c468b6f2a4bc4",
+      "request_id": "14c867ae-6eee-433c-b00a-1c792e35df03",
+      "run_id": "50634345644",
+      "schema": "scanellome-candidate-curation-request-v1"
     }
   ],
   "genus": "Gammatorquevirus",
@@ -5596,9 +5618,21 @@
         "species": "Gammatorquevirus-homidi18"
       },
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "4dad087241f3a0086f028f93b4237092ffe7ec0ec21ffb816d12f14adc8b2820",
+        "genus": "Gammatorquevirus",
+        "origin": "b9a18251a4185371e6d1faea8a6c468b6f2a4bc4",
+        "request_id": "14c867ae-6eee-433c-b00a-1c792e35df03",
+        "review_id": "83048df45b7e2c5268b9122acbcc8e9946b2b73c24fed881fbc4cea356528a9d",
+        "run_id": "50634345644",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/4b4d61539403cb410b2574d6a179b5436585bc586715c3b499a7d4c9bbf712c2.fasta",
       "sequence_sha256": "4b4d61539403cb410b2574d6a179b5436585bc586715c3b499a7d4c9bbf712c2",
-      "status": "open"
+      "status": "rejected"
     },
     "84325e82c101b56b59527b3749985209d9b30c7fdda2a8f6e47d3eb451783382": {
       "accession": "PV421332",
@@ -7164,9 +7198,21 @@
         "species": "Gammatorquevirus-homidi18"
       },
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "4dad087241f3a0086f028f93b4237092ffe7ec0ec21ffb816d12f14adc8b2820",
+        "genus": "Gammatorquevirus",
+        "origin": "b9a18251a4185371e6d1faea8a6c468b6f2a4bc4",
+        "request_id": "14c867ae-6eee-433c-b00a-1c792e35df03",
+        "review_id": "83048df45b7e2c5268b9122acbcc8e9946b2b73c24fed881fbc4cea356528a9d",
+        "run_id": "50634345644",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/74fb923d4a7d89f6c90e24195113b6bee5df58f4067ccae3a5b60ae350f1a276.fasta",
       "sequence_sha256": "74fb923d4a7d89f6c90e24195113b6bee5df58f4067ccae3a5b60ae350f1a276",
-      "status": "open"
+      "status": "rejected"
     },
     "a94709d553cb6119444a4091a519c5ba4668b0de59cf6ebd7ed5e638043cc74c": {
       "accession": "PV859412",
@@ -7884,9 +7930,21 @@
         "species": "Gammatorquevirus-homidi65"
       },
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "4dad087241f3a0086f028f93b4237092ffe7ec0ec21ffb816d12f14adc8b2820",
+        "genus": "Gammatorquevirus",
+        "origin": "b9a18251a4185371e6d1faea8a6c468b6f2a4bc4",
+        "request_id": "14c867ae-6eee-433c-b00a-1c792e35df03",
+        "review_id": "d8eaa4953d4caaa2c4830fdb5b7024246760e031e704a56e1b9b326893e1b34e",
+        "run_id": "50634345644",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/a9d81c7ae79c251718395990f597daff4fac9358a6c6c2d4e1ea998389d3f412.fasta",
       "sequence_sha256": "a9d81c7ae79c251718395990f597daff4fac9358a6c6c2d4e1ea998389d3f412",
-      "status": "open"
+      "status": "rejected"
     },
     "b863bdd7776c9259fdf66c27170c26091ca1cfe7df55c4ac745091cb67510ed7": {
       "accession": "PV859223",
@@ -9412,9 +9470,21 @@
         "species": "Gammatorquevirus-homidi65"
       },
       "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "4dad087241f3a0086f028f93b4237092ffe7ec0ec21ffb816d12f14adc8b2820",
+        "genus": "Gammatorquevirus",
+        "origin": "b9a18251a4185371e6d1faea8a6c468b6f2a4bc4",
+        "request_id": "14c867ae-6eee-433c-b00a-1c792e35df03",
+        "review_id": "d8eaa4953d4caaa2c4830fdb5b7024246760e031e704a56e1b9b326893e1b34e",
+        "run_id": "50634345644",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/7f3eaa2d0712f571b3365ed45347d2edf9a615953150b40e93ccbe3f1fff14be.fasta",
       "sequence_sha256": "7f3eaa2d0712f571b3365ed45347d2edf9a615953150b40e93ccbe3f1fff14be",
-      "status": "open"
+      "status": "rejected"
     },
     "d9399ee75558c05640cd63117b3ed5600bfedf92b57bef548dd08fc6cfaffa7f": {
       "accession": "PV857959",
