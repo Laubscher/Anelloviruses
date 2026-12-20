@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m3lA/iAZK3ouGuxRxM2Y6ecvcdkSHGayF4g4X2UTchc='; img-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fMvAUJNMRH0qpREOqkp+kX9CwxC+wwFUJJM13jnG/qc='; img-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Yodtorquevirus review - SCANellome Database</title>
 <link rel="icon" type="image/png" href="../../blue.png">
 <style>
@@ -216,6 +216,17 @@ button.monitor,.badge.monitored{color:#854900;background:#fff0cb}
 #batchMsg[role=alert],#batchReps{color:#854900;background:#fff0cb;padding:8px;border-radius:6px}
 #clearBatch{margin-right:auto}
 .rowTools .staged{color:var(--deep);border:1px solid var(--edge)}
+body:not(.js) .rowTools,tbody.open .rowTools:has(.staged) .ignore{display:none}
+.rowTools .ignore,.aaButtons .ignore{background:white;border:1px solid var(--edge);color:var(--deep)}
+#ignoreView .confirmActions{justify-content:flex-end;margin-top:16px}
+#ignoreView #cancelIgnore{margin-right:auto}
+#ignoreView #saveIgnore{color:white;background:var(--blue)}
+#ignoreStatus:not(:empty),#ignoreError:not(:empty){color:#73390e;background:#fff2e3;padding:9px;border-radius:6px;overflow-wrap:anywhere}
+@media(max-width:570px){
+ .tabs{gap:6px;justify-content:space-between;flex-wrap:wrap}
+ .tabs button{gap:4px;font-size:13px;padding-inline:0}
+ .tabs b{padding-inline:4px;font-size:11px}
+}
 th:has(.staged) :is(.accept,.monitor,.remove,.recheck){display:none}
 #selectionBar:has(#showBatch:not([hidden])){padding:7px 10px}
 #selectionBar:has(#showBatch:not([hidden])) #selectionCount:empty{display:none}
@@ -371,15 +382,17 @@ th:has(.staged) :is(.accept,.monitor,.remove,.recheck){display:none}
 <a href="https://laubscher.github.io/Anelloviruses/SCANellome.html" target="_blank" rel="noopener noreferrer" title="Open the SCANellome software page in a new tab">SCANellome</a>
 <a href="https://github.com/Laubscher/Anelloviruses" target="_blank" rel="noopener noreferrer" title="Open the Anelloviruses repository in a new tab">GitHub</a>
 </div></div></header>
-<main class="wrap" data-genus="Yodtorquevirus" data-digest="" data-assign="{}">
+<main class="wrap" data-genus="Yodtorquevirus" data-digest="" data-version="2026.2" data-assign="{}">
 <div class="tops"><div class="flex"><h1>Yodtorquevirus <span>review</span></h1><span class="generation">Generation 1</span></div>
 <div class="downloads"><span>Full review</span><a download href="review.tsv">TSV ↓</a><a download href="review.json">JSON ↓</a></div></div>
 <div class="tabs ui" role="group" aria-label="Review status">
 <button id="openTab" aria-pressed="true">Open <b>0</b></button>
+<button id="ignoredTab" aria-pressed="false" hidden>Ignored <b>0</b></button>
 <button id="pastTab" aria-pressed="false">History <b>0</b></button></div>
+<p id="ignoreStatus" role="status"></p>
 <p class="static">0 distinct accessions in open review. History includes 0 accessions. Decisions are shown after open observations.</p>
 <div class="tools ui"><div id="modes" class="modes" role="group" aria-label="Categories"></div>
-<div class="filters"><label class="search"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg><input id="search" aria-label="Search both tabs" type="search" placeholder="Accession, species, host or reason"></label>
+<div class="filters"><label class="search"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg><input id="search" aria-label="Search all tabs" type="search" placeholder="Accession, species, host or reason"></label>
 <select aria-label="Reason" id="reason"></select>
 <select aria-label="3SEQ screen" id="signal"><option value="">All 3SEQ results</option><option value="signal">Mosaic signal</option><option value="no_signal">No signal</option><option value="incomplete">Incomplete</option><option value="absent">No 3SEQ result</option></select></div></div>
 <p class="blurb ui" id="blurb"></p>
@@ -388,10 +401,10 @@ th:has(.staged) :is(.accept,.monitor,.remove,.recheck){display:none}
 <p class="hint">Counts refer to distinct accessions. Open the details to see recorded reasons and review IDs.</p></aside>
 <section class="box" aria-label="Review table">
 <div class="results ui"><div aria-live="polite" id="count"></div><button id="recheckAll" type="button" hidden>Recheck all</button><div class="buttons"><button id="copy">Copy IDs</button><button id="export">Export TSV ↓</button></div></div>
-<button type="button" id="others" class="otherResults" hidden></button>
+<div id="others" hidden></div>
 <table>
 <thead><tr><th><button data-sort="acc">Accession</button></th><th><button data-sort="kind">Status</button></th><th><button data-sort="reason">Reason</button></th><th><button data-sort="species">Species</button></th><th><button data-sort="signal">3SEQ</button></th><th>FASTA</th></tr></thead>
-<tbody class="open"></tbody><tbody class="history"></tbody>
+<tbody class="open"></tbody><tbody class="ignored" hidden></tbody><tbody class="history"></tbody>
 </table>
 <div class="empty" hidden><p>No matching records</p><button id="clear">Clear filters</button></div>
 </section>
@@ -404,6 +417,16 @@ th:has(.staged) :is(.accept,.monitor,.remove,.recheck){display:none}
 </div>
 </main>
 <dialog aria-labelledby="recordName"><div class="sideTitle"><h2 id="recordName"></h2><button id="closeCopy" aria-label="Close">×</button></div><div class="info"></div></dialog>
+<dialog id="ignoreView" aria-labelledby="ignoreTitle" aria-describedby="ignoreScope">
+  <h2 id="ignoreTitle"></h2>
+  <p id="ignoreScope"></p>
+  <p id="ignoreError" role="alert"></p>
+  <div class="confirmActions">
+    <button id="cancelIgnore" type="button">Cancel</button>
+    <button id="loginIgnore" type="button" hidden>Connect GitHub</button>
+    <button id="saveIgnore" type="button">Move to Ignored</button>
+  </div>
+</dialog>
 <dialog id="batchView" aria-labelledby="batchTitle">
   <div class="sideTitle"><h2 id="batchTitle">Review batch</h2><button type="button" id="closeBatch" aria-label="Close">×</button></div>
   <p id="batchScope"></p>
@@ -438,6 +461,7 @@ th:has(.staged) :is(.accept,.monitor,.remove,.recheck){display:none}
       <button type="button" id="exportAA">FASTA</button>
       <button type="button" id="editAA" class="edit" hidden>Edit ORF1</button>
       <span class="recordActions" id="decideAA"></span>
+      <button type="button" id="ignoreToggle" class="ignore" hidden>Ignore for this candidate</button>
       <button type="button" class="remove" id="removeAA">Exclude</button>
       <button type="button" id="close">Close</button>
       <button type="button" id="closeAA">Close</button>
@@ -572,6 +596,84 @@ th:has(.staged) :is(.accept,.monitor,.remove,.recheck){display:none}
 (() => {
 "use strict";
 
+'use strict';
+function createReviewIgnores({genus, version, digest, auth}, options={}) {
+  const api = 'https://api.github.com/repos/Laubscher/Anelloviruses/contents/';
+  const path = '.github/requests/review-ignored/'+genus+'/'+version+'.json';
+  const schema = 'scanellome-ignored-reviews-v1';
+  const valid = acc => typeof acc === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$/.test(acc);
+  const where = options.location || globalThis.location;
+  const hosted = where?.origin === 'https://laubscher.github.io' &&
+    where.pathname === '/Anelloviruses/candidates/'+String(genus).toLowerCase()+'/review.html';
+  const scope = hosted && /^[A-Z][a-z]+$/.test(genus) && /^20\d{2}\.[1-9]\d*(?:\.rc[1-9]\d*)?$/.test(version);
+  const available = () => !!(scope && auth && /^[0-9a-f]{64}$/.test(digest));
+  const requiresLogin = () => !auth?.account() || !auth.credential();
+  const send = options.fetch || globalThis.fetch;
+  async function call(name, token, body) {
+    const headers = {Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10'};
+    if (token) headers.Authorization = 'Bearer '+token;
+    if (body) headers['Content-Type'] = 'application/json';
+    const controller = new AbortController(), timer = setTimeout(()=>controller.abort(), 20000);
+    try {
+      const response = await send(api+name+(body?'':'?ref=dev'), {
+        method:body?'PUT':'GET', headers, body:body ? JSON.stringify(body) : undefined,
+        cache:'no-store', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer', signal:controller.signal
+      });
+      if (!body && name===path && response.status===404) return null;
+      if ([409,422].includes(response.status)) throw new Error('The ignored list changed. Reload Review before saving.');
+      if (!response.ok) throw new Error('GitHub could not confirm the ignored list (HTTP '+response.status+'). Reload Review.');
+      return await response.json();
+    } catch (e) {
+      if (e instanceof TypeError || e instanceof SyntaxError || e.name==='AbortError')
+        throw new Error('Unable to verify the ignored list. Reload Review to check the latest status.');
+      throw e;
+    } finally {clearTimeout(timer)}
+  }
+  async function read(name,token) {
+    const file = await call(name,token);
+    if (file===null) return {ids:new Set()};
+    if (file?.type!=='file' || !/^[a-f0-9]{40}$/.test(file.sha) || file.encoding!=='base64' ||
+        typeof file.content!=='string' || file.content.length>1500000) throw new Error('Unsupported GitHub file.');
+    const raw = Uint8Array.from(atob(file.content), c=>c.charCodeAt(0));
+    const data = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
+    if (data?.genus!==genus || data.target_version!==version) throw new Error('Candidate version changed. Reload Review.');
+    if (name!==path) {
+      const hash = await (options.crypto || globalThis.crypto).subtle.digest('SHA-256',raw);
+      if (Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')!==digest)
+        throw new Error('Candidate changed. Reload Review before saving.');
+      return;
+    }
+    if (data.schema!==schema || !Array.isArray(data.ignored) || !data.ignored.every(valid) ||
+        new Set(data.ignored).size!==data.ignored.length) throw new Error('Invalid ignored list. No changes saved.');
+    return {ids:new Set(data.ignored),sha:file.sha};
+  }
+  return {
+    available,requiresLogin,
+    async load() {
+      if (!scope) return new Set();
+      return (await read(path,auth?.credential()||'')).ids;
+    },
+    async save(acc,ignore) {
+      if (!available() || requiresLogin()) throw new Error('Connect to GitHub on the current candidate.');
+      if (!valid(acc) || typeof ignore!=='boolean') throw new Error('Invalid accession or action.');
+      const token = auth.credential();
+      const {ids,sha} = await read(path,token);
+      await read('candidates/'+genus+'/state.json',token);
+      if (ids.has(acc)===ignore) return ids;
+      if (!auth.account() || auth.credential()!==token) throw new Error('GitHub connection changed. Reconnect and try again.');
+      if (ignore) ids.add(acc); else ids.delete(acc);
+      const data = {schema,genus,target_version:version,ignored:[...ids].sort()};
+      const result = await call(path,token,{
+        message:(ignore?'Ignore ':'Restore ')+acc+' in '+genus+' '+version+' review',
+        branch:'dev',content:btoa(JSON.stringify(data,null,2)+'\n'),...(sha?{sha}:{})
+      });
+      if (!/^[a-f0-9]{40}$/.test(result?.commit?.sha) || result?.content?.path!==path)
+        throw new Error('GitHub did not confirm this change. Reload Review.');
+      return ids;
+    }
+  };
+}
+
 const $ = s => document.querySelector(s);
 const thead = $("thead"), modes = $("#modes"), search = $("#search"), signal = $("#signal");
 const reason = $("#reason"), modal = $("dialog"), other = $("#others");
@@ -582,6 +684,7 @@ const all = [...document.querySelectorAll("tbody tr")].map((tr, i) => {
 });
 const buckets = {
   open: [["review","Needs review"],["monitored","Monitored"],["tree","In full tree"],["hold","QC hold"],["queue","Genus queue"],["processed","Processed"],["","All open"]],
+  ignored: [],
   history: [["","All history"],["superseded","Replaced"],["validated","Validated"],["rejected","Excluded"]]
 };
 const descriptions = {
@@ -592,12 +695,13 @@ const descriptions = {
   queue:"These records await the next update of the destination genus. An unknown destination goes to Unclassified.",
   processed:"No complete ORF1 was recovered. The source is retained for reference and has already been processed.",
   all:"Open includes reviews, monitoring, transfers and processed sources. The status shows which entries need review.",
+  ignored:"These accessions are hidden from Open for this candidate. Restore an accession to review it again.",
   history:"Reasons describe the original flags. A replaced ORF1 is an earlier version, preserved for comparison.",
   validated:"These records were accepted. The reasons shown here are past flags.",
   rejected:"These records were excluded. Their archived files remain available.",
   superseded:"These are previous versions. See Details for the recorded change."
 };
-const tabs = {open:$("#openTab"), history:$("#pastTab")};
+const tabs = {open:$("#openTab"), ignored:$("#ignoredTab"), history:$("#pastTab")};
 const count = rows => new Set(rows.map(r => r.d.acc)).size;
 const plural = n => n === 1 ? "accession" : "accessions";
 const matches = (r,k) => !k || r.d.kind === k || (k==="review" && r.d.attention==="true") || (k==="tree" && r.d.tree==="true") || (k==="hold" && r.d.hold==="true");
@@ -608,7 +712,6 @@ const tokensMatch = (r, terms) => terms.every(t => r.index.includes(t));
 const initial = "review";
 let tab = all.some(r => r.tab === "open") || !all.length ? "open" : "history";
 let mode = tab === "open" ? initial : "", visible = [], sort = "", asc = true;
-const otherTab = () => tab === "open" ? "history" : "open";
 function button(text, cl, pressed, callback) {
   const b = document.createElement("button");
   b.textContent = text;
@@ -661,7 +764,7 @@ function configure() {
   signal.hidden = !pool.some(r => matches(r,mode) && r.d.signal);
   $("#blurb").textContent = mode==="review" && pool.some(r=>r.d.remove&&!r.d.rep) ?
     "Checkboxes select records for exclusion only. Open a decision to add it to a batch." :
-    descriptions[mode || (tab === "open" ? "all" : "history")];
+    descriptions[mode || (tab === "open" ? "all" : tab)];
   for (const [name, el] of Object.entries(tabs)) {
     el.setAttribute("aria-pressed",String(tab===name));
     $("tbody."+name).hidden = tab!==name;
@@ -671,7 +774,6 @@ function display() {
   const terms = words();
   const found = all.filter(r => tokensMatch(r,terms));
   const current = found.filter(r => r.tab===tab && matches(r,mode) && filter(r));
-  const rest = found.filter(r => r.tab!==tab);
   const selected = new Set(current);
   for (const r of all) r.tr.hidden = !selected.has(r);
   for (const b of document.querySelectorAll(".facet"))
@@ -684,19 +786,22 @@ function display() {
   total.replaceChildren();
   append(total,"strong",n+" "+plural(n));
   if (current.length!==n) append(total,"span"," - "+current.length+" rows").className="count-sub";
-  const same = found.filter(r=>r.tab===tab && !selected.has(r));
-  other.hidden = !terms.length || !(same.length || rest.length);
-  if (!other.hidden) {
-    const target = same.length ? tab : otherTab();
-    const number = count(same.length ? same : rest);
-    other.textContent = "Show "+number+" more "+plural(number)+" in "+(target==="history" ? "History" : "Open")+" →";
-    other.onclick = () => choose(target,"",true);
+  other.replaceChildren();
+  if(terms.length)for(const target of Object.keys(tabs)){
+    const number=count(found.filter(r=>r.tab===target&&!selected.has(r)));
+    if(!number)continue;
+    const title=target[0].toUpperCase()+target.slice(1);
+    const link=append(other,"button","Show "+number+" more "+plural(number)+" in "+title+" →");
+    link.className="otherResults";
+    link.onclick=()=>choose(target,"",true);
   }
+  other.hidden=!other.childElementCount;
   $("#copy").disabled = $("#export").disabled = !n;
   $(".empty").hidden = Boolean(n);
-  const clearQueue=tab==="open" && mode==="review" && !terms.length && !all.some(r=>matches(r,"review"));
-  $(".empty p").textContent=clearQueue?"No accessions need review":"No matching records";
-  $("#clear").hidden=clearQueue;
+  const clearQueue=tab==="open" && mode==="review" && !terms.length && !all.some(r=>r.tab==="open"&&matches(r,"review"));
+  const noneIgnored=tab==="ignored"&&!terms.length&&!all.some(r=>r.tab==="ignored");
+  $(".empty p").textContent=clearQueue?"No accessions need review":noneIgnored?"No ignored accessions":"No matching records";
+  $("#clear").hidden=clearQueue||noneIgnored;
   visible = current;
   if (sort) {
     visible.sort((a,b)=> (asc?1:-1)*a.d[sort].localeCompare(b.d[sort], "en", {numeric:true}) || a.i-b.i);
@@ -712,6 +817,7 @@ function choose(next,kind,keepQuery=false) {
   configure(); display();
 }
 tabs.open.onclick = () => choose("open",initial);
+tabs.ignored.onclick = () => choose("ignored","");
 tabs.history.onclick = () => choose("history","");
 $("#reset").onclick = $("#clear").onclick = () => choose(tab,mode);
 signal.onchange = reason.onchange = display;
@@ -720,7 +826,7 @@ search.oninput = () => {
   if (!terms.length) { choose(tab,tab==="open"?initial:""); return; }
   const found = all.filter(r => tokensMatch(r,terms));
   if (found.length && !found.some(r => r.tab === tab && matches(r,mode) && filter(r))) {
-    const target = found.some(r=>r.tab===tab) ? tab : otherTab();
+    const target = found.some(r=>r.tab===tab) ? tab : Object.keys(tabs).find(name=>found.some(r=>r.tab===name));
     choose(target,"",true);
   } else display();
 };
@@ -834,6 +940,11 @@ const acceptReviews=Object.fromEntries(openRows.filter(r=>r.d.accept)
 const watched=Object.fromEntries(openRows.filter(r=>r.d.withdraw).map(({d})=>[d.acc,true]));
 const representatives=Object.fromEntries(openRows.filter(r=>r.d.rep&&(r.d.accept||r.d.remove)).map(({d})=>[d.accept||d.remove,d.acc]));
 const auth=digest?mountGitHubAuth({el:id=>document.getElementById(id),publicPage:true}):null;
+const version=$("main").dataset.version;
+const ignoreStore=version&&typeof createReviewIgnores==="function"?createReviewIgnores({genus,version,digest,auth}):null;
+let canIgnore=ignoreStore?.available();
+const ignoreView=$("#ignoreView"),saveIgnore=$("#saveIgnore"),ignoreToggle=$("#ignoreToggle");
+let ignoreTarget=null,ignored=new Set();
 const context={cases:{},...JSON.parse($("main").dataset.assign),schema:"scanellome-candidate-curation-context-v1",state_sha256:digest,genus,review_removals:holds,batch_removals:batch,review_edits:edits,rechecks,accept_reviews:acceptReviews,review_representatives:representatives,eligible:watched};
 const client=auth?createCandidateAnnotationClient(context,{auth,curation:context}):null;
 const recheck=$("#recheckView"),recheckAll=$("#recheckAll"),checkRange=$("#recheckBatch");
@@ -844,13 +955,14 @@ const group=$("#assignmentGroup"),host=$("#assignmentHost"),warning=$("#assignme
 const agreement=$("#agreeAssignment"),submit=$("#submitAssignment"),assignmentMsg=$("#assignmentMsg");
 let assigning=null,decision=null;
 let sending=false,saved=null,targets=[],selection=null;
-const picked=()=>selectable.filter(r=>r.pick.checked);
+const picked=()=>selectable.filter(r=>r.tab==="open"&&r.pick.checked);
 const batchView=$("#batchView"),showBatch=$("#showBatch"),batchList=$("#batchList"),batchMsg=$("#batchMsg");
 const agreeBatch=$("#agreeBatch"),agreeReps=$("#agreeRepresentatives"),submitBatch=$("#submitBatch");
 const batchKey="scanellome.review.batch."+genus+"."+digest;
 const batchIds=new Set();
 let pendingBatch=[],stored=true;
 const accessionFor=item=>item.action==="exclude"?holds[item.review_id]:acceptReviews[item.review_id]?.acc;
+const ignoredInBatch=()=>pendingBatch.some(item=>ignored.has(accessionFor(item)));
 const repsFor=items=>items.map(item=>representatives[item.review_id]).filter(Boolean).sort();
 const decisionName=item=>item.action==="exclude"?"Exclude":item.monitor?"Validate and monitor":"Validate";
 const retainedInfo="Retains the current representative. The sequence stays outside the protein tree.";
@@ -865,6 +977,73 @@ function batchRequest(items){
   return curationSelection(context,{action:"review_batch",decisions:items,
     ...(reps.length?{confirm_representatives:reps}:{})});
 }
+function applyIgnored(accessions){
+  const previousReason=reason.value,previousSignal=signal.value;
+  ignored=accessions;
+  for(const r of all){
+    if(r.tab==="history")continue;
+    const hide=ignored.has(r.d.acc),next=hide?"ignored":"open";
+    if(r.tab===next)continue;
+    r.tab=next;
+    $("tbody."+next).append(r.tr);
+    if(r.pick){r.pick.checked=false;r.pick.hidden=hide}
+    for(const control of r.tr.querySelectorAll(".rowTools button:not(.compare,.ignore)")){
+      control.hidden=hide;
+      control.disabled=hide||!!saved;
+    }
+    r.ignore.textContent=hide?"Restore to Open":"Ignore";
+    r.ignore.setAttribute("aria-label",(hide?"Restore to Open":"Ignore for this candidate")+" - "+r.d.acc);
+  }
+  for(const name of ["open","ignored"]){
+    tabs[name].querySelector("b").textContent=count(all.filter(r=>r.tab===name));
+  }
+  tabs.ignored.hidden=false;
+  if(mode&&mode!==initial&&!all.some(r=>r.tab===tab&&matches(r,mode)))mode="";
+  configure();
+  if([...reason.options].some(option=>option.value===previousReason))reason.value=previousReason;
+  if(!signal.hidden)signal.value=previousSignal;
+  display();
+}
+function refreshIgnore(){
+  if(!ignoreTarget)return;
+  const login=ignoreStore.requiresLogin();
+  $("#loginIgnore").hidden=!login;
+  saveIgnore.hidden=login;
+  saveIgnore.disabled=$("#cancelIgnore").disabled=sending;
+}
+function openIgnore(r){
+  if(!canIgnore||sending||saved||r.tab==="history")return;
+  if(r.tab==="open"&&batchIds.has(r.d.acc))return openBatch();
+  ignoreTarget=r;
+  const restore=r.tab==="ignored";
+  $("#ignoreTitle").textContent=(restore?"Restore to Open":"Ignore for this candidate")+" - "+r.d.acc;
+  $("#ignoreScope").textContent=(restore?"Return all ignored rows for this accession to Open":"Move all open rows for this accession to Ignored")+
+    " in "+genus+" "+version+". This changes the shared view only. The sequence and its review history stay unchanged.";
+  saveIgnore.textContent=restore?"Restore to Open":"Move to Ignored";
+  $("#ignoreError").textContent="";
+  refreshIgnore();
+  ignoreView.showModal();
+}
+$("#cancelIgnore").onclick=()=>ignoreView.close();
+$("#loginIgnore").onclick=()=>$("#githubSignIn").click();
+ignoreView.addEventListener("cancel",event=>{if(sending)event.preventDefault()});
+ignoreView.onclose=()=>{ignoreTarget=null};
+saveIgnore.onclick=async()=>{
+  if(!ignoreTarget||sending||saved||ignoreStore.requiresLogin())return;
+  const acc=ignoreTarget.d.acc,hide=ignoreTarget.tab==="open";
+  if(hide&&batchIds.has(acc))return;
+  sending=true;
+  refreshIgnore();
+  $("#ignoreError").textContent="";
+  try{
+    const updated=await ignoreStore.save(acc,hide);
+    applyIgnored(updated);
+    ignoreView.close();
+    if(protein.open)protein.close();
+    tabs[tab].focus({preventScroll:true});
+  }catch(error){$("#ignoreError").textContent=error.message}
+  finally{sending=false;refreshAccount()}
+};
 function setBatch(items){
   pendingBatch=items;
   batchIds.clear();
@@ -907,7 +1086,7 @@ function refreshBatch(){
   for(const el of batchList.querySelectorAll("button"))el.disabled=locked;
   agreeReps.disabled=agreeBatch.disabled=$("#clearBatch").disabled=locked;
   submitBatch.hidden=!login||!!saved;
-  submitBatch.disabled=locked||!login||!pendingBatch.length||!agreeBatch.checked||(!$("#batchReps").hidden&&!agreeReps.checked);
+  submitBatch.disabled=locked||!login||!pendingBatch.length||ignoredInBatch()||!agreeBatch.checked||(!$("#batchReps").hidden&&!agreeReps.checked);
 }
 function editDecision(item){
   if(sending||saved||!pendingBatch.includes(item))return;
@@ -969,7 +1148,8 @@ function openBatch(){
     discard.setAttribute("aria-label","Discard decision for "+accessionFor(item));
     li.append(discard);
     const row=acceptReviews[item.review_id];
-    if(row&&(!row.monitored||row.attention||holds[item.review_id]||row.needs_host)){
+    if(ignored.has(accessionFor(item)))append(li,"small","Ignored. Restore to Open or discard this decision.");
+    else if(row&&(!row.monitored||row.attention||holds[item.review_id]||row.needs_host)){
       const edit=button("Edit","",false,()=>editDecision(item));
       edit.setAttribute("aria-label","Edit decision for "+accessionFor(item));
       li.append(edit);
@@ -1005,7 +1185,7 @@ $("#loginBatch").onclick=()=>$("#githubSignIn").click();
 agreeReps.onchange=agreeBatch.onchange=refreshBatch;
 batchView.addEventListener("cancel",e=>{if(sending)e.preventDefault()});
 submitBatch.onclick=async()=>{
-  if(sending||saved||!client?.account()||!pendingBatch.length||!agreeBatch.checked||
+  if(sending||saved||!client?.account()||!pendingBatch.length||ignoredInBatch()||!agreeBatch.checked||
      (repsFor(pendingBatch).length&&!agreeReps.checked))return;
   sending=true;
   refreshAccount();
@@ -1028,10 +1208,12 @@ submitBatch.onclick=async()=>{
 
 function refreshSelection(){
   const chosen=picked(),n=chosen.length;
-  recheckAll.hidden=tab!=="open"||!pendingChecks.length;
-  recheckAll.disabled=sending||!!saved;
+  const eligible=pendingChecks.filter(r=>r.tab==="open");
+  recheckAll.textContent="Recheck all ("+eligible.length+")";
+  recheckAll.hidden=tab!=="open"||!eligible.length;
+  recheckAll.disabled=sending||!!saved||!!$("#ignoreStatus").textContent;
   const hidden=chosen.filter(r=>r.tr.hidden).length;
-  $("#selectionBar").hidden=!n&&!saved&&!pendingBatch.length;
+  $("#selectionBar").hidden=tab==="ignored"||(!n&&!saved&&!pendingBatch.length);
   showBatch.hidden=!!saved||!pendingBatch.length;
   showBatch.textContent="Review batch ("+pendingBatch.length+")";
   showBatch.disabled=sending;
@@ -1042,7 +1224,7 @@ function refreshSelection(){
     saved.edit?"Correction requested. Reload after the next generation and check History.":
     "Request saved. Reload after the next generation and check History under Excluded.") :
     !n?"":n+" selected for exclusion"+(hidden?" ("+hidden+" hidden by filters)":"")+(n===100?" - limit reached":"");
-  for(const {pick} of selectable)pick.disabled=Boolean(saved)||sending||batchIds.has(pick.closest("th").dataset.acc)||(!pick.checked&&n>=100);
+  for(const {pick,d,tab:section} of selectable)pick.disabled=section!=="open"||Boolean(saved)||sending||batchIds.has(d.acc)||(!pick.checked&&n>=100);
 }
 for(const r of selectable){
   r.pick=r.tr.querySelector(".pick");
@@ -1055,6 +1237,7 @@ $("#clearSelected").onclick=()=>{
 };
 $("#removeSelected").onclick=()=>confirmRemoval(picked());
 function refreshAccount(){
+  refreshIgnore();
   const login=auth?.account(),done=Boolean(saved);
   $("#reviewConnect").hidden=!auth;
   $("#reviewConnect").textContent=login?"Disconnect "+login:"Connect GitHub";
@@ -1069,7 +1252,7 @@ function refreshAccount(){
   $("#cancelRemove").textContent=done?"Close":"Cancel";
   for(const item of [$("#cancelRemove"),$("#closeRemove"),$("#loginRemove")]) item.disabled=sending;
   confirmBox.disabled=sending||done||!auth;
-  if(done)for(const b of document.querySelectorAll(".remove,.edit,.assign,.reject,.recheck,.accept,.monitor")) b.disabled=true;
+  if(done)for(const b of document.querySelectorAll(".remove,.edit,.assign,.reject,.recheck,.accept,.monitor,.ignore")) b.disabled=true;
   refreshRecheck();
   refreshAssignment();
   refreshEditor();
@@ -1118,7 +1301,7 @@ function showRecheckBatch(){
   refreshRecheck();
 }
 function openRecheck(rows,validate=false,monitor=false){
-  if(sending||saved||!rows.length||(validate&&rows.length!==1))return;
+  if(sending||saved||!rows.length||rows.some(r=>r.tab!=="open")||(validate&&rows.length!==1))return;
   if(validate&&batchIds.has(rows[0].d.acc))return openBatch();
   accepting=validate;
   monitoring=monitor;
@@ -1160,8 +1343,7 @@ function recheckButtons(r,tools){
     }
   }
 }
-recheckAll.textContent="Recheck all ("+pendingChecks.length+")";
-recheckAll.onclick=()=>openRecheck(pendingChecks);
+recheckAll.onclick=()=>openRecheck(pendingChecks.filter(r=>r.tab==="open"));
 checkRange.onchange=showRecheckBatch;
 acceptHost.onchange=()=>{agreeCheck.checked=false;refreshRecheck()};
 agreeCheck.onchange=refreshRecheck;
@@ -1207,7 +1389,7 @@ function openRemoval(r){
   confirmRemoval([r]);
 }
 function confirmRemoval(rows){
-  if(sending||saved||!rows.length||rows.length>100)return;
+  if(sending||saved||!rows.length||rows.length>100||rows.some(r=>r.tab!=="open"))return;
   if(rows.some(r=>batchIds.has(r.d.acc)))return openBatch();
   const withdraw=rows.length===1&&rows[0].d.withdraw&&watched[rows[0].d.acc];
   if(!withdraw&&rows.some(({d})=>!d.remove||holds[d.remove]!==d.acc||(rows.length>1&&batch[d.remove]!==d.acc)))return;
@@ -1329,7 +1511,7 @@ draftStart.ontoggle=()=>{
   }catch(error){$("#draftChange").textContent=error.message}
 };
 function openEditor(r){
-  if(sending||saved||!r.d.original)return;
+  if(sending||saved||r.tab!=="open"||!r.d.original)return;
   editing=r;
   const {d}=r;
   $("#editTitle").textContent="Edit ORF1 - "+d.acc;
@@ -1477,7 +1659,7 @@ function updateAssignment(){
   refreshAssignment();
 }
 function openAssignment(r,kind,choice){
-  if(sending||saved)return;
+  if(sending||saved||r.tab!=="open")return;
   const {acc,assignment:id,reason}=r.d,noHit=kind==="no_hit";
   const item=context.cases[id],screen=$("#assignmentScreen"),hint=$("#assignmentHint");
   assigning={acc,id,noHit};
@@ -1649,8 +1831,11 @@ function openAlignment(r,first="aa"){
   const view=r.d.alignment?JSON.parse(r.d.alignment):null,rows=view?.rows||[];
   $("#proteinAcc").textContent=r.d.acc;
   const previewing=editor.open||assignment.open;
-  $("#removeAA").hidden=previewing||saved||(!r.d.remove&&!r.d.withdraw);
-  $("#editAA").hidden=previewing||!r.d.original;
+  ignoreToggle.hidden=!canIgnore||previewing||!!saved||r.tab==="history"||(r.tab==="open"&&batchIds.has(r.d.acc));
+  ignoreToggle.textContent=r.tab==="ignored"?"Restore to Open":"Ignore for this candidate";
+  ignoreToggle.onclick=()=>openIgnore(r);
+  $("#removeAA").hidden=previewing||r.tab!=="open"||saved||(!r.d.remove&&!r.d.withdraw);
+  $("#editAA").hidden=previewing||r.tab!=="open"||!r.d.original;
   $("#editAA").onclick=()=>openEditor(r);
   const tools=$("#decideAA");
   tools.replaceChildren();
@@ -1730,6 +1915,12 @@ for (const r of all) {
   const tools=r.tr.querySelector(".rowTools");
   recheckButtons(r,tools);
   assignmentButtons(r,tools);
+  if(canIgnore&&r.tab==="open"){
+    r.ignore=append(tools,"button","Ignore");
+    r.ignore.className="ignore";
+    r.ignore.setAttribute("aria-label","Ignore for this candidate - "+r.d.acc);
+    r.ignore.onclick=()=>openIgnore(r);
+  }
   const view=r.tr.querySelector(".compare"),remove=r.tr.querySelector(".remove");
   if (view) view.onclick=()=>openAlignment(r);
   if (r.d.original) r.tr.querySelector(".edit").onclick=()=>openEditor(r);
@@ -1772,23 +1963,34 @@ function followHash() {
   const id=target?target[2]:hash;
   const r=all.find(r=>r.tr.cells[0].id && r.tr.cells[0].id===id);
   if (r) {
-    choose(r.tab,r.d.kind);
+    choose(r.tab,r.tab==="ignored"?"":r.d.kind);
     requestAnimationFrame(()=>{
       r.tr.scrollIntoView({block:"center"});
-      if(!target||r.tab!=="open"||$("dialog[open]")||saved||sending)return;
+      if(!target||r.tab==="history"||$("dialog[open]")||saved||sending)return;
       if(["aa","nt"].includes(target[1])&&r.d.alignment)openAlignment(r,target[1]);
-      else if(target[1]==="edit"&&r.d.original)openEditor(r);
+      else if(target[1]==="edit"&&r.d.original&&r.tab==="open")openEditor(r);
       else inspect(r);
     });
   } else if (id==="monitored") choose("open","monitored");
+  else if (id==="ignored"&&!tabs.ignored.hidden) choose("ignored","");
   else if (id==="history") choose("history","");
   else if (id==="open") choose("open",initial);
 }
-configure();
-display();
-document.body.classList.add("js");
-followHash();
-window.addEventListener("hashchange",followHash);
+async function startBoard(){
+  if(canIgnore){
+    try{applyIgnored(await ignoreStore.load())}
+    catch(error){
+      canIgnore=false;
+      $("#ignoreStatus").textContent="Showing all open rows. "+error.message;
+      for(const r of all)if(r.ignore)r.ignore.hidden=true;
+      configure();display();
+    }
+  }else{configure();display()}
+  document.body.classList.add("js");
+  followHash();
+  window.addEventListener("hashchange",followHash);
+}
+startBoard();
 })();
 </script>
 </body></html>
