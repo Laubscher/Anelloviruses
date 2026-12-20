@@ -1,0 +1,11 @@
+{
+  "schema": "scanellome-candidate-curation-request-v1",
+  "genus": "Gammatorquevirus",
+  "request_id": "a15d25dc-cbfa-4653-b9c5-cf7f04a6fa01",
+  "expected_state_sha256": "d10d7cd6d5d1f83978e69f47f09240d9d00ceb59baec1d1b3be69133dce5dfbe",
+  "action": "recheck",
+  "review_ids": [
+    "83048df45b7e2c5268b9122acbcc8e9946b2b73c24fed881fbc4cea356528a9d",
+    "d8eaa4953d4caaa2c4830fdb5b7024246760e031e704a56e1b9b326893e1b34e"
+  ]
+}
