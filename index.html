@@ -694,7 +694,7 @@ async function display(id,navigation={}){
   if(ticket!==serial)return;
   const tree=JSON.stringify(dataset).replaceAll('<','\\u003c');
   const markup=base.replace(/(id="auspice-dataset">)[^<]*/,(_,start)=>start+tree)
-    .replace(/(id="scan-navigation">)[^<]*/,(_,start)=>start+JSON.stringify({query:navigationQuery(navigation.group||(preview?view.preview.group:'')||'',navigation.species||'',traits.groups.size>0),ticket,locate,reviewable:reviewable.length?reviewable:undefined,annotations:annotationEditor?.available()===true,editHost:annotationEditor?.available()===true&&!!view.annotation_context?.hosts,curation:curator?.available()===true}).replaceAll('<','\\u003c'))
+    .replace(/(id="scan-navigation">)[^<]*/,(_,start)=>start+JSON.stringify({query:navigationQuery(navigation.group||(preview?view.preview.group:'')||'',navigation.species||'',traits.groups.size>0),ticket,locate,exemplars:view.exemplars,reviewable:reviewable.length?reviewable:undefined,annotations:annotationEditor?.available()===true,editHost:annotationEditor?.available()===true&&!!view.annotation_context?.hosts,curation:curator?.available()===true}).replaceAll('<','\\u003c'))
     .replace('window.SCAN_NAME="scanellome";',()=> 'window.SCAN_NAME='+JSON.stringify(id)+';')
     .replace('<title>SCANellome Database</title>',()=>'<title>'+escapeHTML(view.json.meta.title)+'</title>')
     .replace(/(id="scan-comparisons">)[^<]*/,(_,start)=>start+comparisons.replaceAll('<','\\u003c'));
