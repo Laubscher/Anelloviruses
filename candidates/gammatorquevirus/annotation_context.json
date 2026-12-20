@@ -43212,7 +43212,7 @@
     }
   },
   "conflicts": {},
-  "generation": 9,
+  "generation": 10,
   "genus": "Gammatorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -49753,6 +49753,6 @@
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Gammatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "a568ed38c77e751c9b64aa37c50297d4b3f6de874b715accefa6b3100f2a147b",
+  "state_sha256": "4dad087241f3a0086f028f93b4237092ffe7ec0ec21ffb816d12f14adc8b2820",
   "target_version": "2026.1"
 }

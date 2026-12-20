@@ -66,6 +66,20 @@
       "request_id": "c50e7c0f-f7a7-4266-a12e-22a29125c730",
       "run_id": "50568781790",
       "schema": "scanellome-candidate-curation-request-v1"
+    },
+    {
+      "action": "recheck",
+      "actor": "Laubscher",
+      "expected_state_sha256": "a568ed38c77e751c9b64aa37c50297d4b3f6de874b715accefa6b3100f2a147b",
+      "genus": "Gammatorquevirus",
+      "origin": "e74eb06bdcf9f5dbe05f19f5ffa3436e104b1789",
+      "request_id": "6f5bc8b4-f210-4a48-bf3a-7f77b6bae19d",
+      "review_ids": [
+        "83048df45b7e2c5268b9122acbcc8e9946b2b73c24fed881fbc4cea356528a9d",
+        "d8eaa4953d4caaa2c4830fdb5b7024246760e031e704a56e1b9b326893e1b34e"
+      ],
+      "run_id": "50572903736",
+      "schema": "scanellome-candidate-curation-request-v1"
     }
   ],
   "genus": "Gammatorquevirus",
@@ -5552,12 +5566,36 @@
         "orf1"
       ],
       "origins": [
+        "5393849788020b981c0e61bb078d791a7dddf1257b390a552d4d9db01bf088a5",
         "7bb00c05ce093b5a62250a6f526d82dd6eb1851061381786c45e5b5d85df1150"
       ],
-      "reasons": [
-        "missing_ictv_status"
+      "prior_holds": [
+        {
+          "headers": [
+            "PV858874"
+          ],
+          "kinds": [
+            "orf1"
+          ],
+          "origins": [
+            "7bb00c05ce093b5a62250a6f526d82dd6eb1851061381786c45e5b5d85df1150"
+          ],
+          "reasons": [
+            "missing_ictv_status"
+          ],
+          "registry_status_at_hold": "deferred"
+        }
       ],
-      "registry_status_at_hold": "deferred",
+      "reasons": [
+        "candidate_qc:possible_frameshift"
+      ],
+      "recheck": {
+        "reference": "PV859211",
+        "request_id": "6f5bc8b4-f210-4a48-bf3a-7f77b6bae19d",
+        "sequence_sha256": "4b4d61539403cb410b2574d6a179b5436585bc586715c3b499a7d4c9bbf712c2",
+        "species": "Gammatorquevirus-homidi18"
+      },
+      "registry_status_at_hold": "review",
       "sequence_file": "sequences/4b4d61539403cb410b2574d6a179b5436585bc586715c3b499a7d4c9bbf712c2.fasta",
       "sequence_sha256": "4b4d61539403cb410b2574d6a179b5436585bc586715c3b499a7d4c9bbf712c2",
       "status": "open"
@@ -7096,12 +7134,36 @@
         "download"
       ],
       "origins": [
+        "5393849788020b981c0e61bb078d791a7dddf1257b390a552d4d9db01bf088a5",
         "7bb00c05ce093b5a62250a6f526d82dd6eb1851061381786c45e5b5d85df1150"
       ],
-      "reasons": [
-        "missing_ictv_status"
+      "prior_holds": [
+        {
+          "headers": [
+            "PV858874.1"
+          ],
+          "kinds": [
+            "download"
+          ],
+          "origins": [
+            "7bb00c05ce093b5a62250a6f526d82dd6eb1851061381786c45e5b5d85df1150"
+          ],
+          "reasons": [
+            "missing_ictv_status"
+          ],
+          "registry_status_at_hold": "deferred"
+        }
       ],
-      "registry_status_at_hold": "deferred",
+      "reasons": [
+        "candidate_qc:possible_frameshift"
+      ],
+      "recheck": {
+        "reference": "PV859211",
+        "request_id": "6f5bc8b4-f210-4a48-bf3a-7f77b6bae19d",
+        "sequence_sha256": "4b4d61539403cb410b2574d6a179b5436585bc586715c3b499a7d4c9bbf712c2",
+        "species": "Gammatorquevirus-homidi18"
+      },
+      "registry_status_at_hold": "review",
       "sequence_file": "sequences/74fb923d4a7d89f6c90e24195113b6bee5df58f4067ccae3a5b60ae350f1a276.fasta",
       "sequence_sha256": "74fb923d4a7d89f6c90e24195113b6bee5df58f4067ccae3a5b60ae350f1a276",
       "status": "open"
@@ -7792,12 +7854,36 @@
         "download"
       ],
       "origins": [
+        "5393849788020b981c0e61bb078d791a7dddf1257b390a552d4d9db01bf088a5",
         "7bb00c05ce093b5a62250a6f526d82dd6eb1851061381786c45e5b5d85df1150"
       ],
-      "reasons": [
-        "missing_ictv_status"
+      "prior_holds": [
+        {
+          "headers": [
+            "PP255567.1"
+          ],
+          "kinds": [
+            "download"
+          ],
+          "origins": [
+            "7bb00c05ce093b5a62250a6f526d82dd6eb1851061381786c45e5b5d85df1150"
+          ],
+          "reasons": [
+            "missing_ictv_status"
+          ],
+          "registry_status_at_hold": "deferred"
+        }
       ],
-      "registry_status_at_hold": "deferred",
+      "reasons": [
+        "candidate_qc:possible_frameshift"
+      ],
+      "recheck": {
+        "reference": "MN776313",
+        "request_id": "6f5bc8b4-f210-4a48-bf3a-7f77b6bae19d",
+        "sequence_sha256": "7f3eaa2d0712f571b3365ed45347d2edf9a615953150b40e93ccbe3f1fff14be",
+        "species": "Gammatorquevirus-homidi65"
+      },
+      "registry_status_at_hold": "review",
       "sequence_file": "sequences/a9d81c7ae79c251718395990f597daff4fac9358a6c6c2d4e1ea998389d3f412.fasta",
       "sequence_sha256": "a9d81c7ae79c251718395990f597daff4fac9358a6c6c2d4e1ea998389d3f412",
       "status": "open"
@@ -9296,12 +9382,36 @@
         "orf1"
       ],
       "origins": [
+        "5393849788020b981c0e61bb078d791a7dddf1257b390a552d4d9db01bf088a5",
         "7bb00c05ce093b5a62250a6f526d82dd6eb1851061381786c45e5b5d85df1150"
       ],
-      "reasons": [
-        "missing_ictv_status"
+      "prior_holds": [
+        {
+          "headers": [
+            "PP255567"
+          ],
+          "kinds": [
+            "orf1"
+          ],
+          "origins": [
+            "7bb00c05ce093b5a62250a6f526d82dd6eb1851061381786c45e5b5d85df1150"
+          ],
+          "reasons": [
+            "missing_ictv_status"
+          ],
+          "registry_status_at_hold": "deferred"
+        }
       ],
-      "registry_status_at_hold": "deferred",
+      "reasons": [
+        "candidate_qc:possible_frameshift"
+      ],
+      "recheck": {
+        "reference": "MN776313",
+        "request_id": "6f5bc8b4-f210-4a48-bf3a-7f77b6bae19d",
+        "sequence_sha256": "7f3eaa2d0712f571b3365ed45347d2edf9a615953150b40e93ccbe3f1fff14be",
+        "species": "Gammatorquevirus-homidi65"
+      },
+      "registry_status_at_hold": "review",
       "sequence_file": "sequences/7f3eaa2d0712f571b3365ed45347d2edf9a615953150b40e93ccbe3f1fff14be.fasta",
       "sequence_sha256": "7f3eaa2d0712f571b3365ed45347d2edf9a615953150b40e93ccbe3f1fff14be",
       "status": "open"
