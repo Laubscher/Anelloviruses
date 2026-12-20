@@ -7,7 +7,7 @@
     "D": 1175,
     "E": 162,
     "F": 961,
-    "G": 1681,
+    "G": 1682,
     "H": 344,
     "J": 402,
     "K": 1461,
@@ -4671,5 +4671,5 @@
     "PZ934702"
   ],
   "schema": "scanellome-candidate-tree-snapshot-v1",
-  "sha256": "e2b01af86a365f043de638cc0c8686b5d46d202a1a001dceb272c7c4b7bbb334"
+  "sha256": "550e6307442a3b977512a71ebb4956270327de1093ee1cc2c36c447b4ade6cf9"
 }

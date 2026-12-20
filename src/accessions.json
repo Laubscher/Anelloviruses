@@ -24600,7 +24600,7 @@
   "PX693147": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},
   "PX693148": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},
   "PX693149": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},
-  "PX693150": {"status":"review","reasons":["multiple_species"],"in_database":false,"in_history":false,"sources":["apply"]},
+  "PX693150": {"status":"integrated","reasons":["manual_release"],"in_database":true,"in_history":true,"sources":["candidate_review"]},
   "PX693151": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},
   "PX693152": {"status":"review","reasons":["multiple_species"],"in_database":false,"in_history":false,"sources":["apply"]},
   "PX693153": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},

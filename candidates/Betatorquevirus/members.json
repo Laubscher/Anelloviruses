@@ -48767,6 +48767,12 @@
     "sequence_sha256": "c3abed0bd69098c3b169d7895ffb10c7682dd5b23620635429fdcf752b1eccda",
     "status": "eligible"
   },
+  "PX693150": {
+    "record_sha256": "b0e48284a2488ecc0808b8f7f150ea565bf3de39f4a98fea7efe029eee0ded42",
+    "representative": "OQ064566",
+    "sequence_sha256": "d8cbc780bb7e679286ca141b4cf75a635608335ca0f726da600dff4b5fe53925",
+    "status": "eligible"
+  },
   "PX693151": {
     "record_sha256": "86c48b7cf6fa1b2c91583f09bbdc7d7ff8f84ed42df50bd5807285ee7e6d1295",
     "representative": "MH649183",

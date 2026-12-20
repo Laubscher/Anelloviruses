@@ -24600,7 +24600,7 @@ PX693146	integrated	record_present	1	1	apply
 PX693147	integrated	record_present	1	1	apply
 PX693148	integrated	record_present	1	1	apply
 PX693149	integrated	record_present	1	1	apply
-PX693150	review	multiple_species	0	0	apply
+PX693150	integrated	manual_release	1	1	candidate_review
 PX693151	integrated	record_present	1	1	apply
 PX693152	review	multiple_species	0	0	apply
 PX693153	integrated	record_present	1	1	apply
