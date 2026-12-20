@@ -1,0 +1,18 @@
+{
+  "fasta": "candidate_sequences.fasta",
+  "groups": {},
+  "omitted_records": [],
+  "published_fasta_sha256": "73e6b1deebabd93292da7c6ca7d94472e03c38645105652b9d83870e29d9e964",
+  "published_representatives": [
+    "MN770091",
+    "MN773812",
+    "PV860003"
+  ],
+  "representatives": [
+    "MN770091",
+    "MN773812",
+    "PV860003"
+  ],
+  "schema": "scanellome-candidate-tree-snapshot-v1",
+  "sha256": "0880630baa0cbd5be2cfa9dbed5c16faff1ba85fa8062afc36ddf465fd832a73"
+}

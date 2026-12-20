@@ -25549,6 +25549,13 @@
       "status": "validated"
     }
   },
+  "representative_replacements": {
+    "MN768723": {
+      "exemplar": "LC381845",
+      "published_sha256": "e6ab4e9585f8ce3a71154840c5a413b63fcaf53b754fea480cc2ece23546f533",
+      "sequence_sha256": "1b38f2b908b3ab4d2889b66d51a81139d0436c553afdf2774884e15dbe20ca60"
+    }
+  },
   "schema": "scanellome-candidate-review-v1",
   "start_revisions": {
     "PV857984": [

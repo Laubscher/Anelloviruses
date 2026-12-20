@@ -1,5 +1,12 @@
 {
   "genus": "Samektorquevirus",
   "records": {},
+  "representative_replacements": {
+    "MN776119": {
+      "exemplar": "MN776128",
+      "published_sha256": "c187741c8f9637a2b4a9a6e24429382227d7fbeed2eb6a4a6614091e9e048b85",
+      "sequence_sha256": "09a2b4238d0678f769363a94564a8a6430a35d317ba6cff260f99ec2ba08b56b"
+    }
+  },
   "schema": "scanellome-candidate-review-v1"
 }

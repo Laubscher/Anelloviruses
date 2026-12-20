@@ -1,5 +1,12 @@
 {
   "genus": "Sadetorquevirus",
   "records": {},
+  "representative_replacements": {
+    "MN768665": {
+      "exemplar": "MN771248",
+      "published_sha256": "364fdb87f3edcd9f338bb1cd4d26f5ade9b2bddceed8f229a93eb75a992f73fb",
+      "sequence_sha256": "01374021a08c9d3905f4f9c7778449b8dd96041ddbd4dfe3d0adaff699fc1149"
+    }
+  },
   "schema": "scanellome-candidate-review-v1"
 }

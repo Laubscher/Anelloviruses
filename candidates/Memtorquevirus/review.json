@@ -1,5 +1,17 @@
 {
   "genus": "Memtorquevirus",
   "records": {},
+  "representative_replacements": {
+    "MN774928": {
+      "exemplar": "MN774927",
+      "published_sha256": "023912c1dc847da2dfce3dd337ebdb747f52c48b03ba4175512b6fb58e3d5a64",
+      "sequence_sha256": "d720262dba1e0b94817eef464dd1fa6074e68d68544621b36aaae488c3477690"
+    },
+    "MN775075": {
+      "exemplar": "MN775077",
+      "published_sha256": "0d0cdb96778cb6c6c491442bbea38b02e786c54938d1f734cf872f7bfd6d9107",
+      "sequence_sha256": "b11265ce6e25cb4bd90557b6b3ad6fb3d0fe5b5f4ea6af79b9b099a9fe47e449"
+    }
+  },
   "schema": "scanellome-candidate-review-v1"
 }
