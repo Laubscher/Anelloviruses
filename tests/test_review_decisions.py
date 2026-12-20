@@ -92,6 +92,7 @@ def test_withdraw_and_restore_monitored_representative_omitted_from_tree(quality
     command = dict(actor="curator", accessions=[REP])
     submit(repo, tmp_path / "withdraw", dict(command, action="withdraw", expected_state_sha256=watched["state_sha256"]))
     removed = load_candidate(repo, GENUS)
+    assert parse(repo.history.read_bytes())[REP].source.split("|").count("candidate_review") == 1
     review = json.loads(removed["files"]["review.json"])
     assert REP not in review.get("monitored", {}) and review["withdrawn"][REP]["monitor"] == saved
     assert REP.encode() not in removed["files"]["representatives.fasta"]

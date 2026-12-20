@@ -47,6 +47,7 @@ Gammatorquevirus-homidi10,True
 Gammatorquevirus-homidi11,True
 Gammatorquevirus-homidi12,True
 Gammatorquevirus-homidi13,True
+Gammatorquevirus-homidi14,True
 Gammatorquevirus-homidi15,True
 Gammatorquevirus-homidi16,FALSE
 Gammatorquevirus-homidi17,FALSE
@@ -126,7 +127,6 @@ Betatorquevirus-homini33,True
 Betatorquevirus-homini34,True
 Betatorquevirus-homini35,True
 Betatorquevirus-homini36,True
-Betatorquevirus-homini36%38,True
 Betatorquevirus-homini37,True
 Betatorquevirus-homini38,True
 Betatorquevirus-homini4,True
@@ -135,8 +135,6 @@ Betatorquevirus-homini6,True
 Betatorquevirus-homini7,True
 Betatorquevirus-homini8,True
 Betatorquevirus-homini9,True
-Betatorquevirus-homini9%27,True
-Betatorquevirus-homini36&38,True
 Betatorquevirus-homini39,FALSE
 Betatorquevirus-homini40,FALSE
 Betatorquevirus-homini41,FALSE

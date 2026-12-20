@@ -586,7 +586,7 @@ BK069384	integrated	record_present	1	1	acc.csv|database
 BK069385	history_only	unknown	0	1	acc.csv
 BK069386	history_only	unknown	0	1	acc.csv
 BK069387	history_only	unknown	0	1	acc.csv
-BK069388	integrated	record_present	1	1	acc.csv|database
+BK069388	excluded	manual_withdrawal	1	1	acc.csv|database|candidate_review
 BK069389	history_only	unknown	0	1	acc.csv
 BK069390	history_only	unknown	0	1	acc.csv
 BK069391	history_only	unknown	0	1	acc.csv
@@ -18251,10 +18251,10 @@ OZ258810	history_only	unknown	0	1	acc.csv
 OZ258811	history_only	unknown	0	1	acc.csv
 OZ258812	history_only	unknown	0	1	acc.csv
 OZ258813	history_only	unknown	0	1	acc.csv
-OZ258814	integrated	record_present	1	1	acc.csv|database
+OZ258814	excluded	manual_withdrawal	1	1	acc.csv|database|candidate_review
 OZ258815	integrated	record_present	1	1	acc.csv|database
 OZ258816	integrated	record_present	1	1	acc.csv|database
-OZ258817	integrated	record_present	1	1	acc.csv|database
+OZ258817	excluded	manual_withdrawal	1	1	acc.csv|database|candidate_review
 OZ258818	history_only	unknown	0	1	acc.csv
 OZ258819	history_only	unknown	0	1	acc.csv
 OZ258820	history_only	unknown	0	1	acc.csv
@@ -18360,7 +18360,7 @@ OZ258939	history_only	unknown	0	1	acc.csv
 OZ258940	history_only	unknown	0	1	acc.csv
 OZ258941	excluded	manual_exclusion	1	1	acc.csv|database|candidate_review
 OZ258942	history_only	unknown	0	1	acc.csv
-OZ258943	integrated	record_present	1	1	acc.csv|database
+OZ258943	excluded	manual_withdrawal	1	1	acc.csv|database|candidate_review
 OZ258944	history_only	unknown	0	1	acc.csv
 OZ258947	history_only	unknown	0	1	acc.csv
 OZ258948	history_only	unknown	0	1	acc.csv
@@ -18581,7 +18581,7 @@ PP255659	integrated	record_present	1	1	acc.csv|database
 PP255660	history_only	unknown	0	1	acc.csv
 PP255661	integrated	record_present	1	1	acc.csv|database
 PP255662	integrated	record_present	1	1	apply
-PP255663	integrated	review_accepted	1	1	apply|candidate_review
+PP255663	excluded	manual_withdrawal	1	1	apply|candidate_review
 PP255664	integrated	record_present	1	1	acc.csv|database
 PP255665	integrated	record_present	1	1	apply
 PP255666	integrated	record_present	1	1	acc.csv|database
@@ -18736,7 +18736,7 @@ PP374834	history_only	unknown	0	1	acc.csv
 PP374835	history_only	unknown	0	1	acc.csv
 PP374836	integrated	record_present	1	1	acc.csv|database
 PP666855	history_only	unknown	0	1	acc.csv
-PP666856	integrated	record_present	1	1	acc.csv|database
+PP666856	excluded	manual_withdrawal	1	1	acc.csv|database|candidate_review
 PP666857	history_only	unknown	0	1	acc.csv
 PP666858	history_only	unknown	0	1	acc.csv
 PP666859	history_only	unknown	0	1	acc.csv
@@ -20531,7 +20531,7 @@ PV857868	integrated	record_present	1	1	apply
 PV857869	history_only	unknown	0	1	acc.csv
 PV857870	integrated	record_present	1	1	apply
 PV857871	integrated	record_present	1	1	acc.csv|database
-PV857872	integrated	record_present	1	1	apply
+PV857872	excluded	manual_withdrawal	1	1	apply|candidate_review
 PV857873	history_only	unknown	0	1	acc.csv
 PV857874	integrated	record_present	1	1	apply
 PV857875	integrated	record_present	1	1	apply

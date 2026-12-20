@@ -97,7 +97,7 @@ def plan(root, genus, current, protected, members, registry, blocked, ledger):
             linked = members.get(key, {})
             if linked.get("status") == "eligible" and linked.get("representative") not in (old, None):
                 raise ValueError(f"Cluster of {key} changed; review the replacement of {old}")
-            if any(old in ledger.get(bucket, {}) for bucket in ("rules", "hosts", "ictv_corrections")):
+            if any(old in ledger.get(bucket, {}) for bucket in ("rules", "hosts", "ictv_corrections", "species_corrections")):
                 raise ValueError(f"Review annotations before replacing {old}")
             for record in (protected[old], current[old]):
                 other = fields(record[0])

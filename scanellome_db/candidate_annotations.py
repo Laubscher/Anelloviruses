@@ -50,14 +50,35 @@ def empty_annotations(genus):
     return dict(schema=SCHEMA, genus=genus, rules={}, requests={}, applied={}, conflicts={})
 
 
+def _valid_species_correction(genus, row):
+    """Accept a reviewed composite resolution or an exemplar-backed split."""
+    required = {"sequence_sha256", "group", "species", "previous_species"}
+    if (not isinstance(row, dict) or set(row) not in (required, required | {"split_exemplar"})
+            or not all(isinstance(value, str) and value for value in row.values())
+            or not HASH.fullmatch(row["sequence_sha256"])):
+        return False
+    prefix = r"(" + re.escape(genus) + r"_[a-z]+)"
+    number = r"([1-9][0-9]*)"
+    if "split_exemplar" in row:
+        old = re.fullmatch(prefix + number, row["previous_species"])
+        new = re.fullmatch(prefix + number, row["species"])
+        return bool(KEY.fullmatch(row["split_exemplar"]) and old and new
+                    and old[1] == new[1] and old[2] != new[2])
+    match = re.fullmatch(prefix + number + "/" + number, row["previous_species"])
+    return bool(match and match[2] != match[3] and row["species"] in (match[1] + match[2], match[1] + match[3]))
+
+
 def validate_annotations(genus, ledger):
     require(isinstance(ledger, dict) and ledger.get("schema") == SCHEMA
             and ledger.get("genus") == genus and genus in GENERA.values(), "Invalid candidate annotation ledger")
     required = {"schema", "genus", "rules", "requests", "applied", "conflicts"}
-    require(set(ledger) - {"ictv_corrections"} in (required, required | {"hosts", "host_conflicts"}),
+    require(set(ledger) - {"ictv_corrections", "species_corrections"} in (required, required | {"hosts", "host_conflicts"}),
             "Unexpected candidate annotation ledger fields")
     for key in set(ledger) - {"schema", "genus"}:
         require(isinstance(ledger[key], dict), "Invalid candidate annotation " + key)
+    for key, row in ledger.get("species_corrections", {}).items():
+        require(isinstance(key, str) and KEY.fullmatch(key) and _valid_species_correction(genus, row),
+                "Invalid reviewed species correction")
     for key, row in ledger.get("ictv_corrections", {}).items():
         require(isinstance(key, str) and KEY.fullmatch(key) and isinstance(row, dict)
                 and set(row) == {"sequence_sha256", "group", "species", "previous_ictv", "value"}
@@ -228,7 +249,7 @@ def apply_rules(genus, current, representatives, members, ledger, *, stable_only
     return current, representatives, ledger
 
 
-def published_compatible(rep, published, candidate, ledger, *, ictv=None):
+def published_compatible(rep, published, candidate, ledger, *, ictv=None, exemplar_species=None):
     if published == candidate:
         return True
     if candidate is None:
@@ -243,11 +264,24 @@ def published_compatible(rep, published, candidate, ledger, *, ictv=None):
                 or ictv is None or str(ictv.get(folder)) != rule["value"]):
             return False
         candidate = _with_tag(candidate, "ICTV", original["ICTV"])
-    for field, rule in (("GENOTYPE", ledger["rules"].get(rep)), ("HOST", ledger.get("hosts", {}).get(rep))):
+    for field, rule in (("GENOTYPE", ledger.get("rules", {}).get(rep)), ("HOST", ledger.get("hosts", {}).get(rep))):
         if tags[field] != original[field]:
             if not rule or not _same_context(candidate, rule) or tags[field] != rule["value"]:
                 return False
             candidate = _with_tag(candidate, field, original[field])
+    if tags["SPECIES"] != original["SPECIES"]:
+        rule = ledger.get("species_corrections", {}).get(rep)
+        folder = tags["SPECIES"].replace("_", "-", 1)
+        if (not _valid_species_correction(tags["GENUS"], rule)
+                or accession(candidate[0]) != rep or tags["GENUS"] != ledger.get("genus")
+                or not _same_context(candidate, rule) or original["SPECIES"] != rule["previous_species"]
+                or tags["ICTV"] != "True" or ictv is None or ictv.get(folder) is not True):
+            return False
+        if "split_exemplar" in rule:
+            if (original["ICTV"] != "True" or ictv.get(original["SPECIES"].replace("_", "-", 1)) is not True
+                    or (exemplar_species or {}).get(rule["split_exemplar"]) != tags["SPECIES"]):
+                return False
+        candidate = _with_tag(candidate, "SPECIES", original["SPECIES"])
     return candidate == published
 
 

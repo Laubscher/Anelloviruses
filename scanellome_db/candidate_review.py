@@ -277,6 +277,10 @@ def _restored_omissions(files, members, review):
             yield acc
 
 
+def _withdrawal_source(source):
+    return source if "candidate_review" in source.split("|") else source + "|candidate_review"
+
+
 def _withdraw(repo, genus, request, bundle, review, entries):
     keys = request["accessions"]
     require(isinstance(keys, list) and 0 < len(keys) <= 500 and
@@ -315,11 +319,14 @@ def _withdraw(repo, genus, request, bundle, review, entries):
                 from .review_monitor import clear_monitor
                 withdrawn[acc]["monitor"] = review["monitored"][acc]
                 clear_monitor(review, acc)
-            entries[acc] = Entry("excluded", reason, True, entry.in_history, entry.source + "|candidate_review")
+            entries[acc] = Entry("excluded", reason, True, entry.in_history, _withdrawal_source(entry.source))
         else:
             saved = withdrawn.get(acc)
+            previous_source = saved["previous"]["source"] if saved else ""
+            # Older withdrawals always appended the review source, including on previously reviewed records.
             require(saved and saved["sequence_sha256"] == sources[acc] and entry.status == "excluded" and
-                    entry.reason == saved["reason"] and entry.source == saved["previous"]["source"] + "|candidate_review",
+                    entry.reason == saved["reason"] and entry.source in
+                    (_withdrawal_source(previous_source), previous_source + "|candidate_review"),
                     "Only an unchanged manual withdrawal can be restored")
             original = Entry(**saved["previous"])
             require(original.status == "integrated" and original.in_database, "Invalid prior registry status")

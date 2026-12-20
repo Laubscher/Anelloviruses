@@ -1,21 +1,22 @@
 {
-  "all_sequences_sha256": "b56fd9c9ddbaa232a10023f632b3f974c9d51388df4518ab6dbe418872cb99f9",
-  "base_commit": "b9a18251a4185371e6d1faea8a6c468b6f2a4bc4",
+  "all_sequences_sha256": "d65ec2b85eb79160d4675f5e4589061aa5c4aa3be0bbbef817839aa4b538ceee",
+  "annotations_sha256": "c7e60c72594fac1cb234b062682ffc053f2c3070fbc1630abfa4e271d349c7f4",
+  "base_commit": "5ee75131a08b6d80cfe95a0dffe603c38d11571c",
   "counts": {
-    "eligible_sequences": 6533,
+    "eligible_sequences": 6532,
     "open_review": 9,
     "representatives": 1884,
-    "tree_sequences": 6533
+    "tree_sequences": 6532
   },
-  "generation": 11,
+  "generation": 12,
   "genus": "Gammatorquevirus",
-  "members_sha256": "f786df393ad0ae63c968d7dbf7f63a6a3619ec221ca2cea0c035855d8e117c9d",
-  "parent_state_sha256": "4dad087241f3a0086f028f93b4237092ffe7ec0ec21ffb816d12f14adc8b2820",
-  "representatives_sha256": "65ac875bab4bb75e302cd4a8cdaf7d64d89b20dc7752747e42f477fbfcea5703",
-  "review_sha256": "c78c2a25d0d499705617f6cc89fc9107ff642fafefd7e0a9e5d28a7249d42c9d",
+  "members_sha256": "22804001855e720539dc64f1a8a5b830a9c175ecc1d1f63095ac0f2f8324730f",
+  "parent_state_sha256": "ea35526c14b0f0857b73bfa1841d4e48ec953ad3533276f68e3c4b5be462c7f5",
+  "representatives_sha256": "8718dbfb8612f6bdb04e391956217167850e02315e0db2adf1529125d8c577e2",
+  "review_sha256": "f6f4d134c167140f6fd5d4efdd3df9fe8af769f509da6b70f629baa57625c887",
   "review_tsv_sha256": "b5859af09fdd0c03613c38079511230b7a3bc02e13fb5c580e246457a842c966",
   "samples_sha256": "c0ed535f39e204dab03ed9ad8366bc43f292ec7c8f6e22653a0a5c4096fda727",
   "schema": "scanellome-candidate-state-v1",
   "target_version": "2026.1",
-  "tree_snapshot_sha256": "ac35375b8037fc08cc3eb1026acd1dad7164fdb131ddb1d612f7cdb947efd42f"
+  "tree_snapshot_sha256": "384ea7732c422d91f6f6ba83672a38aa31ec8afe1621c2ad671ca6b5b55a0af9"
 }

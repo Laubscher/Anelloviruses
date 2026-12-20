@@ -286,7 +286,7 @@ def _correct_representative(repo, genus, change, protected, ledger):
             or path.relative_to(repo.root).as_posix() != change["path"]):
         raise ValueError("Representative correction does not match the reviewed record")
     protected[key] = (header, revised)
-    for label in ("rules", "applied", "hosts", "ictv_corrections"):
+    for label in ("rules", "applied", "hosts", "ictv_corrections", "species_corrections"):
         rule = ledger.get(label, {}).get(key)
         if rule and rule["sequence_sha256"] == change["sequence_sha256"]:
             rule["sequence_sha256"] = change["revised_sha256"]
@@ -357,9 +357,14 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         former = {a: row for a, row in published_records.items()
                   if exemplars.replaced(a, row, protected, baseline_members, review, restored)}
         metadata_history.update(former)
+        exemplar_species = {}
+        if any("split_exemplar" in row for row in ledger.get("species_corrections", {}).values()):
+            exemplar_species = {key: row["ictv_species"].replace(" ", "_", 1)
+                                for key, row in exemplars.exemplar_rows(repo.root).items() if row["genus"] == genus}
         conflicts = [
             a for a, record in published_records.items()
-            if not published_compatible(a, record, protected.get(a), ledger, ictv=ictv)
+            if not published_compatible(a, record, protected.get(a), ledger, ictv=ictv,
+                                        exemplar_species=exemplar_species)
             and (a not in registry or registry[a].status != "excluded")
             and not compatible_revision(review, a, record, protected.get(a), registry.get(a))
             and a not in former

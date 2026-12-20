@@ -1,0 +1,808 @@
+{
+  "applied": {},
+  "conflicts": {},
+  "genus": "Gammatorquevirus",
+  "requests": {},
+  "rules": {},
+  "schema": "scanellome-candidate-annotations-v1",
+  "species_corrections": {
+    "AB303566": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "d54c77da31d7073a9347afa1fe9adb81575d74809adff4c1f23410014d2db674",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK066571": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "0ba5278e23732d7bb44b8598a630ac15ad38cdca296cec8f4d8e4bcddb88e14d",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069094": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "7ab8bde8d69e8f71fd218291fcec969c1984af54dc75ab7b3536cf472224d934",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069102": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "061ed39f760527790755b0263abb2f8bf11f910c73260598c3383dd042724e54",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069110": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "28441de9b65d2ef99929f63f206ea79851bf0520f739da16df7f7c4c3ccf517c",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069114": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "2bd1bef2de1c45a7f14f5a369cc4301d6e327f914ea94cd60e6ba5b383b91bc6",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069169": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "440b31f68caf001f834cc713688fabb8aeb76b19f82e59bbc923978f7f2e850a",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069229": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "5e79dbf8730e6b7d08f6e4e5c59e242b568c1d56a1bb073e5f24e862f0439963",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069282": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "dbacc7cb2b82669273cc858a5ded88f04790a9b1e439a2a295ced93c8ea2139c",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069310": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "02eb2a9872042d6f311e907d4beb6b6396b1103e3b1984d3f461692f64fdefc7",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069324": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "589fae37f7699fec338b4c88beeb87d550e470f6913bc351285949076af93831",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069338": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "6a98f63a00c87742280a37d0dd77808e619b045df16f2d7177c1b575d7909815",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069354": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "948915ba1c423a24c530906cd1469b932f59cb313426b26af37568d7fd5a4b46",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069364": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "d8d9da822a3e5694d2086b3cfc2989df4460bbe5bfb3d2ff71ba3869c8be4258",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069367": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "e7e469e115c4d5c22485fdceccd21c0023bc999aa51e82887806177ac0b11412",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069371": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "1627b15dcae8eb8aa239e0085019e0e59c586e78af20216f83191c40ee794744",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069425": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "b6fbbb5ba48b5b0ce6d4cc36e5d3ce7f4f72e1ff7078a527a7bd790b3e57648e",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069800": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "23201b273c1790dbf1a5ce585a6e038bb188f8563402ebae73c1d96afd871e16",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "BK069805": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "21f9a110b9988b3f0154627a2a6f1cc7a7b59ed187319fd970ac10b669498cfa",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN774985": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "994ec62f4894a3830439c4b6362218cb9bcbe03b98eb689e1e72b776b05b45d7",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775082": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "14aad12f60af886776ab8320ef5e3b971a0dcd3e0d26157048fe89616c3e7e80",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775084": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "75dd7bea23c8e9ae23c5d8ca6c6c4fb3f75447cf86006e55a9260cfd8c26cc94",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775395": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "0f5f1ddaf3563985c1a5fe89feec7e9dd50398dac5d7ac09dd3f93a0013bde5d",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775396": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "9d96e901ffa579b083bf06dc56b2a6c7a9d6e07fb8eba10dbad6fa5dc3da3605",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775397": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "c25dedb008174e45149472b809a330616e2c7add6835b74b9047a8b9a5d04773",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775398": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "77eaa78fad0a63a07ed9ca86ed9df49e41bc192d2ae1a2b9ed4200f5120b118e",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775399": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "ce897dbe701d7bc89448522202d3946992afa351d99d0ad5b074bd24f5d8e3a1",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775400": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "c9ad75225fb595a01f5d79e7d08e2a304cd5ebdf7a579d298d681d1b90e53709",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775402": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "a08141ca4789c8782ebe608f7e3132e819c90eb03818be130b03684c317e1ab2",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775403": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "5883792d94f87c2996901e2836f2e4c31aefa77c7b0f3c3683a62eefbc61af0c",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775407": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "d608705489a18e3c3315a4e17c279d434dcd3c56cca27e53d2bd5310ca03af5f",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775408": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "0c1ba854475a3a4ed796ed127fd5aaadd7d55254be15daa10af1c146a7f23223",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775411": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "8037c97b018dd706f77c769c95fa955e7e511957fb9edfa2a40ab515dd060097",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775414": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "561c03aa48efcf8dd19d6cd0e24db5a85a43af8593a8f9a75b7c619a1d01b744",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775416": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "75488c45a392aa86673422884a9e955a8ced7735ddc157f1568fe65bdb3ced73",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775417": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "f51c0ae9c73942f273aadd2a0c980dab38f087ca928763a11a72485345f9a6a2",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775418": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "092ded58216d5d425668f82eca0d31151a3c6b058f82f7ceda162ce429262172",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775423": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "8995327951fdca3ec3235183b929255637ccbc2e816e1ea2daaf2180e6bca57d",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775425": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "5cf5016aa1f94e05cdef9fabe49b2a05be2fad84910d56aedbd72c5c2636832f",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775429": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "8cccc2f8042aa486d9e02d18abe85193ebd95dde0d5d04889d05137e5c82a412",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775437": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "2add38dcc8e37b473d59fe82ebd2fbe1a3bcc8da6e897dc8439b1f8d4cbef8b6",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775440": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "90a96e9e7c0ab3d640955aa0f0f89635c50e7f1da38b8fdaeeb107ac302767e5",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775446": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "d4ace5941649cb528f798b2b52e12e7ea0cf1117fa2135817c9f3e4de6f5a605",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775448": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "7c7d72332f7a7004defecd3aa034810e7497bfe46bd3bc98f2dd5473d759e322",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775454": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "748cc702bcd44417d3493fc5af2237942203a749d5c7cf92efe88d218ae08370",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775975": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "6b14ecb116167bf2993ecfa3a0e9c5ad3e8859a8dd9d912a65d4fc7dd942b329",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775976": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "6682b7909145b0de59a3e80332c98ee8f7bee17f0adc63d2a23c8d4408c86f00",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN775977": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "0afbad0c429107411691ec816718b6fac11e87e07162d9e2cdd32b33b80b476f",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776007": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "b3449d56ca2f90992db03c163feacaf054e04addab7623eb783b965bf7f28f12",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776010": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "5a02a79113e881a9f0ee3cb17b602926f350361fe94a813f0247dc99b4d3fb9b",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776368": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "5c5648ae8fce380d377220a20207378b5023c6385d912583eafa7b5be3a81614",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776370": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "c2112a749ae6a3d3ccbed85fcc9fc08d69f18a9a04d5eca92db5cbc6d8e711f9",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776371": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "d6cc283ec30eb29c638f573285a169c5053ababea6adfbdc9ef45dd5640fce60",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776376": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "77a4cecb08c529ff2e48ebd81861ce59caba2ba5a5e5512f1d562478905e997b",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776763": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "44b5302397fea3fd281b4bee8cfc1b0245829339058566845e59017e78be127d",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776769": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "92101fab0f0c7fbdc3136210ba38c153dca26675464c0be58f155f74f88fd5e1",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776776": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "b7d4190800c2264a4aecdd95e7b6e5df0fac6c2817e5e27caee5c2cf8ef5a307",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776787": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "1cebb19f3851950b72171d2f49878e1b917e5b951291561c4d6ff12eed349e42",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776794": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "e2bfded3dabc4a3f71384d279f0e187e02b0c0eaaca0e7a23f3191a67be35b19",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776806": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "68e6dfc714530ae28c65a06273bc6d52e1fb5bdd822f6bbba80d0d069f5424d0",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776817": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "9451e3162153653f04644c58c76d6261dc967eb7b19466f68bbfb9053f8ae3b9",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776840": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "879fe62bdec4f52718f7d1cf76744f6af05898b18599956ceb317a3f4a3191d4",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776882": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "9dd3bfc83bc75f8d7cc45f7185d33cfdba38a80fc5f3078e9a9b358cfd7ab32f",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776891": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "9a8719999bec63687d562f4989ce3f783d4663d0a15044cd918c9dde26dab5d1",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN776892": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "4846f8f68c5e1c06f2067220855f60e4c4ab2e0c8bda77f2d24d91adb6f94e5f",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN779418": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "e812dc0656a56461363382ccc0cfd098248cd1eda55962f674dc0c4d43bf0e12",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN779427": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "4d8f882fd9d6f1092f4731e44827550c3f98cf5231c7f303925d752535d41a58",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN779433": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "3150576c7aa159b9a2f27906446b424c9ef84d3065131cf056e43cf79ec35e6a",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN779436": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "501d11ecf578ed8cbb67be2b973829f0f6bb126b0d632663c1b318d1dd89ea3f",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN779450": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "d6dbc96d95c90ee3f8e9eb0d4368aeda5b73fa5f094622138a8dc8a58bbbc1c7",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN779459": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "83b8cf5f98fe60f87fc19a2813425030463871669ed69fe81fd7ab0fe13bbeab",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN779473": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "802d47ab066b2046f1a02ca9c20ec3a02f7755537f7ab8d94a5f575b04c86a7a",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780016": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "c0f26599a2c51fa0b1cf46595f1ad1a6cd8ab9c1b5deceaea35bdf8e5eb6f753",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780017": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "68f11089eae475dc52a175a97b70a676ea587363bcf9713808396513130b73a8",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780018": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "68e9ca1ec8e671c0bb9dd8b329424f84dae6b0bb2b84c3fb8ee6443fa0aaa3b8",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780022": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "59ad2312ec9b3d2a64c792545699016c728e54968838bc938a4a162a63f5cb67",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780025": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "43502ebebd0151e4d579e35109e07146afd082c3250caaee7764ad29f437e889",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780029": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "d3ed71a430086f57998527252a71b3da6c3d7a31a6e5f776e8b9c89083178802",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780030": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "3be2670e8e2df7ab9b369c9d0e289fb88a28fecdc330202eb8952a5d1d821197",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780042": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "be66913c82c99a841dce9e91ee7887297e4bd02e150be4a0112177076ec592bc",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780043": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "353ed54f39a6e4b9888b941558fc8e8c330357bdf57a87ce3d9a761951fbdaa0",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780047": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "1483e66e8f7e582627cf8278df20f1aed0b422a01f62834bbff28e80597c99db",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780054": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "896766690148067a40d0605a39a36ec4732f4cdb92234fc57bfa2758c20a526e",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780151": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "2ce9bc21b64e540f05e89eb40be48d7c8460aef3633a35b1df827c53e35cd280",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780169": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "4accf5f5a0b43963217e4c8bd8e2fc5023c568a2b8621aa88624c967a939c5d4",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780179": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "65f6bd64bd72c20d18f1072cbeed35ad9ee2389ba946401d6944767bb302eb7c",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780181": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "b6acdf83504c1fd5d3f78ed1d11a0de3d298512e678c9e3249742e955404d7a7",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780184": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "60f37b7d85c7c119b498896d30b9a0cec2308e18d78c67b1b8f09093795e4470",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780186": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "93dada32cf088d1a96e7478b67ebb6373a204842d1b33e8e4a2c2fbbf9f82ae0",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780251": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "c55d7f17959c68a49ce69efd07b91670a13e6ff2796f3e14d2aef49953b8a05c",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780300": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "a2f1bba20c6169ae3195a09ff5bc684f225045ad785ca2ac9fb0d847c82d69eb",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780317": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "7711dde0013916f34beaf958d809bf5d3633f3de655c146eb2b79b8660a74d21",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MN780370": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "93278bca6d75b9e82011246f6fc16ae99786c0d01c0b207a7aeab2e5233c0101",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MZ286001": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "1b5935340d42c9447312d903e9845410a63a4ddbc15c2f2c3238cf389f5bf8f9",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MZ286096": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "d30a75da6f735b7b4e3b0b3521285d123162d4752fb5df3ab32bcb65bae59670",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MZ824836": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "22b50256a11e788e039ac67d8cf79f79bc3c2e8db5dad2bdd12977c47121984f",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MZ824838": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "21f08914b5d001e4f38ae82e1222840f50d45949295a18f33813e99e9a2a1ab7",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "MZ825115": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "b86d34659b3c071f4731cf20edcf017b1704094fcb8a6018815b112ba303e366",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "OK574354": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "6fb67de83ae7cb21a562b9a5ae2c18088f959c5c1244d5567f61a5bed630eea6",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "OK574368": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "03ab3e6418de607caf0dbcaa1a2e82082cef9bfa5e9ece3f3dc0696098e50ba8",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "OK574425": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "ffbf7a606ef360c12481c9b9bc18d1bdc5f0ca246cf31e692b116f3627a42d5a",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "OP721147": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "e568c4e82dd04369c84457fd819427a60af85fc45aa39ee17f4ee6506a8829a8",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "OQ971817": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "0e28b6ed37013c9af2e49b8a7fa219262d9b458f6bbbdf69464de1a81483a099",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "OZ258698": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "340d640df95cae26c61d766ca348d9115cc48aa6e6d4dca6880202b84d1c8b16",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "PP816713": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "2ada9bc8e1830fea59d355a8a5267875a9801977d360d608e7729233322e354b",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "PP857074": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "86abf5042edeb139b29a9e65b6e7c29711821896e8d579e825a055c6de5b7342",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "PP857105": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "176e91075150485651e4891e1d03c77102047514821f948585e25148b0393077",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "PQ580906": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "541d9e77c62915fb5f2c014831315fe99dfcf9bbd822fc99e46cef20bffcf74b",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "PQ580949": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "cfb3f86cae7bbacf3900a7807955415b6c6b7de6a10cb88aec58537d7d1dfd28",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "PQ754008": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "adb2bfd0073996c9e8d6669c6fa46ac2071a76a13fdef303fb9a166c991cf415",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "PQ754074": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "e2bdbe0ef7e9844a9a58daae8fb5a4b9e999e5ad3097e39633602a028b147d9a",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "PQ754079": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "e691b20f4c480b53568624263c1a93d8479a843deaf015b0cd382fb7c13b2958",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "PQ754087": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "db2867ecc0dff1b2220d3550b125de329f21d4daa04bd90ffdc4f389ae9efcf3",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    },
+    "PQ754157": {
+      "group": "B",
+      "previous_species": "Gammatorquevirus_homidi7",
+      "sequence_sha256": "9bc76015ffac31f59c415ede4c6e51e2e003ff798e07bdad0217e08d2eefd8ed",
+      "species": "Gammatorquevirus_homidi14",
+      "split_exemplar": "AB303566"
+    }
+  }
+}

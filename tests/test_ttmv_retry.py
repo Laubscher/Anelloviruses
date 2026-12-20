@@ -6,7 +6,7 @@ import pytest
 
 from scanellome_db.acquisition import collect, select_inputs
 from scanellome_db.application import apply_additions
-from scanellome_db.candidate_annotations import published_compatible
+from scanellome_db.candidate_annotations import empty_annotations, published_compatible, validate_annotations
 from scanellome_db.config import GENERA, UNCLASSIFIED
 from scanellome_db.core import digest
 from scanellome_db.genus_queue import destinations, replaceable
@@ -116,3 +116,65 @@ def test_ictv_change_requires_review_and_table_agreement():
     assert not published_compatible(key, published, (corrected[0], "ACGA"), ledger, ictv=table)
     assert not published_compatible(key, published, (corrected[0].replace("GROUP=K", "GROUP=L"), seq),
                                     ledger, ictv=table)
+
+
+@pytest.mark.parametrize(("pair", "target"), [("9/27", "9"), ("36/38", "38")])
+def test_reviewed_composite_resolution_is_accession_and_sequence_specific(pair, target):
+    genus, key, seq = GENERA["beta"], "XY000001", "ACGT"
+    old, new = (genus + "_homini" + suffix for suffix in (pair, target))
+    header = (f"{key},GENUS={genus},GROUP=F,SPECIES={old},"
+              "GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True")
+    published, candidate = (header, seq), (header.replace(old, new), seq)
+    ledger = empty_annotations(genus)
+    table = {new.replace("_", "-"): True}
+    assert not published_compatible(key, published, candidate, ledger, ictv=table)
+    rule = dict(sequence_sha256=sha256(seq.encode()).hexdigest(), group="F",
+                previous_species=old, species=new)
+    ledger["species_corrections"] = {key: rule}
+    validate_annotations(genus, ledger)
+    assert published_compatible(key, published, candidate, ledger, ictv=table)
+    for lookup in (None, {}, {new.replace("_", "-"): False}):
+        assert not published_compatible(key, published, candidate, ledger, ictv=lookup)
+    for before, after in ((published, (candidate[0], "ACGA")),
+                          ((header, "ACGA"), (candidate[0], "ACGA")),
+                          ((header.replace(old, old + "0"), seq), candidate),
+                          (published, (candidate[0].replace("GROUP=F", "GROUP=G"), seq)),
+                          (published, (candidate[0].replace("Homo_sapiens", "Pan_troglodytes"), seq)),
+                          ((header.replace(key, "XY000002"), seq), (candidate[0].replace(key, "XY000002"), seq))):
+        assert not published_compatible(key, before, after, ledger, ictv=table)
+    rule["species"] = genus + "_homini4"
+    unrelated = (header.replace(old, rule["species"]), seq)
+    assert not published_compatible(key, published, unrelated, ledger, ictv={genus + "-homini4": True})
+    with pytest.raises(ValueError, match="species correction"):
+        validate_annotations(genus, ledger)
+
+
+def test_split_requires_explicit_approval_and_matching_ictv_exemplar():
+    genus, key, seq = GENERA["gamma"], "XY000007", "ATGC"
+    old, new = genus + "_homidi7", genus + "_homidi14"
+    header = (f"{key},GENUS={genus},GROUP=B,SPECIES={old},"
+              "GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True")
+    before, after = (header, seq), (header.replace(old, new), seq)
+    ledger = empty_annotations(genus)
+    table = {tag.replace("_", "-"): True for tag in (old, new)}
+    exemplars = {"XY000014": new, key: old}
+    rule = dict(sequence_sha256=sha256(seq.encode()).hexdigest(), group="B",
+                previous_species=old, species=new)
+    ledger["species_corrections"] = {key: rule}
+
+    def allowed(candidate=after, lookup=table, refs=exemplars):
+        return published_compatible(key, before, candidate, ledger, ictv=lookup, exemplar_species=refs)
+
+    assert not allowed()
+    rule["split_exemplar"] = "XY000014"
+    validate_annotations(genus, ledger)
+    assert allowed()
+    assert not allowed(refs={})
+    assert not allowed(refs={"XY000014": old})
+    assert not allowed(lookup={new.replace("_", "-"): True})
+    assert not allowed(lookup={old.replace("_", "-"): True})
+    assert not allowed((after[0].replace("GROUP=B", "GROUP=C"), seq))
+    assert not allowed((after[0], "ATGA"))
+    rule["species"] = old
+    with pytest.raises(ValueError, match="species correction"):
+        validate_annotations(genus, ledger)
