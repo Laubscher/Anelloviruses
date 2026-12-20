@@ -106,7 +106,7 @@
     },
     "Betatorquevirus": {
       "all_sequences_sha256": "e2b01af86a365f043de638cc0c8686b5d46d202a1a001dceb272c7c4b7bbb334",
-      "generation": 5,
+      "generation": 6,
       "groups": {
         "A": {
           "group": "A",
@@ -114,7 +114,7 @@
           "representatives": 343,
           "sequences": 1357,
           "status": "current",
-          "tree_generation": 5
+          "tree_generation": 6
         },
         "B": {
           "group": "B",
@@ -122,7 +122,7 @@
           "representatives": 109,
           "sequences": 340,
           "status": "current",
-          "tree_generation": 5
+          "tree_generation": 6
         },
         "C": {
           "group": "C",
@@ -130,7 +130,7 @@
           "representatives": 53,
           "sequences": 237,
           "status": "current",
-          "tree_generation": 5
+          "tree_generation": 6
         },
         "D": {
           "group": "D",
@@ -138,7 +138,7 @@
           "representatives": 393,
           "sequences": 1175,
           "status": "current",
-          "tree_generation": 5
+          "tree_generation": 6
         },
         "E": {
           "group": "E",
@@ -146,7 +146,7 @@
           "representatives": 58,
           "sequences": 162,
           "status": "current",
-          "tree_generation": 5
+          "tree_generation": 6
         },
         "F": {
           "group": "F",
@@ -154,7 +154,7 @@
           "representatives": 355,
           "sequences": 961,
           "status": "current",
-          "tree_generation": 5
+          "tree_generation": 6
         },
         "G": {
           "group": "G",
@@ -162,7 +162,7 @@
           "representatives": 538,
           "sequences": 1681,
           "status": "current",
-          "tree_generation": 5
+          "tree_generation": 6
         },
         "H": {
           "group": "H",
@@ -170,7 +170,7 @@
           "representatives": 132,
           "sequences": 344,
           "status": "current",
-          "tree_generation": 5
+          "tree_generation": 6
         },
         "J": {
           "group": "J",
@@ -178,7 +178,7 @@
           "representatives": 62,
           "sequences": 402,
           "status": "current",
-          "tree_generation": 5
+          "tree_generation": 6
         },
         "K": {
           "group": "K",
@@ -186,7 +186,7 @@
           "representatives": 429,
           "sequences": 1461,
           "status": "current",
-          "tree_generation": 5
+          "tree_generation": 6
         },
         "NA": {
           "group": "NA",
@@ -194,7 +194,7 @@
           "representatives": 11,
           "sequences": 40,
           "status": "current",
-          "tree_generation": 5
+          "tree_generation": 6
         }
       },
       "multiple_species_accessions": [
@@ -211,14 +211,14 @@
       "no_hit_accessions": [
         "PX206785"
       ],
-      "open_review": 64,
-      "producer_commit": "aa291dde753074e73e56b9938469d999d2adc984",
+      "open_review": 62,
+      "producer_commit": "32b076e7d282e9b62480582a7b8c98e248fb7cb6",
       "representatives": 2483,
       "representatives_sha256": "d505938bfb76ea06fb60f2bbc71956762eafdd00ca98d3f2d1dd1e6c06dcf18d",
       "sequences": 8160,
-      "state_sha256": "5fad1d22154caa3c8162478f94c1b045a2fe8889280828fae6ee47e8979bd6c4",
+      "state_sha256": "53a305ddbe6af287dff90c120756b9c1830699b16fb24ef38493ef9a0f391207",
       "target_version": "2026.1",
-      "tree_generation": 5,
+      "tree_generation": 6,
       "tree_snapshot_sha256": "6e602ec22ab28f9878a8f5c4cc9c493c22803b5eac7519623d3b804b850aab22",
       "tree_status": "current"
     },

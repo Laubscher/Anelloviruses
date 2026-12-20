@@ -56050,7 +56050,7 @@
     }
   },
   "conflicts": {},
-  "generation": 5,
+  "generation": 6,
   "genus": "Betatorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -64218,6 +64218,6 @@
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Betatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "5fad1d22154caa3c8162478f94c1b045a2fe8889280828fae6ee47e8979bd6c4",
+  "state_sha256": "53a305ddbe6af287dff90c120756b9c1830699b16fb24ef38493ef9a0f391207",
   "target_version": "2026.1"
 }

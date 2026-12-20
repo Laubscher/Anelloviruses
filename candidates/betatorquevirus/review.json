@@ -32,6 +32,18 @@
       "request_id": "bb0b34e1-707d-5e16-a162-31fcbc40c97b",
       "sequence_sha256": "9d55ebe76766807ae6021d8fce5b97dd5bb85c71afafe0b63187952dd0175624",
       "start_nt": 46
+    },
+    {
+      "action": "exclude",
+      "actor": "Laubscher",
+      "expected_state_sha256": "5fad1d22154caa3c8162478f94c1b045a2fe8889280828fae6ee47e8979bd6c4",
+      "genus": "Betatorquevirus",
+      "origin": "59c3d6d0dcd3e90e29097e5a123d7f3f3aef53ed",
+      "request_id": "76418bcb-24b3-43b9-8031-9a74e8f141d2",
+      "review_id": "e8bbd0f4662ec48b47def38352640972553901a19dcaa8a7740ab0a36f8c86e8",
+      "run_id": "50560627241",
+      "schema": "scanellome-candidate-curation-request-v1",
+      "species": ""
     }
   ],
   "genus": "Betatorquevirus",
@@ -3391,11 +3403,28 @@
         "4543c61fb1b61d187ca5297b6e560c49c4eb0ccdae734924a84a14c7c47a3423",
         "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
       ],
-      "reasons": [
-        "candidate_qc:possible_frameshift",
-        "missing_ictv_status"
+      "prior_holds": [
+        {
+          "headers": [
+            "PV860464"
+          ],
+          "kinds": [
+            "orf1"
+          ],
+          "origins": [
+            "4543c61fb1b61d187ca5297b6e560c49c4eb0ccdae734924a84a14c7c47a3423",
+            "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
+          ],
+          "reasons": [
+            "missing_ictv_status"
+          ],
+          "registry_status_at_hold": "deferred"
+        }
       ],
-      "registry_status_at_hold": "deferred",
+      "reasons": [
+        "candidate_qc:possible_frameshift"
+      ],
+      "registry_status_at_hold": "review",
       "sequence_file": "sequences/4370149930af296caa6bf3d0b20c68c325e50a52a3f41bdcb0f492b18100e7cd.fasta",
       "sequence_sha256": "4370149930af296caa6bf3d0b20c68c325e50a52a3f41bdcb0f492b18100e7cd",
       "status": "open"
@@ -3725,11 +3754,28 @@
         "4543c61fb1b61d187ca5297b6e560c49c4eb0ccdae734924a84a14c7c47a3423",
         "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
       ],
-      "reasons": [
-        "candidate_qc:possible_frameshift",
-        "missing_ictv_status"
+      "prior_holds": [
+        {
+          "headers": [
+            "PV860464.1"
+          ],
+          "kinds": [
+            "download"
+          ],
+          "origins": [
+            "4543c61fb1b61d187ca5297b6e560c49c4eb0ccdae734924a84a14c7c47a3423",
+            "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
+          ],
+          "reasons": [
+            "missing_ictv_status"
+          ],
+          "registry_status_at_hold": "deferred"
+        }
       ],
-      "registry_status_at_hold": "deferred",
+      "reasons": [
+        "candidate_qc:possible_frameshift"
+      ],
+      "registry_status_at_hold": "review",
       "sequence_file": "sequences/c3da70d7866e5c7980bd7eee23e4d7f78bf5843a12267e0b5b982ebe5f92cc19.fasta",
       "sequence_sha256": "c3da70d7866e5c7980bd7eee23e4d7f78bf5843a12267e0b5b982ebe5f92cc19",
       "status": "open"
@@ -16135,14 +16181,43 @@
         "4543c61fb1b61d187ca5297b6e560c49c4eb0ccdae734924a84a14c7c47a3423",
         "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
       ],
-      "reasons": [
-        "candidate_qc:long_c_terminus",
-        "missing_ictv_status"
+      "prior_holds": [
+        {
+          "headers": [
+            "PV861240.1"
+          ],
+          "kinds": [
+            "download"
+          ],
+          "origins": [
+            "4543c61fb1b61d187ca5297b6e560c49c4eb0ccdae734924a84a14c7c47a3423",
+            "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
+          ],
+          "reasons": [
+            "missing_ictv_status"
+          ],
+          "registry_status_at_hold": "deferred"
+        }
       ],
-      "registry_status_at_hold": "deferred",
+      "reasons": [
+        "candidate_qc:long_c_terminus"
+      ],
+      "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "5fad1d22154caa3c8162478f94c1b045a2fe8889280828fae6ee47e8979bd6c4",
+        "genus": "Betatorquevirus",
+        "origin": "59c3d6d0dcd3e90e29097e5a123d7f3f3aef53ed",
+        "request_id": "76418bcb-24b3-43b9-8031-9a74e8f141d2",
+        "review_id": "e8bbd0f4662ec48b47def38352640972553901a19dcaa8a7740ab0a36f8c86e8",
+        "run_id": "50560627241",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/f27e356a25a3d06d02793c7f562ea62aaa555e82c67959f3e751e6d0d50b0faf.fasta",
       "sequence_sha256": "f27e356a25a3d06d02793c7f562ea62aaa555e82c67959f3e751e6d0d50b0faf",
-      "status": "open"
+      "status": "rejected"
     },
     "a866c3f0e55722f1b701b5a88ca29946e3fb83d5dff6513427b76e041f7f4bf9": {
       "accession": "PX206785",
@@ -23023,14 +23098,43 @@
         "4543c61fb1b61d187ca5297b6e560c49c4eb0ccdae734924a84a14c7c47a3423",
         "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
       ],
-      "reasons": [
-        "candidate_qc:long_c_terminus",
-        "missing_ictv_status"
+      "prior_holds": [
+        {
+          "headers": [
+            "PV861240"
+          ],
+          "kinds": [
+            "orf1"
+          ],
+          "origins": [
+            "4543c61fb1b61d187ca5297b6e560c49c4eb0ccdae734924a84a14c7c47a3423",
+            "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
+          ],
+          "reasons": [
+            "missing_ictv_status"
+          ],
+          "registry_status_at_hold": "deferred"
+        }
       ],
-      "registry_status_at_hold": "deferred",
+      "reasons": [
+        "candidate_qc:long_c_terminus"
+      ],
+      "registry_status_at_hold": "review",
+      "resolution": {
+        "action": "exclude",
+        "actor": "Laubscher",
+        "expected_state_sha256": "5fad1d22154caa3c8162478f94c1b045a2fe8889280828fae6ee47e8979bd6c4",
+        "genus": "Betatorquevirus",
+        "origin": "59c3d6d0dcd3e90e29097e5a123d7f3f3aef53ed",
+        "request_id": "76418bcb-24b3-43b9-8031-9a74e8f141d2",
+        "review_id": "e8bbd0f4662ec48b47def38352640972553901a19dcaa8a7740ab0a36f8c86e8",
+        "run_id": "50560627241",
+        "schema": "scanellome-candidate-curation-request-v1",
+        "species": ""
+      },
       "sequence_file": "sequences/17b9ae9e7065275bd2fb253c3254fe11ba39197abef685790acfdebb7036f297.fasta",
       "sequence_sha256": "17b9ae9e7065275bd2fb253c3254fe11ba39197abef685790acfdebb7036f297",
-      "status": "open"
+      "status": "rejected"
     },
     "e8bc89993f37c313042342bcd992a89698c929c7845489fc668d6453facc0593": {
       "accession": "PV859286",
@@ -23553,11 +23657,28 @@
         "4543c61fb1b61d187ca5297b6e560c49c4eb0ccdae734924a84a14c7c47a3423",
         "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
       ],
-      "reasons": [
-        "candidate_qc:short_n_terminus",
-        "missing_ictv_status"
+      "prior_holds": [
+        {
+          "headers": [
+            "PZ533910"
+          ],
+          "kinds": [
+            "orf1"
+          ],
+          "origins": [
+            "4543c61fb1b61d187ca5297b6e560c49c4eb0ccdae734924a84a14c7c47a3423",
+            "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
+          ],
+          "reasons": [
+            "missing_ictv_status"
+          ],
+          "registry_status_at_hold": "deferred"
+        }
       ],
-      "registry_status_at_hold": "deferred",
+      "reasons": [
+        "candidate_qc:short_n_terminus"
+      ],
+      "registry_status_at_hold": "review",
       "sequence_file": "sequences/dc95b2be8ad48f926fa2819a54a5dd17a99719629ec8a388c0d87a6de1409fbb.fasta",
       "sequence_sha256": "dc95b2be8ad48f926fa2819a54a5dd17a99719629ec8a388c0d87a6de1409fbb",
       "status": "open"
@@ -23943,11 +24064,28 @@
         "4543c61fb1b61d187ca5297b6e560c49c4eb0ccdae734924a84a14c7c47a3423",
         "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
       ],
-      "reasons": [
-        "candidate_qc:short_n_terminus",
-        "missing_ictv_status"
+      "prior_holds": [
+        {
+          "headers": [
+            "PZ533910.1"
+          ],
+          "kinds": [
+            "download"
+          ],
+          "origins": [
+            "4543c61fb1b61d187ca5297b6e560c49c4eb0ccdae734924a84a14c7c47a3423",
+            "5efc53ae087573c21604edc6248c8a396439a93bc1e43470ca833bae689a1604"
+          ],
+          "reasons": [
+            "missing_ictv_status"
+          ],
+          "registry_status_at_hold": "deferred"
+        }
       ],
-      "registry_status_at_hold": "deferred",
+      "reasons": [
+        "candidate_qc:short_n_terminus"
+      ],
+      "registry_status_at_hold": "review",
       "sequence_file": "sequences/ae02f413579a9c44ad46b14f06b97af8131d937f9d2d073e5ac4a11ea688f468.fasta",
       "sequence_sha256": "ae02f413579a9c44ad46b14f06b97af8131d937f9d2d073e5ac4a11ea688f468",
       "status": "open"

@@ -1,6 +1,6 @@
 {
   "flags": [],
-  "generation": 5,
+  "generation": 6,
   "genus": "Betatorquevirus",
   "groups": {
     "A": 1357,
@@ -32,9 +32,9 @@
   "no_hit_accessions": [
     "PX206785"
   ],
-  "producer_commit": "aa291dde753074e73e56b9938469d999d2adc984",
+  "producer_commit": "32b076e7d282e9b62480582a7b8c98e248fb7cb6",
   "sequences": 8160,
-  "state_sha256": "5fad1d22154caa3c8162478f94c1b045a2fe8889280828fae6ee47e8979bd6c4",
+  "state_sha256": "53a305ddbe6af287dff90c120756b9c1830699b16fb24ef38493ef9a0f391207",
   "status": "assessed",
   "tree_sha256": "b8c34646513be119aa6a7f2b7acb40f4d4b899bf5ae1bb41eae2faae30146538",
   "version": "2026.1"
