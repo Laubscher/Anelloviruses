@@ -1,0 +1,13 @@
+{
+  "schema": "scanellome-candidate-curation-request-v1",
+  "genus": "Alphatorquevirus",
+  "request_id": "11829d2e-644b-4804-b8c5-f4be88121a6b",
+  "expected_state_sha256": "54e67bc3357e0ed2e078c11e2548a3cb9c743c7a45d0784215ab1c0857f2ed2b",
+  "action": "exclude",
+  "review_ids": [
+    "1f3f5a3154227d94c6bd1559f3cbdb7abae425cdc71a47c27b482d2a82bae047",
+    "3e3adfd0ea59db6aaa86eeb1d522194a36b39f05c06ba76ab6f4747790f4498c",
+    "f6909606f025feec32f49cdae6f262f833c6196314c5bf1abfa07c6fce1390fe"
+  ],
+  "species": ""
+}
