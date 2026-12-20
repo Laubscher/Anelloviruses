@@ -9,7 +9,7 @@ import tempfile
 from .acquisition import require
 from .candidate_state import install_candidate, json_bytes, load_candidate, sha, snapshot_files
 from .core import InvalidORF1, inventory, records, validate_orf1
-from .registry import Entry, reason_code
+from .registry import reason_code
 from .review_reasons import eligible_rechecks, normalize_review, replace_reasons
 from .review_removal import _checked
 
@@ -35,8 +35,9 @@ def validate_request(request):
         require(request.keys() - common == {"review_ids"} and isinstance(keys, list)
                 and 1 <= len(keys) <= 100, "Choose 1 to 100 reviews to recheck")
     else:
-        require(action == "accept_review" and request.keys() - common in ({"review_id"}, {"review_id", "host"})
-                and ("host" not in request or _host_name(request["host"])), "Choose a single rechecked record")
+        require(action == "accept_review" and request.keys() - common - {"host", "monitor"} == {"review_id"}
+                and request.get("monitor", True) is True
+                and ("host" not in request or _host_name(request["host"])), "Choose a single review to validate")
         keys = [request["review_id"]]
     require(all(isinstance(k, str) and re.fullmatch(r"[a-f0-9]{64}", k) for k in keys)
             and len(keys) == len(set(keys)), "Choose distinct review IDs")
@@ -56,13 +57,6 @@ def _selected(genus, request, bundle, review, entries):
         row, entry = review["records"][key], entries[acc]
         require(not entry.in_database and not entry.in_history and entry.status == row["registry_status_at_hold"]
                 and entry.reason == reason_code("+".join(row["reasons"])), "Review hold is no longer current")
-        if request["action"] == "accept_review":
-            require(row["reasons"] == ["ready_for_validation"], "Recheck this record before validation")
-            recorded = row["recheck"].get("request_id")
-            checks = [d for d in review.get("decisions", ()) if d.get("request_id") == recorded]
-            require(recorded and len(checks) == 1 and checks[0].get("action") == "recheck"
-                    and key in checks[0].get("review_ids", ()) and sha(json_bytes(checks[0])) in row["origins"],
-                    "No matching recheck decision")
         selected[acc] = row
     return selected
 
@@ -132,41 +126,24 @@ def _record(review, entries, selected, request, results):
                 item["recheck"] = dict(check, request_id=request["request_id"], sequence_sha256=row["sequence_sha256"])
 
 
-def _approval(repo, bundle, review, entries, selected, request):
-    from .review_edit import correction_host
-
-    (acc, row), = selected.items()
-    require(row["recheck"].get("sequence_sha256") == row["sequence_sha256"], "Recheck the current record")
-    host = correction_host(repo, bundle, acc, request)
-    entries[acc] = Entry("integrated", "review_accepted", True, True, entries[acc].source + "|candidate_review")
-    for item in review["records"].values():
-        if item["accession"] == acc and item["status"] == "open":
-            item.update(status="validated", resolution=request)
-    return acc, _sequence(bundle, row), host, row["recheck"]["species"]
-
-
 def decide_checked(repo, genus, request, bundle, review, entries, output, threads, changes):
     from .policy import CurationPolicy
-    from .review_edit import _classify
+    from .review_validation import apply_selection
     from .start_revision import guard_revisions
 
+    if request["action"] == "accept_review":
+        validate_request(request)
+        require(request.get("genus", genus) == genus and request.get("actor") and request.get("request_id")
+                and request.get("expected_state_sha256") == bundle["state_sha256"],
+                "Reload the current candidate review")
+        apply_selection(repo, bundle, review, entries, [request], output=output, threads=threads, changes=changes)
+        return
     selected = _selected(genus, request, bundle, review, entries)
     require(not (repo.src / "accessions.json").is_symlink() and not selected.keys() & inventory(repo.src)[1],
             "Check the accession registry and existing files")
-    policy = CurationPolicy.load(repo.curation)
-    if request["action"] == "recheck":
-        results = _evaluate(repo, genus, bundle, selected, output, threads, policy)
-        changes.enter_context(guard_revisions(repo, [genus], []))
-        _record(review, entries, selected, request, results)
-        return
-    acc, seq, host, species = _approval(repo, bundle, review, entries, selected, request)
-    validate_orf1(seq, acc)
-    require(not policy.quality(seq), "Recheck the current record")
-    path = _classify(repo, genus, acc, seq, host, None, output, threads, policy)
-    require(path.parent.name == species, "Assignment changed. Recheck before validation.")
-    changes.enter_context(guard_revisions(repo, [genus], [path]))
-    with path.open("xb") as stream:
-        stream.write(f">{acc}\n{seq}\n".encode("ascii"))
+    results = _evaluate(repo, genus, bundle, selected, output, threads, CurationPolicy.load(repo.curation))
+    changes.enter_context(guard_revisions(repo, [genus], []))
+    _record(review, entries, selected, request, results)
 
 
 def save_recheck(repo, genus, review, output):
@@ -188,12 +165,14 @@ def save_recheck(repo, genus, review, output):
 
 
 def verify_transition(repo, original, current, request, before, after):
+    if request["action"] == "accept_review":
+        original = normalized_bundle(original, before)
     review = json.loads(original["files"]["review.json"])
     actual = json.loads(current["files"]["review.json"])
     entries = before.copy()
-    selected = _selected(review["genus"], request, original, review, entries)
     accepted = None
     if request["action"] == "recheck":
+        selected = _selected(review["genus"], request, original, review, entries)
         results = {}
         for key in request["review_ids"]:
             row = actual["records"][key]
@@ -201,7 +180,12 @@ def verify_transition(repo, original, current, request, before, after):
             results[review["records"][key]["accession"]] = ("+".join(row["reasons"]), check)
         _record(review, entries, selected, request, results)
     else:
-        accepted = _approval(repo, original, review, entries, selected, request)
+        from .review_validation import apply_selection, refresh_monitors
+        validate_request(request)
+        added, _ = apply_selection(repo, original, review, entries, [request])
+        acc, = added
+        accepted = (acc, *added[acc])
+        refresh_monitors(review, current["files"], original["files"], request)
     review.setdefault("decisions", []).append(request)
     require(actual == review and entries == after, "Changes do not match the submitted review request")
     return accepted

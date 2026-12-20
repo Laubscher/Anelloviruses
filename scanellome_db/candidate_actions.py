@@ -19,6 +19,7 @@ PRODUCER = "candidate-producer.json"
 SCHEMA = "scanellome-candidate-producer-v1"
 SHA = re.compile(r"[0-9a-f]{40}")
 ICTV_TABLE = "src/lookUpTable/ICTV.csv"
+REVIEW_REQUESTS = frozenset({"recheck", "accept_review", "review_batch"})
 
 
 def git_environment(token="", index=None):
@@ -67,7 +68,14 @@ def pushed_input(env):
     request = json.loads(data)
     require(isinstance(request, dict) and isinstance(request.get("action"), str),
             "Invalid candidate review request")
-    if request["action"] in {"recheck", "accept_review"}:
+    if "monitor" in request:
+        require(request["action"] in {"accept_review", "release"} and request["monitor"] is True,
+                "Monitoring requires an explicit validation")
+        if request["action"] == "release":
+            require(isinstance(request.get("review_id"), str) and re.fullmatch("[a-f0-9]{64}", request["review_id"])
+                    and isinstance(request.get("species"), str) and request["species"].strip(),
+                    "Choose one assignment to monitor")
+    if request["action"] in REVIEW_REQUESTS or "monitor" in request:
         require(env.get("GITHUB_EVENT_NAME") == "push"
                 and git(".", "show", "-s", "--format=%P", head).decode().strip() == before
                 and git(".", "diff", "--no-renames", "--name-status", "-z", before, head)

@@ -12,7 +12,7 @@ import re
 HERE = Path(__file__).parent / "visualization"
 
 
-def _refresh_review(directory, genus, catalog_entry, current_state=None, choices=None, host_rows=(), review_registry=None):
+def _refresh_review(directory, genus, catalog_entry, current_state=None, choices=None, host_rows=(), review_registry=None, history=None):
     """Refresh a published snapshot, enabling actions only when its revision matches dev."""
     from .candidate_pages import render_review
 
@@ -50,7 +50,7 @@ def _refresh_review(directory, genus, catalog_entry, current_state=None, choices
         data[name] = path.read_bytes()
     no_hits = set(catalog_entry.get("no_hit_accessions", []))
     no_hits.update(re.findall(r'\?no_hit=([A-Za-z0-9_.-]+)"', previous.decode()))
-    bundle = {"files": data, "state": json.loads(state_raw)}
+    bundle = {"files": data, "state": json.loads(state_raw), "review_history": history}
     if current_state == state_raw and catalog_entry.get("state_sha256") == digest:
         bundle["state_sha256"] = digest
         bundle["review_lookup"] = {"HOST": host_rows}
@@ -156,7 +156,7 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
         ).encode()
     for slug, name in known.items():
         updated = _refresh_review(pages / "candidates" / slug, name, entries.get(name, {}),
-                                  current_states.get(name), choices.get(slug), host_rows, review_registry)
+                                  current_states.get(name), choices.get(slug), host_rows, review_registry, history)
         if updated is not None:
             files[f"candidates/{slug}/review.html"] = updated
     return files

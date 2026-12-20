@@ -1,4 +1,4 @@
-"""Protein comparisons for open reviews, independent of candidate classification."""
+"""Protein and nucleotide views of the same review comparisons."""
 
 from hashlib import sha256
 import json
@@ -61,28 +61,47 @@ def _reference_panel(genus, raw, skip):
         if "*" in aa[:-1] or not aa.strip("X*"):
             continue
         species = tags.get("SPECIES", "").removeprefix(genus + "_").removeprefix(genus + "-")
-        panel[key] = (aa, species)
+        panel[key] = (aa, species, dna)
     return panel
 
 
-def _compare(acc, seq, panel, aligner):
+def _nt_statistics(query, reference):
+    matches = compared = gaps = ambiguous = 0
+    for a, b in zip(query, reference, strict=True):
+        if a == "-" or b == "-":
+            gaps += a != b
+        elif a not in "ACGT" or b not in "ACGT":
+            ambiguous += 1
+        else:
+            compared += 1
+            matches += a == b
+    return dict(nt_matches=matches, nt_compared=compared, nt_gaps=gaps, nt_ambiguous=ambiguous,
+                nt_identity=100 * matches / compared if compared else None)
+
+
+def _compare(acc, seq, panel, aligner, nt_aligner):
     aa = _translate(seq)
     if not aa.strip("X*"):
         return None
     aligner.mode = "local"
-    scores = [(aligner.score(aa, ref), key) for key, (ref, _) in panel.items() if key != acc]
+    scores = [(aligner.score(aa, ref), key) for key, (ref, _, _) in panel.items() if key != acc]
     best = sorted(scores, key=lambda t: (-t[0], t[1]))[:3]
-    pairs, rows = [], [dict(acc=acc)]
+    pairs, nt_pairs, rows = [], [], [dict(acc=acc)]
     aligner.mode = "global"
     for score, key in best:
         if score <= 0:
             continue
-        ref, species = panel[key]
+        ref, species, dna = panel[key]
         alignment = aligner.align(aa, ref)[0]
         pairs.append((str(alignment[0]), str(alignment[1])))
+        nt = nt_aligner.align(seq, dna)[0]
+        nt_pairs.append((str(nt[0]), str(nt[1])))
         rows.append(dict(acc=key, species=species, score=int(score)))
-    for row, aligned in zip(rows, _project(aa, pairs)):
-        row["aligned"] = aligned
+    nt_rows = _project(seq, nt_pairs)
+    for i, (row, aligned) in enumerate(zip(rows, _project(aa, pairs), strict=True)):
+        row.update(aligned=aligned, nt_aligned=nt_rows[i])
+        if i:
+            row.update(_nt_statistics(nt_rows[0], nt_rows[i]))
     return dict(rows=rows, checked=len(scores), length=len(seq), tail=seq[len(aa)*3:],
                 terminal=aa.endswith("*") and len(seq) % 3 == 0)
 
@@ -129,6 +148,8 @@ def comparisons(genus, bundle, pending):
         from Bio.Align import PairwiseAligner, substitution_matrices
         aligner = PairwiseAligner(substitution_matrix=substitution_matrices.load("BLOSUM62"),
                                   open_gap_score=-10, extend_gap_score=-1)
+        nt_aligner = PairwiseAligner(mode="global", substitution_matrix=substitution_matrices.load("NUC.4.4"),
+                                     open_gap_score=-10, extend_gap_score=-1)
         panel = _reference_panel(genus, refs, skip)
     except (ImportError, ValueError, OSError):
         return {}
@@ -140,14 +161,16 @@ def comparisons(genus, bundle, pending):
             digest = row["sequence_sha256"]
             name = f"sequences/{digest}.fasta"
             data = files[name]
-            if (not re.fullmatch("[A-Za-z0-9_.-]+", acc) or row.get("status") != "open"
+            monitored = (row.get("status") == "validated" and acc not in review.get("withdrawn", {})
+                         and review.get("monitored", {}).get(acc, {}).get("review_id") == key)
+            if (not re.fullmatch("[A-Za-z0-9_.-]+", acc) or (row.get("status") != "open" and not monitored)
                     or "orf1" not in row.get("kinds", []) or row["sequence_file"] != name
                     or _digest(data) != row["file_sha256"]):
                 continue
             (header, seq), = records(data.decode("ascii"))
             if header != digest or _digest(seq.encode()) != digest or review_key(acc, seq) != key:
                 continue
-            view = _compare(acc, seq, panel, aligner)
+            view = _compare(acc, seq, panel, aligner, nt_aligner)
             if view:
                 names = {s for h in row.get("headers", []) if isinstance(h, str)
                          for a, s in [_species(h, genus)] if a == acc and s}

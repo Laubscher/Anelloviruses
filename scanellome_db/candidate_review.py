@@ -160,13 +160,20 @@ def decide(repo, genus, request, output, threads, *, changes=None):
                 for old in review.get("decisions", [])), "This request was already applied")
         entries = parse(repo.history.read_bytes())
         action = request["action"]
-        if action in {"correct_orf1", "exclude"}:
+        require("monitor" not in request or action in {"accept_review", "release"} and request["monitor"] is True,
+                "Monitoring requires an explicit validation")
+        if action in {"correct_orf1", "exclude", "accept_review", "review_batch"}:
             from .review_recheck import normalized_bundle
             bundle = normalized_bundle(bundle, entries)
             review = json.loads(bundle["files"]["review.json"])
         bulk = "review_ids" in request
         row = {} if bulk or action == "correct_orf1" else review["records"].get(request.get("review_id"), {})
-        if action in {"recheck", "accept_review"}:
+        if action == "review_batch":
+            from .review_batch import select_batch
+            from .review_validation import apply_selection
+            apply_selection(repo, bundle, review, entries, select_batch(request, bundle, review),
+                            output=output, threads=threads, changes=changes if changes is not None else local)
+        elif action in {"recheck", "accept_review"}:
             from .review_recheck import decide_checked
             decide_checked(repo, genus, request, bundle, review, entries, output, threads,
                            changes if changes is not None else local)
@@ -181,12 +188,21 @@ def decide(repo, genus, request, output, threads, *, changes=None):
             from .start_revision import queue_start
             queue_start(repo, genus, request, bundle, review, entries)
         elif action in {"withdraw", "restore"}:
+            from .start_revision import guard_revisions
+            (changes if changes is not None else local).enter_context(guard_revisions(repo, [genus], []))
             _withdraw(repo, genus, request, bundle, review, entries)
         elif row.get("reasons") == ["no_hit"]:
             from .no_hit_review import resolve
             resolve(repo, genus, request, bundle, review, entries, changes if changes is not None else local)
         else:
             _case(repo, genus, request, bundle, review, entries, output, threads)
+        if action == "release" and request.get("monitor"):
+            from .review_monitor import register_monitor
+            species = request["species"]
+            if row["reasons"] == ["no_hit"]:
+                from .no_hit_review import split_target
+                species = split_target(genus, species)[1]
+            register_monitor(review, request["review_id"], species, bundle["files"])
         if action != "rescreen":
             atomic_bytes(repo.history, encode(entries))
             refresh_json(repo.src)
@@ -202,11 +218,13 @@ def verify_decision(repo, genus, request):
     if action == "correct_orf1":
         from .review_edit import verify_correction
         return verify_correction(bundle, request, review, members)
-    if action in {"recheck", "accept_review"}:
+    if action in {"accept_review", "review_batch"}:
+        from .review_validation import verify_selection
+        return verify_selection(bundle, request, review, members)
+    if action == "recheck":
         require(review.get("decisions", [])[-1:] == [request], "Review decision missing")
-        selected = [review["records"][k] for k in (request.get("review_ids") or [request["review_id"]])]
-        expected = "open" if action == "recheck" else "validated"
-        require(all(row["status"] == expected for row in selected), "Review status mismatch")
+        selected = [review["records"][k] for k in request["review_ids"]]
+        require(all(row["status"] == "open" for row in selected), "Review status mismatch")
         keys = [row["accession"] for row in selected]
     elif "review_ids" in request:
         require(review.get("decisions", [])[-1:] == [request], "Missing exclusion decision")
@@ -219,7 +237,9 @@ def verify_decision(repo, genus, request):
             keys.append(row["accession"])
     else:
         keys = request.get("accessions") or [review["records"][request["review_id"]]["accession"]]
-    eligible = action in {"release", "restore", "accept_review"}
+    eligible = action in {"release", "restore"}
+    if action == "release" and request.get("monitor"):
+        require(keys[0] in review.get("monitored", {}), "Monitoring could not be saved")
     if action == "release" and review["records"][request["review_id"]]["reasons"] == ["no_hit"]:
         from .no_hit_review import verify_assignment
         verify_assignment(genus, bundle, request, review["records"][request["review_id"]])
@@ -228,8 +248,28 @@ def verify_decision(repo, genus, request):
     for name in ("all_sequences.fasta", "representatives.fasta"):
         if not eligible or name == "all_sequences.fasta":
             exported = {accession(h) for h, _ in records(bundle["files"][name].decode())}
+            if action == "restore" and set(keys) - exported:
+                exported.update(_restored_omissions(bundle["files"], members, review))
             for acc in keys:
                 require((acc in exported) == eligible, "Candidate export inconsistent for " + acc)
+
+
+def _restored_omissions(files, members, review):
+    """A monitored representative may still be ineligible for the tree."""
+    representatives = {accession(h): sha(s.encode()) for h, s in records(files["representatives.fasta"].decode())}
+    for omission in json.loads(files["tree_snapshot.json"])["omitted_records"]:
+        acc = omission["accession"]
+        watch = review.get("monitored", {}).get(acc)
+        if not watch or acc in review.get("withdrawn", {}):
+            continue
+        row = review["records"][watch["review_id"]]
+        member = members.get(acc, {})
+        if (row["accession"] == acc and row["status"] == "validated" and "orf1" in row["kinds"]
+                and member.get("status") == "eligible" and member.get("representative") == acc
+                and row["reasons"] == ["candidate_tree:" + omission["reason"]]
+                and watch["sequence_sha256"] == row["sequence_sha256"]
+                == member["sequence_sha256"] == representatives.get(acc)):
+            yield acc
 
 
 def _withdraw(repo, genus, request, bundle, review, entries):
@@ -242,6 +282,11 @@ def _withdraw(repo, genus, request, bundle, review, entries):
     members = json.loads(bundle["files"]["members.json"]) if bundle else {}
     snapshot = {accession(h): (h, s) for h, s in records(bundle["files"]["all_sequences.fasta"].decode())} if bundle else published
     reps = {accession(h) for h, _ in records(bundle["files"]["representatives.fasta"].decode())} if bundle else set(published)
+    if bundle and review.get("monitored"):
+        for header, seq in records(bundle["files"]["representatives.fasta"].decode()):
+            key = accession(header)
+            if key in review["monitored"]:
+                snapshot.setdefault(key, (header, seq))
     sources = {}
     for path in repo.src.glob("db_" + genus + "*/*/*.fasta"):
         if path.name.split(".")[0] in keys:
@@ -261,6 +306,10 @@ def _withdraw(repo, genus, request, bundle, review, entries):
             require(reason in {"manual_withdrawal", "suspected_recombinant"}, "Invalid withdrawal reason")
             withdrawn[acc] = dict(actor=request["actor"], reason=reason, sequence_sha256=sources[acc],
                                   previous=asdict(entry), header=snapshot[acc][0] if acc in reps else None)
+            if acc in review.get("monitored", {}):
+                from .review_monitor import clear_monitor
+                withdrawn[acc]["monitor"] = review["monitored"][acc]
+                clear_monitor(review, acc)
             entries[acc] = Entry("excluded", reason, True, entry.in_history, entry.source + "|candidate_review")
         else:
             saved = withdrawn.get(acc)
@@ -270,6 +319,8 @@ def _withdraw(repo, genus, request, bundle, review, entries):
             original = Entry(**saved["previous"])
             require(original.status == "integrated" and original.in_database, "Invalid prior registry status")
             entries[acc] = original
+            if "monitor" in saved:
+                review.setdefault("monitored", {})[acc] = saved["monitor"]
             del withdrawn[acc]
 
 

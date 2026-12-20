@@ -442,11 +442,16 @@ def _open_accessions_link(genus, pages, pending=None):
             return unavailable
         raw = review.read_bytes()
     try:
-        records = json.loads(raw)["records"]
+        ledger = json.loads(raw)
+        records = ledger["records"]
         if not isinstance(records, dict):
             return unavailable
         accessions = {r["accession"] for r in records.values() if r["status"] == "open"}
-    except (ValueError, TypeError, KeyError):
+        for acc, watch in ledger.get("monitored", {}).items():
+            row = records.get(watch.get("review_id"), {})
+            if row.get("accession") == acc and row.get("status") == "validated" and acc not in ledger.get("withdrawn", {}):
+                accessions.add(acc)
+    except (ValueError, TypeError, KeyError, AttributeError):
         return unavailable
     if not all(isinstance(a, str) and a for a in accessions):
         return unavailable
@@ -511,8 +516,15 @@ def _curation_context(genus, bundle, records):
             continue
         cases[key] = dict(accession=row["accession"], status=result["status"],
                           species=result["species"], p=result.get("p_adjusted_screen", ""))
+    from .review_validation import eligible_validations
+    approvals = {}
+    for key, acc in eligible_validations(genus, bundle).items():
+        if acc in eligible and key not in cases:
+            watch = review.get("monitored", {}).get(acc)
+            approvals[key] = dict(acc=acc, needs_host=False, monitored=bool(watch),
+                                  attention=bool(watch and watch.get("attention")))
     return dict(schema="scanellome-candidate-curation-context-v1", genus=genus,
-                state_sha256=bundle["state_sha256"], eligible=eligible,
+                state_sha256=bundle["state_sha256"], eligible=eligible, accept_reviews=approvals,
                 starts={acc: [members[acc]["sequence_sha256"], len(records[acc][0]), records[acc][0][-3:]]
                         for acc in eligible},
                 withdrawn=sorted(review.get("withdrawn", {})), cases=cases)
@@ -772,7 +784,8 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
                 name = item["sequence_file"]
                 files["candidates/" + key + "/" + name] = bundle["files"][name]
             files["candidates/" + key + "/review.html"] = render_review(
-                genus, bundle, entry.get("no_hit_accessions", []), entry.get("multiple_species_accessions", [])
+                genus, dict(bundle, review_history=history), entry.get("no_hit_accessions", []),
+                entry.get("multiple_species_accessions", [])
             ).encode()
             catalog["genera"][genus] = entry
             continue
@@ -823,7 +836,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
         for entry in json.loads(bundle["files"]["review.json"])["records"].values():
             name = entry["sequence_file"]
             files["candidates/" + key + "/" + name] = bundle["files"][name]
-        files["candidates/" + key + "/review.html"] = render_review(genus, bundle).encode()
+        files["candidates/" + key + "/review.html"] = render_review(genus, dict(bundle, review_history=history)).encode()
         catalog["genera"][genus] = {
             "generation": state["generation"], "target_version": state["target_version"],
             "state_sha256": bundle["state_sha256"], "producer_commit": producer_commit,

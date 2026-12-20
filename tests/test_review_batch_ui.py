@@ -19,7 +19,7 @@ def test_checkboxes_require_a_verified_non_representative(monkeypatch):
                         lambda *_: {keys[0]: "AC1", keys[1]: "AC2"})
     page = render_review("Alphatorquevirus", bundle)
     assert page.count('class="pick ui"') == 1
-    assert 'aria-label="Select AC1 for removal"' in page
+    assert 'aria-label="Select AC1 for exclusion"' in page
     assert 'data-rep="true"' in page
     assert page.count('class="remove ui"') == 2
     assert 'class="pick ui"' not in render_review("Alphatorquevirus", bundle | {"state_sha256": ""})

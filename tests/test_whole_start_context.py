@@ -38,6 +38,6 @@ console.log(JSON.stringify({edit,disabled,href:link.href,ids,withdraw,
 """)
     assert result == {
         "edit": "revise_start", "disabled": True, "href": "gammatorquevirus-b.html",
-        "ids": "AC1", "withdraw": "Confirm withdraw AC1.", "unavailable": True,
+        "ids": "AC1", "withdraw": "Confirm exclusion of AC1.", "unavailable": True,
         "group": False, "aligned": False,
     }

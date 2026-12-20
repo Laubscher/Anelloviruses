@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 
-from .candidate_actions import file_digest, git
+from .candidate_actions import ICTV_TABLE, REVIEW_REQUESTS, file_digest, git
 from .candidate_artifacts import annotation_request_path, require
 from .candidate_state import load_candidate, review_table, sha
 from .core import accession, records
@@ -16,16 +16,18 @@ from .review_edit import correction_host, eligible_corrections, validate_correct
 
 DENIED = "Existing database sequences cannot be replaced or deleted without a committed review"
 MISMATCH = "Changes do not match the submitted review request"
-RECHECK = {"recheck", "accept_review"}
 
 
-def recheck_fields(request):
+def review_fields(request):
+    if request["action"] == "review_batch":
+        from .review_batch import validate_batch
+        return validate_batch(request)
     from .review_recheck import validate_request
 
     validate_request(request)
     if request["action"] == "recheck":
         return {"review_ids"}
-    return {"review_id", "host"} if "host" in request else {"review_id"}
+    return {"review_id"} | (request.keys() & {"host", "monitor"})
 
 
 def _trigger(repo, info, env, push):
@@ -46,7 +48,8 @@ def _trigger(repo, info, env, push):
     data = git(repo, "show", origin + ":" + name)
     request = json.loads(data)
     action = request.get("action")
-    if action not in RECHECK and action != "correct_orf1":
+    monitored_release = action == "release" and "monitor" in request
+    if action not in REVIEW_REQUESTS and action != "correct_orf1" and not monitored_release:
         return None
     require(not push or env is not None, MISMATCH)
     if env is not None:
@@ -55,9 +58,12 @@ def _trigger(repo, info, env, push):
             event = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_bytes())
             require(event.get("after") == origin and event.get("before") == parent, MISMATCH)
     allowed = {"action", "genus", "schema", "request_id", "expected_state_sha256"}
-    if action in RECHECK:
+    if action in REVIEW_REQUESTS:
         require(env is not None and env.get("GITHUB_EVENT_PATH"), MISMATCH)
-        allowed |= recheck_fields(request)
+        allowed |= review_fields(request)
+    elif monitored_release:
+        require(env is not None and env.get("GITHUB_EVENT_PATH") and request["monitor"] is True, MISMATCH)
+        allowed |= {"review_id", "species", "monitor"}
     else:
         allowed |= {"review_id", "sequence_sha256", "sequence", "note"}
         if "host" in request:
@@ -72,6 +78,7 @@ def _trigger(repo, info, env, push):
 
 def _verify(repo, base, info, request, env, source, original, current, files):
     from .review_recheck import normalized_bundle
+    from .review_monitor import update_monitors
 
     genus, key, seq = request["genus"], request["review_id"], request["sequence"]
     expected = parse(git(repo, "show", base + ":src/accessions.tsv"))
@@ -120,46 +127,35 @@ def _verify(repo, base, info, request, env, source, original, current, files):
     for row in prior["records"].values():
         if row["status"] == "open" and row["accession"] == acc:
             row.update(status="superseded", resolution=record)
+    update_monitors(prior, current["files"], previous=original["files"])
     require(ledger == prior, MISMATCH)
     verify_correction(current, request, ledger, json.loads(current["files"]["members.json"]))
 
 
-def _verify_accept(repo, source, files, genus, original, current, accepted):
-    acc, seq, host, species = accepted
-    root, folder, filename = Path(source).parts[1:]
-    database = [Path(p) for p in files if p.startswith("src/db_")
-                and not p.startswith("src/db_Group") and p.endswith(".fasta")]
-    locations = {p.parent for p in database if p.parent.name == species}
-    require(locations == {Path(source).parent} and folder == species
-            and filename == accession_filename(repo, acc, host)
-            and not any(p.name.split(".")[0] == acc for p in database)
-            and (repo.root / source).read_bytes() == f">{acc}\n{seq}\n".encode("ascii"), MISMATCH)
-    previous = json.loads(original["files"]["members.json"])
-    members = json.loads(current["files"]["members.json"])
-    member = members.pop(acc, {})
-    require(acc not in previous and members == previous and member.get("status") == "eligible"
-            and member.get("sequence_sha256") == sha(seq.encode()), MISMATCH)
-    for name in ("all_sequences.fasta", "representatives.fasta"):
-        before = {accession(h): (h, s) for h, s in records(original["files"][name].decode())}
-        after = {accession(h): (h, s) for h, s in records(current["files"][name].decode())}
-        if name == "representatives.fasta":
-            require(member.get("representative") in after, MISMATCH)
-        changed = after.pop(acc, None)
-        require(acc not in before and before == after, MISMATCH)
-        if name == "all_sequences.fasta":
-            require(changed and changed[1] == seq
-                    and member.get("record_sha256") == sha((changed[0] + "\n" + seq).encode()), MISMATCH)
-            tags = fields(changed[0])
-            require(tags["GENUS"] == genus and tags["HOST"] == host
-                    and tags["GROUP"] == group_name(genus, root)
-                    and tags["SPECIES"] == species_name(genus, folder), MISMATCH)
-    old = json.loads(original["files"]["tree_snapshot.json"])
-    new = json.loads(current["files"]["tree_snapshot.json"])
-    require(all(old.get(k) == new.get(k) for k in
-                ("published_representatives", "published_fasta_sha256", "omitted_records")), MISMATCH)
+def _checkout_individuals(stage, base, request, original, files):
+    genus = request["genus"]
+    ledger = json.loads(original["files"]["review.json"])
+    members = json.loads(original["files"]["members.json"])
+    keys = [item["review_id"] for item in request.get("decisions", [request])]
+    require(all(key in ledger["records"] for key in keys), MISMATCH)
+    wanted = {ledger["records"][key]["accession"] for key in keys} & members.keys()
+    paths = {}
+    for name in files:
+        if not name.startswith("src/db_" + genus + "-") or not name.endswith(".fasta"):
+            continue
+        path = Path(name)
+        acc = path.name.split(".")[0]
+        if acc in wanted:
+            require(len(path.parts) == 4 and acc not in paths, MISMATCH)
+            paths[acc] = name
+    require(paths.keys() == wanted, MISMATCH)
+    if paths:
+        git(stage, "--literal-pathspecs", "checkout", base, "--", *paths.values())
+        for name in paths.values():
+            require(file_digest(stage, name), MISMATCH)
 
 
-def _verify_recheck(stage, info, request, env, sources, original, current, files):
+def _verify_review(stage, info, request, env, sources, original, current, files):
     from .review_recheck import verify_transition
 
     base, origin, genus = info["base_sha"], info["origin_sha"], request["genus"]
@@ -178,39 +174,95 @@ def _verify_recheck(stage, info, request, env, sources, original, current, files
     if before != after or index.exists():
         require(index.is_file() and index.read_bytes() == json_bytes(raw), MISMATCH)
     repo = Repository(stage)
-    accepted = verify_transition(repo, original, current, decision, before, after)
+    action = request["action"]
+    if action == "review_batch":
+        from .review_batch import verify_batch
+        verify_batch(repo, original, current, decision, before, after, files, sources)
+    else:
+        accepted = verify_transition(repo, original, current, decision, before, after)
+        if action == "accept_review":
+            from .review_batch_verify import verify_members
+            require(accepted, MISMATCH)
+            acc, seq, host, species = accepted
+            verify_members(repo, original, current, {acc: (seq, host, species)}, set(), files, sources)
+        else:
+            require(accepted is None, MISMATCH)
     prior = original["state"]
     state = current["state"]
-    counts = dict(prior["counts"], open_review=sum(row["status"] == "open" for row in ledger["records"].values()))
     expected = dict(prior, base_commit=base, generation=prior["generation"] + 1,
-                    parent_state_sha256=original["state_sha256"], counts=counts,
+                    parent_state_sha256=original["state_sha256"],
                     review_sha256=state["review_sha256"], review_tsv_sha256=state["review_tsv_sha256"])
-    if request["action"] == "accept_review":
-        require(accepted, MISMATCH)
-        _verify_accept(repo, sources[0], files, genus, original, current, accepted)
-        for key in ("representatives_sha256", "all_sequences_sha256", "tree_snapshot_sha256", "members_sha256"):
+    if action in {"accept_review", "review_batch"}:
+        for key in ("representatives_sha256", "all_sequences_sha256", "tree_snapshot_sha256",
+                    "members_sha256", "counts"):
             expected[key] = state[key]
-        tree = json.loads(current["files"]["tree_snapshot.json"])
-        counts.update(representatives=len(tree["representatives"]), eligible_sequences=counts["eligible_sequences"] + 1,
-                      tree_sequences=counts["tree_sequences"] + 1)
-    else:
-        require(accepted is None, MISMATCH)
+        if "annotations_sha256" in prior:
+            expected["annotations_sha256"] = state.get("annotations_sha256")
     require(state == expected, MISMATCH)
 
 
-def _guard_unrequested_decisions(repo, info, payload):
+def _verify_release(repo, info, payload, request, old, watch):
+    changes = {item["path"]: item["sha256"] for item in info["changes"]}
+    sources = [name for name in changes if name.startswith("src/db_")]
+    require(len(sources) == 1 and sources[0].startswith("src/db_" + request["genus"] + "-")
+            and not git(repo, "ls-tree", info["base_sha"], "--", sources[0]), MISMATCH)
+    name, = sources
+    path = Path(name)
+    species = request["species"]
+    if old["reasons"] == ["no_hit"]:
+        from .no_hit_review import split_target
+        _, species, _ = split_target(request["genus"], species)
+        require(ICTV_TABLE in changes, MISMATCH)
+    else:
+        result = old.get("recombination", {})
+        require(old["reasons"] == ["multiple_species"] and species in result.get("species", [])
+                and result.get("status") in {"signal", "no_signal"}
+                and result.get("sequence_sha256") == old["sequence_sha256"]
+                and path.name == accession_filename(Repository(repo), old["accession"], result["host"])
+                and git(repo, "ls-tree", info["base_sha"], "--", str(path.parent)), MISMATCH)
+    require(path.parent.name == species == watch.get("species")
+            and watch.get("review_id") == request["review_id"]
+            and old["sequence_sha256"] == watch.get("sequence_sha256")
+            and changes[name] and file_digest(payload, name) == changes[name], MISMATCH)
+    lines = (payload / path).read_bytes().splitlines()
+    require(len(lines) == 2 and lines[0] == b">" + old["accession"].encode()
+            and sha(lines[1]) == old["sequence_sha256"], MISMATCH)
+
+
+def _guard_unrequested_decisions(repo, info, payload, release=None, env=None):
+    def protected(ledger):
+        return [item for item in ledger.get("decisions", [])
+                if item.get("action") in REVIEW_REQUESTS or item.get("action") == "release" and "monitor" in item]
+
+    pending = release is not None
     for row in info["changes"]:
         name = row["path"]
         if not row["sha256"] or not name.endswith("/review.json"):
             continue
         require(file_digest(payload, name) == row["sha256"], MISMATCH)
         ledger = json.loads((payload / name).read_bytes())
-        protected = [item for item in ledger.get("decisions", []) if item.get("action") in RECHECK]
-        if protected:
-            require(git(repo, "ls-tree", info["base_sha"], "--", name), MISMATCH)
-            prior = json.loads(git(repo, "show", info["base_sha"] + ":" + name))
-            require(protected == [item for item in prior.get("decisions", [])
-                                  if item.get("action") in RECHECK], MISMATCH)
+        selected = pending and name == f"candidates/{release['genus']}/review.json"
+        decisions = protected(ledger)
+        if not decisions and not selected:
+            continue
+        base = info["base_sha"]
+        require(git(repo, "ls-tree", base, "--", name), MISMATCH)
+        prior = json.loads(git(repo, "show", base + ":" + name))
+        expected = protected(prior)
+        if selected:
+            pending = False
+            decision = dict(release, actor=env["GITHUB_ACTOR"], origin=info["origin_sha"], run_id=str(info["run_id"]))
+            key = release["review_id"]
+            old = prior["records"].get(key, {})
+            state_name = f"candidates/{release['genus']}/state.json"
+            require(sha(git(repo, "show", base + ":" + state_name)) == release["expected_state_sha256"]
+                    and old.get("status") == "open" and "orf1" in old.get("kinds", ())
+                    and ledger["records"].get(key) == dict(old, status="validated", resolution=decision)
+                    and ledger["decisions"] == prior.get("decisions", []) + [decision], MISMATCH)
+            _verify_release(repo, info, payload, release, old, ledger.get("monitored", {}).get(old["accession"], {}))
+            expected.append(decision)
+        require(decisions == expected, MISMATCH)
+    require(not pending, MISMATCH)
 
 
 def verify_database_edits(repo, info, payload, env, push):
@@ -218,9 +270,11 @@ def verify_database_edits(repo, info, payload, env, push):
     sources = [s for s in names if s.startswith("src/db_")]
     request = _trigger(repo, info, env, push)
     action = request["action"] if request else None
-    if request is None:
-        _guard_unrequested_decisions(repo, info, payload)
-    if not sources and action != "recheck":
+    if request is None or action == "release":
+        _guard_unrequested_decisions(repo, info, payload, request, env)
+        if action == "release":
+            request = None
+    if not sources and action not in REVIEW_REQUESTS:
         require(request is None, MISMATCH)
         return
     require(all(row["sha256"] for row in info["changes"] if row["path"].startswith("src/db_")), DENIED)
@@ -230,17 +284,19 @@ def verify_database_edits(repo, info, payload, env, push):
     if not request and not existing:
         return
     genera = {Path(name).parts[1][3:].split("-")[0] for name in existing}
-    if action in RECHECK:
+    if action in REVIEW_REQUESTS:
         genus = request["genus"]
         prefix = f"candidates/{genus}/"
         required = {prefix + "review.json", prefix + "state.json"}
         allowed = {prefix + "review.tsv", "src/accessions.tsv", "src/accessions.json"}
-        if action == "accept_review":
-            require(len(sources) == 1 and sources[0] not in files
-                    and sources[0].startswith("src/db_" + genus + "-"), MISMATCH)
-            required.update({sources[0], "src/accessions.tsv", "src/accessions.json", prefix + "members.json",
-                             prefix + "all_sequences.fasta", prefix + "tree_snapshot.json"})
-            allowed.add(prefix + "representatives.fasta")
+        if action in {"accept_review", "review_batch"}:
+            require(len(sources) <= len(request.get("decisions", [request])) and
+                    all(name not in files and name.startswith("src/db_" + genus + "-") for name in sources), MISMATCH)
+            allowed.update({*sources, prefix + "members.json", prefix + "all_sequences.fasta",
+                            prefix + "tree_snapshot.json", prefix + "representatives.fasta", prefix + "annotations.json"})
+            if sources:
+                required.update({"src/accessions.tsv", "src/accessions.json", prefix + "members.json",
+                                 prefix + "all_sequences.fasta", prefix + "tree_snapshot.json"})
         require(required <= set(names) <= required | allowed, MISMATCH)
         genera = {genus}
     elif request:
@@ -262,6 +318,11 @@ def verify_database_edits(repo, info, payload, env, push):
         git(stage, "checkout", base, "--", "src/accessions.tsv", "src/lookUpTable/HOST.csv",
             *("candidates/" + g for g in sorted(genera)))
         original = load_candidate(stage, genus) if request else None
+        if action in {"accept_review", "review_batch"}:
+            require(original and ("annotations.json" in original["files"] or
+                    f"candidates/{genus}/annotations.json" not in names), MISMATCH)
+            git(stage, "checkout", base, "--", "src/lookUpTable/ICTV.csv")
+            _checkout_individuals(stage, base, request, original, files)
         for row in info["changes"]:
             name = row["path"]
             if not (name in sources or name.startswith("src/accessions.") or
@@ -272,8 +333,8 @@ def verify_database_edits(repo, info, payload, env, push):
             target = stage / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes((payload / name).read_bytes())
-        if action in RECHECK:
-            _verify_recheck(stage, info, request, env, sources, original, load_candidate(stage, genus), files)
+        if action in REVIEW_REQUESTS:
+            _verify_review(stage, info, request, env, sources, original, load_candidate(stage, genus), files)
         elif request:
             _verify(stage, base, info, request, env, sources[0], original, load_candidate(stage, genus), files)
         else:

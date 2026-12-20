@@ -116,6 +116,41 @@ function reviewNoteValid(note){
 
 function curationSelection(context,selection){
  const {action}=selection;
+ const monitor=Object.hasOwn(selection,'monitor');
+ if(monitor&&(selection.monitor!==true||!['accept_review','release'].includes(action))){
+  throw new Error('Only a validation can request monitoring.');
+ }
+ const tracking=monitor?{monitor:true}:{};
+ if(action==='review_batch'){
+  const {decisions,confirm_representatives}=selection;
+  if(!Array.isArray(decisions)||!decisions.length||decisions.length>100||
+     Object.keys(selection).some(k=>!['action','decisions','confirm_representatives'].includes(k))){
+   throw new Error('Choose 1 to 100 review decisions.');
+  }
+  const seen=new Set(),reps=[];
+  const changes=Array.from(decisions,item=>{
+   if(!item||!['accept_review','exclude'].includes(item.action))throw new Error('Choose validation or exclusion.');
+   const id=item.review_id,excluded=item.action==='exclude';
+   if(excluded&&(item.species!==''||Object.keys(item).some(k=>!['action','review_id','species'].includes(k)))){
+    throw new Error('Choose one eligible accession for exclusion.');
+   }
+   const value=curationSelection(context,item);
+   const acc=excluded?context.review_removals?.[id]:context.accept_reviews[id].acc;
+   if(typeof acc!=='string'||!acc||seen.has(acc))throw new Error('Choose each eligible review only once.');
+   seen.add(acc);
+   if(Object.hasOwn(context.review_representatives||{},id)){
+    if(context.review_representatives[id]!==acc)throw new Error('Representative changed. Reload Review.');
+    reps.push(acc);
+   }
+   return value;
+  });
+  reps.sort();
+  if(reps.length?(!Array.isArray(confirm_representatives)||reps.length!==confirm_representatives.length||
+     reps.some((acc,i)=>confirm_representatives[i]!==acc)):Object.hasOwn(selection,'confirm_representatives')){
+   throw new Error('Confirm the selected representatives.');
+  }
+  return {action,decisions:changes,...(reps.length?{confirm_representatives:reps}:{})};
+ }
  if(action==='recheck'){
   const ids=selection.review_ids;
   if(Object.keys(selection).some(key=>key!=='action'&&key!=='review_ids')||
@@ -132,7 +167,8 @@ function curationSelection(context,selection){
  if(action==='accept_review'){
   const {review_id,host}=selection,record=context.accept_reviews?.[review_id];
   if(typeof review_id!=='string'||!/^[a-f0-9]{64}$/.test(review_id)||!record?.acc||
-     Object.keys(selection).some(key=>!['action','review_id','host'].includes(key))){
+     (monitor&&record.monitored&&!record.attention)||
+     Object.keys(selection).some(key=>!['action','review_id','host','monitor'].includes(key))){
    throw new Error('Choose one eligible review to validate.');
   }
   if(record.needs_host){
@@ -140,7 +176,7 @@ function curationSelection(context,selection){
     throw new Error('Check the source and choose a host.');
    }
   }else if(Object.hasOwn(selection,'host'))throw new Error('This review already has a host.');
-  return {action,review_id,...(record.needs_host?{host}:{})};
+  return {action,review_id,...(record.needs_host?{host}:{}),...tracking};
  }
  if(action==='correct_orf1'){
   const {review_id,sequence_sha256,sequence,note}=selection;
@@ -192,6 +228,9 @@ function curationSelection(context,selection){
  const {review_id,species=''}=selection;
  if(!['rescreen','release','exclude'].includes(action)||typeof review_id!=='string'||
     !/^[a-f0-9]{64}$/.test(review_id))throw new Error('Select a held ORF1.');
+ if(action==='release'&&Object.keys(selection).some(k=>!['action','review_id','species','monitor'].includes(k))){
+  throw new Error('Choose one eligible assignment.');
+ }
  if(Object.hasOwn(context.review_removals||{},review_id)){
   if(action!=='exclude'||species!=='')throw new Error('Only exclusion is available for this quality review.');
   return {action,review_id,species};
@@ -199,15 +238,15 @@ function curationSelection(context,selection){
  if(Object.values(context.no_hits||{}).includes(review_id)){
   if(action==='release')validateNewSpecies(context,species);
   else if(action!=='exclude'||species!=='')throw new Error('Choose exclusion or assign a new species.');
-  return {action,review_id,species};
+  return {action,review_id,species,...tracking};
  }
  if(!Object.hasOwn(context.cases,review_id))throw new Error('Select a held ORF1.');
  const item=context.cases[review_id];
  if(action==='release'){
-  if(!['signal','no_signal'].includes(item.status))throw new Error('The analysis is incomplete. Run 3SEQ again before release.');
+  if(!['signal','no_signal'].includes(item.status))throw new Error('The analysis is incomplete. Run 3SEQ again before validation.');
   if(typeof species!=='string'||!species.startsWith(context.genus+'-')||!item.species.includes(species))throw new Error('Choose a matching species in this genus.');
  }else if(species!=='')throw new Error('Unexpected species for this action.');
- return {action,review_id,species};
+ return {action,review_id,species,...tracking};
 }
 
 function startAlignmentRow(fasta,key){
@@ -438,7 +477,8 @@ function mountCandidateCuration(options,annotations){
  const action=el('curationAction'),ids=el('curationAccessions'),cases=el('curationCase'),species=el('curationSpecies');
  const decision=el('noHitAction'),group=el('noHitGroup'),proposedSpecies=el('noHitSpecies'),host=el('noHitHost');
  const confirm=el('curationConfirm'),save=el('curationSave');
- const multipleAction=el('multipleAction');
+ const multipleAction=el('multipleAction'),validation=el('curationRecord'),monitor=el('curationMonitor');
+ const byAccession=new Map();
  let noHit=null,multiple=null;
  let client,context,busy=false,locked=false,selection=null;
  const starts=mountStartEditor(options,()=>{if(action.value==='revise_start')showSelection()});
@@ -451,18 +491,31 @@ function mountCandidateCuration(options,annotations){
  function controls(){
   starts.disabled(locked||busy);
   if(!online)return;
-  for(const target of [action,ids,cases,species,decision,group,host,confirm,multipleAction])target.disabled=locked||busy;
+  for(const target of [action,ids,cases,species,decision,group,host,confirm,multipleAction,validation])target.disabled=locked||busy;
   if(multiple)action.disabled=cases.disabled=true;
   proposedSpecies.disabled=locked||busy||proposedSpecies.options.length<=1;
   confirm.disabled||=!selection;
   save.disabled=busy||locked||!client?.account()||!selection||!confirm.checked;
+  monitor.disabled=save.disabled||monitor.hidden;
  }
  function showSelection(){
   if(locked||busy)return;
   if(online)confirm.checked=false;
   const name=noHit?decision.value:multiple?multipleAction.value:action.value;
   const bulk=['withdraw','restore'].includes(name),reviewId=multiple||cases.value,item=context.cases[reviewId];
-  const editing=name==='revise_start';
+  const editing=name==='revise_start',checking=name==='accept_review';
+  const reviewed=checking?context.accept_reviews?.[validation.value]:null;
+  if(online){
+   const validating=checking||name==='release',excluding=name==='exclude'||name==='withdraw';
+   save.className=validating?'validate':excluding?'exclude':'';
+   save.textContent=validating?'Validate':excluding?(bulk&&values().length>1?'Exclude selected':'Exclude'):'Save request to GitHub';
+   monitor.hidden=!validating||!!(reviewed?.monitored&&!reviewed.attention);
+   const help=el('curationMonitorHelp');
+   help.hidden=!validating;
+   help.textContent=reviewed?.monitored?
+    'Validate ends monitoring.'+(reviewed.attention?' Choose Validate and monitor to keep watching it.':''):
+    'Both options keep this accession. Monitoring checks for new alternatives on future updates.';
+  }
   dialog.classList.toggle('start-mode',editing);
   el('curationTitle').textContent=multiple?'Multiple species - '+item.accession:
    noHit?'Review no hit - '+noHit:editing?'Edit ORF1 start':'Curate accessions';
@@ -473,7 +526,15 @@ function mountCandidateCuration(options,annotations){
   el('noHitAssign').hidden=name!=='release';
   el('startEditor').hidden=!editing;
   el('curationBatch').hidden=!bulk;
-  el('curationHold').hidden=!!noHit||bulk||editing;
+  el('curationHold').hidden=!!noHit||bulk||editing||checking;
+  el('curationValidation').hidden=!checking;
+  if(checking){
+   el('curationValidationNote').textContent=!reviewed?'':reviewed.monitored?
+    (reviewed.attention?'Monitored - new alternatives available.':'Monitored'):'Flagged for review';
+   const link=el('curationRecordLink');
+   link.hidden=!reviewed;
+   if(reviewed)link.href='./'+context.genus.toLowerCase()+'/review.html#'+encodeURIComponent(reviewed.acc);
+  }
   el('curationAssign').hidden=name!=='release';
   if(editing){
    if(!online){
@@ -482,7 +543,7 @@ function mountCandidateCuration(options,annotations){
    selection=null;
    if(startInGroup(getRecord())){
     el('curationApproval').textContent='Start edits are saved in the group tree.';
-    status('To withdraw an accession here, choose “Withdraw from the next candidate”.');
+    status('To exclude this accession, choose “Exclude from the candidate”.');
     controls();return;
    }
    const proposal=starts.selection();
@@ -490,7 +551,7 @@ function mountCandidateCuration(options,annotations){
    try{
     if(proposal){
      selection=curationSelection(context,proposal);
-     el('curationApproval').textContent='Withdraw '+selection.accessions[0]+' now and reassess the ORF1 starting at NT '+selection.start_nt+' on the next update.';
+     el('curationApproval').textContent='Temporarily exclude '+selection.accessions[0]+' and reassess the ORF1 starting at NT '+selection.start_nt+' on the next update.';
     }
     status(!selection?'Choose a different start to prepare a request.':client.account()?'Confirm the selected start before saving.':'Connect to GitHub to save this request.');
    }catch(error){status(error.message)}
@@ -502,7 +563,7 @@ function mountCandidateCuration(options,annotations){
     for(const key of context.withdrawn){
      const button=document.createElement('button');button.type='button';
      const chosen=values().includes(key);
-     button.textContent=(chosen?'Remove ':'Add ')+key;
+     button.textContent=(chosen?'Deselect ':'Select ')+key;
      button.onclick=()=>{
       if(locked||busy)return;
       ids.value=(chosen?values().filter(a=>a!==key):[...values(),key]).join(', ');showSelection();
@@ -516,14 +577,18 @@ function mountCandidateCuration(options,annotations){
      row.textContent=key+' - '+label+(group!=='NA'?' - Group '+group:'');list.append(row);
     }
    }
-  }else if(!noHit&&item){
+  }else if(!noHit&&!checking&&item){
    const summary={signal:'Mosaic signal',no_signal:'No signal detected',incomplete:'Incomplete analysis'};
    el('curationNote').textContent='3SEQ - '+(summary[item.status]||'Unknown result')+
     (item.p!==''&&item.p!=null?' (adjusted p = '+item.p+')':'')+'\nMatches - '+item.species.join(', ');
   }
   selection=null;
   try{
-   if(noHit){
+   if(checking){
+    if(!reviewed||byAccession.get(reviewed.acc)!==validation.value)throw new Error('Choose a review.');
+    selection=curationSelection(context,{action:name,review_id:validation.value});
+    el('curationApproval').textContent='I have reviewed '+reviewed.acc+' and approve it for the candidate.';
+   }else if(noHit){
     if(!name)throw new Error('Choose an action for '+noHit+'.');
     const label=proposedSpecies.value;
     const target=name==='release'?[group.value,label,host.value].join('/'):'';
@@ -534,10 +599,10 @@ function mountCandidateCuration(options,annotations){
     if(multiple&&!['release','exclude','rescreen'].includes(name))throw new Error('Choose an action for '+item.accession+'.');
     selection=curationSelection(context,bulk?{action:name,accessions:values()}:
       {action:name,review_id:reviewId,species:name==='release'?species.value:''});
-    const verb={withdraw:'withdraw',restore:'restore',rescreen:'repeat 3SEQ for',exclude:'exclude',release:'release'};
-    el('curationApproval').textContent='Confirm '+verb[name]+' '+(bulk?selection.accessions.join(', '):item.accession)+(name==='release'?' into '+selection.species:'')+'.';
+    const verb={withdraw:'exclusion of',restore:'restoration of',rescreen:'a repeat 3SEQ analysis for',exclude:'exclusion of',release:'assignment of'};
+    el('curationApproval').textContent='Confirm '+verb[name]+' '+(bulk?selection.accessions.join(', '):item.accession)+(name==='release'?' to '+selection.species:'')+'.';
    }
-   status(client.account()?'Confirm this selection before saving.':'Connect to GitHub to save this request.');
+   status('');
   }catch(error){el('curationApproval').textContent='Confirm selection';status(error.message)}
   controls();
  }
@@ -592,12 +657,27 @@ function mountCandidateCuration(options,annotations){
     else if(Object.hasOwn(context.starts||{},node.name)&&Object.hasOwn(context.eligible,node.name))keys.push(node.name);
    }
    starts.init(keys.sort());
+   if(online){
+    for(const [id,row] of Object.entries(context.accept_reviews||{})){
+     if(!row.needs_host&&Object.hasOwn(context.eligible,row.acc)){
+      byAccession.set(row.acc,byAccession.has(row.acc)?null:id);
+     }
+    }
+    validation.add(new Option('Choose an accession',''));
+    for(const key of [...byAccession.keys()].sort()){
+     const id=byAccession.get(key);
+     if(!id)continue;
+     const row=context.accept_reviews[id];
+     validation.add(new Option(key+(row.attention?' - Needs review':row.monitored?' - Monitored':''),id));
+    }
+   }
    el('curationTarget').textContent=record.name+' '+record.version+' - Candidate generation '+record.candidate_publication.generation;
    for(const [id,row] of Object.entries(context.cases).sort((a,b)=>a[1].accession.localeCompare(b[1].accession))){
     cases.add(new Option(row.accession+' - '+row.status.replaceAll('_',' '),id));
    }
    for(const option of action.options){
     if(option.value==='revise_start')option.disabled=!keys.length;
+    else if(option.value==='accept_review')option.hidden=option.disabled=validation.options.length<2;
     else if(option.value==='restore')option.disabled=!context.withdrawn.length;
     else if(option.value!=='withdraw')option.disabled=!cases.options.length;
    }
@@ -606,6 +686,7 @@ function mountCandidateCuration(options,annotations){
   }
   noHit=online&&key&&Object.hasOwn(context.no_hits||{},key)?key:null;
   multiple=held;
+  validation.value=byAccession.get(key)||'';
   if(multiple){
    cases.value=multiple;
    multipleAction.value='';
@@ -615,6 +696,9 @@ function mountCandidateCuration(options,annotations){
    el('multipleDetails').href='./'+context.genus.toLowerCase()+'/review.html#'+encodeURIComponent(key);
   }else if(noHit){
    initNoHit();
+  }else if(validation.value){
+   action.value='accept_review';
+   ids.value='';
   }else if(key&&Object.hasOwn(context.starts||{},key)&&!(action.value==='withdraw'&&values().length)){
    action.value='revise_start';
    starts.load(key);
@@ -644,29 +728,37 @@ function mountCandidateCuration(options,annotations){
  el('curationClose').onclick=()=>dialog.close();
  action.onchange=()=>{
   const current=values();
-  ids.value=action.value==='withdraw'?starts.key():'';
-  if(action.value==='revise_start'&&!starts.key())starts.load(current.length===1&&Object.hasOwn(context.starts||{},current[0])?current[0]:'');
+  const selected=!el('curationValidation').hidden?context.accept_reviews?.[validation.value]?.acc||'':
+   !el('startEditor').hidden?starts.key():!el('curationBatch').hidden&&current.length===1?current[0]:'';
+  ids.value=action.value==='withdraw'?selected:'';
+  validation.value=action.value==='accept_review'?byAccession.get(selected)||'':'';
+  if(action.value==='revise_start'&&starts.key()!==selected){
+   starts.load(Object.hasOwn(context.starts||{},selected)?selected:'');
+  }
   refreshCase();
  };
  cases.onchange=multipleAction.onchange=refreshCase;
  group.onchange=()=>{refreshProposals();showSelection()};
  decision.onchange=host.onchange=proposedSpecies.onchange=showSelection;
- ids.oninput=species.onchange=showSelection;
+ ids.oninput=species.onchange=validation.onchange=showSelection;
  if(online){
   confirm.onchange=controls;
   options.auth?.subscribe(()=>{account();controls()});
-  save.onclick=async()=>{
-   if(locked||busy||!selection||!confirm.checked)return;
-   if(multiple&&(!available()||multipleTipCase(getRecord(),context.cases[multiple].accession)!==multiple)){
+  async function submit(watch){
+   if(locked||busy||!selection||!confirm.checked||(watch&&monitor.hidden))return;
+   if(!available()||getRecord().curation_context.state_sha256!==context.state_sha256||
+      (multiple&&multipleTipCase(getRecord(),context.cases[multiple].accession)!==multiple)){
     confirm.checked=false;controls();status('The candidate changed. Reload the current tree.');return;
    }
    busy=true;controls();status('Checking the candidate on GitHub...');
    try{
-    const result=await client.submitCuration(selection);
+    const result=await client.submitCuration(watch?{...selection,monitor:true}:selection);
     locked=true;const link=el('curationCommit');link.href=result.url;link.hidden=false;
     status('Request saved. Reload the candidate after GitHub Actions finishes.');
    }catch(error){status(error.message)}finally{busy=false;controls()}
-  };
+  }
+  save.onclick=()=>submit(false);
+  monitor.onclick=()=>submit(true);
   addEventListener('pagehide',()=>{if(options.auth)options.auth.suspend();else disconnect()});
  }
  addEventListener('message',event=>{

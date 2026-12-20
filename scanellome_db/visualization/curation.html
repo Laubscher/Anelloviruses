@@ -1,11 +1,30 @@
 <style>
+#curationOpen,#curationDialog #curationSave{background:#116497;color:white}
+#curationOpen:hover,#curationDialog #curationSave:hover{background:#164e79}
+#curationDialog #curationSave.validate{background:#006d50}
+#curationDialog #curationMonitor{background:#ffdc94;color:#633500}
+#curationDialog #curationSave.exclude{background:#a63232}
+#curationDialog :is(#curationSave,#curationMonitor):not(:disabled):hover{filter:brightness(.91)}
+#curationDialog #curationStatus{background:#e8f2fb}
+#curationDialog #curationValidationNote{margin:6px 0}
+#curationDialog .curationChoice select{min-width:0}
+#curationDialog #curationStatus:empty{display:none}
+#curationDialog #curationRemote .actions{margin-top:10px}
+@media(max-width:520px){
+ #curationDialog{max-height:94dvh}
+ #curationDialog .content p{margin-block:6px;line-height:1.4}
+ #curationDialog .top{padding-block:8px}
+ #curationDialog label{margin-block:8px 4px}
+ #curationDialog .actions{gap:6px}
+ #curationDialog .actions button{font-size:13px;padding:10px 9px}
+}
 #curationDialog.start-mode{width:min(820px,95vw);max-width:none;max-height:92vh}
 #curationDialog.start-mode .content{padding-bottom:18px}
 #curationDialog.start-mode #curationTarget{margin:8px 0;color:#4a6173;font-size:13px}
 #curationDialog.start-mode .curationChoice{display:flex;align-items:center;gap:12px}
 #curationDialog.start-mode .curationChoice label{margin:0}
 #curationDialog.start-mode select{min-height:34px;font:14px Arial,sans-serif;padding:5px 6px}
-#curationDialog #noHitSpecies:disabled{appearance:none;opacity:1;background:#e9f4f1;color:#145958}
+#curationDialog #noHitSpecies:disabled{appearance:none;opacity:1;background:#e8f2fb;color:#164e79}
 #curationDialog #noHitUnavailable{color:#774500;background:#fff2d7;padding:7px 10px;border-radius:5px}
 #startPosition{font-variant-numeric:tabular-nums}
 #startEditor .startBar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:12px 0 8px}
@@ -13,24 +32,24 @@
 #startEditor #startAccession{font:650 15px ui-monospace,monospace}
 #startEditor .startControls{border:1px solid #bdcfd5;border-radius:8px;display:flex;padding:2px;gap:2px;margin-left:auto}
 #startEditor .startControls button,#startUndo{padding:5px 10px;font-size:13px;border-radius:5px}
-#startEditor .startControls [aria-pressed=true]{background:#175e60;color:white}
+#startEditor .startControls [aria-pressed=true]{background:#116497;color:white}
 #startEditor #startSpecies{overflow-wrap:anywhere}
 #startEditor .hint{margin:6px 0}
 #startGrid{max-height:clamp(140px,25vh,335px);overscroll-behavior:contain;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:2px;background:#f4f8fa;border:1px solid #cbdbe1;padding:8px;border-radius:8px;font:14px/1.35 ui-monospace,monospace}
 #startGrid>*{display:flex;flex-direction:column;text-align:center;align-items:stretch;padding:4px 0;border-radius:5px}
 #startGrid small{font-size:10px;color:#53687a}
-#startGrid strong{font-size:16px;color:#106c75}
+#startGrid strong{font-size:16px;color:#116497}
 #startGrid[data-mode=nt] strong,#startGrid[data-mode=aa] span{display:none}
-#startGrid button{background:#d6ede7;box-shadow:inset 0 0 0 1px #9dc9bd;color:#124e4a}
-#startGrid button:hover{box-shadow:inset 0 0 0 2px #09756e}
+#startGrid button{background:#e2f0fb;box-shadow:inset 0 0 0 1px #aac9e4;color:#164e79}
+#startGrid button:hover{box-shadow:inset 0 0 0 2px #116497}
 #startGrid .trimmed :is(strong,span){text-decoration:line-through;color:#647789}
 #startGrid .trimmed{background:#eeeef1}
-#startGrid [aria-pressed=true]{background:#145958;box-shadow:none;color:white}
+#startGrid [aria-pressed=true]{background:#164e79;box-shadow:none;color:white}
 #startGrid [aria-pressed=true] :is(small,strong){color:inherit}
 #startGrid [aria-pressed=true] small{font-weight:700}
-#startUndo{margin-left:auto;color:#146361;text-decoration:underline}
-#startPreview{background:#e9f4f1;border-left:3px solid #1e7770;border-radius:5px;padding:8px 10px;margin:6px 0;font-variant-numeric:tabular-nums}
-#startPreview b{display:block;color:#145958}
+#startUndo{margin-left:auto;color:#116497;text-decoration:underline}
+#startPreview{background:#e8f2fb;border-left:3px solid #116497;border-radius:5px;padding:8px 10px;margin:6px 0;font-variant-numeric:tabular-nums}
+#startPreview b{display:block;color:#164e79}
 #startPreview code{display:block;font-size:14px;letter-spacing:1px;word-spacing:-1px}
 #startEditor #startWarning{background:#fff2d7;color:#774500;border-radius:5px;padding:7px 10px}
 #curationDialog.start-mode #curationStatus{font-size:13px;padding:0;background:none;min-height:0}
@@ -64,10 +83,11 @@
   <div class="curationChoice"><label for="curationAction">Action</label>
   <select id="curationAction">
    <option value="revise_start">Edit ORF1 start</option>
-   <option value="withdraw" selected>Withdraw from the next candidate</option>
-   <option value="restore">Restore a withdrawn accession</option>
+   <option value="withdraw" selected>Exclude from the candidate</option>
+   <option value="restore">Restore excluded accession</option>
+   <option value="accept_review">Review accession</option>
    <option value="rescreen">Run 3SEQ again</option>
-   <option value="release">Release into the next candidate</option>
+   <option value="release">Assign a held accession</option>
    <option value="exclude">Exclude a held accession</option>
   </select></div>
   <section id="startEditor" aria-label="ORF1 start" hidden>
@@ -93,8 +113,14 @@
     <p id="startWarning" class="hint" role="alert" hidden></p>
    </div>
    <p id="startLoading" class="hint" role="status"></p>
-   <p class="hint" id="startEffect">Saving withdraws only this accession. Other cluster members keep their places in the tree without a new star until the next database update checks the revised ORF1. The original sequence stays on record.</p>
+   <p class="hint" id="startEffect">Saving temporarily excludes this accession. Other cluster members keep their places in the tree without a new star until the next database update checks the revised ORF1. The original sequence stays on record.</p>
   </section>
+  <div id="curationValidation" hidden>
+   <label for="curationRecord">Accession</label>
+   <select id="curationRecord"></select>
+   <p id="curationValidationNote" class="hint"></p>
+   <a id="curationRecordLink" target="_blank" rel="noopener noreferrer">View in Review</a>
+  </div>
   <div id="curationBatch">
    <label for="curationAccessions">Accessions</label>
    <textarea id="curationAccessions" rows="2" spellcheck="false" autocomplete="off" aria-describedby="curationHelp"></textarea>
@@ -113,7 +139,7 @@
     <select id="multipleAction">
      <option value="">Choose an action</option>
      <option value="release" id="multipleRelease">Assign to a matching species</option>
-     <option value="exclude">Exclude this accession</option>
+     <option value="exclude">Exclude</option>
      <option value="rescreen">Run 3SEQ again</option>
     </select>
    </div>
@@ -121,11 +147,12 @@
    <p class="hint">3SEQ screens for mosaic patterns. No result confirms or rules out recombination. A repeat analysis keeps the ORF1 on hold.</p>
   </div>
   <div id="curationRemote">
+  <p id="curationMonitorHelp" class="hint" hidden></p>
   <p id="curationAccount" class="hint">Use Connect GitHub in the page header to save changes.</p>
   <label><input type="checkbox" id="curationConfirm"><span id="curationApproval"></span></label>
   <p id="curationStatus" role="status" aria-live="polite"></p>
-  <div class="actions"><button type="button" id="curationSave" disabled>Save request to GitHub</button><a id="curationCommit" target="_blank" rel="noreferrer" hidden>View request on GitHub</a></div>
-  <p class="hint">The request is saved on dev. GitHub Actions checks this candidate before applying the change. Published releases stay unchanged.</p>
+  <div class="actions"><button type="button" id="curationSave" disabled>Save request to GitHub</button><button type="button" id="curationMonitor" disabled hidden>Validate and monitor</button><a id="curationCommit" target="_blank" rel="noreferrer" hidden>View request on GitHub</a></div>
+  <p class="hint">GitHub Actions checks the request on dev. Published releases stay unchanged.</p>
   </div>
  </div>
 </dialog>

@@ -23,7 +23,7 @@ def _check_trigger(repo, env, genus, decision):
             and git(repo, "ls-tree", env["GITHUB_SHA"], "--", request), message)
     submitted = json.loads(git(repo, "show", env["GITHUB_SHA"] + ":" + request))
     require(submitted.get("genus") == genus and all(submitted.get(k) == decision.get(k)
-            for k in ("request_id", "expected_state_sha256", "review_id", "species", "action")), message)
+            for k in ("request_id", "expected_state_sha256", "review_id", "species", "action", "monitor")), message)
 
 
 def verify_addition(repo, base, names, payload, run_context):

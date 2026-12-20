@@ -62,14 +62,16 @@ def test_host_dialog_checks_source_and_tip_and_keeps_distinct_pending_changes():
  const events={},elements={},reader={contentWindow:{}};
  globalThis.addEventListener=(name,callback)=>{events[name]=callback};
  globalThis.document={createElement:()=>({
-  children:[],append(...items){this.children.push(...items)},replaceChildren(){this.children=[]},
+  style:{},children:[],append(...items){this.children.push(...items)},replaceChildren(...items){this.children=items},
   querySelectorAll(){return []},showModal(){this.open=true},close(){this.open=false}
  })};
  const el=id=>elements[id]??=document.createElement();
  context.hosts.AC3='n/a';
  context.host_conflicts={AC2:{reason:'Corrected sample'}};
+ const tip={name:'AC2',node_attrs:{species:{value:'hominid4'},group:{value:'B'},genotype:{value:'B1'},
+  ictv:{value:false},source_host:{value:'<sample>_host'}}};
  const record={candidate_publication:{status:'current',state_sha256:stateHash},annotation_context:context,
-  json:{tree:{name:'AC3',children:[{name:'AC1',node_attrs:{representative:{value:'Representative'}}},{name:'AC2'}]}}};
+  json:{tree:{name:'AC3',children:[{name:'AC1',node_attrs:{representative:{value:'Representative'},source_host:{value:'Homo sapiens'}}},tip]}}};
  const options={el,reader,getRecord:()=>record,getName:()=>'demo',getTicket:()=>1,publicPage:true};
  const editor=mountCandidateAnnotations(options);
  const open=(accession,type='scanellome-edit-host',ticket=1,source=reader.contentWindow)=>
@@ -77,6 +79,9 @@ def test_host_dialog_checks_source_and_tip_and_keeps_distinct_pending_changes():
  open('AC3');open('AC2','scanellome-annotate');open('AC2','scanellome-edit-host',2);open('AC1','scanellome-edit-host',1,{});
  assert.ok(!el('annotationDialog').open);
  open('AC2');
+ const info=()=>el('annotationCurrent').children[0].children.map(cell=>cell.textContent);
+ assert.deepEqual(info(),['Species','hominid4 (ICTV=False)','Group','B','Genotype','B1',
+  'Current host','NA','GenBank host','<sample> host']);
  assert.ok(el('annotationDialog').open);
  assert.ok(el('annotationDetails').hidden);
  assert.equal(el('annotationValue').maxLength,128);
@@ -84,11 +89,13 @@ def test_host_dialog_checks_source_and_tip_and_keeps_distinct_pending_changes():
  assert.match(el('annotationConflict').textContent,/Corrected sample/);
  el('annotationValue').value='Homo sapiens';el('annotationAdd').onclick();
  el('annotationClose').onclick();open('AC1','scanellome-annotate');
+ assert.equal(el('annotationCurrent').textContent,'Current genotypes: n/a');
  assert.equal(el('annotationValue').maxLength,64);
  assert.equal(el('annotationDetails').hidden,false);
  assert.equal(el('annotationMembers').children.length,2);
  el('annotationValue').value='A2';el('annotationAdd').onclick();
  el('annotationClose').onclick();open('AC1');
+ assert.deepEqual(info(),['Species','NA','Group','NA','Genotype','Not assigned','Current host','Homo sapiens']);
  assert.equal(el('annotationMembers').children.length,0);
  assert.equal(el('annotationValue').value,'Homo_sapiens');
  el('annotationValue').value='';el('annotationAdd').onclick();

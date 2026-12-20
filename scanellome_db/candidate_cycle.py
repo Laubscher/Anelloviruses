@@ -439,6 +439,12 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
                 next_members[key]["record_sha256"] = _record_hash(record)
             atomic_bytes(final_path, fasta_bytes(final))
         tree_files, tree_count = _tree_snapshot(current, final, next_members, published_path, review, sequences, bundle)
+        if review.get("monitored"):
+            from .review_validation import refresh_monitors
+            decision = review["decisions"][-1] if review_edit and review.get("decisions") else None
+            refresh_monitors(review, {**tree_files, "members.json": next_members,
+                                       "representatives.fasta": final_path.read_bytes()},
+                             bundle["files"] if bundle else None, decision)
         atomic_bytes(staged / f"{genus}_ALL_{target}.fasta", tree_files["all_sequences.fasta"])
         counts = dict(representatives=len(final), eligible_sequences=sum(row["status"] == "eligible" for row in next_members.values()), tree_sequences=tree_count, open_review=sum(row["status"] == "open" for row in review["records"].values()))
         files, changed = snapshot_files(repo, genus, final_path.read_bytes(), next_members, review, sequences,
@@ -606,7 +612,7 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             from .candidate_review import decide
             if resolution["action"] == "revise_start":
                 changes.enter_context(guard_revisions(repo, selected, []))
-            options = {"changes": changes} if resolution["action"] in {"release", "exclude", "correct_orf1", "recheck", "accept_review"} else {}
+            options = {"changes": changes} if resolution["action"] in {"release", "exclude", "correct_orf1", "recheck", "accept_review", "review_batch", "withdraw", "restore"} else {}
             review_args[selected[0]] = decide(repo, selected[0], resolution, output, threads, **options)
         elif not refresh_only:
             review_args = apply_pending(repo, selected, observations, output, threads, changes)

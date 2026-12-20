@@ -172,6 +172,30 @@ function createCandidateAnnotationClient(context, options={}){
  };
 }
 
+function hostAnnotationInfo(tip,current){
+ const clean=value=>{
+  const text=String(value??'').trim();
+  return /^(?:n\/?a|none|unknown|null|[-?])?$/i.test(text)?'':text;
+ };
+ const read=key=>clean(tip.node_attrs?.[key]?.value);
+ const host=clean(current).replaceAll('_',' '),source=read('source_host').replaceAll('_',' ');
+ const ictv=read('ictv').toLowerCase();
+ const flag=['recognized','true'].includes(ictv)?'True':['not recognized','false'].includes(ictv)?'False':'';
+ const fields=[
+  ['Species',(read('species')||'NA')+(flag?' (ICTV='+flag+')':'')],
+  ['Group',read('group')||'NA'],['Genotype',read('genotype')||'Not assigned'],
+  ['Current host',host||'NA']
+ ];
+ if(source&&source.toLowerCase()!==host.toLowerCase())fields.push(['GenBank host',source]);
+ const grid=document.createElement('span');
+ grid.style.cssText='display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;overflow-wrap:anywhere;font-size:14px';
+ for(const [field,value] of fields){
+  const label=document.createElement('span'),detail=document.createElement('b');
+  label.textContent=field;detail.textContent=value;grid.append(label,detail);
+ }
+ return grid;
+}
+
 function mountCandidateAnnotations(options){
  const {el,reader,getRecord,getTicket,getName}=options;
  const dialog=el('annotationDialog');
@@ -236,7 +260,8 @@ function mountCandidateAnnotations(options){
   el('annotationValue').maxLength=host?128:64;
   el('annotationHint').textContent=host?'Spaces are saved as underscores. Leave empty for n/a.':'Use letters, digits, dots, underscores or hyphens. Leave empty for n/a.';
   el('annotationValue').value=pending.get(selected.field+':'+key)?.value??(host?context.hosts[key]:cluster.values?.[key]??cluster.genotype??'n/a');
-  el('annotationCurrent').textContent=host?'Current host: '+context.hosts[key]:'Current genotypes: '+cluster.genotypes.join(', ');
+  if(host)el('annotationCurrent').replaceChildren(hostAnnotationInfo(tip,context.hosts[key]));
+  else el('annotationCurrent').textContent='Current genotypes: '+cluster.genotypes.join(', ');
   const conflict=host?context.host_conflicts?.[key]:context.conflicts?.[key];el('annotationConflict').hidden=!conflict;
   el('annotationConflict').textContent=conflict?'Previous '+(host?'host':'genotype')+' annotation needs review: '+String(conflict.reason||'Metadata changed.'):'';
   el('annotationDetails').hidden=host;
