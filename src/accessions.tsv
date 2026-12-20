@@ -157,7 +157,7 @@ AX025738	excluded	patent_or_synthetic	0	1	Patent_or_SYNT_AC.txt|acc.csv
 AX025739	excluded	patent_or_synthetic	0	1	Patent_or_SYNT_AC.txt|acc.csv
 AX025761	excluded	patent_or_synthetic	0	1	Patent_or_SYNT_AC.txt|acc.csv
 AX025830	excluded	patent	1	1	acc.csv|curation.tsv|database
-AX025838	integrated	record_present	1	1	acc.csv|database
+AX025838	excluded	manual_exclusion	1	1	acc.csv|database|candidate_review
 AX025842	excluded	patent_or_synthetic	0	1	Patent_or_SYNT_AC.txt|acc.csv
 AX174942	excluded	invalid_orf|patent	0	1	acc.csv|config/alpha_2026_1/retraits.tsv|curation.tsv
 AY026465	integrated	record_present	1	1	acc.csv|database
@@ -1066,7 +1066,7 @@ FR751479	integrated	record_present	1	1	acc.csv|database
 FR751481	integrated	record_present	1	1	acc.csv|database
 FR751484	integrated	record_present	1	1	acc.csv|database
 FR751487	history_only	unknown	0	1	acc.csv
-FR751489	integrated	record_present	1	1	acc.csv|database
+FR751489	excluded	manual_exclusion	1	1	acc.csv|database|candidate_review
 FR751491	integrated	record_present	1	1	acc.csv|database
 FR751492	history_only	unknown	0	1	acc.csv
 FR751493	history_only	unknown	0	1	acc.csv
@@ -1429,7 +1429,7 @@ MK212032	integrated	record_present	1	1	acc.csv|database
 MK452766	integrated	record_present	1	1	acc.csv|database
 MK452767	integrated	record_present	1	1	acc.csv|database
 MK690196	integrated	record_present	1	1	acc.csv|database
-MK820644	integrated	record_present	1	1	acc.csv|database
+MK820644	excluded	manual_exclusion	1	1	acc.csv|database|candidate_review
 MK820645	history_only	unknown	0	1	acc.csv
 MK820646	integrated	record_present	1	1	acc.csv|database
 MN116509	integrated	record_present	1	1	acc.csv|database
