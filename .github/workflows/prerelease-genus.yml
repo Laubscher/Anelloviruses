@@ -2,9 +2,8 @@ name: SCANellome - genus releases and phylogenies
 
 on:
   push:
-    branches: [dev]
+    branches: [main]
     paths:
-      - '.github/workflows/prerelease-genus.yml'
       - 'FASTA/Alphatorquevirus_20*.fasta'
       - 'FASTA/Betatorquevirus_20*.fasta'
       - 'FASTA/Gammatorquevirus_20*.fasta'
@@ -42,7 +41,10 @@ jobs:
       cancel-in-progress: false
     outputs:
       genera: ${{ steps.release.outputs.genera }}
-    if: github.repository == 'Laubscher/Anelloviruses' && !github.event.deleted
+    if: >-
+      github.repository == 'Laubscher/Anelloviruses' &&
+      github.ref == 'refs/heads/main' &&
+      !github.event.created && !github.event.deleted && !github.event.forced
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:

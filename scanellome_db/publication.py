@@ -1,4 +1,4 @@
-"""Publish individual prereleases for the configured genera."""
+"""Publish individual genus prereleases from the promoted main branch."""
 
 import argparse
 import hashlib
@@ -278,6 +278,14 @@ class Publisher:
     def __init__(self, repo):
         self.repo = Path(repo).resolve()
 
+    def require_main(self):
+        """Allow detached Actions checkouts of main and local main checkouts."""
+        ref = os.environ.get("GITHUB_REF")
+        if ref is None:
+            ref = "refs/heads/" + self.git("branch", "--show-current").decode().strip()
+        if ref != "refs/heads/main":
+            raise ValueError("Public genus releases and trees require main")
+
     def assets_changed(self, before, after):
         workflow = ".github/workflows/prerelease-genus.yml"
         updated_workflow = self.blob(after, workflow)
@@ -515,7 +523,7 @@ class Publisher:
                             ):
                                 self.git("rm", "--", old_path, cwd=checkout)
                         if self.git("diff", "--cached", "--name-only", cwd=checkout):
-                            message = f"Add {item['genus']} {item['version']}: {len(item['records'])} representatives\n\nSource-dev: {after}"
+                            message = f"Add {item['genus']} {item['version']}: {len(item['records'])} representatives\n\nSource-main: {after}"
                             self.git(
                                 "-c",
                                 "user.name=github-actions[bot]",
@@ -725,6 +733,8 @@ def main(argv=None):
     args.dry_run = not args.publish
     try:
         service = Publisher(args.repo)
+        if args.publish:
+            service.require_main()
         items = service.candidates(args.before, args.after)
         bootstrap = service.assets_changed(args.before, args.after)
         if not items and not bootstrap:

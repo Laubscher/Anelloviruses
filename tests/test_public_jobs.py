@@ -89,3 +89,60 @@ def test_page_confirmation_waits_for_the_correct_build(monkeypatch, statuses, po
 
     publication.confirm_pages("new", API(), {})
     assert calls == ["/pages/builds"] * posts
+
+
+def test_release_promotion_separates_candidates_from_public_pages():
+    root = Path(__file__).parents[1] / ".github/workflows"
+
+    def workflow(name):
+        return yaml.load((root / (name + ".yml")).read_text(), Loader=yaml.BaseLoader)
+
+    public = workflow("prerelease-genus")
+    trigger = public["on"]["push"]
+    assert trigger["branches"] == ["main"]
+    assert ".github/workflows/prerelease-genus.yml" not in trigger["paths"]
+    guard = public["jobs"]["publish"]["if"]
+    assert "github.ref == 'refs/heads/main'" in guard
+    for event in ("created", "deleted", "forced"):
+        assert "!github.event." + event in guard
+    assert "refs/heads/main" in workflow("public-iq")["jobs"]["prepare"]["if"]
+    for name in ("database", "candidate-site", "candidate-annotations"):
+        assert workflow(name)["on"]["push"]["branches"] == ["dev"]
+    assert workflow("candidate-trees")["on"]["workflow_run"]["branches"] == ["dev"]
+
+
+@pytest.mark.parametrize("branch", ["dev", "main"])
+def test_public_release_preserves_source_metadata_across_branch_change(repo, monkeypatch, branch):
+    monkeypatch.delenv("GITHUB_SHA", raising=False)
+    monkeypatch.delenv("GITHUB_REF", raising=False)
+    service = publication.Publisher(repo.root)
+    git = service.git
+    git("init", "-q", "-b", "dev")
+    git("config", "user.name", "Fixture")
+    git("config", "user.email", "test@example.invalid")
+    git("add", "FASTA")
+    git("commit", "-qm", "Introduce FASTA")
+    with pytest.raises(ValueError, match="require main"):
+        service.require_main()
+    git("checkout", "-q", "-b", "main")
+    git("commit", "--allow-empty", "-qm", "Promote release metadata")
+    revision = git("rev-parse", "HEAD").decode().strip()
+    service.require_main()
+    git("commit", "--allow-empty", "-qm", f"Published\n\nSource-{branch}: {revision}")
+    git("tag", GENUS + "_" + VERSION)
+    git("checkout", "-q", "--detach")
+    with pytest.raises(ValueError, match="require main"):
+        service.require_main()
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    service.require_main()
+    assert public_jobs.release(service, "alpha")["revision"] == revision
+
+
+def test_release_cli_only_allows_preview_on_dev(repo, monkeypatch, capsys):
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/dev")
+    monkeypatch.setattr(publication.Publisher, "candidates", lambda *_: [])
+    monkeypatch.setattr(publication.Publisher, "assets_changed", lambda *_: False)
+    args = ["--repo", str(repo.root), "--before", "a" * 40, "--after", "b" * 40]
+    assert publication.main([*args, "--dry-run"]) == 0
+    assert publication.main([*args, "--publish"]) == 1
+    assert "require main" in capsys.readouterr().err

@@ -38,9 +38,9 @@ def release(service, alias):
     data = service.blob(head, path)
     if not commit or not data or service.blob(commit, path) != data:
         raise ValueError("No matching published FASTA tag for " + tag)
-    # The release branch contains FASTAs only. Read source data from the recorded dev commit.
+    # The release branch contains FASTAs only. Older releases record their source on dev.
     message = service.git("log", "-1", "--format=%B", commit).decode()
-    source = re.search(r"^Source-dev: ([0-9a-f]{40})$", message, re.M)
+    source = re.search(r"^Source-(?:main|dev): ([0-9a-f]{40})$", message, re.M)
     revision = source[1] if source else service.git(
         "log", "-1", "--format=%H", "--diff-filter=A", "--no-renames", head, "--", path
     ).decode().strip()
@@ -117,6 +117,8 @@ def main():
     cli.add_argument("--folder", type=Path, required=True)
     args = cli.parse_args()
     service = Publisher(Path.cwd())
+    if args.action == "publish":
+        service.require_main()
     item = release(service, args.genus)
     with snapshot(service, item) as source:
         if args.action == "prepare":

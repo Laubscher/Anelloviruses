@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       genus:
-        description: Rebuild the latest tagged release without creating another tag
+        description: Rebuild the latest tagged release from main without creating another tag
         type: choice
         required: true
         options: [gamma, beta, alpha, he, sade, yod, lamed, mem, samek]
@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   prepare:
-    if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev'
+    if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     outputs:
