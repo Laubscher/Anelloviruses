@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p+HqfGTNFdMnBrNNi1W9JAvSRKNvgX85DkRUR9mn5Mc='; img-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yPw+jKhEyQNhY2e7r5hmC/616IV2FMm80fXv26un9ng='; img-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Yodtorquevirus review - SCANellome Database</title>
 <link rel="icon" type="image/png" href="../../blue.png">
 <style>
@@ -380,6 +380,27 @@ th:has(.staged) :is(.accept,.monitor,.remove){display:none}
 }
 @media(max-height:490px){#proteinView[open]{display:block;overflow:auto}.recordOverview,.aaScroll{overflow:visible}}
 #syncStatus{margin:0 0 16px;padding:11px 14px;border:1px solid #e8bd88;border-radius:8px;color:#73390e;background:#fff5e7}
+#startAlerts{margin:0 0 17px;padding:10px 14px;border:1px solid #e8c588;border-radius:8px;background:#fff9ec;font-size:13px}
+#startAlerts summary{color:#794310;font-weight:600}
+#startAlerts summary span,#startAlerts code{padding:2px 7px;border-radius:5px;background:#ffe6b8;color:#73390e;font-size:12px}
+#startAlerts>p{margin:6px 0 9px;color:var(--soft)}
+#startAlerts ul{margin:0;padding:0;list-style:none;max-height:15em;overflow:auto;border-radius:6px;background:white}
+#startAlerts li{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;padding:9px 11px;overflow-wrap:anywhere}
+#startAlerts li+li{border-top:1px solid var(--rule)}
+#startAlerts i{flex:1 1 200px}
+#startAlerts a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#startAlerts li span:last-child{color:var(--soft)}
+#startAlerts .startChoice{width:23em;max-width:100%;height:32px;font-size:12px}
+#startAlerts .revising{background:#e9f5fe}
+#startBatch{margin-top:10px}
+#startBatch button{min-height:31px}
+#startBatch #submitStarts{background:var(--blue);color:white}
+#startBatch button:disabled{opacity:.5;cursor:default}
+#startCount{margin-right:auto}
+#startAgreement{display:flex;align-items:center;gap:9px;margin-top:8px}
+#agreeStarts{height:17px;width:17px;flex:none;accent-color:var(--blue)}
+#startBatchMsg:not(:empty){padding-top:6px;overflow-wrap:anywhere}
+#startBatchMsg[role=alert]{color:#962e2c}
 #referenceAlerts{margin:0 0 17px;padding:10px 14px;border:1px solid var(--edge);border-radius:8px;background:#f2f8fd;font-size:13px}
 #referenceAlerts summary{color:var(--deep);font-weight:600}
 #referenceAlerts summary span{margin-left:6px;padding:2px 7px;border-radius:5px;background:#deebf5;font-size:12px}
@@ -726,7 +747,7 @@ const descriptions = {
   queue:"These records await the next update of the destination genus. An unknown destination goes to Unclassified.",
   processed:"No complete ORF1 was recovered. The source is retained for reference and has already been processed.",
   all:"Open includes reviews, monitoring, transfers and processed sources. The status shows which entries need review.",
-  ignored:"These accessions are hidden from Open for this candidate. Restore an accession to review it again.",
+  ignored:"Ignored pending tips are omitted from both full candidate trees after rebuilding. Restore an accession to review it again.",
   history:"Reasons describe the original flags. A replaced ORF1 is an earlier version, preserved for comparison.",
   validated:"These records were accepted. The reasons shown here are past flags.",
   rejected:"These records were excluded. Their archived files remain available.",
@@ -966,6 +987,7 @@ if(canIgnore){
     if(!await ignoreStore.isCurrent()){
       $("#syncStatus").hidden=false;
       digest=main.dataset.digest="";
+      $("#startAlerts")?.remove();
       canIgnore=false;
       for(const {tr,d} of all){
         for(const key of ["original","remove","withdraw","accept","assignment","draft"])delete d[key];
@@ -1008,6 +1030,75 @@ const agreeBatch=$("#agreeBatch"),agreeReps=$("#agreeRepresentatives"),submitBat
 const batchKey="scanellome.review.batch."+genus+"."+digest;
 const batchIds=new Set();
 let pendingBatch=[],stored=true;
+const startBatch=$("#startBatch"),agreeStarts=$("#agreeStarts"),startMsg=$("#startBatchMsg");
+const startChoices=Array.from(document.querySelectorAll("#startAlerts .startChoice"));
+const chosenStarts=()=>startChoices.filter(field=>field.value!=="");
+function refreshStarts(otherRows){
+  if(!startBatch||!client)return;
+  const n=chosenStarts().length,blocked=!!(pendingBatch.length||otherRows),login=client.account();
+  const locked=sending||!!saved||blocked;
+  startBatch.hidden=false;
+  for(const field of startChoices){
+    field.hidden=false;
+    field.disabled=locked||(!field.value&&n>=100);
+    field.closest("li").classList.toggle("revising",!!field.value);
+  }
+  $("#startCount").textContent=blocked?"Finish or clear your review selections first.":
+    n+" start correction"+(n===1?"":"s")+" selected"+(n===100?" (limit reached)":"");
+  $("#clearStarts").hidden=!n||!!saved;
+  $("#clearStarts").disabled=sending;
+  $("#loginStarts").hidden=!!login||!n||!!saved;
+  $("#loginStarts").disabled=locked;
+  $("#startAgreement").hidden=!n||!!saved;
+  agreeStarts.disabled=locked||!n||!login;
+  if(!login)agreeStarts.checked=false;
+  $("#submitStarts").hidden=!login||!n||!!saved;
+  $("#submitStarts").disabled=agreeStarts.disabled||!agreeStarts.checked;
+  $("#submitStarts").textContent="Submit start corrections as "+login;
+  $(".layout").inert=!!n&&!saved;
+}
+if(startBatch&&client){
+  const changed=()=>{
+    agreeStarts.checked=false;
+    startMsg.textContent="";
+    refreshSelection();
+  };
+  for(const field of startChoices){
+    field.value="";
+    field.onchange=changed;
+  }
+  $("#clearStarts").onclick=()=>{
+    if(sending||saved)return;
+    for(const field of startChoices)field.value="";
+    changed();
+  };
+  $("#loginStarts").onclick=()=>$("#githubSignIn").click();
+  agreeStarts.onchange=refreshSelection;
+  $("#submitStarts").onclick=async()=>{
+    if(sending||saved||pendingBatch.length||picked().length||!client.account()||!agreeStarts.checked)return;
+    const fields=chosenStarts();
+    if(!fields.length||fields.length>100)return;
+    const revisions=fields.map(field=>{
+      const accession=field.dataset.acc;
+      return {accession,start_nt:Number(field.value),sequence_sha256:context.start_choices[accession].sequence_sha256};
+    });
+    sending=true;
+    refreshAccount();
+    startMsg.setAttribute("role","status");
+    startMsg.textContent="Checking the current candidate on GitHub…";
+    try{
+      const result=await client.submitCuration({action:"revise_start",revisions});
+      saved={...result,check:true};
+      startMsg.textContent="Request saved. Reload Review after GitHub Actions finishes. ";
+      const link=append(startMsg,"a","View request");
+      link.href=result.url;link.rel="noreferrer";link.target="_blank";
+    }catch(error){
+      startMsg.setAttribute("role","alert");
+      startMsg.textContent=error.message;
+      agreeStarts.checked=false;
+    }finally{sending=false;refreshAccount()}
+  };
+}
 const accessionFor=item=>item.action==="ignore"?item.accession:item.action==="release"?assignmentAccession(context,item.review_id):
   item.action==="exclude"?holds[item.review_id]:acceptReviews[item.review_id]?.acc;
 const ignoredInBatch=()=>pendingBatch.some(item=>ignored.has(accessionFor(item))||(item.action==="ignore"&&!canIgnore));
@@ -1082,7 +1173,7 @@ function openIgnore(r){
   const restore=r.tab==="ignored";
   $("#ignoreTitle").textContent=(restore?"Restore to Open":"Ignore for this candidate")+" - "+r.d.acc;
   $("#ignoreScope").textContent=(restore?"Return all ignored rows for this accession to Open":"Move all open rows for this accession to Ignored")+
-    " in "+genus+" "+version+". This changes the shared view only. The sequence and its review history stay unchanged.";
+    " in "+genus+" "+version+". The next full tree update reflects this change for pending tips in both NT and AA. The sequence and its review history stay unchanged.";
   saveIgnore.textContent=restore?"Restore to Open":"Move to Ignored";
   $("#ignoreError").textContent="";
   refreshIgnore();
@@ -1300,6 +1391,7 @@ submitBatch.onclick=async()=>{
 
 function refreshSelection(){
   const chosen=picked(),n=chosen.length;
+  refreshStarts(n);
   const hidden=chosen.filter(r=>r.tr.hidden).length;
   $("#selectionBar").hidden=tab==="ignored"||(!n&&!saved&&!pendingBatch.length);
   showBatch.hidden=!!saved||!pendingBatch.length;
@@ -2097,6 +2189,7 @@ $("#copy").onclick=async () => {
   }
 };
 function followHash() {
+  if(chosenStarts().length&&!saved)return;
   const hash=location.hash.slice(1),target=/^(aa|nt|review|edit)=([A-Za-z0-9_.-]+)$/.exec(hash);
   const id=target?target[2]:hash;
   const r=all.find(r=>r.tr.cells[0].id && r.tr.cells[0].id===id);

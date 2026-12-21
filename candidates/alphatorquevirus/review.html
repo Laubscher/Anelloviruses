@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cDL1SgAQ9BuUM9un55xticdf7qLvn+9Yrwl23P+jUFo='; img-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GzXBC7IEr2hjoLRmO2y8RV1BV6EIxOs5pjYrcmzN4+I='; img-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Alphatorquevirus review - SCANellome Database</title>
 <link rel="icon" type="image/png" href="../../blue.png">
 <style>
@@ -380,6 +380,27 @@ th:has(.staged) :is(.accept,.monitor,.remove){display:none}
 }
 @media(max-height:490px){#proteinView[open]{display:block;overflow:auto}.recordOverview,.aaScroll{overflow:visible}}
 #syncStatus{margin:0 0 16px;padding:11px 14px;border:1px solid #e8bd88;border-radius:8px;color:#73390e;background:#fff5e7}
+#startAlerts{margin:0 0 17px;padding:10px 14px;border:1px solid #e8c588;border-radius:8px;background:#fff9ec;font-size:13px}
+#startAlerts summary{color:#794310;font-weight:600}
+#startAlerts summary span,#startAlerts code{padding:2px 7px;border-radius:5px;background:#ffe6b8;color:#73390e;font-size:12px}
+#startAlerts>p{margin:6px 0 9px;color:var(--soft)}
+#startAlerts ul{margin:0;padding:0;list-style:none;max-height:15em;overflow:auto;border-radius:6px;background:white}
+#startAlerts li{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;padding:9px 11px;overflow-wrap:anywhere}
+#startAlerts li+li{border-top:1px solid var(--rule)}
+#startAlerts i{flex:1 1 200px}
+#startAlerts a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#startAlerts li span:last-child{color:var(--soft)}
+#startAlerts .startChoice{width:23em;max-width:100%;height:32px;font-size:12px}
+#startAlerts .revising{background:#e9f5fe}
+#startBatch{margin-top:10px}
+#startBatch button{min-height:31px}
+#startBatch #submitStarts{background:var(--blue);color:white}
+#startBatch button:disabled{opacity:.5;cursor:default}
+#startCount{margin-right:auto}
+#startAgreement{display:flex;align-items:center;gap:9px;margin-top:8px}
+#agreeStarts{height:17px;width:17px;flex:none;accent-color:var(--blue)}
+#startBatchMsg:not(:empty){padding-top:6px;overflow-wrap:anywhere}
+#startBatchMsg[role=alert]{color:#962e2c}
 #referenceAlerts{margin:0 0 17px;padding:10px 14px;border:1px solid var(--edge);border-radius:8px;background:#f2f8fd;font-size:13px}
 #referenceAlerts summary{color:var(--deep);font-weight:600}
 #referenceAlerts summary span{margin-left:6px;padding:2px 7px;border-radius:5px;background:#deebf5;font-size:12px}
@@ -394,11 +415,22 @@ th:has(.staged) :is(.accept,.monitor,.remove){display:none}
 <a href="https://laubscher.github.io/Anelloviruses/SCANellome.html" target="_blank" rel="noopener noreferrer" title="Open the SCANellome software page in a new tab">SCANellome</a>
 <a href="https://github.com/Laubscher/Anelloviruses" target="_blank" rel="noopener noreferrer" title="Open the Anelloviruses repository in a new tab">GitHub</a>
 </div></div></header>
-<main class="wrap" data-genus="Alphatorquevirus" data-digest="28570cf3a645466e9fc68727179b7f446e7de74b68cb484d61138fddbc40fdf6" data-version="2026.2" data-assign="{}">
+<main class="wrap" data-genus="Alphatorquevirus" data-digest="28570cf3a645466e9fc68727179b7f446e7de74b68cb484d61138fddbc40fdf6" data-version="2026.2" data-assign="{&quot;start_choices&quot;:{&quot;AB041958&quot;:{&quot;sequence_sha256&quot;:&quot;fa8c8c7aff34f1463b8ef434c0852dc999265f525c03186c52fa995a0c30c7f9&quot;,&quot;positions&quot;:[376,394]},&quot;PV857812&quot;:{&quot;sequence_sha256&quot;:&quot;3099272f0e643b7cca420c975ec93175d90648a15b86398fcafb403906b8dd80&quot;,&quot;positions&quot;:[130,133,160]},&quot;PV857976&quot;:{&quot;sequence_sha256&quot;:&quot;375cea8069201e78c90938f9430b36a096b324aa1058b54b551a382131ab99fc&quot;,&quot;positions&quot;:[10]},&quot;PV858145&quot;:{&quot;sequence_sha256&quot;:&quot;79404390183c9a554ff89bb5f7f93c7aacd694a2e1354c83941efe668b6a83ca&quot;,&quot;positions&quot;:[10]},&quot;PV858158&quot;:{&quot;sequence_sha256&quot;:&quot;28ad7c64e242cb1bff8ccff7e798282f0116ae2022468f21656e67b9516c37e7&quot;,&quot;positions&quot;:[325]},&quot;PV858270&quot;:{&quot;sequence_sha256&quot;:&quot;7615e3f3b9bb759c053ec74eb03b230de6aff5583894fe9d936de7edd396ecbf&quot;,&quot;positions&quot;:[13]},&quot;PV858370&quot;:{&quot;sequence_sha256&quot;:&quot;239ae15dbe7eec3b0ce60b9674c04bbbe80fa5a6ade3fb29526213e66b59ea83&quot;,&quot;positions&quot;:[73]},&quot;PV858490&quot;:{&quot;sequence_sha256&quot;:&quot;b09e27548fdfd94167fa2530c8f720de9d8762f0ff1849131868e8b40b97572a&quot;,&quot;positions&quot;:[13]},&quot;PV858603&quot;:{&quot;sequence_sha256&quot;:&quot;955d123cf62908ffdd69ef091d54e1dbba7ee923edbffc84576751d6a905160a&quot;,&quot;positions&quot;:[49]},&quot;PV859180&quot;:{&quot;sequence_sha256&quot;:&quot;ba78228c2e388fa7ed2972a53ed9a3a81d8bd63d03bf5f4ea1228f1918391485&quot;,&quot;positions&quot;:[7,292]},&quot;PV860074&quot;:{&quot;sequence_sha256&quot;:&quot;a4ce6f2c7bb8fe93632f39e3fdf5110480002d8707fc8f06c392177cb5de2a0f&quot;,&quot;positions&quot;:[55]},&quot;PV860092&quot;:{&quot;sequence_sha256&quot;:&quot;a4ce6f2c7bb8fe93632f39e3fdf5110480002d8707fc8f06c392177cb5de2a0f&quot;,&quot;positions&quot;:[55]},&quot;PV860320&quot;:{&quot;sequence_sha256&quot;:&quot;8bb36b0b73d44bae573334a2686f6f4532307d37476202d0bd65dd3371ec7eca&quot;,&quot;positions&quot;:[226,262,310]},&quot;PV860677&quot;:{&quot;sequence_sha256&quot;:&quot;f714eeb97cb5a1088e17e02ed8e9f91018343f453f17fc805c666d8087c3c7f2&quot;,&quot;positions&quot;:[163]},&quot;PV860987&quot;:{&quot;sequence_sha256&quot;:&quot;eeecdfbb8499ac599cd3183cf635cb8a514f929cccc5dd6e87a4e9e384edd42c&quot;,&quot;positions&quot;:[109,250,304,316]},&quot;PV861252&quot;:{&quot;sequence_sha256&quot;:&quot;cbf5cc45e67ac8a9a54d281319aa84c7f660c466691f66a676a9d281ba1f111f&quot;,&quot;positions&quot;:[43,82,94]},&quot;PV861405&quot;:{&quot;sequence_sha256&quot;:&quot;9fcb3d54fef1dfc9b7567edb9693bd0fd4fd8fba461e4c9c917d1fe6f45f223b&quot;,&quot;positions&quot;:[46]}}}">
 <div class="tops"><div class="flex"><h1>Alphatorquevirus <span>review</span></h1><span class="generation">Generation 7</span></div>
 <div class="downloads"><span>Full review</span><a download href="review.tsv">TSV ↓</a><a download href="review.json">JSON ↓</a></div></div>
 <p id="syncStatus" role="status" hidden><strong>Curation actions are temporarily unavailable.</strong> This candidate is out of sync with the dev branch. You can still inspect records and download files. Reload Review after the interface update finishes.</p>
-
+<details id="startAlerts" open><summary>ORF1 start alerts <span>36</span></summary><p>These start codons are not listed for their species. Candidates stay eligible and these alerts do not block publication.</p><ul><li><strong>AB041958</strong><code>ACG</code><i>Alphatorquevirus cerco6</i><span class="badge">Representative</span><select class="startChoice" hidden disabled autocomplete="off" data-acc="AB041958" aria-label="New ORF1 start for AB041958"><option value="">Keep current start</option><option value="376">NT 376 - AA 126 - ACG - TKWNLSMLWHENLMN</option><option value="394">NT 394 - AA 132 - ATG - MLWHENLMNRNRWSR</option></select><a href="../alphatorquevirus-na.html?start_alert=AB041958" aria-label="Edit ORF1 start for AB041958" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV857812</strong><code>ACG</code><span>Group H</span><i>Alphatorquevirus homin9/10</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV857812" aria-label="New ORF1 start for PV857812"><option value="">Keep current start</option><option value="130">NT 130 - AA 44 - ATG - MTRRCFIRGYMPALI</option><option value="133">NT 133 - AA 45 - ACG - TRRCFIRGYMPALIC</option><option value="160">NT 160 - AA 54 - ATG - MPALICGWGAYASNY</option></select><a href="../alphatorquevirus-h.html?start_alert=PV857812" aria-label="Edit ORF1 start for PV857812" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV857976</strong><code>ACG</code><span>Group D</span><i>Alphatorquevirus homin19</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV857976" aria-label="New ORF1 start for PV857976"><option value="">Keep current start</option><option value="10">NT 10 - AA 4 - ATG - MPVVWCGHGRASYNY</option></select><a href="../alphatorquevirus-d.html?start_alert=PV857976" aria-label="Edit ORF1 start for PV857976" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV858029</strong><code>ACG</code><span>Group E</span><i>Alphatorquevirus homin21/24</i><a href="../alphatorquevirus-e.html?start_alert=PV858029" aria-label="Edit ORF1 start for PV858029" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV858058</strong><code>ACG</code><span>Group A</span><i>Alphatorquevirus homin5</i><a href="../alphatorquevirus-a.html?start_alert=PV858058" aria-label="Edit ORF1 start for PV858058" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV858145</strong><code>ACG</code><span>Group D</span><i>Alphatorquevirus homin19</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV858145" aria-label="New ORF1 start for PV858145"><option value="">Keep current start</option><option value="10">NT 10 - AA 4 - ATG - MPVVWCGHGRASYNY</option></select><a href="../alphatorquevirus-d.html?start_alert=PV858145" aria-label="Edit ORF1 start for PV858145" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV858148</strong><code>ACG</code><span>Group D</span><i>Alphatorquevirus homin19</i><a href="../alphatorquevirus-d.html?start_alert=PV858148" aria-label="Edit ORF1 start for PV858148" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV858158</strong><code>ACG</code><span>Group D</span><i>Alphatorquevirus homin19</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV858158" aria-label="New ORF1 start for PV858158"><option value="">Keep current start</option><option value="325">NT 325 - AA 109 - ATG - MTFNLKVLFDENQRG</option></select><a href="../alphatorquevirus-d.html?start_alert=PV858158" aria-label="Edit ORF1 start for PV858158" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV858185</strong><code>ACG</code><span>Group A</span><i>Alphatorquevirus homin5</i><a href="../alphatorquevirus-a.html?start_alert=PV858185" aria-label="Edit ORF1 start for PV858185" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV858270</strong><code>ACG</code><span>Group H</span><i>Alphatorquevirus homin9/10</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV858270" aria-label="New ORF1 start for PV858270"><option value="">Keep current start</option><option value="13">NT 13 - AA 5 - ATG - MAWGWWRRRRKWWWR</option></select><a href="../alphatorquevirus-h.html?start_alert=PV858270" aria-label="Edit ORF1 start for PV858270" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV858278</strong><code>ACG</code><span>Group D</span><i>Alphatorquevirus homin20</i><a href="../alphatorquevirus-d.html?start_alert=PV858278" aria-label="Edit ORF1 start for PV858278" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV858370</strong><code>ACG</code><span>Group C</span><i>Alphatorquevirus homin13</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV858370" aria-label="New ORF1 start for PV858370"><option value="">Keep current start</option><option value="73">NT 73 - AA 25 - ATG - MKTNQHTAPLTTPGM</option></select><a href="../alphatorquevirus-c.html?start_alert=PV858370" aria-label="Edit ORF1 start for PV858370" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV858377</strong><code>ACG</code><span>Group D</span><i>Alphatorquevirus homin19</i><a href="../alphatorquevirus-d.html?start_alert=PV858377" aria-label="Edit ORF1 start for PV858377" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV858490</strong><code>ACG</code><span>Group D</span><i>Alphatorquevirus homin20</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV858490" aria-label="New ORF1 start for PV858490"><option value="">Keep current start</option><option value="13">NT 13 - AA 5 - ATG - MLDLARYNGCRFTFY</option></select><a href="../alphatorquevirus-d.html?start_alert=PV858490" aria-label="Edit ORF1 start for PV858490" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV858603</strong><code>ACG</code><span>Group E</span><i>Alphatorquevirus homin21/24</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV858603" aria-label="New ORF1 start for PV858603"><option value="">Keep current start</option><option value="49">NT 49 - AA 17 - ATG - MNRWSYPNTQLDLAR</option></select><a href="../alphatorquevirus-e.html?start_alert=PV858603" aria-label="Edit ORF1 start for PV858603" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV858850</strong><code>ACG</code><span>Group B</span><i>Alphatorquevirus homin7</i><a href="../alphatorquevirus-b.html?start_alert=PV858850" aria-label="Edit ORF1 start for PV858850" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV859180</strong><code>ACG</code><span>Group B</span><i>Alphatorquevirus homin7</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV859180" aria-label="New ORF1 start for PV859180"><option value="">Keep current start</option><option value="7">NT 7 - AA 3 - ATG - MWWNWWKRRRWRPRR</option><option value="292">NT 292 - AA 98 - ACG - TGTTGTTYRNYGSHQ</option></select><a href="../alphatorquevirus-b.html?start_alert=PV859180" aria-label="Edit ORF1 start for PV859180" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV859268</strong><code>ACG</code><span>Group A</span><i>Alphatorquevirus homin5</i><a href="../alphatorquevirus-a.html?start_alert=PV859268" aria-label="Edit ORF1 start for PV859268" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV859556</strong><code>ACG</code><span>Group D</span><i>Alphatorquevirus homin20</i><a href="../alphatorquevirus-d.html?start_alert=PV859556" aria-label="Edit ORF1 start for PV859556" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV860030</strong><code>ACG</code><span>Group A</span><i>Alphatorquevirus homin5</i><a href="../alphatorquevirus-a.html?start_alert=PV860030" aria-label="Edit ORF1 start for PV860030" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV860074</strong><code>ACG</code><span>Group A</span><i>Alphatorquevirus homin5</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV860074" aria-label="New ORF1 start for PV860074"><option value="">Keep current start</option><option value="55">NT 55 - AA 19 - ATG - MFRHPTVDFLVRVRT</option></select><a href="../alphatorquevirus-a.html?start_alert=PV860074" aria-label="Edit ORF1 start for PV860074" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV860092</strong><code>ACG</code><span>Group A</span><i>Alphatorquevirus homin5</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV860092" aria-label="New ORF1 start for PV860092"><option value="">Keep current start</option><option value="55">NT 55 - AA 19 - ATG - MFRHPTVDFLVRVRT</option></select><a href="../alphatorquevirus-a.html?start_alert=PV860092" aria-label="Edit ORF1 start for PV860092" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV860171</strong><code>ACG</code><span>Group A</span><i>Alphatorquevirus homin5</i><a href="../alphatorquevirus-a.html?start_alert=PV860171" aria-label="Edit ORF1 start for PV860171" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV860320</strong><code>ACG</code><span>Group F</span><i>Alphatorquevirus homin15</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV860320" aria-label="New ORF1 start for PV860320"><option value="">Keep current start</option><option value="226">NT 226 - AA 76 - ATG - MCGANTASFNYGMHS</option><option value="262">NT 262 - AA 88 - ATG - MHSDDSTPQPEKFGG</option><option value="310">NT 310 - AA 104 - ATG - MSTVTFSLFVLYDQY</option></select><a href="../alphatorquevirus-f.html?start_alert=PV860320" aria-label="Edit ORF1 start for PV860320" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV860677</strong><code>ACG</code><span>Group D</span><i>Alphatorquevirus homin20</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV860677" aria-label="New ORF1 start for PV860677"><option value="">Keep current start</option><option value="163">NT 163 - AA 55 - ATG - MRQAFGGALSTVSFS</option></select><a href="../alphatorquevirus-d.html?start_alert=PV860677" aria-label="Edit ORF1 start for PV860677" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV860744</strong><code>ACG</code><span>Group E</span><i>Alphatorquevirus homin21/24</i><a href="../alphatorquevirus-e.html?start_alert=PV860744" aria-label="Edit ORF1 start for PV860744" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV860786</strong><code>ACG</code><span>Group A</span><i>Alphatorquevirus homin5</i><a href="../alphatorquevirus-a.html?start_alert=PV860786" aria-label="Edit ORF1 start for PV860786" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV860902</strong><code>ACG</code><span>Group A</span><i>Alphatorquevirus homin5</i><a href="../alphatorquevirus-a.html?start_alert=PV860902" aria-label="Edit ORF1 start for PV860902" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV860904</strong><code>ACG</code><span>Group D</span><i>Alphatorquevirus homin20</i><a href="../alphatorquevirus-d.html?start_alert=PV860904" aria-label="Edit ORF1 start for PV860904" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV860987</strong><code>ACG</code><span>Group F</span><i>Alphatorquevirus homin16</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV860987" aria-label="New ORF1 start for PV860987"><option value="">Keep current start</option><option value="109">NT 109 - AA 37 - ATG - MWNPNIVRRCNIKGG</option><option value="250">NT 250 - AA 84 - ATG - MSTTTFSLRGLYDQY</option><option value="304">NT 304 - AA 102 - ATG - MNRWTFSNDQLDLAR</option><option value="316">NT 316 - AA 106 - ACG - TFSNDQLDLARYRGC</option></select><a href="../alphatorquevirus-f.html?start_alert=PV860987" aria-label="Edit ORF1 start for PV860987" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV861189</strong><code>ACG</code><span>Group A</span><i>Alphatorquevirus homin5</i><a href="../alphatorquevirus-a.html?start_alert=PV861189" aria-label="Edit ORF1 start for PV861189" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV861234</strong><code>ACG</code><span>Group H</span><i>Alphatorquevirus homin9/10</i><a href="../alphatorquevirus-h.html?start_alert=PV861234" aria-label="Edit ORF1 start for PV861234" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV861252</strong><code>ACG</code><span>Group B</span><i>Alphatorquevirus homin37</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV861252" aria-label="New ORF1 start for PV861252"><option value="">Keep current start</option><option value="43">NT 43 - AA 15 - ATG - MNDYTKYDPAGGGMS</option><option value="82">NT 82 - AA 28 - ATG - MSTFMFTLQGLFDEY</option><option value="94">NT 94 - AA 32 - ATG - MFTLQGLFDEYQAHH</option></select><a href="../alphatorquevirus-b.html?start_alert=PV861252" aria-label="Edit ORF1 start for PV861252" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV861336</strong><code>ACG</code><span>Group D</span><i>Alphatorquevirus homin20</i><a href="../alphatorquevirus-d.html?start_alert=PV861336" aria-label="Edit ORF1 start for PV861336" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV861405</strong><code>ACG</code><span>Group E</span><i>Alphatorquevirus homin21/24</i><select class="startChoice" hidden disabled autocomplete="off" data-acc="PV861405" aria-label="New ORF1 start for PV861405"><option value="">Keep current start</option><option value="46">NT 46 - AA 16 - ACG - TWSLKVLYDEYLKHH</option></select><a href="../alphatorquevirus-e.html?start_alert=PV861405" aria-label="Edit ORF1 start for PV861405" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li><li><strong>PV861414</strong><code>ACG</code><span>Group E</span><i>Alphatorquevirus homin21/24</i><a href="../alphatorquevirus-e.html?start_alert=PV861414" aria-label="Edit ORF1 start for PV861414" target="_blank" rel="noopener noreferrer">Edit ORF1 start</a></li></ul>
+    <div id="startBatch" hidden>
+      <div class="confirmActions">
+        <strong id="startCount" aria-live="polite"></strong>
+        <button id="clearStarts" type="button">Clear choices</button>
+        <button id="loginStarts" type="button">Connect GitHub</button>
+        <button id="submitStarts" type="button" disabled>Submit start corrections</button>
+      </div>
+      <label id="startAgreement" hidden><input type="checkbox" id="agreeStarts" autocomplete="off">
+        Temporarily withdraw the selected candidates and recheck the revised ORF1s in the next update.</label>
+      <p id="startBatchMsg" role="status"></p>
+    </div></details>
 <div class="tabs ui" role="group" aria-label="Review status">
 <button id="openTab" aria-pressed="true">Open <b>1</b></button>
 <button id="ignoredTab" aria-pressed="false" hidden>Ignored <b>0</b></button>
@@ -1186,6 +1218,30 @@ function curationSelection(context,selection){
   throw new Error('Only a validation can request monitoring.');
  }
  const tracking=monitor?{monitor:true}:{};
+ if(Object.hasOwn(selection,'revisions')){
+  const rows=selection.revisions,choices=context.start_choices||{},seen=new Set();
+  if(action!=='revise_start'||!Array.isArray(rows)||!rows.length||rows.length>100||
+     Object.keys(selection).some(k=>k!=='action'&&k!=='revisions')){
+   throw new Error('Choose 1 to 100 ORF1 start revisions in a separate request.');
+  }
+  const revisions=Array.from(rows,row=>{
+   if(!row||typeof row!=='object'||Array.isArray(row)||
+      Object.keys(row).some(k=>!['accession','start_nt','sequence_sha256'].includes(k))){
+    throw new Error('Only ORF1 start revisions are allowed in this request.');
+   }
+   const {accession,start_nt,sequence_sha256}=row;
+   if(typeof accession!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$/.test(accession)||
+      !Object.hasOwn(choices,accession)||seen.has(accession))throw new Error('Choose each eligible accession only once.');
+   seen.add(accession);
+   const source=choices[accession];
+   if(typeof sequence_sha256!=='string'||!/^[a-f0-9]{64}$/.test(sequence_sha256)||source?.sequence_sha256!==sequence_sha256||
+      !Number.isSafeInteger(start_nt)||start_nt<=1||(start_nt-1)%3||!Array.isArray(source.positions)||!source.positions.includes(start_nt)){
+    throw new Error('Check the original ORF1 and selected start for '+accession+'.');
+   }
+   return {accession,start_nt,sequence_sha256};
+  });
+  return {action,revisions};
+ }
  if(action==='review_batch'){
   const {decisions,confirm_representatives,ignore_accessions:ignored=[]}=selection;
   if(!Array.isArray(decisions)||!decisions.length||!Array.isArray(ignored)||decisions.length+ignored.length>100||
@@ -1479,6 +1535,9 @@ function mountStartEditor({el,getRecord},changed){
   loading.textContent=key?'Verifying the stored ORF1…':'Select an accession in this tree.';
   const [group,label]=record.curation_context.eligible[key]||[];
   el('startSpecies').textContent=key?label+(group&&group!=='NA'?' - Group '+group:''):'';
+  const advisory=el('startAdvisory'),codon=record.curation_context.start_alerts?.[key];
+  advisory.hidden=!codon;
+  advisory.textContent=codon?codon+' is not listed as an ORF1 start for this species. Check the start position. The sequence remains eligible.':'';
   changed();
   if(!key)return;
   if(startInGroup(record)){
@@ -1489,9 +1548,10 @@ function mountStartEditor({el,getRecord},changed){
    }
    const link=document.createElement('a');
    link.href=record.name.toLowerCase()+'-'+group.toLowerCase()+'.html';
-   link.target='_blank';link.rel='noopener noreferrer';
+   if(codon)link.href+='?start_alert='+encodeURIComponent(key);
+   if(record.molecule==='aa')link.href+=(codon?'&':'?')+'molecule=aa';
    link.textContent='open Group '+group;
-   loading.replaceChildren('To edit the ORF1 start, ',link,' and select '+key+' there.');
+   loading.replaceChildren('To edit the ORF1 start, ',link,codon?' for '+key+'.':' and select '+key+' there.');
    return;
   }
   try{
@@ -1563,7 +1623,9 @@ function mountCandidateCuration(options,annotations){
  const values=()=>ids.value.split(/[\s,;]+/).filter(Boolean);
  function account(){
   const login=client?.account()||options.auth?.account();
-  el('curationAccount').textContent=login?'Connected as '+login:'Close this dialog and use Connect GitHub in the page header before saving.';
+  const connect=el('curationConnect');
+  if(connect)connect.hidden=!!login||!options.auth;
+  el('curationAccount').textContent=login?'Connected as '+login:'Connect GitHub to save your request.';
  }
  function controls(){
   starts.disabled(locked||busy);
@@ -1574,6 +1636,12 @@ function mountCandidateCuration(options,annotations){
   confirm.disabled||=!selection;
   save.disabled=busy||locked||!client?.account()||!selection||!confirm.checked;
   monitor.disabled=save.disabled||monitor.hidden;
+ }
+ function startSaveHint(){
+  if(action.value!=='revise_start'||locked||busy||startInGroup(getRecord())||noHit||multiple)return;
+  status(!selection?'Choose a different start to prepare a request.':
+    !client?.account()?'Connect GitHub to save the selected start.':
+    !confirm.checked?'Tick the confirmation box before saving.':'Ready to save the selected start.');
  }
  function showSelection(){
   if(locked||busy)return;
@@ -1620,7 +1688,7 @@ function mountCandidateCuration(options,annotations){
    selection=null;
    if(startInGroup(getRecord())){
     el('curationApproval').textContent='Start edits are saved in the group tree.';
-    status('To exclude this accession, choose “Exclude from the candidate”.');
+    status('Open the group tree to choose and save an ORF1 start.');
     controls();return;
    }
    const proposal=starts.selection();
@@ -1630,7 +1698,7 @@ function mountCandidateCuration(options,annotations){
      selection=curationSelection(context,proposal);
      el('curationApproval').textContent='Temporarily exclude '+selection.accessions[0]+' and reassess the ORF1 starting at NT '+selection.start_nt+' on the next update.';
     }
-    status(!selection?'Choose a different start to prepare a request.':client.account()?'Confirm the selected start before saving.':'Connect to GitHub to save this request.');
+    startSaveHint();
    }catch(error){status(error.message)}
    controls();return;
   }
@@ -1716,7 +1784,31 @@ function mountCandidateCuration(options,annotations){
    links.append(link);
   }
  }
- function open(key){
+ function startTips(record){
+  const data=record.curation_context,keys=[],pending=[record.json.tree];
+  while(pending.length){
+   const node=pending.pop();
+   if(node.children?.length)pending.push(...node.children);
+   else if(Object.hasOwn(data.starts||{},node.name)&&Object.hasOwn(data.eligible,node.name))keys.push(node.name);
+  }
+  return keys.sort();
+ }
+ function initStartAlerts(requested){
+  const picker=el('startAlertPicker'),record=getRecord(),alerts=record?.curation_context?.start_alerts;
+  if(!picker||!alerts||!available())return;
+  const keys=startTips(record).filter(key=>Object.hasOwn(alerts,key));
+  if(!keys.length)return;
+  picker.replaceChildren(new Option('⚠ ORF1 starts ('+keys.length+')',''));
+  for(const key of keys)picker.add(new Option(key+' — '+alerts[key],key));
+  picker.hidden=false;
+  picker.onchange=()=>{
+   const key=picker.value;
+   picker.value='';
+   if(keys.includes(key))open(key,true);
+  };
+  if(keys.includes(requested))open(requested,true);
+ }
+ function open(key,reviewStart=false){
   if(!available()||busy)return;
   if(locked){dialog.showModal();return}
   const record=getRecord(),next=record.curation_context;
@@ -1727,13 +1819,8 @@ function mountCandidateCuration(options,annotations){
   if(!context){
    context=next;
    if(online)client=annotations?.sharedClient()||createCandidateAnnotationClient(context,{curation:context,auth:options.auth});
-   const keys=[],pending=[record.json.tree];
-   while(pending.length){
-    const node=pending.pop();
-    if(node.children?.length)pending.push(...node.children);
-    else if(Object.hasOwn(context.starts||{},node.name)&&Object.hasOwn(context.eligible,node.name))keys.push(node.name);
-   }
-   starts.init(keys.sort());
+   const keys=startTips(record);
+   starts.init(keys);
    if(online){
     for(const [id,row] of Object.entries(context.accept_reviews||{})){
      if(!row.needs_host&&Object.hasOwn(context.eligible,row.acc)){
@@ -1773,6 +1860,9 @@ function mountCandidateCuration(options,annotations){
    el('multipleDetails').href='./'+context.genus.toLowerCase()+'/review.html#'+encodeURIComponent(key);
   }else if(noHit){
    initNoHit();
+  }else if(reviewStart){
+   action.value='revise_start';
+   starts.load(key);
   }else if(validation.value){
    action.value='accept_review';
    ids.value='';
@@ -1819,8 +1909,10 @@ function mountCandidateCuration(options,annotations){
  decision.onchange=host.onchange=proposedSpecies.onchange=showSelection;
  ids.oninput=species.onchange=validation.onchange=showSelection;
  if(online){
-  confirm.onchange=controls;
-  options.auth?.subscribe(()=>{account();controls()});
+  const connect=el('curationConnect');
+  if(connect)connect.onclick=()=>el('githubSignIn')?.click();
+  confirm.onchange=()=>{startSaveHint();controls()};
+  options.auth?.subscribe(()=>{account();if(context)startSaveHint();controls()});
   async function submit(watch){
    if(locked||busy||!selection||!confirm.checked||(watch&&monitor.hidden))return;
    if(!available()||getRecord().curation_context.state_sha256!==context.state_sha256||
@@ -1850,7 +1942,7 @@ function mountCandidateCuration(options,annotations){
    stack.push(...(node.children||[]));
   }
  });
- return {available,open};
+ return {available,open,initStartAlerts};
 }
 
 'use strict';
@@ -1965,7 +2057,7 @@ const descriptions = {
   queue:"These records await the next update of the destination genus. An unknown destination goes to Unclassified.",
   processed:"No complete ORF1 was recovered. The source is retained for reference and has already been processed.",
   all:"Open includes reviews, monitoring, transfers and processed sources. The status shows which entries need review.",
-  ignored:"These accessions are hidden from Open for this candidate. Restore an accession to review it again.",
+  ignored:"Ignored pending tips are omitted from both full candidate trees after rebuilding. Restore an accession to review it again.",
   history:"Reasons describe the original flags. A replaced ORF1 is an earlier version, preserved for comparison.",
   validated:"These records were accepted. The reasons shown here are past flags.",
   rejected:"These records were excluded. Their archived files remain available.",
@@ -2205,6 +2297,7 @@ if(canIgnore){
     if(!await ignoreStore.isCurrent()){
       $("#syncStatus").hidden=false;
       digest=main.dataset.digest="";
+      $("#startAlerts")?.remove();
       canIgnore=false;
       for(const {tr,d} of all){
         for(const key of ["original","remove","withdraw","accept","assignment","draft"])delete d[key];
@@ -2247,6 +2340,75 @@ const agreeBatch=$("#agreeBatch"),agreeReps=$("#agreeRepresentatives"),submitBat
 const batchKey="scanellome.review.batch."+genus+"."+digest;
 const batchIds=new Set();
 let pendingBatch=[],stored=true;
+const startBatch=$("#startBatch"),agreeStarts=$("#agreeStarts"),startMsg=$("#startBatchMsg");
+const startChoices=Array.from(document.querySelectorAll("#startAlerts .startChoice"));
+const chosenStarts=()=>startChoices.filter(field=>field.value!=="");
+function refreshStarts(otherRows){
+  if(!startBatch||!client)return;
+  const n=chosenStarts().length,blocked=!!(pendingBatch.length||otherRows),login=client.account();
+  const locked=sending||!!saved||blocked;
+  startBatch.hidden=false;
+  for(const field of startChoices){
+    field.hidden=false;
+    field.disabled=locked||(!field.value&&n>=100);
+    field.closest("li").classList.toggle("revising",!!field.value);
+  }
+  $("#startCount").textContent=blocked?"Finish or clear your review selections first.":
+    n+" start correction"+(n===1?"":"s")+" selected"+(n===100?" (limit reached)":"");
+  $("#clearStarts").hidden=!n||!!saved;
+  $("#clearStarts").disabled=sending;
+  $("#loginStarts").hidden=!!login||!n||!!saved;
+  $("#loginStarts").disabled=locked;
+  $("#startAgreement").hidden=!n||!!saved;
+  agreeStarts.disabled=locked||!n||!login;
+  if(!login)agreeStarts.checked=false;
+  $("#submitStarts").hidden=!login||!n||!!saved;
+  $("#submitStarts").disabled=agreeStarts.disabled||!agreeStarts.checked;
+  $("#submitStarts").textContent="Submit start corrections as "+login;
+  $(".layout").inert=!!n&&!saved;
+}
+if(startBatch&&client){
+  const changed=()=>{
+    agreeStarts.checked=false;
+    startMsg.textContent="";
+    refreshSelection();
+  };
+  for(const field of startChoices){
+    field.value="";
+    field.onchange=changed;
+  }
+  $("#clearStarts").onclick=()=>{
+    if(sending||saved)return;
+    for(const field of startChoices)field.value="";
+    changed();
+  };
+  $("#loginStarts").onclick=()=>$("#githubSignIn").click();
+  agreeStarts.onchange=refreshSelection;
+  $("#submitStarts").onclick=async()=>{
+    if(sending||saved||pendingBatch.length||picked().length||!client.account()||!agreeStarts.checked)return;
+    const fields=chosenStarts();
+    if(!fields.length||fields.length>100)return;
+    const revisions=fields.map(field=>{
+      const accession=field.dataset.acc;
+      return {accession,start_nt:Number(field.value),sequence_sha256:context.start_choices[accession].sequence_sha256};
+    });
+    sending=true;
+    refreshAccount();
+    startMsg.setAttribute("role","status");
+    startMsg.textContent="Checking the current candidate on GitHub…";
+    try{
+      const result=await client.submitCuration({action:"revise_start",revisions});
+      saved={...result,check:true};
+      startMsg.textContent="Request saved. Reload Review after GitHub Actions finishes. ";
+      const link=append(startMsg,"a","View request");
+      link.href=result.url;link.rel="noreferrer";link.target="_blank";
+    }catch(error){
+      startMsg.setAttribute("role","alert");
+      startMsg.textContent=error.message;
+      agreeStarts.checked=false;
+    }finally{sending=false;refreshAccount()}
+  };
+}
 const accessionFor=item=>item.action==="ignore"?item.accession:item.action==="release"?assignmentAccession(context,item.review_id):
   item.action==="exclude"?holds[item.review_id]:acceptReviews[item.review_id]?.acc;
 const ignoredInBatch=()=>pendingBatch.some(item=>ignored.has(accessionFor(item))||(item.action==="ignore"&&!canIgnore));
@@ -2321,7 +2483,7 @@ function openIgnore(r){
   const restore=r.tab==="ignored";
   $("#ignoreTitle").textContent=(restore?"Restore to Open":"Ignore for this candidate")+" - "+r.d.acc;
   $("#ignoreScope").textContent=(restore?"Return all ignored rows for this accession to Open":"Move all open rows for this accession to Ignored")+
-    " in "+genus+" "+version+". This changes the shared view only. The sequence and its review history stay unchanged.";
+    " in "+genus+" "+version+". The next full tree update reflects this change for pending tips in both NT and AA. The sequence and its review history stay unchanged.";
   saveIgnore.textContent=restore?"Restore to Open":"Move to Ignored";
   $("#ignoreError").textContent="";
   refreshIgnore();
@@ -2539,6 +2701,7 @@ submitBatch.onclick=async()=>{
 
 function refreshSelection(){
   const chosen=picked(),n=chosen.length;
+  refreshStarts(n);
   const hidden=chosen.filter(r=>r.tr.hidden).length;
   $("#selectionBar").hidden=tab==="ignored"||(!n&&!saved&&!pendingBatch.length);
   showBatch.hidden=!!saved||!pendingBatch.length;
@@ -3336,6 +3499,7 @@ $("#copy").onclick=async () => {
   }
 };
 function followHash() {
+  if(chosenStarts().length&&!saved)return;
   const hash=location.hash.slice(1),target=/^(aa|nt|review|edit)=([A-Za-z0-9_.-]+)$/.exec(hash);
   const id=target?target[2]:hash;
   const r=all.find(r=>r.tr.cells[0].id && r.tr.cells[0].id===id);
