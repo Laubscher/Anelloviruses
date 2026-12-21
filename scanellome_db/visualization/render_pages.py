@@ -167,7 +167,7 @@ def preview_notes(record, *, public=False):
     return content
 
 
-def render(folder, mode, allsets, slug="", index="", *, public=False, source_href=None, cached_comparison=None, assets=None):
+def render(folder, mode, allsets, slug="", index="", *, public=False, source_href=None, cached_comparison=None, assets=None, cached_aa=None):
     if mode not in ("local", "catalog", "tree", "preview"):
         raise ValueError(f"Unsupported page mode {mode}")
     preview = mode == "preview"
@@ -299,6 +299,9 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
             key = active[slug].lower()
             if curation:
                 button = '<button id="curationOpen" type="button" hidden>Curate accessions</button>'
+                if curation.get("start_alerts"):
+                    button = ('<select id="startAlertPicker" aria-label="Review unusual ORF1 starts" '
+                              'title="Choose a candidate to inspect its ORF1 start" hidden></select>' + button)
             if annotation:
                 notice = notice.replace("</section>", '<p>Click a tip to <strong>Edit host</strong> for that accession. Click a representative star to <strong>Edit genotype</strong> for the cluster.</p></section>', 1)
                 conflicts = annotation.get("conflicts", {})
@@ -354,6 +357,10 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
     elif not local and not preview and (Path(folder) / "candidates/index.html").is_file():
         target = ("../" if separate else "") + "candidates/index.html"
         navigation = '<a id="candidatesNav" href="' + target + '">Candidates</a>'
+    protein = None
+    if preview and "iqtree" in sets[slug]:
+        from .dual_trees import companion
+        protein = companion(sets[slug])
     tables = {}
     if not whole:
         for key, record in sets.items():
@@ -364,7 +371,14 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
                 brief, table = prepare_assets(assets, "candidates" if preview else "phylogeny", stem, record, table)
                 data["sets"] = {key: brief}
             tables[key] = table
+            if protein is not None:
+                protein_table = cached_aa or comparisons({"json": {"tree": protein["tree"]}, "fasta": record["fasta"]})
+                if online:
+                    _, protein_table = prepare_assets(assets, "candidates", stem, record, protein_table, prefix="changes-aa-")
+                protein["comparison"] = protein_table
     values = {
+        "IQPAIR": ('<script type="application/json" id="iq-aa">' + encode(protein) + '</script>'
+                   if protein is not None else ""),
         "CONNECT": (" https://api.github.com" if preview and public else "") + (" 'self'" if online else ""),
         "DATALOADING": ("Mutation details and alignments load on demand." if online and not whole else
                         "External links require a connection."),
@@ -441,7 +455,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
     return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], page)
 
 
-def render_preview(record, *, public=False, source_href=None, cached_comparison=None, assets=None):
+def render_preview(record, *, public=False, source_href=None, cached_comparison=None, assets=None, cached_aa=None):
     """Return a standalone candidate tree without reading or writing Pages assets."""
     review = record.get("preview")
     if not isinstance(review, dict) or review.get("input_kind") not in {"candidate_representatives", "candidate_sequences"}:
@@ -458,4 +472,4 @@ def render_preview(record, *, public=False, source_href=None, cached_comparison=
         raise ValueError("Preview representative count does not match the tree")
     key = record["name"].lower()
     return render(None, "preview", {key: record}, key, public=public, source_href=source_href,
-                  cached_comparison=cached_comparison, assets=assets)
+                  cached_comparison=cached_comparison, assets=assets, cached_aa=cached_aa)

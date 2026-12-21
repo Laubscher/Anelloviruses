@@ -1,6 +1,10 @@
 <style>
 #curationOpen,#curationDialog #curationSave{background:#116497;color:white}
 #curationOpen:hover,#curationDialog #curationSave:hover{background:#164e79}
+#previewNotice:has(#startAlertPicker){min-width:0;max-width:100%}
+#startAlertPicker{width:156px;max-width:40vw;min-height:30px;padding:3px 5px;border:1px solid #bf8528;border-radius:6px;background:#fff9ec;color:#744100;cursor:pointer;font:600 13px system-ui}
+#startAlertPicker:focus-visible{outline:2px solid teal;outline-offset:2px}
+@media(max-width:520px){#startAlertPicker{font-size:12px;width:138px;padding-inline:2px}}
 #curationDialog #curationSave.validate{background:#006d50}
 #curationDialog #curationMonitor{background:#ffdc94;color:#633500}
 #curationDialog #curationSave.exclude{background:#a63232}
@@ -51,7 +55,7 @@
 #startPreview{background:#e8f2fb;border-left:3px solid #116497;border-radius:5px;padding:8px 10px;margin:6px 0;font-variant-numeric:tabular-nums}
 #startPreview b{display:block;color:#164e79}
 #startPreview code{display:block;font-size:14px;letter-spacing:1px;word-spacing:-1px}
-#startEditor #startWarning{background:#fff2d7;color:#774500;border-radius:5px;padding:7px 10px}
+#startEditor :is(#startWarning,#startAdvisory){background:#fff2d7;color:#774500;border-radius:5px;padding:7px 10px}
 #curationDialog.start-mode #curationStatus{font-size:13px;padding:0;background:none;min-height:0}
 #curationDialog.start-mode .actions{margin-top:8px}
 @media(max-width:520px){#startEditor .startControls{margin-left:0}#startGrid{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));padding:5px}#curationDialog.start-mode .top{padding-block:8px}}
@@ -101,6 +105,7 @@
      <button type="button" data-mode="aa" aria-pressed="false" title="Amino acids">AA</button>
     </div>
    </div>
+   <p id="startAdvisory" class="hint" role="status" hidden></p>
    <div id="startBody" hidden>
     <p class="hint" id="startHelp">Select an ATG or ACG in the original reading frame. Positions start at 1 in the stored ORF1, skipping alignment gaps.</p>
     <div id="startGrid" role="group" aria-describedby="startHelp" data-mode="both" tabindex="0" aria-label="ORF1 codons"></div>
@@ -149,6 +154,7 @@
   <div id="curationRemote">
   <p id="curationMonitorHelp" class="hint" hidden></p>
   <p id="curationAccount" class="hint">Use Connect GitHub in the page header to save changes.</p>
+  <button type="button" id="curationConnect" hidden>Connect GitHub</button>
   <label><input type="checkbox" id="curationConfirm"><span id="curationApproval"></span></label>
   <p id="curationStatus" role="status" aria-live="polite"></p>
   <div class="actions"><button type="button" id="curationSave" disabled>Save request to GitHub</button><button type="button" id="curationMonitor" disabled hidden>Validate and monitor</button><a id="curationCommit" target="_blank" rel="noreferrer" hidden>View request on GitHub</a></div>

@@ -1,4 +1,4 @@
-name: SCANellome Database — IQ-TREE worker
+name: SCANellome Database - IQ-TREE worker
 on:
   workflow_call:
     inputs:
@@ -25,7 +25,7 @@ env:
 
 jobs:
   compute:
-    name: Infer ${{ inputs.scope }} · ${{ inputs.molecule }}
+    name: Infer ${{ inputs.scope }} - ${{ inputs.molecule }}
     runs-on: ubuntu-24.04
     if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev'
     timeout-minutes: 360
@@ -103,7 +103,7 @@ jobs:
         if: steps.tree.outputs.complete == 'false'
         run: |
           echo "::warning::Time budget reached. This tree is incomplete. No publication."
-          echo "### Paused · $GENUS · $SCOPE · $MOLECULE" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Paused - $GENUS - $SCOPE - $MOLECULE" >> "$GITHUB_STEP_SUMMARY"
           echo "Run this workflow again for $MOLECULE with fresh unchecked. A matching cache resumes the calculation if available. A recovery artifact is attached." >> "$GITHUB_STEP_SUMMARY"
       - name: Archive completed tree, report and standalone viewer
         id: final
@@ -122,7 +122,7 @@ jobs:
       - name: Report a completed analysis
         if: steps.tree.outputs.complete == 'true'
         run: |
-          echo "### Complete · $GENUS · $SCOPE · $MOLECULE" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Complete - $GENUS - $SCOPE - $MOLECULE" >> "$GITHUB_STEP_SUMMARY"
           echo "The artifact includes an offline viewer, the alignments, the IQ-TREE report and the Newick tree." >> "$GITHUB_STEP_SUMMARY"
 
   publish:

@@ -42,7 +42,9 @@ def pushed_request(env):
     action, genus = request["action"], path.parent.name
     fields = {"schema", "action", "request_id", "genus", "expected_state_sha256"}
     if action == "revise_start":
-        fields |= {"accessions", "start_nt", "sequence_sha256"}
+        from scanellome_db.start_revision import requested_starts
+        requested_starts(request)
+        fields |= {"revisions"} if "revisions" in request else {"accessions", "start_nt", "sequence_sha256"}
     elif action in REVIEW_REQUESTS:
         from scanellome_db.review_edit_authority import review_fields
         fields |= review_fields(request)

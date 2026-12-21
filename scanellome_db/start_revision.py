@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 import json
 from pathlib import Path
+import re
 import tempfile
 
 from .acquisition import require
@@ -31,32 +32,67 @@ def source_file(repo, genus, acc):
     return path, header, sequence
 
 
+def requested_starts(request):
+    """Normalize the original single-tip form and the explicit multi-tip form."""
+    common = {"schema", "genus", "request_id", "expected_state_sha256", "action", "actor", "origin", "run_id"}
+    if "revisions" in request:
+        require(request.keys() - common == {"revisions"}, "Do not mix start request formats")
+        rows = request["revisions"]
+    else:
+        keys = request.get("accessions")
+        require(request.keys() - common == {"accessions", "start_nt", "sequence_sha256"}
+                and isinstance(keys, list) and len(keys) == 1, "Invalid start revision request")
+        rows = [dict(accession=keys[0], start_nt=request["start_nt"], sequence_sha256=request["sequence_sha256"])]
+    require(request.get("action") == "revise_start" and isinstance(rows, list) and 1 <= len(rows) <= 100,
+            "Choose 1 to 100 ORF1 start revisions")
+    selected = {}
+    for row in rows:
+        require(isinstance(row, dict) and set(row) == {"accession", "start_nt", "sequence_sha256"}
+                and isinstance(row["accession"], str) and accession(row["accession"]) == row["accession"]
+                and type(row["start_nt"]) is int and row["start_nt"] > 1 and (row["start_nt"] - 1) % 3 == 0
+                and isinstance(row["sequence_sha256"], str) and re.fullmatch("[0-9a-f]{64}", row["sequence_sha256"]),
+                "Invalid ORF1 start revision")
+        require(row["accession"] not in selected, "Choose each accession only once")
+        selected[row["accession"]] = row
+    return selected
+
+
 def queue_start(repo, genus, request, bundle, review, entries):
     from .candidate_review import _withdraw
 
-    keys = request.get("accessions")
-    require(isinstance(keys, list) and len(keys) == 1 and isinstance(keys[0], str)
-            and request.get("expected_state_sha256") == bundle["state_sha256"]
-            and request.get("request_id") and request.get("actor"), "Invalid start revision request")
-    acc = keys[0]
-    _withdraw(repo, genus, dict(action="withdraw", accessions=keys, actor=request["actor"]),
-              bundle, review, entries)
-    prior = review["withdrawn"].pop(acc)
-    require(prior["sequence_sha256"] == request.get("sequence_sha256"), "Stale ORF1 sequence")
-    path, _, seq = source_file(repo, genus, acc)
-    revised = trimmed(seq, request.get("start_nt"), acc)
-    header = next(h for h, _ in records(bundle["files"]["all_sequences.fasta"].decode()) if accession(h) == acc)
-    history = review.setdefault("start_revisions", {}).setdefault(acc, [])
-    require(not history or history[-1]["status"] == "accepted", "Unresolved prior start revision")
+    selected = requested_starts(request)
+    require(request.get("expected_state_sha256") == bundle["state_sha256"]
+            and request.get("genus", genus) == genus and request.get("request_id") and request.get("actor"),
+            "Invalid start revision request")
     members = json.loads(bundle["files"]["members.json"])
-    peers = {key: row["sequence_sha256"] for key, row in members.items()
-             if key != acc and row.get("representative") == acc and row.get("status") == "eligible"}
-    history.append(dict(status="pending", request_id=request["request_id"], actor=request["actor"],
-                        was_representative=prior["header"] is not None, cluster_members=peers,
-                        start_nt=request["start_nt"], original_sha256=prior["sequence_sha256"],
-                        revised_sha256=sha(revised.encode()), path=path.relative_to(repo.root).as_posix(),
-                        header=header, previous=prior["previous"]))
-    entries[acc] = Entry("excluded", "start_revision_pending", True, entries[acc].in_history, entries[acc].source)
+    targets = {}
+    for header, seq in records(bundle["files"]["all_sequences.fasta"].decode()):
+        acc = accession(header)
+        if acc not in selected:
+            continue
+        row = selected[acc]
+        require(sha(seq.encode()) == row["sequence_sha256"] == members.get(acc, {}).get("sequence_sha256"),
+                "Stale ORF1 sequence for " + acc)
+        history = review.get("start_revisions", {}).get(acc, [])
+        require(not history or history[-1]["status"] == "accepted", "Unresolved prior start revision")
+        targets[acc] = (header, sha(trimmed(seq, row["start_nt"], acc).encode()))
+    require(targets.keys() == selected.keys(), "Choose current candidate sequences")
+    # Check all sources against the same snapshot before writing the ledger.
+    paths = _withdraw(repo, genus, dict(action="withdraw", accessions=list(selected), actor=request["actor"]),
+                      bundle, review, entries)
+    for acc, row in selected.items():
+        require(not any(p.is_symlink() for p in paths[acc].parents), "Symlinked individual record")
+        prior = review["withdrawn"].pop(acc)
+        header, revised = targets[acc]
+        peers = {key: item["sequence_sha256"] for key, item in members.items()
+                 if key not in selected and item.get("representative") == acc and item.get("status") == "eligible"}
+        history = review.setdefault("start_revisions", {}).setdefault(acc, [])
+        history.append(dict(status="pending", request_id=request["request_id"], actor=request["actor"],
+                            was_representative=prior["header"] is not None, cluster_members=peers,
+                            start_nt=row["start_nt"], original_sha256=prior["sequence_sha256"],
+                            revised_sha256=revised, path=paths[acc].relative_to(repo.root).as_posix(),
+                            header=header, previous=prior["previous"]))
+        entries[acc] = Entry("excluded", "start_revision_pending", True, entries[acc].in_history, entries[acc].source)
 
 
 def pending_links(review):
@@ -72,6 +108,7 @@ def pending_links(review):
 
 
 def archive_starts(repo, genus, review, sequences):
+    decision = (review.get("decisions") or [{}])[-1]
     for acc, history in review.get("start_revisions", {}).items():
         item = history[-1]
         if item["status"] != "pending":
@@ -80,7 +117,10 @@ def archive_starts(repo, genus, review, sequences):
         require(sha(seq.encode()) == item["original_sha256"], "Pending ORF1 source changed")
         key = observe_review(review, sequences, accession=acc, sequence=seq, header=item["header"],
                              origin=item["request_id"], reasons=["start_revision_original"])
-        review["records"][key]["status"] = "superseded"
+        original = review["records"][key]
+        original["status"] = "superseded"
+        if decision.get("action") == "revise_start" and decision.get("request_id") == item["request_id"]:
+            original.setdefault("resolution", dict(action="revise_start", request_id=item["request_id"]))
 
 
 def compatible_revision(review, acc, published, protected, entry):

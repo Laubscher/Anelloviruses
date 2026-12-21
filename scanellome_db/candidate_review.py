@@ -186,12 +186,12 @@ def decide(repo, genus, request, output, threads, *, changes=None):
             from .review_edit import correct
             request = correct(repo, genus, request, bundle, review, entries, output, threads,
                               changes if changes is not None else local)
-        elif bulk or (action == "exclude" and "recombination" not in row and row.get("reasons") != ["no_hit"]):
-            from .review_removal import exclude
-            exclude(repo, genus, request, bundle, review, entries, changes if changes is not None else local)
         elif action == "revise_start":
             from .start_revision import queue_start
             queue_start(repo, genus, request, bundle, review, entries)
+        elif bulk or (action == "exclude" and "recombination" not in row and row.get("reasons") != ["no_hit"]):
+            from .review_removal import exclude
+            exclude(repo, genus, request, bundle, review, entries, changes if changes is not None else local)
         elif action in {"withdraw", "restore"}:
             from .start_revision import guard_revisions
             (changes if changes is not None else local).enter_context(guard_revisions(repo, [genus], []))
@@ -226,7 +226,21 @@ def verify_decision(repo, genus, request):
     if action in {"accept_review", "review_batch"}:
         from .review_validation import verify_selection
         return verify_selection(bundle, request, review, members)
-    if action == "recheck":
+    if action == "revise_start":
+        from .start_revision import requested_starts
+        selected = requested_starts(request)
+        keys = list(selected)
+        revisions = review.get("start_revisions", {})
+        pending = {acc: history[-1] for acc, history in revisions.items()
+                   if history and history[-1]["request_id"] == request["request_id"]}
+        require(review.get("decisions", [])[-1:] == [request] and pending.keys() == selected.keys(),
+                "Missing ORF1 start decision")
+        for acc, row in selected.items():
+            require(pending[acc]["status"] == "pending" and pending[acc]["start_nt"] == row["start_nt"]
+                    and pending[acc]["original_sha256"] == row["sequence_sha256"]
+                    and members.get(acc, {}).get("status") == "excluded",
+                    "Incomplete ORF1 start revision for " + acc)
+    elif action == "recheck":
         require(review.get("decisions", [])[-1:] == [request], "Review decision missing")
         selected = [review["records"][k] for k in request["review_ids"]]
         require(all(row["status"] == "open" for row in selected), "Review status mismatch")
@@ -296,7 +310,7 @@ def _withdraw(repo, genus, request, bundle, review, entries):
             key = accession(header)
             if key in review["monitored"]:
                 snapshot.setdefault(key, (header, seq))
-    sources = {}
+    sources, paths = {}, {}
     for path in repo.src.glob("db_" + genus + "*/*/*.fasta"):
         if path.name.split(".")[0] in keys:
             require(not any(p.is_symlink() for p in (path, path.parent, path.parent.parent)), "Symlinked reference")
@@ -304,6 +318,7 @@ def _withdraw(repo, genus, request, bundle, review, entries):
             key = accession(header)
             require(key not in sources and key == path.name.split(".")[0], "Ambiguous source record")
             sources[key] = sha(seq.encode())
+            paths[key] = path
     for acc in keys:
         entry = entries.get(acc)
         require(entry and entry.in_database and acc in sources, "Missing individual sequence for " + acc)
@@ -334,6 +349,7 @@ def _withdraw(repo, genus, request, bundle, review, entries):
             if "monitor" in saved:
                 review.setdefault("monitored", {})[acc] = saved["monitor"]
             del withdrawn[acc]
+    return paths
 
 
 def published_members(repo, genus, path, version):

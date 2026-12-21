@@ -156,7 +156,19 @@ a.tile:focus-visible{transform:scale(1.1)}
 #catalogue .tile small{font-size:13px;font-weight:600;letter-spacing:.05px}
 #catalogue a.tile[data-key="sadetorquevirus"]{color:#000}
 #summary{display:contents}
-#groupNavigation{display:flex;align-items:center;gap:12px;padding:4px 14px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;background:#f4f8f9;border-bottom:1px solid #d8e4e8}
+#treeSelectors{display:flex;flex-wrap:wrap;background:#f4f8f9}
+#moleculeNavigation{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;padding:4px 12px;border-bottom:1px solid #d8e4e8;font-size:13px}
+#moleculeNavigation [role=group]{display:flex;border:1px solid #bfd1d7;border-radius:6px;background:white}
+#moleculeNavigation button{min-height:28px;padding:4px 10px;border-radius:5px;color:#165775}
+#moleculeNavigation button[aria-pressed=true]{background:#066764;color:white}
+#moleculeNavigation a{margin-left:auto;font-size:12px}
+@media(max-width:1100px){
+ #moleculeNavigation{padding:4px 8px;gap:4px 7px;font-size:12px}
+ #moleculeNavigation button{padding:4px 8px}
+ #moleculeNavigation button span{display:none}
+}
+@media(max-width:760px){#moleculeNavigation{width:100%}}
+#groupNavigation{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;padding:4px 14px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;background:#f4f8f9;border-bottom:1px solid #d8e4e8}
 #groupNavigation label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
 #noHitPickerLabel::before{content:"";width:10px;height:10px;transform:rotate(45deg);background:#d60078;border:1px solid white;box-shadow:0 0 2px #64033a}
 #noHitPickerLabel[data-has-multiple="true"]::before{background:#e87800;clip-path:polygon(50% 0,100% 100%,0 100%);transform:none;width:13px;height:13px;border:0}
@@ -255,12 +267,22 @@ a.tile:focus-visible{transform:scale(1.1)}
 @@PREVIEW@@
 <div id="detailInfo" hidden><div id="summary"></div><button type="button" id="license" disabled>Source &amp; license</button></div>
 </div>
+<div id="treeSelectors">
+<section id="moleculeNavigation" aria-label="IQ-TREE topology" hidden>
+<strong>IQ-TREE</strong>
+<div role="group" aria-label="Tree inferred from">
+<button id="treeNT" type="button" aria-label="Nucleotide tree (NT)" aria-controls="reader" aria-pressed="false">NT<span> - Nucleotides</span></button>
+<button id="treeAA" type="button" aria-label="Protein tree (AA)" aria-controls="reader" aria-pressed="false">AA<span> - Proteins</span></button>
+</div>
+<a id="otherTree" target="_blank" rel="noopener noreferrer"></a>
+</section>
 <section id="groupNavigation" aria-label="Group and species selection" hidden>
 <label id="groupPickerLabel" for="groupPicker">Group <select id="groupPicker"><option value="">All groups</option></select></label>
 <label for="speciesPicker">Species <select id="speciesPicker"><option value="">All species</option></select></label>
 <label id="noHitPickerLabel" for="noHitPicker" hidden><span id="noHitCount">No hit</span><select id="noHitPicker" title="Locate a pending accession and open its details"><option value="">Locate…</option></select></label>
 <button type="button" id="fullGenus" title="@@FILTERHINT@@">@@FULLTREE@@</button>
 </section>
+</div>
 </div>
 <main>
 <div id="opening" role="status" hidden>Opening tree…</div>
@@ -301,7 +323,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <p>These estimates depend on the alignment, topology and root placement. The midpoint root is a display choice. Inferred direction is uncertain, particularly across divergent lineages. The AA and NT counts describe separate comparisons and should not be added together.</p>
 <h3>Downloads</h3>
 <p class="hint">Downloads include every tip in this tree and both alignments cover the same accessions. Filters only change the view.</p>
-<p class="hint">The JSON contains the original tree and metadata. You can copy inferred substitutions from the details panel. The viewer uses the representative field to draw stars on top of overlapping circles. The Newick preserves the original FastTree topology before midpoint rooting, with SH-like local support values.</p>
+<p class="hint">The JSON contains the original tree and metadata. You can copy inferred substitutions from the details panel. The viewer uses the representative field to draw stars on top of overlapping circles. <span id="newickOrigin">The Newick preserves the original FastTree topology before midpoint rooting, with SH-like local support values.</span></p>
 @@ALIGNEDEND@@<div class="actions"><button id="json">Auspice JSON</button><button id="nwk">Newick</button><button id="aa"@@ALIGNHIDDEN@@>AA alignment (.fasta)</button><button id="codons"@@ALIGNHIDDEN@@>Codon alignment (.fasta)</button></div>
 <p id="alignmentStatus" role="status" class="hint" hidden></p>
 <p class="hint">Powered by <a href="https://nextstrain.org/" rel="noreferrer" target="_blank">Nextstrain</a> - Auspice 3.2.0, AGPL-3.0. @@DATALOADING@@</p>
@@ -311,6 +333,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <script type="text/plain" id="licenses">@@OFL@@</script>
 <script type="application/json" id="payload">@@PAYLOAD@@</script>
 <script type="application/json" id="comparison-data">@@COMPARISONS@@</script>
+@@IQPAIR@@
 @@READER@@
 <script>
 @@GITHUBAUTHCLIENT@@

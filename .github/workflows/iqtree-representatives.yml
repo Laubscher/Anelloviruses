@@ -1,5 +1,5 @@
-name: SCANellome Database — IQ-TREE · Representatives
-run-name: IQ-TREE · Representatives · ${{ inputs.genus }} · ${{ inputs.molecule }}
+name: SCANellome Database - IQ-TREE - Representatives
+run-name: IQ-TREE - Representatives - ${{ inputs.genus }} - ${{ inputs.molecule }}
 
 on:
   workflow_dispatch:

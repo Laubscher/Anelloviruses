@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NFN0tO+XNK/lwCaFbO0B3mSjYCL5ZX0MBVISfPxbLjY='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>SCANellome Database • IQ-TREE</title>
+<title>SCANellome Database - IQ-TREE</title>
 <style>
 :root{--ink:#132f40;--soft:#506778;--rule:#d7e2e7;--teal:#006a64;--navy:#0c2b3c;--mint:#dff2ef;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f2f6f8;font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}body,h1,h2,p{margin:0}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #c8d7de;border-radius:6px;padding:5px 9px;min-width:0;height:32px}button,select,summary{cursor:pointer}button{font-size:13px;font-weight:600;white-space:nowrap}button:hover,select:hover{background:var(--mint);border-color:var(--teal)}:focus-visible{outline:3px solid #188ace;outline-offset:1px}[hidden]{display:none!important}
@@ -354,7 +354,7 @@ function find(){
  $('summary').textContent=found?value+' in '+found+' of '+panels.length+' trees':'Accession not found';
 }
 $('title').textContent=data.genus+' '+data.version;
-document.title=$('title').textContent+' • SCANellome Database';
+document.title=$('title').textContent+' - SCANellome Database';
 $('tag').textContent='IQ-TREE   /   Generation '+data.generation;
 $('snapshot').textContent='Candidate '+data.state_sha256.slice(0,12);
 $('snapshot').title=data.state_sha256;

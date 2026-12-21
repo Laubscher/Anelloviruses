@@ -14,9 +14,10 @@ from pathlib import Path
 import re
 
 from .config import GENERA, GROUPS
-from . import group_check
+from . import group_check, representative_alignments, start_alerts
 from .metadata import ALPHA_GROUPS
 from .no_hit import review_sets
+from .tree_ignores import committed_ignores, tree_review_sets
 from .species_numbering import committed_names, proposals, reserved_names
 from .candidate_state import review_key
 from .publication import Publisher, read_fasta
@@ -255,6 +256,16 @@ def validate_tree(record, genus, state, records, *, snapshot=None, group=None):
             expected_group = group_of(genus, tags)
             if tips[name]["node_attrs"].get("group", {}).get("value") != expected_group:
                 raise ValueError("Candidate tree group differs from the accepted FASTA")
+    if "iqtree" in record or "aa_newick" in record:
+        from .visualization.collect import canonical_fasta
+        from .visualization.dual_trees import validate_pair
+        from .tree_splits import annotate
+        iq = record.get("iqtree", {})
+        validate_pair(iq, record["newick"], record.get("aa_newick"), records, fasta=record["fasta"])
+        annotate(record["newick"], dict.fromkeys(records, "NA"), record["json"]["tree"])
+        source = canonical_fasta({a: seq for a, (seq, _) in records.items()})
+        if iq["translation"] != "protein-x" or iq["input_sha256"] != hashlib.sha256(source).hexdigest():
+            raise ValueError("IQ-TREE inputs differ from the accepted snapshot")
     return comparisons(record)
 
 
@@ -336,16 +347,17 @@ def _refresh_listing_header(document):
     if not parts:
         return document
     from html import unescape
-    return _page(unescape(parts[1]), parts[2])
+    body = parts[2].replace(" " + chr(183) + " ", " - ").replace(" " + chr(0x2022) + " ", " - ")
+    return _page(unescape(parts[1]), body)
 
 
-def downloads(genus, *, representatives, sequences=None):
+def downloads(genus, *, representatives, sequences=None, alignments=""):
     prefix = genus.lower() + "/"
     links = candidate_fasta_links(genus, representatives=representatives, sequences=sequences,
                                   include_all=sequences is not None)
     snapshot = (f'<a download href="{prefix}tree_snapshot.json">Tree snapshot</a> - '
                 if sequences is not None else '')
-    return (links + '<br>' + snapshot +
+    return (links + alignments + '<br>' + snapshot +
             '<a href="' + prefix + 'review.html">Review</a> - '
             '<a download href="' + prefix + 'review.tsv">Review TSV</a> - '
             '<a href="' + prefix + 'state.json">State</a>')
@@ -467,7 +479,8 @@ def render_catalog(entries, *, pages=None, pending=None):
             if entry["tree_status"] == "previous" else "Some group trees unavailable" if entry["tree_status"] == "partial" else "Tree unavailable"
         )
         links = downloads(genus, representatives=entry["representatives"],
-                          sequences=entry.get("sequences") if "all_sequences_sha256" in entry else None)
+                          sequences=entry.get("sequences") if "all_sequences_sha256" in entry else None,
+                          alignments=representative_alignments.links(genus, entry, pages=pages, pending=pending))
         rows.append('<tr><td>' + escape(genus) + '</td><td>' + str(entry["generation"]) +
                     '</td><td>' + str(entry.get("sequences", entry["representatives"])) + '</td><td>' + str(entry["representatives"]) + '</td><td>' + _open_accessions_link(genus, pages, pending) +
                     '</td><td><a href="' + genus.lower() + '.html">' + tree + '</a><br>' + links + '</td></tr>')
@@ -498,16 +511,20 @@ def _annotation_context(genus, bundle):
         return None, str(exc)
 
 
-def _curation_context(genus, bundle, records):
-    files = bundle["files"]
-    review = json.loads(files["review.json"])
-    members = json.loads(files["members.json"])
-    eligible = {
+def _eligible(genus, records, members):
+    return {
         acc: [group_of(genus, tags), tags["SPECIES"]]
         for acc, (seq, tags) in records.items()
         if isinstance(members.get(acc), dict) and members[acc].get("status") == "eligible"
         and members[acc].get("sequence_sha256") == sha256(seq.encode())
     }
+
+
+def _curation_context(genus, bundle, records):
+    files = bundle["files"]
+    review = json.loads(files["review.json"])
+    members = json.loads(files["members.json"])
+    eligible = _eligible(genus, records, members)
     cases = {}
     for key, row in review["records"].items():
         result = row.get("recombination")
@@ -554,6 +571,8 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
     records, descriptor = tree_inputs(genus, bundle)
     context, annotation_error = _annotation_context(genus, bundle)
     curation = _curation_context(genus, bundle, records)
+    alerts = start_alerts.collect(records, curation["eligible"], start_alerts.known_starts(repo),
+                                  json.loads(bundle["files"]["members.json"]))
     grouped = genus in GROUPS
     expected = {}
     for key, value in records.items():
@@ -591,7 +610,7 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
         else:
             if isinstance(tree, dict) and tree.get("error"):
                 error = str(tree["error"])
-            tree = _existing_record(pages, genus, group)
+            tree = None if isinstance(tree, dict) and tree.get("iq_required") else _existing_record(pages, genus, group)
             prior = tree.get("candidate_snapshot", {}) if tree else {}
             if (prior.get("all_sequences_sha256") != state["all_sequences_sha256"] or
                     prior.get("tree_snapshot_sha256") != state["tree_snapshot_sha256"] or
@@ -614,13 +633,20 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
     check = None
     if grouped:
         raw = supplied.get("group_review") if isinstance(supplied, dict) else None
-        extras, multiple = review_sets(genus, bundle, records)
+        extras, multiple = tree_review_sets(genus, bundle, records, repo=repo)
         check = group_check.assess(genus, records, descriptor, raw or {}, extras, multiple)
+        if raw and ("iqtree" in raw or "aa_newick" in raw) and check["status"] != "assessed":
+            raise ValueError("Incompatible IQ-TREE pair for the full candidate tree")
         check.update(generation=state["generation"], version=state["target_version"],
                      state_sha256=bundle["state_sha256"], producer_commit=producer_commit)
         prefix = "candidates/" + genus.lower() + "/group_review."
         files[prefix + "json"] = encoded(check)
         files[prefix + "tsv"] = group_check.table(check)
+
+    pair = representative_alignments.export(
+        genus, bundle, descriptor, records, ready, supplied or {}, check,
+        set(extras) | set(multiple) if grouped else set(), files,
+    )
 
     def render_current(tree, group, generation, whole_tree):
         enrich_tree(tree, samples, history, {key: tags["HOST"] for key, tags in tree["proposed_metadata"].items()})
@@ -653,6 +679,7 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
             from .visualization.full_tree import review_coloring
             review_coloring(tree["json"], check)
         tree["candidate_publication"] = publication
+        start_alerts.attach(tree, alerts)
         mark_new_accessions(tree, baseline)
         mark_exemplars(tree, repo)
         return render_preview(tree, public=True, cached_comparison=tables.get(group), assets=files if web else None)
@@ -668,6 +695,8 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
                 files[whole_path] = render_current(full, None, state["generation"], True).encode()
                 whole_available = True
             except Exception as exc:
+                if "iqtree" in check:
+                    raise
                 print(f"{genus} - full tree unavailable ({type(exc).__name__})", flush=True)
         if not whole_available:
             files[whole_path] = _page(
@@ -675,7 +704,10 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
                 '<p class="notice">Full tree unavailable for candidate generation ' + str(state["generation"]) +
                 '.</p><p><a href="' + genus.lower() + '.html">Current candidate groups</a></p>',
             ).encode()
-    links = downloads(genus, representatives=state["counts"]["representatives"], sequences=len(records))
+    download_entry = dict(state, state_sha256=bundle["state_sha256"], representative_alignments=pair,
+                          representatives=state["counts"]["representatives"])
+    links = downloads(genus, representatives=state["counts"]["representatives"], sequences=len(records),
+                      alignments=representative_alignments.links(genus, download_entry, pending=files))
     for group, result in results.items():
         tree = ready[group]
         if tree:
@@ -699,6 +731,8 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
         "open_review": state["counts"].get("open_review", 0), "tree_status": status,
         "tree_generation": min(generations) if generations else None,
     }
+    if pair:
+        entry["representative_alignments"] = pair
     if grouped:
         if whole_available and extras:
             entry["no_hit_accessions"] = sorted(extras)
@@ -717,7 +751,7 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
         if not groups:
             body += '<p>No retained sequences are available for a group tree.</p>'
         files["candidates/" + genus.lower() + ".html"] = _page(genus + " candidate groups", body).encode()
-    return files, entry
+    return files, entry, alerts
 
 
 def review_references(repo, *, service=None, ref=None, registry=None):
@@ -791,7 +825,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
         if old and state["generation"] == old["generation"] + 1 and state["parent_state_sha256"] != old["state_sha256"]:
             raise ValueError("Candidate parent state differs from the published state")
         if "all_sequences_sha256" in state:
-            new_files, entry = _snapshot_pages(
+            new_files, entry, alerts = _snapshot_pages(
                 pages, genus, bundle, trees.get(genus), producer_commit, history, (baselines or {}).get(genus), web=web, repo=repo
             )
             files.update(new_files)
@@ -814,7 +848,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
                 name = item["sequence_file"]
                 files["candidates/" + key + "/" + name] = bundle["files"][name]
             files["candidates/" + key + "/review.html"] = render_review(
-                genus, dict(bundle, review_history=history), entry.get("no_hit_accessions", []),
+                genus, dict(bundle, review_history=history, start_alerts=alerts), entry.get("no_hit_accessions", []),
                 entry.get("multiple_species_accessions", [])
             ).encode()
             catalog["genera"][genus] = entry
@@ -833,7 +867,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
         else:
             if isinstance(tree, dict) and tree.get("error"):
                 error = str(tree["error"])
-            tree = _existing_record(pages, genus)
+            tree = None if isinstance(tree, dict) and tree.get("iq_required") else _existing_record(pages, genus)
             snapshot = tree.get("candidate_snapshot", {}) if tree else {}
             prior = snapshot.get("records", {})
             if not prior or any(hashes.get(key) != value for key, value in prior.items()):
@@ -905,6 +939,7 @@ def _state_at(service, ref, genus):
         files[name] = content
     result = {"state": state, "files": files, "state_sha256": sha256(raw)}
     validate_state(genus, result)
+    result["tree_ignored"] = committed_ignores(service, ref, genus, result)
     return result
 
 
@@ -942,6 +977,8 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
             if name not in GENERA.values() or item.get("status") == "ready":
                 continue
             error = {"error": str(item.get("error", "Tree construction has not completed."))}
+            if item.get("unit"):
+                error["iq_required"] = True
             if group is None:
                 trees.setdefault(name, error)
             elif name in GROUPS and isinstance(group, str) and re.fullmatch(r"[A-Z]+", group):
@@ -966,6 +1003,11 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
         for genus, source in states.items():
             current = _state_at(service, "origin/dev", genus)
             if current and current["state_sha256"] == source["state_sha256"]:
+                # Ignore/Restore commits can change the full tree without touching state.json.
+                if current.get("tree_ignored") != source.get("tree_ignored"):
+                    if filter_newer:
+                        continue
+                    raise ValueError("Ignored review tips changed before publication")
                 latest[genus] = current
                 continue
             if filter_newer and current:
@@ -1014,7 +1056,9 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
             if isinstance(version, str) and re.fullmatch(r"20\d{2}\.[1-9]\d*(?:\.rc[1-9]\d*)?", version):
                 path = bundle / (genus + "_" + version) / "group_review.json"
                 if not path.parent.is_symlink():
-                    trees.setdefault(genus, {"groups": {}})["group_review"] = group_check.read_check(path)
+                    source = trees.setdefault(genus, {"groups": {}})
+                    source["group_review"] = group_check.read_check(path)
+                    source["whole_alignments"] = representative_alignments.read_whole(path.parent, source["group_review"])
     baselines = {
         name: published_accessions(repo, name, json.loads(candidate["files"]["tree_snapshot.json"]), producer_commit)
         for name, candidate in states.items() if "tree_snapshot.json" in candidate["files"]

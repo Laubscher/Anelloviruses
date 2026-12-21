@@ -1,4 +1,4 @@
-"""Compare candidate group labels with an unpartitioned candidate tree."""
+"""Review group labels independently on full candidate nucleotide and amino acid trees."""
 
 import argparse
 from collections import Counter
@@ -15,7 +15,10 @@ from .config import GROUPS, save_json
 from .visualization.collect import canonical_fasta
 from .visualization.group_review import review_groups
 
-METHOD = "candidate-group-check-v1"
+LEGACY_METHOD = "candidate-group-check-v1"
+METHOD = "candidate-group-check-iqtree-v2"
+PAIR_FIELDS = ("iqtree", "aa_newick", "aa_tree_sha256")
+TREE_FIELDS = ("input_sha256", "tree_sha256", "newick", *PAIR_FIELDS)
 LIMIT = 12 * 1024 * 1024
 
 
@@ -31,7 +34,8 @@ def read_check(path):
 
 
 def fingerprint(genus, fasta):
-    return hashlib.sha256(METHOD.encode() + b"\0" + genus.encode() + b"\0" + fasta).hexdigest()
+    # Stable input identity for pre-existing reports; the inference method is checked separately.
+    return hashlib.sha256(LEGACY_METHOD.encode() + b"\0" + genus.encode() + b"\0" + fasta).hexdigest()
 
 
 def _labelled_tree(root, held):
@@ -57,18 +61,8 @@ def _labelled_tree(root, held):
     return root
 
 
-def interpret(raw, digest, labels, held=()):
+def _flags(text, labels, held, topology=None):
     from Bio import Phylo
-    held = set(held)
-    if not held.isdisjoint(labels):
-        raise ValueError("Review accession already assigned")
-    if raw.get("input_sha256") != digest:
-        raise ValueError("Different candidate input")
-    text = raw["newick"]
-    if (not isinstance(text, str) or not 0 < len(text) < LIMIT or
-            not re.fullmatch(r"[a-zA-Z0-9_:.,+()\s-]+;", text) or
-            hashlib.sha256(text.encode()).hexdigest() != raw["tree_sha256"]):
-        raise ValueError("Invalid tree")
     phy = Phylo.read(io.StringIO(text), "newick")
     seen, root = set(), {}
     pending = [(phy.root, root)]
@@ -77,11 +71,11 @@ def interpret(raw, digest, labels, held=()):
         if node.branch_length is not None and not math.isfinite(node.branch_length):
             raise ValueError("Invalid distance")
         if node.clades:
-            if node.name or len(node.clades) < 2:
+            if (node.name and not topology) or len(node.clades) < 2:
                 raise ValueError("Invalid branch")
             item["children"] = [{} for _ in node.clades]
             pending.extend(zip(node.clades, item["children"]))
-            if node.confidence is not None:
+            if not topology and node.confidence is not None:
                 if not 0 <= node.confidence <= 1:
                     raise ValueError("Invalid support")
                 item["node_attrs"] = {"support": node.confidence}
@@ -92,7 +86,62 @@ def interpret(raw, digest, labels, held=()):
             item.update(name=node.name, node_attrs=labels.get(node.name, {}))
     if seen != set(labels) | held:
         raise ValueError("Incomplete tree")
-    return review_groups(_labelled_tree(root, held) if held else root)
+    flags = review_groups(_labelled_tree(root, held) if held else root)
+    if topology and flags:
+        from .tree_splits import annotate
+
+        # A pending leaf is omitted from the label check. Never transfer support
+        # from the pruned view unless the exact split exists in the original tree.
+        taxa = {row["species"] for row in flags}
+        memberships = {key: tags["species"] if tags["species"] in taxa else "NA"
+                       for key, tags in labels.items()}
+        memberships.update(dict.fromkeys(held, "NA"))
+        supports = {row["group"]: row for row in annotate(text, memberships)}
+        for row in flags:
+            split = supports.get(row["species"], {})
+            row.update(topology=topology, sh_alrt=split.get("sh_alrt"), ufboot=split.get("ufboot"))
+    return flags
+
+
+def _check_text(text, checksum, *, paired):
+    if (not isinstance(text, str) or not 0 < len(text) < LIMIT
+            or not re.fullmatch(r"[a-zA-Z0-9_:.,/+()\s-]+;", text)
+            or (not paired and "/" in text)
+            or hashlib.sha256(text.encode()).hexdigest() != checksum):
+        raise ValueError("Invalid tree")
+
+
+def _paired(raw):
+    return raw.get("method") == METHOD or any(key in raw for key in PAIR_FIELDS)
+
+
+def interpret(raw, digest, labels, held=(), *, fasta=None):
+    held = set(held)
+    if not held.isdisjoint(labels):
+        raise ValueError("Review accession already assigned")
+    if raw.get("input_sha256") != digest:
+        raise ValueError("Different candidate input")
+    paired = _paired(raw)
+    _check_text(raw["newick"], raw["tree_sha256"], paired=paired)
+    if not paired:
+        if raw.get("method", LEGACY_METHOD) != LEGACY_METHOD:
+            raise ValueError("Unknown group check method")
+        return _flags(raw["newick"], labels, held)
+
+    from .visualization.dual_trees import validate_pair
+    if raw.get("method", METHOD) != METHOD:
+        raise ValueError("Unexpected paired group check method")
+    _check_text(raw["aa_newick"], raw["aa_tree_sha256"], paired=True)
+    iq = raw["iqtree"]
+    if not isinstance(iq, dict):
+        raise ValueError("Invalid whole-genus IQ-TREE manifest")
+    if fasta is not None and iq.get("input_sha256") != hashlib.sha256(fasta).hexdigest():
+        raise ValueError("Different IQ-TREE input")
+    if iq.get("translation") != "protein-x":
+        raise ValueError("Unexpected whole-genus translation")
+    validate_pair(iq, raw["newick"], raw["aa_newick"], set(labels) | held)
+    return (_flags(raw["newick"], labels, held, "nt") +
+            _flags(raw["aa_newick"], labels, held, "aa"))
 
 
 def assess(genus, records, descriptor, raw, extras=None, multiple=None):
@@ -118,9 +167,13 @@ def assess(genus, records, descriptor, raw, extras=None, multiple=None):
     fasta = canonical_fasta({k: value[0] for k, value in records.items()} | extras)
     digest = fingerprint(genus, fasta)
     try:
-        flags = interpret(raw, digest, labels, extras)
+        flags = interpret(raw, digest, labels, extras, fasta=fasta)
     except Exception:
         return result
+    if _paired(raw):
+        result.update({key: raw[key] for key in PAIR_FIELDS})
+    else:
+        result["method"] = LEGACY_METHOD
     result.update(status="assessed", input_sha256=digest, tree_sha256=raw["tree_sha256"],
                   newick=raw["newick"], flags=flags)
     return result
@@ -130,14 +183,25 @@ def table(report):
     def safe(value):
         value = " ".join(str(value).split())
         return "'" + value if value.startswith(("=", "+", "-", "@")) else value
-    rows = ["status\taccession\tspecies\tassigned_group\tsurrounding_group\trepresentative\tclade_support"]
+    paired = "iqtree" in report
+    header = ["status", "accession", "species", "assigned_group", "surrounding_group", "representative"]
+    header += ["topology", "sh_alrt_pct", "ufboot_pct"] if paired else ["clade_support"]
+    rows = ["\t".join(header)]
     for flag in report["flags"]:
         reps = set(flag["representatives"])
         for name in flag["accessions"]:
-            row = ("review", name, flag["species"], flag["group"], flag["neighbour"],
-                   "yes" if name in reps else "no", flag["support"] if flag["support"] is not None else "")
-            rows.append("\t".join(map(safe, row)))
-    if len(rows) == 1:
+            row = ["review", name, flag["species"], flag["group"], flag["neighbour"],
+                   "yes" if name in reps else "no"]
+            if paired:
+                row.extend((flag["topology"], flag["sh_alrt"], flag["ufboot"]))
+            else:
+                row.append(flag["support"])
+            rows.append("\t".join(safe(value) if value is not None else "" for value in row))
+    if paired:
+        for topology in ("nt", "aa"):
+            if not any(row["topology"] == topology for row in report["flags"]):
+                rows.append("no_flag" + "\t" * 6 + topology + "\t\t")
+    elif len(rows) == 1:
         rows.append(("no_flag" if report["status"] == "assessed" else report["status"]) + "\t" * 6)
     return ("\n".join(rows) + "\n").encode()
 
@@ -160,48 +224,74 @@ def notice(report, *, whole_tree=False):
         parts.append(f'{report["sequences"]} candidates + {held} pending review - ')
     else:
         parts.append(str(report["sequences"]) + ' tips - ')
+    export = "Legacy report with one Newick tree"
+    if "iqtree" in report:
+        export = "Report with both Newick trees"
+        parts.append("IQ-TREE group alerts by topology (NT and AA) - ")
     parts.append('<a download href="' + prefix + 'tsv">Review TSV</a> - <a download href="' +
-                 prefix + 'json">Report with Newick tree</a></section>')
+                 prefix + 'json">' + export + '</a></section>')
     return "".join(parts)
 
 
-def compute(repo, folder, genus, previous, threads):
+def whole_inputs(repo, folder, genus):
+    """Build the same accession-only input for both analyses, including pending tips."""
     from .visualization.candidate import _inspect
-    from .visualization.trees import run_tree
     report, (fasta, labels, _, _) = _inspect(repo, folder, alignment="protein-x")
-    if not report["ready"] or report["scope"] != "candidate_sequences":
+    if (not report["ready"] or report["scope"] != "candidate_sequences"
+            or report.get("genus", genus) != genus):
         raise ValueError("No validated whole-genus input")
     from .candidate_state import load_candidate
     from .core import records
-    from .no_hit import review_sets
+    from .tree_ignores import tree_review_sets
 
     bundle = load_candidate(repo, genus) if repo is not None else None
-    no_hits, multiple = review_sets(genus, bundle, labels)
+    no_hits, multiple = tree_review_sets(genus, bundle, labels, repo=repo)
     extras = no_hits | multiple
     if extras:
         snapshot = report["provenance"]["candidate_tree"]
         if snapshot["sha256"] != bundle["state"]["all_sequences_sha256"]:
             raise ValueError("Review ledger and candidate input refer to different snapshots")
         fasta = canonical_fasta(dict(records(fasta.decode("ascii"))) | extras)
-    if not extras and len(set(report["groups"]) - {"NA"}) < 3:
+    if len(labels) + len(extras) < 4 or (not extras and len(set(report["groups"]) - {"NA"}) < 3):
         return None
-    digest = fingerprint(genus, fasta)
-    try:
-        interpret(previous, digest, labels, extras)
-        print(genus + " - reusing matching whole-genus tree", flush=True)
-        return {key: previous[key] for key in ("input_sha256", "tree_sha256", "newick")}
-    except Exception:
-        pass
+    return fasta, labels, extras
+
+
+def pair_from_work(work, genus, fasta, labels, extras):
+    """Read both completed trees. Refuse a mixed, partial or mismatched pair."""
+    work = Path(work)
+    nt, aa = ((work / name).read_text().strip() for name in ("tree.nwk", "tree-aa.nwk"))
+    raw = dict(method=METHOD, input_sha256=fingerprint(genus, fasta),
+               iqtree=json.loads((work / "iq.json").read_bytes()),
+               newick=nt, tree_sha256=hashlib.sha256(nt.encode()).hexdigest(),
+               aa_newick=aa, aa_tree_sha256=hashlib.sha256(aa.encode()).hexdigest())
+    flags = interpret(raw, raw["input_sha256"], labels, extras, fasta=fasta)
+    counts = Counter(row["topology"] for row in flags)
+    print(f"{genus} - species conflicts: NT {counts['nt']}, AA {counts['aa']}", flush=True)
+    return raw
+
+
+def compute(repo, folder, genus, previous, threads):
+    from .visualization.dual_inference import infer_pair
+
+    inputs = whole_inputs(repo, folder, genus)
+    if inputs is None:
+        return None
+    fasta, labels, extras = inputs
+    if previous.get("method") == METHOD:
+        try:
+            interpret(previous, fingerprint(genus, fasta), labels, extras, fasta=fasta)
+        except Exception:
+            pass
+        else:
+            print(genus + " - reusing matching whole-genus IQ-TREE pair", flush=True)
+            return {key: previous[key] for key in ("method", *TREE_FIELDS)}
     print(genus + " - checking groups across " + str(len(labels) + len(extras)) + " tips", flush=True)
     with tempfile.TemporaryDirectory(prefix="candidate-group-check-") as name:
         work = Path(name)
         (work / "input.fa").write_bytes(fasta)
-        run_tree(work, threads, translation="protein-x")
-        tree = (work / "tree.nwk").read_text().strip()
-    raw = dict(input_sha256=digest, tree_sha256=hashlib.sha256(tree.encode()).hexdigest(), newick=tree)
-    flags = interpret(raw, digest, labels, extras)
-    print(genus + " - " + str(len(flags)) + " whole-species conflict(s)", flush=True)
-    return raw
+        infer_pair(work, threads, translation="protein-x")
+        return pair_from_work(work, genus, fasta, labels, extras)
 
 
 def main():

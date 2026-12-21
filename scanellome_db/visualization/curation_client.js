@@ -127,6 +127,30 @@ function curationSelection(context,selection){
   throw new Error('Only a validation can request monitoring.');
  }
  const tracking=monitor?{monitor:true}:{};
+ if(Object.hasOwn(selection,'revisions')){
+  const rows=selection.revisions,choices=context.start_choices||{},seen=new Set();
+  if(action!=='revise_start'||!Array.isArray(rows)||!rows.length||rows.length>100||
+     Object.keys(selection).some(k=>k!=='action'&&k!=='revisions')){
+   throw new Error('Choose 1 to 100 ORF1 start revisions in a separate request.');
+  }
+  const revisions=Array.from(rows,row=>{
+   if(!row||typeof row!=='object'||Array.isArray(row)||
+      Object.keys(row).some(k=>!['accession','start_nt','sequence_sha256'].includes(k))){
+    throw new Error('Only ORF1 start revisions are allowed in this request.');
+   }
+   const {accession,start_nt,sequence_sha256}=row;
+   if(typeof accession!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$/.test(accession)||
+      !Object.hasOwn(choices,accession)||seen.has(accession))throw new Error('Choose each eligible accession only once.');
+   seen.add(accession);
+   const source=choices[accession];
+   if(typeof sequence_sha256!=='string'||!/^[a-f0-9]{64}$/.test(sequence_sha256)||source?.sequence_sha256!==sequence_sha256||
+      !Number.isSafeInteger(start_nt)||start_nt<=1||(start_nt-1)%3||!Array.isArray(source.positions)||!source.positions.includes(start_nt)){
+    throw new Error('Check the original ORF1 and selected start for '+accession+'.');
+   }
+   return {accession,start_nt,sequence_sha256};
+  });
+  return {action,revisions};
+ }
  if(action==='review_batch'){
   const {decisions,confirm_representatives,ignore_accessions:ignored=[]}=selection;
   if(!Array.isArray(decisions)||!decisions.length||!Array.isArray(ignored)||decisions.length+ignored.length>100||
@@ -420,6 +444,9 @@ function mountStartEditor({el,getRecord},changed){
   loading.textContent=key?'Verifying the stored ORF1…':'Select an accession in this tree.';
   const [group,label]=record.curation_context.eligible[key]||[];
   el('startSpecies').textContent=key?label+(group&&group!=='NA'?' - Group '+group:''):'';
+  const advisory=el('startAdvisory'),codon=record.curation_context.start_alerts?.[key];
+  advisory.hidden=!codon;
+  advisory.textContent=codon?codon+' is not listed as an ORF1 start for this species. Check the start position. The sequence remains eligible.':'';
   changed();
   if(!key)return;
   if(startInGroup(record)){
@@ -430,9 +457,10 @@ function mountStartEditor({el,getRecord},changed){
    }
    const link=document.createElement('a');
    link.href=record.name.toLowerCase()+'-'+group.toLowerCase()+'.html';
-   link.target='_blank';link.rel='noopener noreferrer';
+   if(codon)link.href+='?start_alert='+encodeURIComponent(key);
+   if(record.molecule==='aa')link.href+=(codon?'&':'?')+'molecule=aa';
    link.textContent='open Group '+group;
-   loading.replaceChildren('To edit the ORF1 start, ',link,' and select '+key+' there.');
+   loading.replaceChildren('To edit the ORF1 start, ',link,codon?' for '+key+'.':' and select '+key+' there.');
    return;
   }
   try{
@@ -504,7 +532,9 @@ function mountCandidateCuration(options,annotations){
  const values=()=>ids.value.split(/[\s,;]+/).filter(Boolean);
  function account(){
   const login=client?.account()||options.auth?.account();
-  el('curationAccount').textContent=login?'Connected as '+login:'Close this dialog and use Connect GitHub in the page header before saving.';
+  const connect=el('curationConnect');
+  if(connect)connect.hidden=!!login||!options.auth;
+  el('curationAccount').textContent=login?'Connected as '+login:'Connect GitHub to save your request.';
  }
  function controls(){
   starts.disabled(locked||busy);
@@ -515,6 +545,12 @@ function mountCandidateCuration(options,annotations){
   confirm.disabled||=!selection;
   save.disabled=busy||locked||!client?.account()||!selection||!confirm.checked;
   monitor.disabled=save.disabled||monitor.hidden;
+ }
+ function startSaveHint(){
+  if(action.value!=='revise_start'||locked||busy||startInGroup(getRecord())||noHit||multiple)return;
+  status(!selection?'Choose a different start to prepare a request.':
+    !client?.account()?'Connect GitHub to save the selected start.':
+    !confirm.checked?'Tick the confirmation box before saving.':'Ready to save the selected start.');
  }
  function showSelection(){
   if(locked||busy)return;
@@ -561,7 +597,7 @@ function mountCandidateCuration(options,annotations){
    selection=null;
    if(startInGroup(getRecord())){
     el('curationApproval').textContent='Start edits are saved in the group tree.';
-    status('To exclude this accession, choose “Exclude from the candidate”.');
+    status('Open the group tree to choose and save an ORF1 start.');
     controls();return;
    }
    const proposal=starts.selection();
@@ -571,7 +607,7 @@ function mountCandidateCuration(options,annotations){
      selection=curationSelection(context,proposal);
      el('curationApproval').textContent='Temporarily exclude '+selection.accessions[0]+' and reassess the ORF1 starting at NT '+selection.start_nt+' on the next update.';
     }
-    status(!selection?'Choose a different start to prepare a request.':client.account()?'Confirm the selected start before saving.':'Connect to GitHub to save this request.');
+    startSaveHint();
    }catch(error){status(error.message)}
    controls();return;
   }
@@ -657,7 +693,31 @@ function mountCandidateCuration(options,annotations){
    links.append(link);
   }
  }
- function open(key){
+ function startTips(record){
+  const data=record.curation_context,keys=[],pending=[record.json.tree];
+  while(pending.length){
+   const node=pending.pop();
+   if(node.children?.length)pending.push(...node.children);
+   else if(Object.hasOwn(data.starts||{},node.name)&&Object.hasOwn(data.eligible,node.name))keys.push(node.name);
+  }
+  return keys.sort();
+ }
+ function initStartAlerts(requested){
+  const picker=el('startAlertPicker'),record=getRecord(),alerts=record?.curation_context?.start_alerts;
+  if(!picker||!alerts||!available())return;
+  const keys=startTips(record).filter(key=>Object.hasOwn(alerts,key));
+  if(!keys.length)return;
+  picker.replaceChildren(new Option('⚠ ORF1 starts ('+keys.length+')',''));
+  for(const key of keys)picker.add(new Option(key+' — '+alerts[key],key));
+  picker.hidden=false;
+  picker.onchange=()=>{
+   const key=picker.value;
+   picker.value='';
+   if(keys.includes(key))open(key,true);
+  };
+  if(keys.includes(requested))open(requested,true);
+ }
+ function open(key,reviewStart=false){
   if(!available()||busy)return;
   if(locked){dialog.showModal();return}
   const record=getRecord(),next=record.curation_context;
@@ -668,13 +728,8 @@ function mountCandidateCuration(options,annotations){
   if(!context){
    context=next;
    if(online)client=annotations?.sharedClient()||createCandidateAnnotationClient(context,{curation:context,auth:options.auth});
-   const keys=[],pending=[record.json.tree];
-   while(pending.length){
-    const node=pending.pop();
-    if(node.children?.length)pending.push(...node.children);
-    else if(Object.hasOwn(context.starts||{},node.name)&&Object.hasOwn(context.eligible,node.name))keys.push(node.name);
-   }
-   starts.init(keys.sort());
+   const keys=startTips(record);
+   starts.init(keys);
    if(online){
     for(const [id,row] of Object.entries(context.accept_reviews||{})){
      if(!row.needs_host&&Object.hasOwn(context.eligible,row.acc)){
@@ -714,6 +769,9 @@ function mountCandidateCuration(options,annotations){
    el('multipleDetails').href='./'+context.genus.toLowerCase()+'/review.html#'+encodeURIComponent(key);
   }else if(noHit){
    initNoHit();
+  }else if(reviewStart){
+   action.value='revise_start';
+   starts.load(key);
   }else if(validation.value){
    action.value='accept_review';
    ids.value='';
@@ -760,8 +818,10 @@ function mountCandidateCuration(options,annotations){
  decision.onchange=host.onchange=proposedSpecies.onchange=showSelection;
  ids.oninput=species.onchange=validation.onchange=showSelection;
  if(online){
-  confirm.onchange=controls;
-  options.auth?.subscribe(()=>{account();controls()});
+  const connect=el('curationConnect');
+  if(connect)connect.onclick=()=>el('githubSignIn')?.click();
+  confirm.onchange=()=>{startSaveHint();controls()};
+  options.auth?.subscribe(()=>{account();if(context)startSaveHint();controls()});
   async function submit(watch){
    if(locked||busy||!selection||!confirm.checked||(watch&&monitor.hidden))return;
    if(!available()||getRecord().curation_context.state_sha256!==context.state_sha256||
@@ -791,5 +851,5 @@ function mountCandidateCuration(options,annotations){
    stack.push(...(node.children||[]));
   }
  });
- return {available,open};
+ return {available,open,initStartAlerts};
 }

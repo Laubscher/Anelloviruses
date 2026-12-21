@@ -8,6 +8,7 @@ import io
 import json
 from pathlib import Path
 import re
+import shutil
 import tempfile
 
 from ..config import GENERA, GROUPS, locked, source_fingerprint
@@ -314,7 +315,7 @@ def inspect_candidate(repo_root, export_dir, *, alignment="protein-x", group=Non
     return _inspect(repo_root, export_dir, alignment=alignment, group=group)[0]
 
 
-def build_candidate(repo_root, export_dir, output_dir, *, threads=2, alignment="protein-x", group=None):
+def build_candidate(repo_root, export_dir, output_dir, *, threads=2, alignment="protein-x", group=None, prepared_pair=None):
     """Build a review artifact without applying curation or publishing a release."""
     if threads < 1:
         raise ValueError("Expected a positive thread count")
@@ -330,15 +331,27 @@ def build_candidate(repo_root, export_dir, output_dir, *, threads=2, alignment="
         if not report["ready"]:
             raise TreeInputError(report)
         try:
-            mafft = tool_version(["mafft", "--version"])
-            fasttree = tool_version(["FastTree", "-help"])
             with tempfile.TemporaryDirectory(prefix="candidate-tree-") as temporary:
                 folder = Path(temporary) / report["genus"]
                 folder.mkdir()
                 (folder / "input.fa").write_bytes(fasta)
                 _json(folder / "metadata.json", metadata)
-                run_tree(folder, threads, translation="protein-x" if alignment == "protein-x" else "strict")
-                result = make(folder, stats, report["version"], report["provenance"]["revision"], datetime.datetime.now(datetime.timezone.utc).date().isoformat(), mafft, fasttree)
+                date = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+                outputs = ["tree.nwk", "aligned-aa.fasta", "aligned-codons.fasta"]
+                if prepared_pair is None:
+                    mafft = tool_version(["mafft", "--version"])
+                    fasttree = tool_version(["FastTree", "-help"])
+                    run_tree(folder, threads, translation="protein-x" if alignment == "protein-x" else "strict")
+                    result = make(folder, stats, report["version"], report["provenance"]["revision"], date, mafft, fasttree)
+                    inference = f"FastTree {fasttree} (GTR + CAT) inferred the nucleotide tree"
+                else:
+                    from .dual_trees import candidate_record
+                    outputs.extend(("tree-aa.nwk", "iq.json"))
+                    for name in [*outputs, "align.log"]:
+                        shutil.copyfile(Path(prepared_pair) / name, folder / name)
+                    result = candidate_record(folder, stats, report, date)
+                    mafft = result["aligner"]
+                    inference = "IQ-TREE 2 - NT (GTR+F+G4)"
                 after, _ = _inspect(repo.root, export_dir, alignment=alignment, group=group)
                 if after != report:
                     report["issues"].append(dict(code="inputs_changed", accession="", path="run.json", detail="Candidate inputs or repository curation changed during tree construction"))
@@ -377,7 +390,7 @@ def build_candidate(repo_root, export_dir, output_dir, *, threads=2, alignment="
                     f"MAFFT {mafft} ({result['method']}) aligned translated ORF1 proteins using {alignment}. "
                     + ("Ambiguous codons and certain internal stops were represented by X only in the protein alignment. Observed start residues were retained without forcing methionine. X does not validate an ORF or classification. " if alignment == "protein-x" else "Strict complete-ORF translation was required. ")
                     + "Every aligned residue was projected to its original nucleotide codon; a terminal codon was excluded only when guaranteed to encode stop. No frame correction or nucleotide replacement was performed. "
-                    f"FastTree {fasttree} (GTR + CAT) inferred the nucleotide tree, midpoint-rooted for display. See inputs.json for review diagnostics."
+                    f"{inference}, midpoint-rooted for display. See inputs.json for review diagnostics."
                 )
                 pending = [result["json"]["tree"]]
                 while pending:
@@ -396,7 +409,7 @@ def build_candidate(repo_root, export_dir, output_dir, *, threads=2, alignment="
                     from .tip_history import mark_from_export
                     mark_from_export(result, repo.root)
                 result = json.loads(json.dumps(result, ensure_ascii=False, allow_nan=False))
-                for name in ("tree.nwk", "aligned-aa.fasta", "aligned-codons.fasta"):
+                for name in outputs:
                     atomic_bytes(output / name, (folder / name).read_bytes())
                 _json(output / "tree.json", result)
             report["tree_status"] = "built"

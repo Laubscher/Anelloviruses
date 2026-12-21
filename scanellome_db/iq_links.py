@@ -27,14 +27,15 @@ def attach(pages, files, *, catalog=None, publishing=None):
         if genus not in GENERA.values():
             continue
         slug = genus.lower()
-        link = (iq_link(genus) + ' · ').encode()
+        link = (iq_link(genus) + ' - ').encode()
+        legacy = (iq_link(genus) + " " + chr(183) + " ").encode()
         active = genus == publishing or _current(pages, genus, entry)
         if index in files:
             start = ('<a href="' + slug + '.html">').encode()
-            html = files[index].replace(link, b"")
+            html = files[index].replace(legacy, b"").replace(link, b"")
             files[index] = html.replace(start, link + start, 1) if active else html
         group = "candidates/" + slug + ".html"
         if genus in GROUPS and group in files:
             start = b'<section class="notice" id="group-check">'
-            html = files[group].replace(link, b"")
+            html = files[group].replace(legacy, b"").replace(link, b"")
             files[group] = html.replace(start, start + link, 1) if active else html

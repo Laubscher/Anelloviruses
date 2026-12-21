@@ -263,19 +263,25 @@ def test_workflow_uses_read_only_exact_run_and_separate_checkouts():
     assert workflow["permissions"] == {"contents": "read", "actions": "read"}
     assert workflow["on"]["workflow_run"]["workflows"] == ["SCANellome - database", "SCANellome - candidate annotations"]
     assert workflow["on"]["workflow_run"]["types"] == ["completed"]
-    steps = workflow["jobs"]["preview"]["steps"]
-    checkouts = [step for step in steps if step.get("uses", "").startswith("actions/checkout@")]
-    assert [step["with"]["path"] for step in checkouts] == ["consumer", "source", "previous-pages"]
-    assert all(step["with"]["persist-credentials"] == "false" for step in checkouts)
-    assert checkouts[1]["with"]["ref"] == "${{ steps.input.outputs.source_sha }}"
-    assert checkouts[2]["with"]["ref"] == "gh-pages"
-    assert checkouts[2]["continue-on-error"] == "true"
+    steps = workflow["jobs"]["prepare"]["steps"]
+    preview = workflow["jobs"]["preview"]["steps"]
+    for stage, source in [
+        (steps, "${{ steps.input.outputs.source_sha || steps.current.outputs.source_sha }}"),
+        (preview, "${{ needs.prepare.outputs.source_sha }}"),
+    ]:
+        checkouts = [step for step in stage if step.get("uses", "").startswith("actions/checkout@")]
+        assert [step["with"]["path"] for step in checkouts] == ["consumer", "source"]
+        assert all(step["with"]["persist-credentials"] == "false" for step in checkouts)
+        assert checkouts[0]["with"]["ref"] == "${{ github.sha }}"
+        assert checkouts[1]["with"]["ref"] == source
     token_steps = [step for step in steps if "GH_TOKEN" in step.get("env", {})]
     assert len(token_steps) == 1 and token_steps[0]["id"] == "input"
-    build = next(step for step in steps if step["name"] == "Build candidate tree previews")
+    build = next(step for step in preview if step["name"] == "Build candidate tree previews")
     assert build["working-directory"] == "consumer"
     assert "env" not in build
-    assert '--reuse-pages "$GITHUB_WORKSPACE/previous-pages"' in build["run"]
+    assert "-m scanellome_db.dual_jobs collect" in build["run"]
+    assert '--repo "$GITHUB_WORKSPACE/source"' in build["run"]
+    assert '--results "$RUNNER_TEMP/pairs"' in build["run"]
 
 
 @pytest.mark.parametrize("failure", ["api", "checksum", "expired"])

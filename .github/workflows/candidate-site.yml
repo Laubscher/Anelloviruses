@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/candidate-site.yml'
       - 'config/sample_metadata.tsv'
+      - 'config/alternative_starts.tsv'
+      - 'scanellome_db/start_alerts.py'
       - 'config/ictv_exemplars.tsv'
       - 'config/reference_decisions.tsv'
       - 'scanellome_db/reference_decisions.py'
@@ -32,6 +34,7 @@ on:
       - 'scanellome_db/visualization/shell.html'
       - 'scanellome_db/visualization/render_pages.py'
       - 'scanellome_db/visualization/tree_assets.py'
+      - 'scanellome_db/visualization/dual_trees.py'
       - 'scanellome_db/visualization/viewer-source.zip'
   workflow_dispatch:
 

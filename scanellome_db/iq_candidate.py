@@ -146,7 +146,7 @@ def run(snap, scope, molecule, root, seconds, threads):
         raise ValueError("Inconsistent candidate input")
     if not source.exists():
         atomic_bytes(source, raw)
-    print(f"{snap.genus} {scope} {molecule} • {len(snap.subset(scope))} tips", flush=True)
+    print(f"{snap.genus} {scope} {molecule} - {len(snap.subset(scope))} tips", flush=True)
     if not infer(work, molecule=molecule, threads=threads, seed=SEED, seconds=seconds):
         return None
     newick = (work / "ml.treefile").read_text().strip()

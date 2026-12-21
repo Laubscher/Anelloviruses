@@ -13,7 +13,7 @@ HERE = Path(__file__).parent / "visualization"
 
 
 def _refresh_review(directory, genus, catalog_entry, current_state=None, choices=None, host_rows=(),
-                    review_registry=None, history=None, references=None):
+                    review_registry=None, history=None, references=None, alerts=None):
     """Refresh a published snapshot, enabling actions only when its revision matches dev."""
     from .candidate_pages import render_review, state_files
 
@@ -64,6 +64,7 @@ def _refresh_review(directory, genus, catalog_entry, current_state=None, choices
     if current:
         bundle["state_sha256"] = digest
         bundle["accepted_references"] = references or {}
+        bundle["start_alerts"] = alerts or {}
         bundle["review_lookup"] = {"HOST": host_rows}
         if review_registry is not None:
             bundle["review_registry"] = review_registry
@@ -76,14 +77,40 @@ def _refresh_review(directory, genus, catalog_entry, current_state=None, choices
     return refreshed if refreshed != previous else None
 
 
+def _current_start_alerts(directory, genus, entry, raw, known):
+    """Recompute from the same verified FASTA even when no new tree was built."""
+    from .candidate_pages import _eligible, read_fasta, sha256
+    from .start_alerts import collect
+
+    if not raw or entry.get("state_sha256") != sha256(raw):
+        return {}
+    state = json.loads(raw)
+    if not state.get("all_sequences_sha256"):
+        return {}
+    inputs = {}
+    for name, field in (("all_sequences.fasta", "all_sequences_sha256"), ("members.json", "members_sha256")):
+        path = directory / name
+        if directory.is_symlink() or path.is_symlink() or not path.is_file():
+            return {}
+        inputs[name] = path.read_bytes()
+        if sha256(inputs[name]) != state.get(field):
+            return {}
+    if not inputs["all_sequences.fasta"].strip():
+        return {}
+    records = read_fasta(inputs["all_sequences.fasta"], genus)
+    members = json.loads(inputs["members.json"])
+    return collect(records, _eligible(genus, records, members), known, members)
+
+
 def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(), review_registry=None, repo=None,
                   references=None):
     """Replace candidate UI without changing trees, sequences or releases."""
     from .candidate_pages import _open_accessions_link, _refresh_listing_header, review_references
     from .config import GENERA
+    from . import start_alerts
     from .sample_metadata import validate_samples
     from .visualization.sample_info import add_isolates, mark_exemplars
-    from .visualization.tree_assets import cached_comparison, restore_alignments
+    from .visualization.tree_assets import cached_comparison, cached_protein_comparison, restore_alignments
     from .visualization.render_pages import candidate_fasta_link, render_preview
 
     pages = Path(pages)
@@ -95,6 +122,10 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
     entries = json.loads(catalog.read_bytes())["genera"] if catalog.is_file() else {}
     if references is None:
         references = review_references(repo)
+    known_starts = start_alerts.known_starts(repo)
+    alerts = {name: _current_start_alerts(pages / "candidates" / slug, name, entries.get(name, {}),
+                                          current_states.get(name), known_starts)
+              for slug, name in known.items()}
     choices = {}
     samples = {}
     for path in sorted((pages / "candidates").glob("*.html")):
@@ -171,14 +202,18 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
                             and hashlib.sha256(raw_samples).hexdigest() == json.loads(raw_state).get("samples_sha256")):
                         samples[slug] = validate_samples(json.loads(raw_samples))
             add_isolates(record, samples[slug], history)
+        start_alerts.attach(record, alerts[genus])
         mark_exemplars(record, repo)
         cached = cached_comparison(path, document, slug, web=web)
+        cached_aa = (cached_protein_comparison(path, document, record["aa_newick"], web=web)
+                     if "iqtree" in record and not review.get("whole_tree") else None)
         files["candidates/" + path.name] = render_preview(
-            record, public=True, cached_comparison=cached, assets=files if web else None
+            record, public=True, cached_comparison=cached, cached_aa=cached_aa, assets=files if web else None
         ).encode()
     for slug, name in known.items():
         updated = _refresh_review(pages / "candidates" / slug, name, entries.get(name, {}),
-                                  current_states.get(name), choices.get(slug), host_rows, review_registry, history, references)
+                                  current_states.get(name), choices.get(slug), host_rows, review_registry, history, references,
+                                  alerts[name])
         if updated is not None:
             files[f"candidates/{slug}/review.html"] = updated
     return files

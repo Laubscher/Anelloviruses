@@ -38,17 +38,31 @@ def cached_comparison(page, document, key, *, web):
     previous = re.search(r'<script type="application/json" id="comparison-data">([^<]+)</script>', document)
     if not previous:
         return None
-    value = json.loads(previous[1]).get(key)
+    return _cached_table(page, json.loads(previous[1]).get(key), web, "changes-")
+
+
+def cached_protein_comparison(page, document, newick, *, web):
+    """Reuse the AA table only for the original paired topology of this page."""
+    previous = re.search(r'<script type="application/json" id="iq-aa">([^<]+)</script>', document)
+    if not previous:
+        return None
+    data = json.loads(previous[1])
+    if data.get("newick") != newick:
+        return None
+    return _cached_table(page, data.get("comparison"), web, "changes-aa-")
+
+
+def _cached_table(page, value, web, prefix):
     if isinstance(value, str) and re.fullmatch(r"H4sI[A-Za-z0-9+/]+={0,2}", value):
         return value
     if web and isinstance(value, dict) and isinstance(value.get("parts"), list):
         for i, ref in enumerate(value["parts"]):
-            _asset(page, f"changes-{i}", ref)
+            _asset(page, f"{prefix}{i}", ref)
         return value
     return None
 
 
-def prepare_assets(files, section, stem, record, comparison):
+def prepare_assets(files, section, stem, record, comparison, *, prefix="changes-"):
     def write(name, raw):
         files[f"{section}/data/{stem}/{name}.bin"] = raw
         return _descriptor(stem, name, raw)
@@ -68,7 +82,7 @@ def prepare_assets(files, section, stem, record, comparison):
 
     def flush():
         raw = json.dumps({"nodes": nodes, "gaps": gaps}, separators=(",", ":")).encode()
-        parts.append(write(f"changes-{len(parts)}", gzip.compress(raw, compresslevel=6, mtime=0)))
+        parts.append(write(f"{prefix}{len(parts)}", gzip.compress(raw, compresslevel=6, mtime=0)))
         nodes.clear()
         gaps.clear()
 
@@ -99,7 +113,7 @@ def obsolete_assets(checkout, files):
         if not page.is_file() or not (page.parent / "data" / page.stem).is_dir():
             continue
         refs = re.compile(rb'"url":"data/' + page.stem.encode() +
-                          rb'/(aa|codons|changes-\d+)\.bin\?v=([0-9a-f]{16})","sha256":"([0-9a-f]{64})"')
+                          rb'/(aa|codons|changes-(?:aa-)?\d+)\.bin\?v=([0-9a-f]{16})","sha256":"([0-9a-f]{64})"')
         live = {item[0] for item in refs.findall(content)}
         for label, prefix, digest in refs.findall(page.read_bytes()):
             if label in live or not digest.startswith(prefix):

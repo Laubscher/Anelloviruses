@@ -23217,7 +23217,7 @@ PV860554	integrated	record_present	1	1	acc.csv|database
 PV860555	integrated	record_present	1	1	apply
 PV860556	history_only	unknown	0	1	acc.csv
 PV860557	integrated	record_present	1	1	apply
-PV860558	integrated	record_present	1	1	apply
+PV860558	integrated	start_revision	1	1	apply|start_revision
 PV860559	integrated	record_present	1	1	apply
 PV860560	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
 PV860561	integrated	record_present	1	1	acc.csv|database
@@ -24049,7 +24049,7 @@ PV861386	integrated	record_present	1	1	apply
 PV861387	integrated	record_present	1	1	acc.csv|database
 PV861388	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
 PV861389	integrated	record_present	1	1	apply
-PV861390	integrated	record_present	1	1	apply
+PV861390	integrated	start_revision	1	1	apply|start_revision
 PV861391	integrated	record_present	1	1	acc.csv|database
 PV861392	integrated	record_present	1	1	acc.csv|database
 PV861393	integrated	record_present	1	1	apply
@@ -24351,7 +24351,7 @@ PX206660	integrated	record_present	1	1	acc.csv|database
 PX206661	integrated	record_present	1	1	acc.csv|database
 PX206662	integrated	record_present	1	1	acc.csv|database
 PX206663	integrated	record_present	1	1	apply
-PX206664	integrated	record_present	1	1	apply
+PX206664	integrated	start_revision	1	1	apply|start_revision
 PX206665	integrated	record_present	1	1	apply
 PX206666	integrated	record_present	1	1	apply
 PX206667	integrated	record_present	1	1	acc.csv|database

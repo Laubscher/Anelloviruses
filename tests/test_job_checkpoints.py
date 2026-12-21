@@ -172,7 +172,7 @@ def test_job_limits_and_permissions():
     assert "needs.representatives.result == 'skipped'" in jobs["persist"]["if"]
     assert "!cancelled()" in jobs["persist"]["if"]
     trees = yaml.safe_load((ROOT / ".github/workflows/candidate-trees.yml").read_text())["jobs"]
-    assert trees["preview"]["timeout-minutes"] == 360 and trees["publish"]["timeout-minutes"] == 20
+    assert trees["preview"]["timeout-minutes"] == 360 and trees["publish"]["timeout-minutes"] == 360
 
 
 def test_stale_resume_stops_before_classification(jobs, monkeypatch, tmp_path):

@@ -2,9 +2,17 @@ name: SCANellome - candidate trees
 run-name: >-
   ${{ github.event_name == 'workflow_run' &&
       format('Trees / {0} (run {1})', github.event.workflow_run.display_title, github.event.workflow_run.run_number) ||
-      format('Trees / source {0}', inputs.run_id) }}
+      format('IQ-TREE / {0} / {1}', inputs.run_id, inputs.genus) }}
 
 on:
+  workflow_call:
+    inputs:
+      run_id:
+        type: string
+        required: true
+      genus:
+        type: string
+        required: true
   workflow_run:
     workflows: [SCANellome - database, SCANellome - candidate annotations]
     types: [completed]
@@ -12,37 +20,45 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: Successful database or candidate annotation run on dev
+        description: Current dev candidates (current) or successful database / annotation run ID
         type: string
         required: true
+        default: current
+      genus:
+        description: Genus to rebuild (only for current)
+        type: choice
+        required: true
+        default: all
+        options: [all, alpha, beta, gamma, he, sade, yod, lamed, mem, samek]
 
 permissions:
   contents: read
   actions: read
 
-concurrency:
-  group: scanellome-processing
-  queue: max
-  cancel-in-progress: false
-
+# Long-running inference must not hold the database/annotation writer queue.
+# Publication is serialized and rechecks the candidate state against dev.
 jobs:
-  preview:
+  prepare:
+    name: Validate candidate snapshots and plan independent trees
     if: >-
       github.repository == 'Laubscher/Anelloviruses' &&
       ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev') ||
+       (github.event_name == 'push' && github.ref == 'refs/heads/dev' && inputs.run_id == 'current') ||
        (github.event_name == 'workflow_run' &&
         github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.head_branch == 'dev' &&
         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-24.04
-    timeout-minutes: 360
+    timeout-minutes: 45
     outputs:
-      artifact_id: ${{ steps.upload.outputs.artifact-id }}
-      publish_ready: ${{ steps.input.outputs.publish_ready }}
+      source_sha: ${{ steps.input.outputs.source_sha || steps.current.outputs.source_sha }}
+      ready: ${{ steps.input.outputs.ready || steps.current.outputs.ready }}
+      publish_ready: ${{ steps.input.outputs.publish_ready || steps.current.outputs.publish_ready }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      planned: ${{ steps.plan.outputs.planned }}
+      plan_id: ${{ steps.units.outputs.artifact-id }}
+      context_id: ${{ steps.context.outputs.artifact-id }}
     steps:
-      - name: Reserve time for uploading previews
-        run: echo "GROUP_CHECK_DEADLINE=$(($(date +%s) + 350 * 60))" >> "$GITHUB_ENV"
-
       - name: Check out trusted consumer code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -58,6 +74,7 @@ jobs:
 
       - name: Validate producer and download its artifact
         id: input
+        if: github.event_name == 'workflow_run' || inputs.run_id != 'current'
         working-directory: consumer
         env:
           GH_TOKEN: ${{ github.token }}
@@ -71,72 +88,185 @@ jobs:
             --out "$RUNNER_TEMP/candidate-input" \
             --provenance "$RUNNER_TEMP/candidate-results/provenance.json"
 
+      - name: Export selected current candidates from the immutable dev checkout
+        id: current
+        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && inputs.run_id == 'current'
+        working-directory: consumer
+        env:
+          GENUS: ${{ inputs.genus }}
+        run: |
+          "$RUNNER_TEMP/candidate-venv/bin/python" -m scanellome_db.dual_jobs current \
+            --repo . --genus "$GENUS" --out "$RUNNER_TEMP/candidate-input" \
+            --provenance "$RUNNER_TEMP/candidate-results/provenance.json"
+
       - name: Check out the exact producer data
-        if: steps.input.outputs.ready == 'true'
+        if: steps.input.outputs.ready == 'true' || steps.current.outputs.ready == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ steps.input.outputs.source_sha }}
+          ref: ${{ steps.input.outputs.source_sha || steps.current.outputs.source_sha }}
           path: source
           persist-credentials: false
 
-      - name: Install tree tools
-        if: steps.input.outputs.ready == 'true'
+      - name: Plan IQ-TREE inputs by genus, group and whole tree
+        id: plan
+        if: steps.input.outputs.ready == 'true' || steps.current.outputs.ready == 'true'
+        working-directory: consumer
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends mafft fasttree
+          "$RUNNER_TEMP/candidate-venv/bin/python" -m scanellome_db.dual_jobs plan \
+            --repo "$GITHUB_WORKSPACE/source" --input "$RUNNER_TEMP/candidate-input" \
+            --out "$RUNNER_TEMP/plan" --provenance "$RUNNER_TEMP/candidate-results/provenance.json"
 
-      - name: Check out reusable candidate trees
-        if: steps.input.outputs.ready == 'true'
-        continue-on-error: true
+      - name: Share the exact input sequences and plan
+        id: units
+        if: steps.plan.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: true
+          name: candidate-plan-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.genus || 'batch' }}
+          path: ${{ runner.temp }}/plan
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Preserve the validated source and provenance separately from calculations
+        if: steps.input.outputs.ready == 'true' || steps.input.outputs.publish_ready == 'true' || steps.current.outputs.ready == 'true'
+        run: |
+          mkdir "$RUNNER_TEMP/context"
+          mv "$RUNNER_TEMP/candidate-results" "$RUNNER_TEMP/context/"
+          if [[ -d "$RUNNER_TEMP/candidate-input" ]]; then
+            mv "$RUNNER_TEMP/candidate-input" "$RUNNER_TEMP/context/"
+          fi
+
+      - name: Save the source for collection
+        id: context
+        if: steps.input.outputs.ready == 'true' || steps.input.outputs.publish_ready == 'true' || steps.current.outputs.ready == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: true
+          name: candidate-source-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.genus || 'batch' }}
+          path: ${{ runner.temp }}/context
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Retain a safe diagnostic if producer validation failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: true
+          name: candidate-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.genus || 'batch' }}
+          path: ${{ runner.temp }}/candidate-results/provenance.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  calculate:
+    name: ${{ matrix.unit }}
+    needs: prepare
+    if: needs.prepare.outputs.planned == 'true'
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    uses: ./.github/workflows/candidate-iq-unit.yml
+    with:
+      unit: ${{ matrix.unit }}
+      digest: ${{ matrix.digest }}
+      plan_id: ${{ needs.prepare.outputs.plan_id }}
+
+  preview:
+    name: Verify the pairs and render candidate previews
+    needs: [prepare, calculate]
+    if: >-
+      always() && !cancelled() && needs.prepare.result == 'success' &&
+      needs.prepare.outputs.context_id != '' &&
+      (needs.calculate.result == 'success' ||
+       (needs.prepare.outputs.planned != 'true' && needs.calculate.result == 'skipped'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      publish_ready: ${{ needs.prepare.outputs.publish_ready }}
+    steps:
+      - name: Require the plan ID before restoring a candidate snapshot
+        if: needs.prepare.outputs.ready == 'true'
+        env:
+          PLAN_ID: ${{ needs.prepare.outputs.plan_id }}
+        run: '[[ "$PLAN_ID" =~ ^[0-9]+$ ]]'
+
+      - name: Check out trusted consumer code
+        if: needs.prepare.outputs.ready == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: gh-pages
-          path: previous-pages
-          sparse-checkout: candidates
+          ref: ${{ github.sha }}
+          path: consumer
           persist-credentials: false
 
-      - name: Build candidate tree previews
-        if: steps.input.outputs.ready == 'true'
-        working-directory: consumer
-        run: |
-          "$RUNNER_TEMP/candidate-venv/bin/python" -m scanellome_db candidate-trees \
-            --input "$RUNNER_TEMP/candidate-input" --repo "$GITHUB_WORKSPACE/source" \
-            --out "$RUNNER_TEMP/candidate-results/trees" --threads 2 \
-            --provenance "$RUNNER_TEMP/candidate-results/provenance.json" \
-            --reuse-pages "$GITHUB_WORKSPACE/previous-pages"
+      - name: Check out the exact producer data
+        if: needs.prepare.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+          path: source
+          persist-credentials: false
 
-      - name: Check candidate groups on the whole-genus tree
-        if: steps.input.outputs.ready == 'true'
-        continue-on-error: true
-        timeout-minutes: 61
+      - name: Restore validated inputs and producer provenance
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.context_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/context
+          merge-multiple: true
+          digest-mismatch: error
+
+      - name: Restore the exact plan
+        if: needs.prepare.outputs.ready == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.plan_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/plan
+          merge-multiple: true
+          digest-mismatch: error
+
+      # Match the immutable plan, not the retry attempt. Successful siblings
+      # from earlier attempts of this run must survive a failed-jobs retry.
+      - name: Download the completed per-unit pairs
+        if: needs.prepare.outputs.planned == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: candidate-pair-${{ needs.prepare.outputs.plan_id }}-*
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/pairs
+          merge-multiple: true
+          digest-mismatch: error
+
+      - name: Build candidate tree previews
+        if: needs.prepare.outputs.ready == 'true'
         working-directory: consumer
         run: |
-          remaining=$((GROUP_CHECK_DEADLINE - $(date +%s)))
-          if (( remaining < 60 )); then
-            echo "::warning::Cross-group check skipped to preserve the tree previews."
-            exit 0
-          fi
-          if (( remaining > 3600 )); then remaining=3600; fi
-          timeout --kill-after=15s "${remaining}s" "$RUNNER_TEMP/candidate-venv/bin/python" -m scanellome_db.group_check \
-            --input "$RUNNER_TEMP/candidate-input" --repo "$GITHUB_WORKSPACE/source" \
-            --out "$RUNNER_TEMP/candidate-results/trees" --previous "$GITHUB_WORKSPACE/previous-pages"
+          python3 -m venv "$RUNNER_TEMP/candidate-venv"
+          python="$RUNNER_TEMP/candidate-venv/bin/python"
+          "$python" -m pip install '.[trees]'
+          mkdir -p "$RUNNER_TEMP/pairs"
+          "$python" -m scanellome_db.dual_jobs collect \
+            --repo "$GITHUB_WORKSPACE/source" --input "$RUNNER_TEMP/context/candidate-input" \
+            --plan "$RUNNER_TEMP/plan" --results "$RUNNER_TEMP/pairs" \
+            --out "$RUNNER_TEMP/context/candidate-results/trees" \
+            --provenance "$RUNNER_TEMP/context/candidate-results/provenance.json"
 
       - name: Upload previews and validation reports
         id: upload
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           archive: true
-          name: scanellome-candidate-trees-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/candidate-results/
-          if-no-files-found: ignore
+          name: scanellome-candidate-trees-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.genus || 'batch' }}
+          path: ${{ runner.temp }}/context/candidate-results/
+          if-no-files-found: error
           retention-days: 30
 
   publish:
     needs: preview
-    if: always() && !cancelled() && needs.preview.outputs.publish_ready == 'true' && needs.preview.outputs.artifact_id != ''
+    if: always() && !cancelled() && needs.preview.result == 'success' && needs.preview.outputs.publish_ready == 'true' && needs.preview.outputs.artifact_id != ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 360
     permissions:
       contents: write
       actions: read
@@ -156,6 +286,8 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           artifact-ids: ${{ needs.preview.outputs.artifact_id }}
+          github-token: ${{ github.token }}
+          merge-multiple: true
           path: ${{ runner.temp }}/candidate-publish
           digest-mismatch: error
       - name: Install publisher dependencies

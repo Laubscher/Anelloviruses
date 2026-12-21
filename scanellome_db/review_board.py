@@ -168,7 +168,7 @@ def reference_alerts(genus, decisions):
         if re.fullmatch(r"[A-Za-z0-9_.-]+", acc):
             name = (f'<a href="https://www.ncbi.nlm.nih.gov/nuccore/{name}" '
                     f'target="_blank" rel="noopener noreferrer">{name}</a>')
-        items.append(f'<li><strong>{name}</strong> · <i>{species}</i>'
+        items.append(f'<li><strong>{name}</strong> - <i>{species}</i>'
                      f'<p><b>{reason}</b> — {explanation}</p>'
                      f'<small>ORF1 SHA-256 <code>{identity}</code></small></li>')
     if not items:
@@ -177,6 +177,61 @@ def reference_alerts(genus, decisions):
             f'<span>{len(items)} accepted</span></summary>'
             '<p>Informational only. Each decision covers one warning on the exact ICTV exemplar sequence. '
             'Other warnings still require review.</p><ul>' + "".join(items) + '</ul></details>')
+
+
+def start_alerts(genus, alerts, current):
+    """Keep start advisories separate from observations that require a decision."""
+    if not alerts:
+        return "", {}
+    items, choices = [], {}
+    tree = re.compile(r"\.\./" + re.escape(genus.lower()) + r"(?:-[a-z]+)?\.html\?start_alert=([A-Za-z0-9_.-]+)")
+    for acc, row in sorted(alerts.items()):
+        name = escape(acc)
+        href = row.get("href", "")
+        match = tree.fullmatch(href) if current and href else None
+        if match and match[1] == acc:
+            action = (f'<a href="{escape(href)}" aria-label="Edit ORF1 start for {name}" '
+                      'target="_blank" rel="noopener noreferrer">'
+                      'Edit ORF1 start</a>')
+        else:
+            action = '<span>Tree editor unavailable</span>'
+        group = row.get("group")
+        group_label = f'<span>Group {escape(group)}</span>' if group and group != "NA" else ""
+        species = escape(row["species"].replace("_", " ").replace("%", "/"))
+        options = row.get("options", [])
+        digest = row.get("sequence_sha256", "")
+        picker = ""
+        if current and options and re.fullmatch("[a-f0-9]{64}", digest):
+            choices[acc] = dict(sequence_sha256=digest, positions=[o["start_nt"] for o in options])
+            labels = []
+            for o in options:
+                nt = o["start_nt"]
+                labels.append(f'<option value="{nt}">NT {nt} - AA {(nt-1)//3+1} - '
+                              f'{escape(o["codon"])} - {escape(o["preview"])}</option>')
+            picker = (f'<select class="startChoice" hidden disabled autocomplete="off" '
+                      f'data-acc="{name}" aria-label="New ORF1 start for {name}">'
+                      '<option value="">Keep current start</option>' + "".join(labels) + '</select>')
+        rep = '<span class="badge">Representative</span>' if row.get("representative") else ""
+        items.append(f'<li><strong>{name}</strong><code>{escape(row["codon"])}</code>'
+                     f'{group_label}<i>{species}</i>{rep}{picker}{action}</li>')
+    controls = """
+    <div id="startBatch" hidden>
+      <div class="confirmActions">
+        <strong id="startCount" aria-live="polite"></strong>
+        <button id="clearStarts" type="button">Clear choices</button>
+        <button id="loginStarts" type="button">Connect GitHub</button>
+        <button id="submitStarts" type="button" disabled>Submit start corrections</button>
+      </div>
+      <label id="startAgreement" hidden><input type="checkbox" id="agreeStarts" autocomplete="off">
+        Temporarily withdraw the selected candidates and recheck the revised ORF1s in the next update.</label>
+      <p id="startBatchMsg" role="status"></p>
+    </div>""" if choices else ""
+    html = ('<details id="startAlerts" open><summary>ORF1 start alerts '
+            f'<span>{len(items):,}</span></summary>'
+            '<p>These start codons are not listed for their species. '
+            'Candidates stay eligible and these alerts do not block publication.</p>'
+            '<ul>' + "".join(items) + '</ul>' + controls + '</details>')
+    return html, choices
 
 
 def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header, assignments=None):
@@ -433,6 +488,13 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
     client = ""
     version = bundle["state"].get("target_version", "")
     actions = removable or assignable or approvals or (current_state and version and ids["open"])
+    alerts, choices = "", {}
+    if not outdated:
+        alerts, choices = start_alerts(genus, bundle.get("start_alerts", {}), current_state)
+        alerts += reference_alerts(genus, bundle.get("accepted_references", {}))
+    if choices:
+        assignments = {**assignments, "start_choices": choices}
+        actions = True
     if actions or drafts:
         client = "\n".join((scripts / filename).read_text(encoding="utf-8") for filename in
                            ("github_auth.js", "annotation_client.js", "curation_client.js"))
@@ -440,7 +502,6 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
     template = template.replace("@@CLIENT@@", client)
     program = template.split("<script>", 1)[1].split("</script>", 1)[0]
     policy_hash = base64.b64encode(hashlib.sha256(program.encode()).digest()).decode()
-    alerts = reference_alerts(genus, bundle.get("accepted_references", {})) if not outdated else ""
     parts = dict(DIGEST=state_hash if actions else "", VERSION=escape(version),
                  ALERTS=alerts, SYNC="" if outdated else "hidden",
                  ASSIGN=escape(json.dumps(assignments, separators=(",", ":"))), SITESTYLE=header[0], SITEHEADER=header[1], HASH=policy_hash, GENUS=escape(genus), GENERATION=str(int(bundle["state"]["generation"])),

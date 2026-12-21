@@ -185,3 +185,27 @@ def test_busy_runner_fails_instead_of_reporting_success(submit, runner, monkeypa
     with pytest.raises(RuntimeError, match="active local process"):
         runner.run()
     assert "No candidate was committed" in summary.read_text()
+
+
+def test_start_revision_batch_matches_one_snapshot(submit, runner):
+    data = request()
+    del data["review_ids"], data["species"]
+    data.update(action="revise_start", revisions=[
+        dict(accession=f"XY{i:06d}", sequence_sha256=f"{i:064x}", start_nt=4 + i * 3) for i in range(100)
+    ])
+    api = submit(data)
+    assert actions.processing_guard(api, 20, 1)["ready"]
+    assert runner.pushed_request(os.environ) == ("revise_start", GENUS, data)
+
+
+def test_start_revision_batch_disallows_mixed_or_duplicate_edits():
+    from scanellome_db.start_revision import requested_starts
+
+    row = dict(accession="XY100001", start_nt=4, sequence_sha256="a" * 64)
+    for rows in (None, [], [None], [row, row], [row] * 101, [dict(row, extra=1)],
+                 [dict(row, start_nt=True)], [dict(row, sequence_sha256="bad")]):
+        with pytest.raises(ValueError):
+            requested_starts(dict(action="revise_start", revisions=rows))
+    for key in ("accessions", "review_ids", "sequence_sha256", "start_nt"):
+        with pytest.raises(ValueError):
+            requested_starts(dict(action="revise_start", revisions=[row], **{key: None}))

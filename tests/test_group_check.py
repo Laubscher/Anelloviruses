@@ -3,10 +3,27 @@ import json
 
 from scanellome_db import group_check as check
 from scanellome_db.candidate_pages import encoded, sha256, tree_inputs
-from scanellome_db.visualization import candidate, trees
+from scanellome_db.visualization import candidate, dual_inference
 from test_candidate_pages import GENUS, apply_plan, make_plan, pages, payload, snapshot_bundle, snapshot_tree
 
 TREE = "((AX1,AX2),((BX1,(PX1,PX2)0.998),BX2),(CX1,CX2),(DX1,DX2));"
+
+
+IQ_ALERT = ("((AX1:1,AX2:1)80/95:1,((BX1:1,(PX1:1,PX2:1)83.5/94:1)95/93:1,BX2:1)96/99:1,"
+            "(CX1:1,CX2:1)91/95:1,(DX1:1,DX2:1)92/96:1);")
+IQ_CLEAR = ("(((AX1:1,AX2:1)90/94:1,(PX1:1,PX2:1)91/92:1)90/99:1,(BX1:1,BX2:1)95/98:1,"
+            "(CX1:1,CX2:1)91/95:1,(DX1:1,DX2:1)92/96:1);")
+
+
+def mock_results(folder, nt=IQ_ALERT, aa=IQ_CLEAR):
+    manifest = dict(version="2.3.6", models={"nt": "GTR+F+G4", "aa": "LG+F+G4"},
+                    seed=20261219, ufboot=1000, sh_alrt=1000, mafft="v7.505", translation="protein-x",
+                    input_sha256=sha256((folder / "input.fa").read_bytes()),
+                    alignment_sha256={"nt": "d" * 64, "aa": "e" * 64},
+                    tree_sha256={"nt": sha256(nt.encode()), "aa": sha256(aa.encode())})
+    (folder / "tree.nwk").write_text(nt + "\n")
+    (folder / "tree-aa.nwk").write_text(aa + "\n")
+    (folder / "iq.json").write_text(json.dumps(manifest))
 
 
 def example():
@@ -24,7 +41,8 @@ def example():
 def test_alert_and_escaping():
     records, descriptor, raw, _ = example()
     result = check.assess(GENUS, records, descriptor, raw)
-    assert result["status"] == "assessed"
+    assert result["status"] == "assessed" and result["method"] == check.LEGACY_METHOD
+    assert "iqtree" not in result and "aa_newick" not in result
     assert result["flags"] == [dict(species="P", group="A", neighbour="B", surrounding=2,
                                     accessions=["PX1", "PX2"], representatives=["PX1"], support=0.998)]
     assert b"PX1\tP\tA\tB\tyes\t0.998" in check.table(result)
@@ -72,11 +90,13 @@ def test_cache_reuse_does_not_run_alignment(monkeypatch):
     calls = []
     def run(folder, threads, translation):
         assert (folder / "input.fa").read_bytes() == fasta
-        (folder / "tree.nwk").write_text(TREE)
+        mock_results(folder)
         calls.append(translation)
-    monkeypatch.setattr(trees, "run_tree", run)
-    assert check.compute(None, None, GENUS, {}, 2) == raw
-    assert check.compute(None, None, GENUS, raw, 2) == raw
+    monkeypatch.setattr(dual_inference, "infer_pair", run)
+    # The pre-existing single FastTree result must not be reused as a pair.
+    pair = check.compute(None, None, GENUS, raw, 2)
+    assert (pair["newick"], pair["aa_newick"]) == (IQ_ALERT, IQ_CLEAR)
+    assert check.compute(None, None, GENUS, pair, 2) == pair
     assert calls == ["protein-x"]
 
 

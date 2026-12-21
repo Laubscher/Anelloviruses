@@ -1,6 +1,7 @@
 """Deadline-aware MAFFT alignment and resumable, unconstrained IQ-TREE 2 inference."""
 
 from collections import Counter
+from dataclasses import dataclass
 import json
 import math
 import os
@@ -72,7 +73,7 @@ def _run(argv, cwd, env, deadline, *, capture=False):
         stderr=subprocess.STDOUT if capture else None, text=True,
     )
     try:
-        text = proc.communicate(timeout=remaining)[0]
+        text = proc.communicate(timeout=None if math.isinf(remaining) else remaining)[0]
     except BaseException:
         # MAFFT has children of its own. Stop the entire job before copying files.
         for sig in (signal.SIGTERM, signal.SIGKILL):
@@ -91,7 +92,17 @@ def _run(argv, cwd, env, deadline, *, capture=False):
     return text
 
 
-def infer(work: Path, *, molecule: str, threads: int, seed: int, seconds: int) -> bool:
+@dataclass(frozen=True)
+class PreparedAlignment:
+    """The verified output of a separate, common MAFFT alignment job."""
+
+    path: Path
+    sha256: str
+    mafft: str
+
+
+def infer(work: Path, *, molecule: str, threads: int, seed: int, seconds: float,
+          prepared: PreparedAlignment | None = None) -> bool:
     """Use a dedicated workspace. False means the deadline interrupted computation."""
     work = Path(os.path.abspath(work))
     if molecule not in _MODELS or any(type(i) is not int or i < 1 for i in (threads, seed)):
@@ -115,7 +126,8 @@ def infer(work: Path, *, molecule: str, threads: int, seed: int, seconds: int) -
         raise RuntimeError("Install IQ-TREE 2")
     try:
         iq_version = _run([iq, "--version"], work, env, deadline, capture=True).strip().splitlines()[0]
-        mafft = _run(["mafft", "--version"], work, env, deadline, capture=True).strip().splitlines()[0]
+        mafft = (prepared.mafft if prepared is not None else
+                 _run(["mafft", "--version"], work, env, deadline, capture=True).strip().splitlines()[0])
     except subprocess.TimeoutExpired:
         return False
     if not re.search(r"IQ-TREE.*version 2\.", iq_version):
@@ -125,6 +137,8 @@ def infer(work: Path, *, molecule: str, threads: int, seed: int, seconds: int) -
     argv = arguments(molecule, threads, seed)
     settings = dict(input_sha256=digest(source), mafft=mafft, iqtree=iq_version,
                     method="mafft-auto-protein-x-v1", argv=argv)
+    if prepared is not None:
+        settings.update(method="shared-mafft-v1", prepared_sha256=prepared.sha256)
     marker = work / "iq-state.json"
     checkpoint = work / "ml.ckp.gz"
     state = {}
@@ -145,16 +159,20 @@ def infer(work: Path, *, molecule: str, threads: int, seed: int, seconds: int) -
     if "alignment" not in state:
         if checkpoint.exists():
             raise ValueError("IQ-TREE checkpoint lacks alignment provenance")
-        # Use a separate process group so the same deadline includes MAFFT.
-        try:
-            _run([sys.executable, "-m", __name__, str(work), str(threads)],
-                 Path(__file__).resolve().parents[1],
-                 dict(env, PYTHONPATH=os.pathsep.join(filter(None, sys.path))), deadline)
-        except subprocess.TimeoutExpired:
-            return False
+        if prepared is not None:
+            atomic_bytes(work / alignment, prepared.path.read_bytes())
+        else:
+            # Use a separate process group so the same deadline includes MAFFT.
+            try:
+                _run([sys.executable, "-m", __name__, str(work), str(threads)],
+                     Path(__file__).resolve().parents[1],
+                     dict(env, PYTHONPATH=os.pathsep.join(filter(None, sys.path))), deadline)
+            except subprocess.TimeoutExpired:
+                return False
         state["alignment"] = digest(work / alignment)
         save()
-    elif digest(work / alignment) != state["alignment"]:
+    if (prepared is not None and state["alignment"] != prepared.sha256
+            or digest(work / alignment) != state["alignment"]):
         raise ValueError("IQ-TREE input alignment changed")
 
     if "results" in state:

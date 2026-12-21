@@ -233,7 +233,8 @@ def test_writer_jobs_share_pages_lock_while_build_jobs_do_not():
     shared = database["concurrency"]
     writers = releases["concurrency"]
     assert shared["group"] != writers["group"]
-    assert shared == trees["concurrency"] == site["concurrency"] == annotations["concurrency"]
+    assert "concurrency" not in trees
+    assert shared == site["concurrency"] == annotations["concurrency"]
     for task in (site["jobs"]["publish"], annotations["jobs"]["persist"],
                  trees["jobs"]["publish"], database["jobs"]["persist"], iq["jobs"]["publish"]):
         assert task["concurrency"] == writers
