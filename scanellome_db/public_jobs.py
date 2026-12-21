@@ -11,8 +11,7 @@ import tempfile
 
 from .config import GENERA, PRERELEASE_GENERA, save_json
 from .core import atomic_bytes
-from .metadata import version
-from .publication import GitHub, NAME, Publisher, read_fasta
+from .publication import GitHub, NAME, Publisher, historical_version, read_fasta
 from .visualization.collect import read_genus
 from .visualization.publish import plan, release_tags
 
@@ -32,7 +31,7 @@ def release(service, alias):
     matches = [m for path in paths if (m := NAME.fullmatch(path)) and m[1] == genus]
     if not matches:
         raise ValueError("No public FASTA for " + genus)
-    selected = max(matches, key=lambda m: version(m[2]))
+    selected = max(matches, key=lambda m: historical_version(m[2]))
     path, label = selected[0], selected[2]
     tag = Path(path).stem
     commit = service.tag_commit(tag)

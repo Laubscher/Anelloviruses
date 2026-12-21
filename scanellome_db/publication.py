@@ -23,6 +23,13 @@ PAGES_BRANCH = "gh-pages"
 NAME = re.compile("FASTA/([A-Z][A-Za-z]+)_(20\\d{2}\\.\\d+)\\.fasta\\Z")
 
 
+def historical_version(label):
+    """Sort existing YYYY.0 releases without allowing new zero-numbered releases."""
+    if re.fullmatch(r"20[0-9]{2}\.0", label):
+        return int(label[:4]), 0, float("inf")
+    return version(label)
+
+
 def run(*args, cwd=None):
     result = subprocess.run(args, cwd=cwd, capture_output=True, check=False)
     if result.returncode:
@@ -203,7 +210,7 @@ def update_index(content, items):
         match = matches[0]
         old = match["old"]
         old_version = old.removeprefix(item["genus"] + "_")
-        if old_version != old and version(old_version) > version(item["version"]):
+        if old_version != old and historical_version(old_version) > version(item["version"]):
             continue
         if match["label"].count(old) != 1:
             raise ValueError(
@@ -335,9 +342,9 @@ class Publisher:
             if (
                 match
                 and match[1] == item["genus"]
-                and (version(match[2]) < version(item["version"]))
+                and (historical_version(match[2]) < version(item["version"]))
             ):
-                older.append((version(match[2]), path))
+                older.append((historical_version(match[2]), path))
         current = item["records"]
         lines = ["Changelog:", "", f"[{item['version']}]:", ""]
         if not older:
@@ -404,13 +411,13 @@ class Publisher:
         ):
             match = NAME.fullmatch(path)
             if match and match[1] == item["genus"] and (path != item["path"]):
-                versions.append((version(match[2]), match[2]))
+                versions.append((historical_version(match[2]), match[2]))
         for tag in (
             self.git("tag", "--list", item["genus"] + "_20*").decode().splitlines()
         ):
             match = NAME.fullmatch("FASTA/" + tag + ".fasta")
             if match:
-                versions.append((version(match[2]), match[2]))
+                versions.append((historical_version(match[2]), match[2]))
         if versions:
             latest, label = max(versions)
             if version(item["version"]) <= latest:

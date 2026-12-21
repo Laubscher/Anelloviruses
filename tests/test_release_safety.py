@@ -93,3 +93,26 @@ def test_publication_reads_tags_in_explicit_repo(repo, tmp_path, monkeypatch):
     subprocess.run(["git", "init", "--quiet", str(repo.root)], check=True)
     monkeypatch.chdir(tmp_path)
     assert Publisher(repo.root).tag_commit(f"{GENUS}_2026.1") is None
+
+
+def test_zero_release_in_existing_tags_and_files(repo):
+    service = Publisher(repo.root)
+    git = service.git
+    git("init", "--quiet")
+    old = repo.fasta / f"{GENUS}_2022.0.fasta"
+    old.write_bytes((repo.fasta / f"{GENUS}_2025.3.fasta").read_bytes())
+    git("add", str(old))
+    git(
+        "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+        "commit", "-qm", "Historical release",
+    )
+    git("tag", f"{GENUS}_2022.0")
+    item = dict(
+        genus=GENUS, version="2026.1", tag=f"{GENUS}_2026.1",
+        path=f"FASTA/{GENUS}_2026.1.fasta", records=read_fasta(old.read_bytes(), GENUS),
+    )
+    service.check_version(item, "HEAD")
+    assert old.name in service.release_notes(item, "HEAD")
+    git("tag", f"{GENUS}_2027.0")
+    with pytest.raises(ValueError, match="newer than 2027.0"):
+        service.check_version(item, "HEAD")
