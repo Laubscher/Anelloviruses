@@ -23,6 +23,18 @@ def parser():
         p.add_argument("--repo", type=Path, default=Path.cwd(), help="Repository root")
         return p
 
+    p = common("survey", "Screen new Anelloviridae and retain unclassified primate records")
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--genbank", action="store_true", help="Survey the complete family")
+    mode.add_argument("--input", type=Path, help="Local TSV with accession, host and genus")
+    mode.add_argument("--rescore", type=Path, help="Re-evaluate saved ORF1s without host lookups")
+    p.add_argument("--check", action="store_true", help="Count new identifiers without fetching records")
+    p.add_argument("--email", default=os.getenv("NCBI_EMAIL", ""))
+    p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--limit", type=int, help="Process at most this many new accessions")
+    p.add_argument("--genus-identity", help="Inclusive panel identity percentage. No OUT without this rule.")
+    p.add_argument("--record-out", action="store_true",
+                   help="Record confirmed exclusions in src/accessions.tsv and refresh its JSON")
     p = common("download", "Search and download NCBI records")
     p.add_argument("genera", nargs="+")
     p.add_argument("--out", type=Path, required=True)
@@ -244,6 +256,12 @@ def execute(args):
                     ]
                 )
         return
+    if args.command == "survey":
+        from .screening.survey import run
+
+        result = run(repo, args)
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return result
     if args.command == "download":
         from .acquisition import collect
 

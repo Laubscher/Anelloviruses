@@ -238,16 +238,24 @@ def partition(ids, here, anywhere, history, excluded):
     return groups
 
 
-def extract_orfs(rows, src, folder, threads=1):
+def extract_orfs(rows, src, folder, threads=1, *, minimum_by_accession=None):
     from .orf import extract_orfs as extract_parallel
 
-    return extract_parallel(rows, src, folder, threads=threads)
+    return extract_parallel(
+        rows, src, folder, threads=threads, minimum_by_accession=minimum_by_accession
+    )
 
 
-def validate_extraction(sequence, header):
-    """Check the legacy extraction contract before the independent quality screen."""
+def check_orf_minimum(minimum):
+    if type(minimum) is not int or minimum not in (1500, 1800):
+        raise ValueError("ORF1 minimum must be 1500 or 1800 nt")
+
+
+def validate_extraction(sequence, header, *, minimum=1800):
+    """Check the complete ORF1 including the stop codon before quality screening."""
+    check_orf_minimum(minimum)
     if (
-        len(sequence) < 1800
+        len(sequence) < minimum
         or len(sequence) % 3
         or not DNA.issuperset(sequence)
         or sequence[:3] not in {"ATG", "ACG"}
@@ -260,9 +268,9 @@ def validate_extraction(sequence, header):
         raise InvalidORF1("Invalid ORF1 - " + header)
 
 
-def validate_orf1(sequence, header):
+def validate_orf1(sequence, header, *, minimum=1800):
     """Reject definite internal stops even on manual paths outside the quality screen."""
-    validate_extraction(sequence, header)
+    validate_extraction(sequence, header, minimum=minimum)
     for i in range(3, len(sequence) - 3, 3):
         if amino_options(sequence[i:i + 3]) == {"*"}:
             raise InvalidORF1(f"Internal stop at codon {i // 3 + 1} - {header}")
