@@ -4,7 +4,6 @@ on:
   push:
     branches: [dev]
     paths:
-      - '.github/workflows/candidate-site.yml'
       - 'config/sample_metadata.tsv'
       - 'config/alternative_starts.tsv'
       - 'scanellome_db/start_alerts.py'
@@ -48,6 +47,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  forward:
+    name: Forward request to dev
+    if: >-
+      github.repository == 'Laubscher/Anelloviruses' &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/dev-dispatch.yml
+    with:
+      target: candidate-site.yml
+
   publish:
     concurrency:
       group: publication-db-anellovirus

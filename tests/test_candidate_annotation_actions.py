@@ -216,7 +216,8 @@ def test_annotation_workflow_preserves_queue_and_permission_boundaries():
     assert not any("sudo" in step.get("run", "") for step in process)
     upload = annotation["jobs"]["persist"]["steps"][-1]
     assert upload["with"]["name"] == "scanellome-database-${{ github.run_id }}"
-    for workflow in (annotation, trees, load("candidate-iq-unit.yml"), load("candidate-iq-stage.yml")):
+    for workflow in (annotation, trees, load("candidate-tree-jobs.yml"),
+                     load("candidate-iq-unit.yml"), load("candidate-iq-stage.yml")):
         for job in workflow["jobs"].values():
             for step in job.get("steps", []):
                 if step.get("uses", "").startswith("actions/upload-artifact@"):

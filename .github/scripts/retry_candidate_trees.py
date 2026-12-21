@@ -1,0 +1,110 @@
+"""Retry the original dev run only after a controlled IQ-TREE pause."""
+from collections import Counter
+import json
+import os
+import re
+import subprocess
+
+REPO = "Laubscher/Anelloviruses"
+WORKFLOWS = {
+    ".github/workflows/candidate-trees.yml": {"workflow_dispatch", "workflow_run"},
+    ".github/workflows/candidate-iq-genera.yml": {"workflow_dispatch"},
+    ".github/workflows/candidate-iq-ignored.yml": {"push"},
+}
+MAX_RETRIES = 5
+PAUSE_STEP = "Stop publication and make a paused job retryable"
+JOB = re.compile(r"(?:.* / )?([a-z0-9-]+) / IQ-TREE 2 (nucleotides / nt|proteins / aa)")
+CACHE = re.compile(r"scanellome-dual-v1-(nt|aa)-[0-9a-f]{64}-[0-9a-f]{64}-partial-([0-9]+)-([0-9]+)")
+
+
+def api(path, method="GET"):
+    data = subprocess.check_output(
+        ["gh", "api", "--method", method, f"repos/{REPO}/actions/{path}"], timeout=45
+    )
+    return json.loads(data) if data.strip() else {}
+
+
+def pages(endpoint, key):
+    delimiter = "&" if "?" in endpoint else "?"
+    for page in range(1, 51):
+        result = api(f"{endpoint}{delimiter}per_page=100&page={page}")
+        yield from result[key]
+        if page * 100 >= result["total_count"]:
+            return
+    raise RuntimeError("Too many results to establish retry eligibility")
+
+
+def eligible(run, run_id, attempt):
+    return (
+        run["id"] == run_id and run["run_attempt"] == attempt
+        and run["status"] == "completed" and run["conclusion"] == "failure"
+        and run["head_branch"] == "dev"
+        and (run.get("head_repository") or {}).get("full_name") == REPO
+        and run["event"] in WORKFLOWS.get(run["path"], ())
+        and 1 <= attempt <= MAX_RETRIES
+    )
+
+
+def paused(job, attempt):
+    match = JOB.fullmatch(job["name"])
+    if (not match or job["run_attempt"] != attempt or job["conclusion"] != "failure"
+            or [s["name"] for s in job["steps"] if s["conclusion"] == "failure"] != [PAUSE_STEP]):
+        return None
+    return match[1], match[2][-2:]
+
+
+def resume(run_id, expected_attempt=None, dry_run=True):
+    base = f"runs/{run_id}"
+    run = api(base)
+    attempt = run["run_attempt"]
+    if expected_attempt is not None and expected_attempt != attempt:
+        return "Skipped a stale completion event."
+    if not eligible(run, run_id, attempt):
+        return "No retry. The run is ineligible or the limit of five retries was reached."
+
+    # The failed-jobs API retries every failure. Never mix a pause with a real error.
+    units = []
+    for job in pages(f"{base}/jobs?filter=latest", "jobs"):
+        if job["conclusion"] in ("success", "skipped"):
+            continue
+        unit = paused(job, attempt)
+        if not unit:
+            return "Manual review required. A failure was not an IQ-TREE time-budget pause."
+        units.append(unit)
+    if not units or len(units) != len(set(units)):
+        return "No unambiguous paused jobs found."
+
+    copies = {a["name"] for a in pages(f"{base}/artifacts", "artifacts")
+              if not a["expired"] and a["size_in_bytes"] > 0}
+    if any(f"candidate-paused-{unit}-{stage}-{attempt}" not in copies for unit, stage in units):
+        return "Manual review required. A recovery artifact is missing."
+    # Cache names carry the input digest, molecule, run and attempt, but not the unit name.
+    keys = {c["key"] for c in pages("caches?ref=refs%2Fheads%2Fdev&key=scanellome-dual-v1-", "actions_caches")
+            if c["ref"] == "refs/heads/dev" and c["size_in_bytes"] > 0}
+    cached = Counter(m[1] for key in keys if (m := CACHE.fullmatch(key))
+                     and (m[2], m[3]) == (str(run_id), str(attempt)))
+    if cached != Counter(stage for _, stage in units):
+        return "Manual review required. Partial caches do not match this attempt."
+
+    if dry_run:
+        return f"Dry run. {len(units)} paused IQ-TREE jobs eligible for retry {attempt}/{MAX_RETRIES}."
+    # A user may have started a manual retry while we inspected the artifacts.
+    current = api(base)
+    if not eligible(current, run_id, attempt) or current["head_sha"] != run["head_sha"]:
+        return "Skipped. The run changed during verification."
+    api(f"{base}/rerun-failed-jobs", "POST")
+    return f"Requested retry {attempt}/{MAX_RETRIES} for {len(units)} paused jobs and their dependents."
+
+
+if __name__ == "__main__":
+    raw = os.environ["TREE_RUN_ID"]
+    if not re.fullmatch(r"[1-9][0-9]{0,18}", raw) or os.environ["GITHUB_REPOSITORY"] != REPO:
+        raise SystemExit("Expected a numeric run ID in the SCANellome repository.")
+    event_attempt = os.environ.get("TREE_ATTEMPT")
+    if os.environ["GITHUB_EVENT_NAME"] == "workflow_run" and not event_attempt:
+        raise SystemExit("Missing source attempt.")
+    message = resume(int(raw), int(event_attempt) if event_attempt else None,
+                     dry_run=os.environ.get("DRY_RUN", "true").lower() != "false")
+    print(message)
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+        print(f"[Candidate run {raw}](https://github.com/{REPO}/actions/runs/{raw}) - {message}", file=summary)

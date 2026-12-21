@@ -221,7 +221,7 @@ def test_legacy_request_suffix_is_parsed_explicitly():
 def test_writer_jobs_share_pages_lock_while_build_jobs_do_not():
     root = Path(__file__).parents[1] / ".github/workflows"
     workflow = lambda name: yaml.load((root / name).read_text(), Loader=yaml.BaseLoader)
-    database, trees, releases = map(workflow, ["database.yml", "candidate-trees.yml", "prerelease-genus.yml"])
+    database, trees, releases = map(workflow, ["database.yml", "candidate-tree-jobs.yml", "prerelease-genus.yml"])
     group = releases["jobs"]["publish"]["concurrency"]["group"]
     assert database["jobs"]["persist"]["concurrency"]["group"] == group
     assert trees["jobs"]["publish"]["concurrency"]["group"] == group

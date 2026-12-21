@@ -163,6 +163,9 @@ def test_checkpoint_is_bound_to_the_request_and_inventory(tmp_path, invalid):
 
 def test_job_limits_and_permissions():
     jobs = yaml.safe_load((ROOT / ".github/workflows/database.yml").read_text())["jobs"]
+    forward = jobs.pop("forward")
+    assert forward["uses"] == "./.github/workflows/dev-dispatch.yml"
+    assert forward["permissions"] == {"actions": "write"}
     assert {k: v["timeout-minutes"] for k, v in jobs.items()} == dict(
         database=360, classification=360, representatives=360, persist=20)
     assert [k for k, v in jobs.items() if v["permissions"]["contents"] == "write"] == ["persist"]
@@ -171,7 +174,7 @@ def test_job_limits_and_permissions():
         assert any("artifact-ids" in step.get("with", {}) for step in jobs[name]["steps"])
     assert "needs.representatives.result == 'skipped'" in jobs["persist"]["if"]
     assert "!cancelled()" in jobs["persist"]["if"]
-    trees = yaml.safe_load((ROOT / ".github/workflows/candidate-trees.yml").read_text())["jobs"]
+    trees = yaml.safe_load((ROOT / ".github/workflows/candidate-tree-jobs.yml").read_text())["jobs"]
     assert trees["preview"]["timeout-minutes"] == 360 and trees["publish"]["timeout-minutes"] == 360
 
 

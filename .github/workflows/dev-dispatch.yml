@@ -1,0 +1,65 @@
+name: SCANellome - route candidate requests to dev
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  dispatch:
+    if: >-
+      github.repository == 'Laubscher/Anelloviruses' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'workflow_run' && inputs.target == 'candidate-trees.yml' &&
+        (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      # No checkout, no downloaded artifacts and no write access to the repository.
+      - name: Submit a single request and link to the run that will do the work
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ inputs.target }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$TARGET" in
+            database.yml|candidate-annotations.yml|candidate-site.yml|candidate-trees.yml|candidate-iq-genera.yml|iqtree-all.yml|iqtree-representatives.yml) ;;
+            *) echo "::error::Unexpected candidate workflow"; exit 1 ;;
+          esac
+          case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
+            workflow_dispatch:refs/heads/main)
+              payload=$(jq -ce '{ref:"dev", inputs:(.inputs // {})}' "$GITHUB_EVENT_PATH")
+              ;;
+            workflow_run:refs/heads/main|workflow_run:refs/heads/dev)
+              [[ "$TARGET" == candidate-trees.yml ]]
+              payload=$(jq -ce --arg repo "$GITHUB_REPOSITORY" '
+                def positive: type == "number" and . > 0 and . == floor;
+                .workflow_run
+                | select(.head_repository.full_name == $repo and .head_branch == "dev"
+                  and .conclusion == "success" and .status == "completed"
+                  and (.event == "push" or .event == "workflow_dispatch")
+                  and (.path == ".github/workflows/database.yml" or
+                       .path == ".github/workflows/candidate-annotations.yml")
+                  and (.id | positive) and (.run_attempt | positive))
+                | {ref:"dev", inputs:{run_id:(.id|tostring),source_attempt:(.run_attempt|tostring),genus:"all"}}
+              ' "$GITHUB_EVENT_PATH")
+              ;;
+            *) exit 1 ;;
+          esac
+          response=$(gh api --method POST -H 'X-GitHub-Api-Version: 2026-03-10' \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/$TARGET/dispatches" --input - <<< "$payload")
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions"
+          id=$(jq -r '.workflow_run_id // empty' <<< "$response")
+          if [[ "$id" =~ ^[0-9]+$ ]]; then
+            url="$url/runs/$id"
+          else
+            url="$url/workflows/$TARGET?query=branch%3Adev"
+          fi
+          echo "Requested by @$GITHUB_ACTOR. [Follow the run on dev]($url). Check its result there." >> "$GITHUB_STEP_SUMMARY"

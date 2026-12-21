@@ -259,10 +259,12 @@ def test_redirect_download_never_forwards_github_token(tmp_path):
 def test_workflow_uses_read_only_exact_run_and_separate_checkouts():
     import yaml
     path = Path(__file__).parents[1] / ".github/workflows/candidate-trees.yml"
-    workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+    router = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+    assert router["permissions"] == {}
+    assert router["on"]["workflow_run"]["workflows"] == ["SCANellome - database", "SCANellome - candidate annotations"]
+    assert router["on"]["workflow_run"]["types"] == ["completed"]
+    workflow = yaml.load(path.with_name("candidate-tree-jobs.yml").read_text(), Loader=yaml.BaseLoader)
     assert workflow["permissions"] == {"contents": "read", "actions": "read"}
-    assert workflow["on"]["workflow_run"]["workflows"] == ["SCANellome - database", "SCANellome - candidate annotations"]
-    assert workflow["on"]["workflow_run"]["types"] == ["completed"]
     steps = workflow["jobs"]["prepare"]["steps"]
     preview = workflow["jobs"]["preview"]["steps"]
     for stage, source in [
@@ -276,6 +278,10 @@ def test_workflow_uses_read_only_exact_run_and_separate_checkouts():
         assert checkouts[1]["with"]["ref"] == source
     token_steps = [step for step in steps if "GH_TOKEN" in step.get("env", {})]
     assert len(token_steps) == 1 and token_steps[0]["id"] == "input"
+    fetch = token_steps[0]
+    assert fetch["env"]["SOURCE_RUN_ID"] == "${{ inputs.run_id }}"
+    assert fetch["env"]["SOURCE_RUN_ATTEMPT"] == "${{ inputs.source_attempt || '0' }}"
+    assert '--run-id "$SOURCE_RUN_ID" --run-attempt "$SOURCE_RUN_ATTEMPT"' in fetch["run"]
     build = next(step for step in preview if step["name"] == "Build candidate tree previews")
     assert build["working-directory"] == "consumer"
     assert "env" not in build

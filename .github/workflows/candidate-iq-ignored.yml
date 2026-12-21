@@ -50,7 +50,7 @@ jobs:
       contents: write
       pages: write
       actions: read
-    uses: ./.github/workflows/candidate-trees.yml
+    uses: ./.github/workflows/candidate-tree-jobs.yml
     with:
       run_id: current
       genus: ${{ matrix.genus }}
