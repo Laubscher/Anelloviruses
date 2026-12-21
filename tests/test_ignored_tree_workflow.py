@@ -31,11 +31,11 @@ def test_ignore_only_push_skips_empty_matrix_and_uses_current_snapshot():
     assert "needs.select.outputs.genera != ''" in job["if"]
     assert job["strategy"]["matrix"]["genus"] == "${{ fromJSON(needs.select.outputs.genera) }}"
     assert job["strategy"]["fail-fast"] == "false"
-    assert job["uses"] == "./.github/workflows/candidate-trees.yml"
+    assert job["uses"] == "./.github/workflows/candidate-tree-jobs.yml"
     assert job["with"] == {"run_id": "current", "genus": "${{ matrix.genus }}"}
-    assert "push" not in MAIN["on"]
+    assert "push" not in workflow("trees")["on"] and set(MAIN["on"]) == {"workflow_call"}
     prepare = MAIN["jobs"]["prepare"]
     assert "github.event_name == 'push' && github.ref == 'refs/heads/dev' && inputs.run_id == 'current'" in prepare["if"]
     guards = {step["id"]: step.get("if") for step in prepare["steps"] if "id" in step}
     assert "github.event_name == 'push'" in guards["current"] and "inputs.run_id == 'current'" in guards["current"]
-    assert guards["input"] == "github.event_name == 'workflow_run' || inputs.run_id != 'current'"
+    assert guards["input"] == "inputs.run_id != 'current'"

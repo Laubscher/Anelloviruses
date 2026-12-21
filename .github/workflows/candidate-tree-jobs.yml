@@ -1,0 +1,281 @@
+name: SCANellome - candidate tree jobs
+
+on:
+  workflow_call:
+    inputs:
+      run_id:
+        type: string
+        required: true
+      genus:
+        type: string
+        required: true
+      source_attempt:
+        type: string
+        required: false
+        default: '0'
+
+permissions:
+  contents: read
+  actions: read
+
+# Long-running inference must not hold the database/annotation writer queue.
+# Publication is serialized and rechecks the candidate state against dev.
+jobs:
+  prepare:
+    name: Validate candidate snapshots and plan independent trees
+    if: >-
+      github.repository == 'Laubscher/Anelloviruses' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev') ||
+       (github.event_name == 'push' && github.ref == 'refs/heads/dev' && inputs.run_id == 'current'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      source_sha: ${{ steps.input.outputs.source_sha || steps.current.outputs.source_sha }}
+      ready: ${{ steps.input.outputs.ready || steps.current.outputs.ready }}
+      publish_ready: ${{ steps.input.outputs.publish_ready || steps.current.outputs.publish_ready }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      planned: ${{ steps.plan.outputs.planned }}
+      plan_id: ${{ steps.units.outputs.artifact-id }}
+      context_id: ${{ steps.context.outputs.artifact-id }}
+    steps:
+      - name: Check out trusted consumer code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: consumer
+          persist-credentials: false
+
+      - name: Install consumer package
+        working-directory: consumer
+        run: |
+          python3 -m venv "$RUNNER_TEMP/candidate-venv"
+          "$RUNNER_TEMP/candidate-venv/bin/python" -m pip install '.[trees]'
+
+      - name: Validate producer and download its artifact
+        id: input
+        if: inputs.run_id != 'current'
+        working-directory: consumer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.run_id }}
+          SOURCE_RUN_ATTEMPT: ${{ inputs.source_attempt || '0' }}
+          CONSUMER_SHA: ${{ github.sha }}
+        run: |
+          "$RUNNER_TEMP/candidate-venv/bin/python" -m scanellome_db.candidate_artifacts \
+            --run-id "$SOURCE_RUN_ID" --run-attempt "$SOURCE_RUN_ATTEMPT" \
+            --consumer-sha "$CONSUMER_SHA" \
+            --out "$RUNNER_TEMP/candidate-input" \
+            --provenance "$RUNNER_TEMP/candidate-results/provenance.json"
+
+      - name: Export selected current candidates from the immutable dev checkout
+        id: current
+        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && inputs.run_id == 'current'
+        working-directory: consumer
+        env:
+          GENUS: ${{ inputs.genus }}
+        run: |
+          "$RUNNER_TEMP/candidate-venv/bin/python" -m scanellome_db.dual_jobs current \
+            --repo . --genus "$GENUS" --out "$RUNNER_TEMP/candidate-input" \
+            --provenance "$RUNNER_TEMP/candidate-results/provenance.json"
+
+      - name: Check out the exact producer data
+        if: steps.input.outputs.ready == 'true' || steps.current.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ steps.input.outputs.source_sha || steps.current.outputs.source_sha }}
+          path: source
+          persist-credentials: false
+
+      - name: Plan IQ-TREE inputs by genus, group and whole tree
+        id: plan
+        if: steps.input.outputs.ready == 'true' || steps.current.outputs.ready == 'true'
+        working-directory: consumer
+        run: |
+          "$RUNNER_TEMP/candidate-venv/bin/python" -m scanellome_db.dual_jobs plan \
+            --repo "$GITHUB_WORKSPACE/source" --input "$RUNNER_TEMP/candidate-input" \
+            --out "$RUNNER_TEMP/plan" --provenance "$RUNNER_TEMP/candidate-results/provenance.json"
+
+      - name: Share the exact input sequences and plan
+        id: units
+        if: steps.plan.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: true
+          name: candidate-plan-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.genus || 'batch' }}
+          path: ${{ runner.temp }}/plan
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Preserve the validated source and provenance separately from calculations
+        if: steps.input.outputs.ready == 'true' || steps.input.outputs.publish_ready == 'true' || steps.current.outputs.ready == 'true'
+        run: |
+          mkdir "$RUNNER_TEMP/context"
+          mv "$RUNNER_TEMP/candidate-results" "$RUNNER_TEMP/context/"
+          if [[ -d "$RUNNER_TEMP/candidate-input" ]]; then
+            mv "$RUNNER_TEMP/candidate-input" "$RUNNER_TEMP/context/"
+          fi
+
+      - name: Save the source for collection
+        id: context
+        if: steps.input.outputs.ready == 'true' || steps.input.outputs.publish_ready == 'true' || steps.current.outputs.ready == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: true
+          name: candidate-source-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.genus || 'batch' }}
+          path: ${{ runner.temp }}/context
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Retain a safe diagnostic if producer validation failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: true
+          name: candidate-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.genus || 'batch' }}
+          path: ${{ runner.temp }}/candidate-results/provenance.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  calculate:
+    name: ${{ matrix.unit }}
+    needs: prepare
+    if: needs.prepare.outputs.planned == 'true'
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    uses: ./.github/workflows/candidate-iq-unit.yml
+    with:
+      unit: ${{ matrix.unit }}
+      digest: ${{ matrix.digest }}
+      plan_id: ${{ needs.prepare.outputs.plan_id }}
+
+  preview:
+    name: Verify the pairs and render candidate previews
+    needs: [prepare, calculate]
+    if: >-
+      always() && !cancelled() && needs.prepare.result == 'success' &&
+      needs.prepare.outputs.context_id != '' &&
+      (needs.calculate.result == 'success' ||
+       (needs.prepare.outputs.planned != 'true' && needs.calculate.result == 'skipped'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      publish_ready: ${{ needs.prepare.outputs.publish_ready }}
+    steps:
+      - name: Require the plan ID before restoring a candidate snapshot
+        if: needs.prepare.outputs.ready == 'true'
+        env:
+          PLAN_ID: ${{ needs.prepare.outputs.plan_id }}
+        run: '[[ "$PLAN_ID" =~ ^[0-9]+$ ]]'
+
+      - name: Check out trusted consumer code
+        if: needs.prepare.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: consumer
+          persist-credentials: false
+
+      - name: Check out the exact producer data
+        if: needs.prepare.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+          path: source
+          persist-credentials: false
+
+      - name: Restore validated inputs and producer provenance
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.context_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/context
+          merge-multiple: true
+          digest-mismatch: error
+
+      - name: Restore the exact plan
+        if: needs.prepare.outputs.ready == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.plan_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/plan
+          merge-multiple: true
+          digest-mismatch: error
+
+      # Match the immutable plan, not the retry attempt. Successful siblings
+      # from earlier attempts of this run must survive a failed-jobs retry.
+      - name: Download the completed per-unit pairs
+        if: needs.prepare.outputs.planned == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: candidate-pair-${{ needs.prepare.outputs.plan_id }}-*
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/pairs
+          merge-multiple: true
+          digest-mismatch: error
+
+      - name: Build candidate tree previews
+        if: needs.prepare.outputs.ready == 'true'
+        working-directory: consumer
+        run: |
+          python3 -m venv "$RUNNER_TEMP/candidate-venv"
+          python="$RUNNER_TEMP/candidate-venv/bin/python"
+          "$python" -m pip install '.[trees]'
+          mkdir -p "$RUNNER_TEMP/pairs"
+          "$python" -m scanellome_db.dual_jobs collect \
+            --repo "$GITHUB_WORKSPACE/source" --input "$RUNNER_TEMP/context/candidate-input" \
+            --plan "$RUNNER_TEMP/plan" --results "$RUNNER_TEMP/pairs" \
+            --out "$RUNNER_TEMP/context/candidate-results/trees" \
+            --provenance "$RUNNER_TEMP/context/candidate-results/provenance.json"
+
+      - name: Upload previews and validation reports
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: true
+          name: scanellome-candidate-trees-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.genus || 'batch' }}
+          path: ${{ runner.temp }}/context/candidate-results/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: preview
+    if: always() && !cancelled() && needs.preview.result == 'success' && needs.preview.outputs.publish_ready == 'true' && needs.preview.outputs.artifact_id != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: write
+      actions: read
+      pages: write
+    concurrency:
+      group: publication-db-anellovirus
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - name: Check out trusted publisher code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download the verified tree build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.preview.outputs.artifact_id }}
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/candidate-publish
+          digest-mismatch: error
+      - name: Install publisher dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[trees]'
+      - name: Publish current candidate pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          .venv/bin/python -m scanellome_db.candidate_actions publish-pages \
+            --repo . --input "$RUNNER_TEMP/candidate-publish"

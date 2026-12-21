@@ -51,6 +51,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  forward:
+    name: Forward request to dev
+    if: >-
+      github.repository == 'Laubscher/Anelloviruses' &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/dev-dispatch.yml
+    with:
+      target: database.yml
+
   database:
     name: Download and screen ORF1 or run a manual request
     if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev'

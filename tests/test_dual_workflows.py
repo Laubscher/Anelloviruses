@@ -13,7 +13,7 @@ def workflow(name):
     return yaml.load(path.read_text(), Loader=yaml.BaseLoader)
 
 
-MAIN = workflow("trees")
+MAIN = workflow("tree-jobs")
 UNIT = workflow("iq-unit")
 STAGE = workflow("iq-stage")
 
@@ -22,7 +22,7 @@ def test_plan_one_pair_per_unit_and_collect_successful_siblings():
     jobs = MAIN["jobs"]
     prepare, matrix, collect = (jobs[name] for name in ("prepare", "calculate", "preview"))
     assert "github.ref == 'refs/heads/dev'" in prepare["if"]
-    assert "github.event.workflow_run.head_repository.full_name == github.repository" in prepare["if"]
+    assert "github.event.workflow_run.head_repository.full_name == github.repository" in workflow("trees")["jobs"]["forward"]["if"]
     current = next(s for s in prepare["steps"] if s.get("id") == "current")
     assert "workflow_dispatch" in current["if"] and "inputs.run_id == 'current'" in current["if"]
     assert "dual_jobs current" in current["run"] and "GH_TOKEN" not in current["env"]
@@ -117,11 +117,13 @@ def test_independent_genus_publications_do_not_share_artifact_names():
     launch = workflow("iq-genera")
     assert set(launch["on"]) == {"workflow_dispatch"}
     job = launch["jobs"]["genera"]
-    assert job["uses"] == "./.github/workflows/candidate-trees.yml"
+    assert job["uses"] == "./.github/workflows/candidate-tree-jobs.yml"
     assert job["strategy"]["fail-fast"] == "false"
     assert "refs/heads/dev" in job["if"]
     assert job["with"] == {"genus": "${{ matrix.genus }}", "run_id": "current"}
-    assert set(MAIN["on"]["workflow_call"]["inputs"]) == set(job["with"])
+    inputs = MAIN["on"]["workflow_call"]["inputs"]
+    assert {name for name, spec in inputs.items() if spec["required"] == "true"} == set(job["with"])
+    assert inputs["source_attempt"] == {"type": "string", "required": "false", "default": "0"}
     major, small, all_genera = map(json.loads, re.findall(r"'(\[.*?\])'", job["strategy"]["matrix"]["genus"]))
     assert major + small == all_genera
     assert tuple(GENERA[g] for g in all_genera) == PRERELEASE_GENERA
