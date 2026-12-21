@@ -41,6 +41,14 @@ class Entry:
     source: str
 
 
+PENDING_TAXONOMY = "pending_taxonomy"
+
+
+def release_entry(species):
+    reason = PENDING_TAXONOMY if species.startswith("Unclassified-") else "manual_release"
+    return Entry("integrated", reason, True, True, "candidate_review")
+
+
 def history_path(src):
     path = Path(src) / "accessions.tsv"
     if path.is_symlink():

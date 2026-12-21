@@ -16,6 +16,7 @@ from .config import GENERA, select_genera, source_fingerprint
 from .core import accession, atomic_bytes, records
 from .metadata import FIELDS, fields
 from .representative_review import fasta_bytes
+from .species_numbering import RESTORED_NAMES
 
 SCHEMA = "scanellome-candidate-annotations-v1"
 REQUEST_SCHEMA = "scanellome-candidate-annotation-request-v1"
@@ -51,12 +52,16 @@ def empty_annotations(genus):
 
 
 def _valid_species_correction(genus, row):
-    """Accept a reviewed composite resolution or an exemplar-backed split."""
+    """Accept only reviewed resolutions, exemplar splits and historical restorations."""
     required = {"sequence_sha256", "group", "species", "previous_species"}
-    if (not isinstance(row, dict) or set(row) not in (required, required | {"split_exemplar"})
+    allowed = (required, required | {"split_exemplar"}, required | {"historical_species"})
+    if (not isinstance(row, dict) or set(row) not in allowed
             or not all(isinstance(value, str) and value for value in row.values())
             or not HASH.fullmatch(row["sequence_sha256"])):
         return False
+    if "historical_species" in row:
+        move = (genus, row["group"], row["previous_species"], row["species"])
+        return RESTORED_NAMES.get(move) == row["historical_species"]
     prefix = r"(" + re.escape(genus) + r"_[a-z]+)"
     number = r"([1-9][0-9]*)"
     if "split_exemplar" in row:
@@ -275,9 +280,16 @@ def published_compatible(rep, published, candidate, ledger, *, ictv=None, exempl
         if (not _valid_species_correction(tags["GENUS"], rule)
                 or accession(candidate[0]) != rep or tags["GENUS"] != ledger.get("genus")
                 or not _same_context(candidate, rule) or original["SPECIES"] != rule["previous_species"]
-                or tags["ICTV"] != "True" or ictv is None or ictv.get(folder) is not True):
+                or ictv is None):
             return False
-        if "split_exemplar" in rule:
+        if "historical_species" in rule:
+            old_folder = original["SPECIES"].replace("_", "-", 1)
+            if (original["ICTV"] != "False" or tags["ICTV"] != "False"
+                    or ictv.get(old_folder) is not False or ictv.get(folder) is not False):
+                return False
+        elif tags["ICTV"] != "True" or ictv.get(folder) is not True:
+            return False
+        elif "split_exemplar" in rule:
             if (original["ICTV"] != "True" or ictv.get(original["SPECIES"].replace("_", "-", 1)) is not True
                     or (exemplar_species or {}).get(rule["split_exemplar"]) != tags["SPECIES"]):
                 return False

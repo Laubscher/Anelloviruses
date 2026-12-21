@@ -7,6 +7,53 @@ from .config import GENERA
 BETA_SERIES = dict(A=100, B=200, C=300, D=400, E=500, F=600, G=700, J=800, K=900, NA=0, H=0)
 
 
+UNCLASSIFIED_CODES = {GENERA["alpha"]: "TTV", GENERA["beta"]: "TTMV", GENERA["gamma"]: "TTMDV"}
+
+
+# Published suffixes remain reserved after a move, merger or change of name.
+# SCANellome V2, doi:10.3390/v16091349, Table S1 (including chimpanzee 006B).
+# 2025.2 adds TTMDV 012C and 003D. 2025.3 adds TTMV 047K.
+# The unsuffixed Unclassified-TTMV-001 has no group counter.
+PROVISIONAL_FLOORS = {
+    "TTMV": dict(A=12, B=6, C=6, D=16, E=4, F=17, G=34, J=1, K=47),
+    "TTMDV": dict(A=8, B=27, C=12, D=3, E=2),
+}
+
+# These 2025.2/2025.3 mergers have disappeared from the current folders.
+# A future restoration must be a reviewed migration, never a fresh no-hit.
+MERGED_EPITHETS = {
+    GENERA["beta"]: ("homini416",),
+    GENERA["gamma"]: ("homidi34", "homidi50"),
+}
+
+
+# Reviewed historical names from SCANellome V2, Table S1. Each move also
+# requires a matching accession and ORF1 digest in the candidate ledger.
+RESTORED_NAMES = {
+    (GENERA["gamma"], "B", "Gammatorquevirus_homidi30", "Unclassified-TTMDV-027B"): "Gammatorquevirus_homidi50",
+}
+
+
+def next_provisional(genus, group, labels):
+    """Allocate independently from the binomial series, with no gap reuse."""
+    code = UNCLASSIFIED_CODES.get(genus)
+    if not code or not re.fullmatch(r"[A-Z]", group):
+        return None
+    highest = PROVISIONAL_FLOORS.get(code, {}).get(group, 0)
+    pattern = re.compile(rf"Unclassified-{code}-([0-9]{{3}}){group}", re.I)
+    for name in labels:
+        if isinstance(name, str) and (match := pattern.fullmatch(name.strip())):
+            highest = max(highest, int(match[1]))
+    return None if highest == 999 else f"Unclassified-{code}-{highest + 1:03d}{group}"
+
+
+def provisional_label(genus, group, label):
+    """A curator may explicitly reserve a group-local placeholder for a no-hit ORF1."""
+    code = UNCLASSIFIED_CODES.get(genus)
+    return bool(code and re.fullmatch(r"[A-Z]", group)
+                and re.fullmatch(rf"Unclassified-{code}-(?!000)[0-9]{{3}}{group}", label))
+
+
 def named_species(data):
     """Read just SPECIES fields, including archived FASTA annotations."""
     for line in data.splitlines():
@@ -18,7 +65,7 @@ def named_species(data):
 
 def reserved_names(genus, labels):
     """Accept folder and header forms, reserving both names of a merged taxon."""
-    names = set()
+    names = {genus + "-" + epithet for epithet in MERGED_EPITHETS.get(genus, ())}
     for label in labels:
         if not isinstance(label, str):
             continue
@@ -76,5 +123,9 @@ def committed_names(genus, ref, git):
 
 
 def verify_number(genus, group, species, labels):
+    if provisional_label(genus, group, species):
+        if species != next_provisional(genus, group, labels):
+            raise ValueError("Unclassified identifier is reserved or out of sequence")
+        return
     if species not in proposals(genus, [group], labels)[group]:
         raise ValueError("Species number is no longer available or does not match this group. Reload the current tree.")

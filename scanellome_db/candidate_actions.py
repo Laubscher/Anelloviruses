@@ -124,7 +124,7 @@ def processing_guard(api, run_id, attempt):
     return dict(ready=True, status="ready", source_run_id=run_id, run_attempt=attempt)
 
 
-def allowed_path(name):
+def allowed_path(name, *, adding_species=False):
     if not isinstance(name, str) or "\\" in name:
         return False
     path = PurePosixPath(name)
@@ -135,8 +135,14 @@ def allowed_path(name):
     parts = path.parts
     if len(parts) == 4 and parts[0] == "src" and parts[1].startswith("db_"):
         genera = [g for g in GENERA.values() if parts[1] == "db_" + g or parts[1].startswith("db_" + g + "-")]
-        return (len(genera) == 1 and parts[2].startswith((genera[0] + "-", genera[0] + "_"))
-                and bool(re.fullmatch(r"[A-Za-z0-9_.-]+\.fasta", parts[3])))
+        if len(genera) != 1 or not re.fullmatch(r"[A-Za-z0-9_.-]+\.fasta", parts[3]):
+            return False
+        genus, = genera
+        if parts[2].startswith((genus + "-", genus + "_")):
+            return True
+        # Only a verified no-hit addition may create an Unclassified folder.
+        from .species_numbering import provisional_label
+        return adding_species and provisional_label(genus, parts[1].removeprefix("db_" + genus + "-"), parts[2])
     if len(parts) >= 3 and parts[:2] == ("candidates", "Unclassified"):
         return (len(parts) == 3 and parts[2] in {"review.json", "review.tsv", "samples.json"}
                 or len(parts) == 4 and parts[2] == "sequences" and bool(re.fullmatch(r"[0-9a-f]{64}\.fasta", parts[3])))
@@ -173,9 +179,11 @@ def require_finalized(repo):
 
 
 def check_delta(repo, base, names, payload, run_context=None):
+    adding_species = isinstance(names, list) and ICTV_TABLE in names
     require(isinstance(names, list) and len(names) == len(set(names))
-            and all(allowed_path(p) or p == ICTV_TABLE for p in names), "Unauthorized candidate commit path")
-    if ICTV_TABLE in names:
+            and all(allowed_path(p, adding_species=adding_species) or p == ICTV_TABLE for p in names),
+            "Unauthorized candidate commit path")
+    if adding_species:
         from .candidate_assignment import verify_addition
         verify_addition(Path(repo), base, names, Path(payload), run_context)
 

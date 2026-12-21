@@ -182,3 +182,58 @@ def test_new_species_cannot_write_through_lookup_link(no_hit_repo, tmp_path):
         review(repo, tmp_path / "bad", "release", TARGET)
     assert target.read_bytes() == before
     assert parse(repo.history.read_bytes())[ACC].status == "review"
+
+
+def test_provisional_taxonomy_survives_refresh_without_becoming_a_reference(no_hit_repo, tmp_path):
+    from scanellome_db.candidate_pages import render_review
+    from scanellome_db.classify import References
+    from scanellome_db.publication import read_fasta as release_fasta
+
+    repo = no_hit_repo
+    with pytest.raises(ValueError, match="out of sequence"):
+        review(repo, tmp_path / "skipped", "release", "A/Unclassified-TTV-002A/Homo_sapiens")
+    label = "Unclassified-TTV-001A"
+    target = f"A/{label}/Homo_sapiens"
+    before = load_candidate(repo, GENUS)
+    old = release_fasta(before["files"]["representatives.fasta"], GENUS)
+    result = review(repo, tmp_path / "provisional", "release", target)
+    assert result["status"] == "ready"
+    assert parse(repo.history.read_bytes())[ACC] == Entry(
+        "integrated", "pending_taxonomy", True, True, "candidate_review")
+    assert read_ictv(repo.src)[label] is False
+    refs = References(repo.src, [GENUS])
+    assert not any(a == ACC for root in refs.by_root.values() for _, a, _ in root)
+    assert not candidate_cycle(repo, [GENUS], tmp_path / "again", refresh_only=True)["changed_files"]
+    current = load_candidate(repo, GENUS)
+    for name in ("representatives.fasta", "all_sequences.fasta"):
+        released = release_fasta(current["files"][name], GENUS)
+        seq, tags = released.pop(ACC)
+        assert seq == QUERY and tags["SPECIES"] == label and tags["ICTV"] == "False"
+        assert released == old
+    rows = json.loads(current["files"]["review.json"])["records"]
+    assert len(rows) == 2 and all(r["reasons"] == ["no_hit"] and r["status"] == "validated"
+                                  and r["resolution"]["species"] == target for r in rows.values())
+    page = render_review(GENUS, current)
+    assert "Species pending manual classification" in page
+    assert f'data-species="{label}"' in page
+
+
+def test_unclassified_names_are_explicit_and_reserved():
+    from scanellome_db.candidate_actions import allowed_path
+    from scanellome_db.no_hit_review import split_target
+    from scanellome_db.species_numbering import verify_number
+
+    genus = "Betatorquevirus"
+    label = "Unclassified-TTMV-018F"
+    path = f"src/db_{genus}-F/{label}/XY123456.fasta"
+    assert not allowed_path(path)
+    assert allowed_path(path, adding_species=True)
+    assert split_target(genus, f"F/{label}/Homo_sapiens") == ("F", label, "Homo_sapiens")
+    verify_number(genus, "F", label, ["Unclassified-TTMV-047K"])
+    with pytest.raises(ValueError, match="reserved"):
+        verify_number(genus, "F", label, [label.lower()])
+    for bad in ("TTMV-018A", "TTMDV-018F", "TTMV-000F", "TTMV-18F", "TTMV-018F."):
+        bad_label = "Unclassified-" + bad
+        with pytest.raises(ValueError):
+            split_target(genus, f"F/{bad_label}/Homo_sapiens")
+        assert not allowed_path(path.replace(label, bad_label), adding_species=True)

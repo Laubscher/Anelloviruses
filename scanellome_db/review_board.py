@@ -10,6 +10,7 @@ import re
 
 from .config import GENERA
 from .core import records as fasta_records
+from .species_numbering import provisional_label
 
 
 TITLES = {
@@ -292,6 +293,13 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
         text = " - ".join(labels)
         links = "<br>".join(fasta_link(r, bundle["files"].get(r["sequence_file"])) for _, r in pair)
         decision = entry.get("resolution", {})
+        target = str(decision.get("species", "")).split("/")
+        provisional = (kind == "validated" and reason == "no_hit" and decision.get("action") == "release"
+                       and len(target) == 3 and provisional_label(genus, target[0], target[1]))
+        if provisional:
+            names = [target[1]]
+            text = "Species pending manual classification"
+            note = "ORF1 accepted for publication. Not used as a classification reference."
         corrected = status == "superseded" and decision.get("action") == "correct_orf1"
         if reason == "start_revision_original" or corrected:
             links = '<span class="archived">Previous version</span>' + links
@@ -404,6 +412,8 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
                         f'autocomplete="off">{name}')
         data = " ".join(f'data-{k}="{escape(str(v))}"' for k, v in attrs.items())
         badge = escape(BADGES.get(kind, kind.capitalize()))
+        if provisional:
+            badge = "Unclassified"
         color = kind if kind in BADGES else "other"
         if attrs.get("hold"):
             color, badge = "hold", "QC hold"

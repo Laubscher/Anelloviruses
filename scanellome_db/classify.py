@@ -29,6 +29,14 @@ class References:
         self.roots, self.by_root, self.species_path, self.species_genus = {}, {}, {}, {}
         self.groups = {}
         self.reference_paths = {}
+        from .registry import PENDING_TAXONOMY, history_path, parse
+
+        # Publication and taxonomic reference eligibility are independent.
+        history = history_path(src)
+        pending = set()
+        if history.name == "accessions.tsv":
+            pending = {acc for acc, row in parse(history.read_bytes()).items()
+                       if PENDING_TAXONOMY in row.reason.split("|")}
         seen = {}
         for genus in self.genera:
             roots = genus_directories(src, genus)
@@ -56,6 +64,8 @@ class References:
                     if acc in seen:
                         raise ValueError("Duplicate accession - " + acc)
                     seen[acc] = path
+                    if acc in pending:
+                        continue
                     self.reference_paths[("species", root.name, species, acc)] = path
                     refs.append((species, acc, sequence))
             if not any(self.by_root[r] for r in self.roots[genus]):
@@ -64,6 +74,8 @@ class References:
                 group_path = src / ("db_Group-" + GROUPS[genus])
                 refs = self.groups[genus] = defaultdict(list)
                 for root, label, acc, sequence, path in group_references(src, genus):
+                    if acc in pending:
+                        continue
                     if root not in self.roots[genus]:
                         raise ValueError("Missing group database - " + label + " -> " + root)
                     self.reference_paths[("group", root, label, acc)] = path

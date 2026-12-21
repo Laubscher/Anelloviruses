@@ -461,6 +461,13 @@
       "species": "Gammatorquevirus_homidi14",
       "split_exemplar": "AB303566"
     },
+    "MN779263": {
+      "group": "B",
+      "historical_species": "Gammatorquevirus_homidi50",
+      "previous_species": "Gammatorquevirus_homidi30",
+      "sequence_sha256": "e9a909633e158f5bab32a2d9005fc11a79b4c74a1cacc45e3dafc69639eecabd",
+      "species": "Unclassified-TTMDV-027B"
+    },
     "MN779418": {
       "group": "B",
       "previous_species": "Gammatorquevirus_homidi7",

@@ -11,7 +11,7 @@ from .candidate_state import review_key, sha
 from .config import GROUPS
 from .metadata import accession_filename
 from .no_hit_review import split_target
-from .registry import parse
+from .registry import parse, release_entry
 from .repository import Repository
 from .species_numbering import committed_names, named_species, verify_number
 
@@ -95,8 +95,7 @@ def verify_addition(repo, base, names, payload, run_context):
         require(len(lines) == 2 and raw == f">{acc}\n{lines[1]}\n".encode()
                 and sha(lines[1].encode()) == old["sequence_sha256"] and review_key(acc, lines[1]) == key, message)
         entry = entries.get(acc)
-        require(entry and entry.status == "integrated" and entry.reason == "manual_release"
-                and entry.source == "candidate_review", message)
+        require(entry == release_entry(species), message)
         additions.append(species)
     separator = b"\n" if table and not table.endswith(b"\n") else b""
     expected = table + separator + b"".join(f"{name},FALSE\n".encode("ascii") for name in additions)

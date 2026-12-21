@@ -13,7 +13,7 @@ from .core import accession, atomic_bytes, inventory, records, validate_orf1
 from .metadata import accession_filename, fields, species_name
 from .no_hit import review_sets
 from .no_hit_review import _new_files, guard_additions, split_target, verify_assignment
-from .registry import Entry, reason_code
+from .registry import Entry, reason_code, release_entry
 from .review_edit import ReviewLookup, correction_host
 from .review_monitor import clear_monitor, register_monitor, update_monitors
 from .review_reasons import eligible_rechecks
@@ -234,7 +234,7 @@ def apply_selection(repo, bundle, review, entries, choices, *, output=None, thre
         if acc in excluded:
             entries[acc] = replace(old, status="excluded", reason="manual_exclusion", source=source)
         elif acc in releases:
-            entries[acc] = Entry("integrated", "manual_release", True, True, "candidate_review")
+            entries[acc] = release_entry(locations[acc].parent.name)
         else:
             reason = "monitored" if decision.get("monitor") else "review_accepted"
             entries[acc] = Entry("integrated", reason, True, old.in_history or acc in new, source)

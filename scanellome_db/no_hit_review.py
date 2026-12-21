@@ -12,8 +12,8 @@ from .core import accession, atomic_bytes, inventory, read_ictv, records, valida
 from .metadata import accession_filename, fields, group_name, species_name
 from .no_hit import review_sequences
 from .policy import CurationPolicy
-from .registry import Entry
-from .species_numbering import named_species, verify_number
+from .registry import Entry, release_entry
+from .species_numbering import named_species, provisional_label, verify_number
 
 
 def split_target(genus, target):
@@ -21,7 +21,8 @@ def split_target(genus, target):
     require(genus in GROUPS and len(parts) == 3, "Select a group, new candidate species and host")
     group, species, host = parts
     require(re.fullmatch(r"[A-Z]|NA", group) and
-            re.fullmatch(re.escape(genus) + r"-[a-z][a-z0-9]{0,62}", species) and
+            (re.fullmatch(re.escape(genus) + r"-[a-z][a-z0-9]{0,62}", species)
+             or provisional_label(genus, group, species)) and
             re.fullmatch(r"[A-Za-z][A-Za-z0-9_.-]{0,127}", host),
             "Invalid candidate species, group or host")
     group_name(genus, "db_" + genus + "-" + group)
@@ -106,7 +107,7 @@ def resolve(repo, genus, request, bundle, review, entries, changes):
         with path.open("xb") as stream:
             stream.write(f">{acc}\n{seq}\n".encode("ascii"))
         atomic_bytes(ictv, updated)
-        entries[acc] = Entry("integrated", "manual_release", True, True, "candidate_review")
+        entries[acc] = release_entry(path.parent.name)
     else:
         entries[acc] = Entry("excluded", "manual_exclusion", False, entry.in_history, "candidate_review")
     for item in review["records"].values():
