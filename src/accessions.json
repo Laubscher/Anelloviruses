@@ -24472,7 +24472,7 @@
   "PX206782": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
   "PX206783": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},
   "PX206784": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
-  "PX206785": {"status":"review","reasons":["no_hit"],"in_database":false,"in_history":false,"sources":["apply"]},
+  "PX206785": {"status":"integrated","reasons":["pending_taxonomy"],"in_database":true,"in_history":true,"sources":["candidate_review"]},
   "PX206786": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},
   "PX206787": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["apply"]},
   "PX206788": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},

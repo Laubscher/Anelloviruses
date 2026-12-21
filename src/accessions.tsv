@@ -24472,7 +24472,7 @@ PX206781	integrated	record_present	1	1	apply
 PX206782	integrated	record_present	1	1	acc.csv|database
 PX206783	integrated	record_present	1	1	apply
 PX206784	integrated	record_present	1	1	acc.csv|database
-PX206785	review	no_hit	0	0	apply
+PX206785	integrated	pending_taxonomy	1	1	candidate_review
 PX206786	integrated	record_present	1	1	apply
 PX206787	integrated	record_present	1	1	apply
 PX206788	integrated	record_present	1	1	acc.csv|database
