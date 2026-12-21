@@ -8,6 +8,7 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 from collections import Counter, defaultdict
@@ -271,7 +272,7 @@ def tool_version(argv):
     return re.search(r"\d+\.\d+(?:\.\d+)?", result.stdout + result.stderr)[0]
 
 
-def build(repo, genus, release, revision, output, *, threads=2):
+def build(repo, genus, release, revision, output, *, threads=2, prepared_pair=None):
     """Build a tree and check that its input files remain unchanged."""
     from ..config import locked, source_fingerprint
     from ..repository import Repository
@@ -282,7 +283,7 @@ def build(repo, genus, release, revision, output, *, threads=2):
         before = source_fingerprint(repository.src)
         metadata = repository.metadata_fingerprint()
         result = _build(
-            repository.root, genus, release, revision, output, threads=threads
+            repository.root, genus, release, revision, output, threads=threads, prepared_pair=prepared_pair
         )
         if (
             source_fingerprint(repository.src) != before
@@ -293,7 +294,11 @@ def build(repo, genus, release, revision, output, *, threads=2):
         return result
 
 
-def _build(repo, genus, release, revision, output, *, threads=2):
+def _build(repo, genus, release, revision, output, *, threads=2, prepared_pair=None):
+    from . import dual_inference
+    from .dual_trees import public_record
+    from ..core import atomic_bytes
+
     if threads < 1 or output.exists():
         raise ValueError("Expected a positive thread count and a new output file")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -302,26 +307,34 @@ def _build(repo, genus, release, revision, output, *, threads=2):
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("Missing source revision")
     records, metadata, stats = read_genus(repo, genus, release)
-    mafft = tool_version(["mafft", "--version"])
-    ft = tool_version(["FastTree", "-help"])
+    if len(metadata) < 4:
+        raise ValueError("Public IQ-TREE pair unavailable: at least four eligible accessions are required")
     date = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     with tempfile.TemporaryDirectory(prefix="orf1-") as tmp:
         folder = Path(tmp) / genus
         folder.mkdir()
         (folder / "input.fa").write_bytes(records)
         (folder / "metadata.json").write_text(json.dumps(metadata))
-        run_tree(folder, threads, translation="public")
-        info = make(folder, stats, release, revision, date, mafft, ft)
-        from ..core import atomic_bytes
-
+        if prepared_pair is None:
+            dual_inference.infer_pair(folder, threads, translation="public")
+        else:
+            # Input FASTA and labels always come from the release checkout.
+            pair = Path(prepared_pair).absolute()
+            if not pair.is_dir() or pair.resolve() != pair:
+                raise ValueError("Expected a public IQ-TREE directory without symlinks")
+            names = (*dual_inference.ALIGNMENTS.values(), *dual_inference.TREES.values(), "iq.json", "align.log")
+            for name in names:
+                shutil.copyfile(dual_inference._checked(pair / name), folder / name)
+        info = public_record(folder, stats, release, revision, date)
         atomic_bytes(output, json.dumps(info, ensure_ascii=False, allow_nan=False).encode("utf-8"))
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Build one ORF1 tree")
+    parser = argparse.ArgumentParser(description="Build a public ORF1 IQ-TREE pair")
     parser.add_argument("genus", choices=GENERA)
     parser.add_argument("release")
     parser.add_argument("revision")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--prepared-pair", type=Path)
     args = parser.parse_args()
-    build(Path.cwd(), args.genus, args.release, args.revision, args.output)
+    build(Path.cwd(), args.genus, args.release, args.revision, args.output, prepared_pair=args.prepared_pair)

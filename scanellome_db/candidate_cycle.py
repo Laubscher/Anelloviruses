@@ -541,9 +541,12 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         if changed:
             bundle = install_candidate(repo, genus, files, expected_state_hash=bundle["state_sha256"] if bundle else None)
         assert bundle is not None
+        if not changed:
+            from .candidate_fasta import sync_export
+            sync_export(repo.root, genus, bundle)
         manifest["metadata_sha256"] = repo.metadata_fingerprint()
         _save(staged / "run.json", manifest)
-        # Only temporary artifacts use the versioned filename expected by the tree consumer.
+        # The temporary export also feeds the tree consumer.
         if output.exists():
             if not (output / "run.json").is_file():
                 raise ValueError("Refusing to replace an unrelated export directory")

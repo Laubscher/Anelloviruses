@@ -12,9 +12,8 @@ import subprocess
 from Bio import Phylo
 import pytest
 
-from scanellome_db.visualization.comparisons import _order, _summarize, comparisons
+from scanellome_db.visualization.comparisons import _order, _summarize
 from scanellome_db.visualization.trees import build, oriented, trace
-from scanellome_db.visualization.publish import validate
 
 
 def encoded(rows):
@@ -90,13 +89,14 @@ def test_ui7_ungapped_coordinates():
     assert json.loads(result) == [["A3C", "A1C"], ["T8G", "T4G"], ["A10C", "A6C"]]
 
 
-def test_single_accession_tree_with_real_tools(repo, tmp_path):
-    if not all(shutil.which(name) for name in ("mafft", "FastTree")):
-        pytest.skip("MAFFT/FastTree not installed")
+def test_single_accession_tree_is_explicitly_unavailable(repo, tmp_path, monkeypatch):
+    from scanellome_db.visualization import dual_inference
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("No inference should run with fewer than four accessions")
+
+    monkeypatch.setattr(dual_inference, "infer_pair", unexpected)
     output = tmp_path / "tree.json"
-    build(repo.root, "Zetatorquevirus", "2025.3", "a" * 40, output, threads=1)
-    record = json.loads(output.read_text())
-    validate(record, "Zetatorquevirus")
-    assert record["n"] == record["r"] == 1
-    table = json.loads(gzip.decompress(base64.b64decode(comparisons(record))))
-    assert len(table["gaps"]) == 1
+    with pytest.raises(ValueError, match="at least four eligible accessions"):
+        build(repo.root, "Zetatorquevirus", "2025.3", "a" * 40, output, threads=1)
+    assert not output.exists()

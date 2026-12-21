@@ -3,10 +3,12 @@
 import base64
 import gzip
 import json
+import random
 import shutil
 from copy import deepcopy
 
 import pytest
+from Bio.Data.CodonTable import standard_dna_table
 
 from scanellome_db.core import write_fasta
 from scanellome_db.publication import read_fasta
@@ -39,20 +41,38 @@ def partial(repo):
     path = repo.fasta / f"{GENUS}_{VERSION}.fasta"
     original = path.read_text()
     folder = repo.src / f"db_{GENUS}-A/{GENUS}-hominid1"
-    tail = "CAA" * 595 + "TAA"
+    # The all-glutamine boilerplate fixture is unsuitable for estimating
+    # empirical amino-acid frequencies. Include varied, informative columns.
+    randomizer = random.Random(8989)
+    codes = sorted(standard_dna_table.forward_table)
+    base = randomizer.choices(codes, k=180)
+    other = randomizer.choices(codes, k=180)
+
+    def tail(key):
+        columns = base.copy()
+        if key in {"XY100002", "XY100003"}:
+            columns[::6] = other[::6]
+        for i in randomizer.sample(range(len(columns)), 12):
+            columns[i] = randomizer.choice(codes)
+        return "".join(columns) + "TAA"
+
+    header = original.splitlines()[0]
+    sequence = "ATGAAACCCGGG" + tail("AC000000")
+    write_fasta(folder / "AC000000.fasta", [("AC000000", sequence)])
+    write_fasta(path, [(header.removeprefix(">"), sequence)])
+    suffix = {f"XY10000{i}": tail(f"XY10000{i}") for i in range(1, 8)}
     for key, start in [
         ("XY100001", "ACGNNNCCACAA"), ("XY100002", "ATGGCACCATTC"),
         ("XY100003", "ATGCCAGCTTTT"), ("XY100004", "ATGTAAGCTTTT"),
         ("XY100005", "ATGCCATTTCCC"), ("XY100006", "ATGCC"),
     ]:
-        write_fasta(folder / f"{key}.fasta", [(key, start + tail)])
+        write_fasta(folder / f"{key}.fasta", [(key, start + suffix[key])])
     with path.open("a") as out:
-        header = original.splitlines()[0]
         for key, start in [
             ("XY100001", "ACGNNNCCACAA"), ("XY100004", "ATGTAAGCTTTT"),
             ("XY100005", "ATGAAATTTCCC"), ("XY100007", "ATGCCCAAAAAA"),
         ]:
-            out.write(header.replace("AC000000", key) + "\n" + start + tail + "\n")
+            out.write(header.replace("AC000000", key) + "\n" + start + suffix[key] + "\n")
     return path
 
 
@@ -84,14 +104,18 @@ def test_omit_both_duplicate_records_and_keep_valid_peers(repo, partial):
 
 
 def test_filtered_tree_with_real_tools(repo, partial, tmp_path):
-    if not all(shutil.which(tool) for tool in ("mafft", "FastTree")):
-        pytest.skip("MAFFT/FastTree not installed")
+    if not shutil.which("mafft") or not (shutil.which("iqtree2") or shutil.which("iqtree")):
+        pytest.skip("MAFFT/IQ-TREE 2 not installed")
     report = inspect_genus(repo.root, GENUS, VERSION)
     item = dict(genus=GENUS, version=VERSION, records=read_fasta(partial.read_bytes(), GENUS))
     output = tmp_path / "tree.json"
     build(repo.root, GENUS, VERSION, REV, output, threads=1)
     record = json.loads(output.read_text())
     validate_release(record, item, REV, report)
+    assert "fasttree" not in record
+    assert record["iqtree"]["translation"] == "public"
+    assert record["iqtree"]["ufboot"] == record["iqtree"]["sh_alrt"] == 1000
+    assert record["aa_newick"] and record["newick"]
     assert record["n"] == 4 and record["r"] == 2
     for label, prefix in [("aa", "TX"), ("codons", "ACGNNN")]:
         text = gzip.decompress(base64.b64decode(record["fasta"][label])).decode()

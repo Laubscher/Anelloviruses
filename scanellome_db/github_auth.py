@@ -153,8 +153,9 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
                 for filename, total in (("all_sequences.fasta", "sequences"),
                                         ("representatives.fasta", "representatives")):
                     href = re.escape(f"{slug}/{filename}")
-                    updated = re.sub(f'<a download href="{href}">[^<]*</a>',
-                                     candidate_fasta_link(slug, filename, entry.get(total)), updated)
+                    updated = re.sub(f'<a download(?:="[^"]*")? href="{href}">[^<]*</a>',
+                                     candidate_fasta_link(slug, filename, entry.get(total),
+                                                          version=entry.get("target_version")), updated)
             if updated != document:
                 files["candidates/" + path.name] = updated.encode()
             continue
@@ -185,6 +186,8 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
             if (not current or not isinstance(context, dict) or context.get("genus") != genus
                     or context.get("state_sha256") != digest):
                 record.pop(field, None)
+        if publication and entries.get(genus, {}).get("target_version"):
+            publication["target_version"] = entries[genus]["target_version"]
         context = record.get("curation_context") or {}
         if expected == "whole" and digest and context.get("state_sha256") == digest and context.get("no_hits"):
             choices[slug] = {k: context[k] for k in ("no_hit_groups", "no_hit_hosts", "no_hit_next", "no_hit_species")

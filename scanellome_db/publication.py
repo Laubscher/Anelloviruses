@@ -222,21 +222,23 @@ def update_index(content, items):
 
 
 def confirm_pages(expected, api, settings):
-    build = api.request("/pages/builds/latest", missing=True)
-    if build and build.get("commit") == expected and (build.get("status") == "built"):
-        print("GitHub Pages is up to date.")
-        return
-    api.request("/pages/builds", "POST")
-    for _ in range(60):
+    # A branch push may already have scheduled Pages. Avoid creating a second
+    # deployment while the first is queued, and allow a cancelled build to be replaced.
+    matching = requested = False
+    failures = 0
+    for attempt in range(60):
         build = api.request("/pages/builds/latest", missing=True)
         if build and build.get("commit") == expected:
+            matching = True
             if build.get("status") == "built":
                 print("Index published on GitHub Pages at " + settings.get("html_url", ""))
                 return
-            if build.get("status") == "errored":
-                raise RuntimeError(
-                    "GitHub Pages deployment failed - " + str(build.get("error"))
-                )
+            failures = failures + 1 if build.get("status") == "errored" else 0
+            if failures >= 4:
+                raise RuntimeError("GitHub Pages deployment failed - " + str(build.get("error")))
+        elif attempt >= 3 and not matching and not requested:
+            api.request("/pages/builds", "POST")
+            requested = True
         time.sleep(10)
     raise RuntimeError(
         "GitHub Pages deployment unconfirmed after 10 minutes. Check the Pages workflow in Actions."
@@ -645,7 +647,7 @@ class Publisher:
         confirm_pages(expected, api, settings)
         return expected
 
-    def update_pages(self, items, api, revision, bootstrap=False):
+    def update_pages(self, items, api, revision, bootstrap=False, *, defer_trees=False):
         failures = []
 
         def planner(checkout):
@@ -657,7 +659,7 @@ class Publisher:
                 from .visualization.publish import plan
 
                 updated, additions, failures = plan(
-                    checkout, updated, items, revision, bootstrap, self.repo, web=True
+                    checkout, updated, [] if defer_trees else items, revision, bootstrap, self.repo, web=True
                 )
             except Exception as exc:
                 additions = {}
@@ -675,6 +677,7 @@ class Publisher:
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--repo", type=Path, default=Path.cwd())
+    cli.add_argument("--defer-trees", action="store_true", help="Publish FASTAs now and send genera to independent IQ-TREE jobs")
     cli.add_argument("--before", required=True)
     cli.add_argument("--after", required=True)
     mode = cli.add_mutually_exclusive_group()
@@ -718,7 +721,12 @@ def main(argv=None):
                 print(f"Verified {len(initial())} initial trees")
         finally:
             if not args.dry_run and (published or bootstrap):
-                service.update_pages(published, api, args.after, bootstrap)
+                service.update_pages(published, api, args.after, bootstrap, defer_trees=args.defer_trees)
+        if args.defer_trees and not args.dry_run and published and os.environ.get("GITHUB_OUTPUT"):
+            from .config import GENERA
+            aliases = [k for k, g in GENERA.items() if any(item["genus"] == g for item in published)]
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+                print("genera=" + json.dumps(aliases), file=stream)
     except (ValueError, RuntimeError, OSError) as exc:
         print(f"Error - {exc}", file=sys.stderr)
         return 1

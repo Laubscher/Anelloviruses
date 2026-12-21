@@ -85,6 +85,7 @@ jobs:
               sha256sum scanellome_db/{codons,iq_engine,visualization/{protein,dual_inference}}.py
               cd "$RUNNER_TEMP/task"
               sha256sum input.fa
+              python3 -c 'import json; print(json.load(open("unit.json")).get("translation", "protein-x"))'
               if [[ "$STAGE" != align ]]; then
                 sha256sum aligned-aa.fasta aligned-codons.fasta
               fi

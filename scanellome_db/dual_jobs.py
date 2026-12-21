@@ -128,7 +128,10 @@ def stage(args):
     if digest(work / "input.fa") != unit["digest"]:
         raise ValueError("Input checksum differs from the planned unit")
     if args.action == "align":
-        inference.align_job(work, args.threads, translation="protein-x")
+        policy = unit.get("translation", "protein-x")
+        if policy not in ("public", "protein-x"):
+            raise ValueError("Unknown translation policy")
+        inference.align_job(work, args.threads, translation=policy)
     elif args.action == "infer":
         inference.molecule_job(work, args.threads, molecule=args.molecule)
     else:

@@ -17,5 +17,5 @@ jobs:
           python3 -m venv .venv
           .venv/bin/python -m pip install '.[all,test]'
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends cd-hit mafft fasttree
+          sudo apt-get install -y --no-install-recommends cd-hit mafft fasttree iqtree
       - run: .venv/bin/python -m pytest -q

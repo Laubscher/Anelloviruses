@@ -14,6 +14,7 @@ import subprocess
 import uuid
 
 from .config import GENERA, GROUPS, sync_directory
+from .candidate_fasta import sync_export
 from .core import accession, atomic_bytes, read_fasta, records
 from .metadata import ALPHA_GROUPS, fields, version
 from .repository import Repository
@@ -370,21 +371,32 @@ def recover_candidates(repo):
             raise ValueError("Invalid candidate transaction")
         current = directory(repo, genus)
         staged, backup = base / ("." + genus + "." + token + ".next"), base / ("." + genus + "." + token + ".before")
-        if current.exists() and _bundle(current)["state_sha256"] == plan["new_sha256"]:
-            pass
-        elif staged.exists() and _bundle(staged)["state_sha256"] == plan["new_sha256"]:
-            if current.exists():
-                if _bundle(current)["state_sha256"] != plan["old_sha256"] or backup.exists():
+        active = _bundle(current) if current.exists() else None
+        if not active or active["state_sha256"] != plan["new_sha256"]:
+            if not staged.exists() or (incoming := _bundle(staged))["state_sha256"] != plan["new_sha256"]:
+                if backup.exists() and not current.exists():
+                    backup.rename(current)
+                    raise ValueError("Candidate staging was lost; previous candidate restored")
+                raise ValueError("Candidate transaction requires recovery")
+            if active:
+                if active["state_sha256"] != plan["old_sha256"] or backup.exists():
                     raise ValueError("Candidate changed outside its transaction")
                 current.rename(backup)
                 sync_directory(base)
             staged.rename(current)
             sync_directory(base)
-        elif backup.exists() and not current.exists():
-            backup.rename(current)
-            raise ValueError("Candidate staging was lost; previous candidate restored")
-        else:
-            raise ValueError("Candidate transaction requires recovery")
+            active = incoming
+        # The journal stays live until the derived FASTA matches the installed directory.
+        previous = None
+        # A crash during cleanup may already have removed some of the old files.
+        prior_state = backup / "state.json"
+        _no_links(prior_state)
+        if prior_state.exists():
+            raw = prior_state.read_bytes()
+            if sha(raw) != plan["old_sha256"]:
+                raise ValueError("Candidate backup changed outside its transaction")
+            previous = json.loads(raw)
+        sync_export(base.parent, genus, active, previous)
         if backup.exists():
             shutil.rmtree(backup)
         if staged.exists():
@@ -413,6 +425,7 @@ def install_candidate(repo, genus, files, *, expected_state_hash):
             path.parent.mkdir(parents=True, exist_ok=True)
             atomic_bytes(path, data)
         new = _bundle(staged)
+        sync_export(repo.root, genus, new, old["state"] if old else None, check_only=True)
         tx = base / ".transactions"
         tx.mkdir(exist_ok=True)
         atomic_bytes(tx / (genus + ".json"), json_bytes(dict(genus=genus, token=token, old_sha256=expected_state_hash, new_sha256=new["state_sha256"])))

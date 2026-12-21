@@ -38,6 +38,9 @@ COLORS = {
 
 @lru_cache(maxsize=2)
 def asset_url(name):
+    # The extracted source archive cannot contain a copy of itself.
+    if not __package__ and name == "viewer-source.zip":
+        return name
     return name + "?v=" + hashlib.sha256((HERE / name).read_bytes()).hexdigest()[:12]
 
 
@@ -114,20 +117,25 @@ def cards(sets, local, *, pending=False):
     return "".join(result)
 
 
-def candidate_fasta_link(genus, filename, count):
+def candidate_fasta_link(genus, filename, count, *, version=None):
     label = {"all_sequences.fasta": "All retained sequences",
              "representatives.fasta": "Cluster representatives only"}[filename]
     prefix = html.escape(genus.lower(), quote=True) + "/"
     total = f" ({count:,})" if type(count) is int and count >= 0 else ""
-    return f'<a download href="{prefix}{filename}">FASTA - {label}{total}</a>'
+    download = "download"
+    if (filename == "representatives.fasta" and isinstance(version, str)
+            and re.fullmatch(r"20[0-9]{2}\.[1-9][0-9]*(?:\.rc[1-9][0-9]*)?", version)
+            and re.fullmatch("[A-Za-z]+", genus)):
+        download = f'download="{genus.capitalize()}_{version}.fasta"'
+    return f'<a {download} href="{prefix}{filename}">FASTA - {label}{total}</a>'
 
 
-def candidate_fasta_links(genus, *, representatives, sequences=None, include_all=False):
+def candidate_fasta_links(genus, *, representatives, sequences=None, include_all=False, version=None):
     """Use genus totals even when the current view is a filtered group."""
     links = []
     if include_all:
         links.append(candidate_fasta_link(genus, "all_sequences.fasta", sequences))
-    links.append(candidate_fasta_link(genus, "representatives.fasta", representatives))
+    links.append(candidate_fasta_link(genus, "representatives.fasta", representatives, version=version))
     return " - ".join(links)
 
 
@@ -167,7 +175,7 @@ def preview_notes(record, *, public=False):
     return content
 
 
-def render(folder, mode, allsets, slug="", index="", *, public=False, source_href=None, cached_comparison=None, assets=None, cached_aa=None):
+def render(folder, mode, allsets, slug="", index="", *, public=False, source_href=None, cached_comparison=None, assets=None, cached_aa=None, paired_view=None):
     if mode not in ("local", "catalog", "tree", "preview"):
         raise ValueError(f"Unsupported page mode {mode}")
     preview = mode == "preview"
@@ -236,6 +244,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         return ("../" if separate else "") + rel
 
     reader = ""
+    section = "candidates" if preview else "phylogeny"
     online = assets is not None
     if online:
         if not separate or (preview and not public):
@@ -316,7 +325,9 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
                 + f"{published['open_review']} open review records.</p><p>"
                 + ("<strong>Whole genus</strong> " if group else "")
                 + candidate_fasta_links(key, representatives=published["representatives"],
-                                        sequences=published.get("sequences"), include_all=all_sequences)
+                                        sequences=published.get("sequences"), include_all=all_sequences,
+                                        version=published.get("target_version") or (
+                                            record["version"] if published["status"] == "current" else None))
                 + '</p><p>'
                 + f'<a href="{key}/review.html">Review</a> - '
                 + f'<a download href="{key}/review.tsv">Review TSV</a> - '
@@ -358,9 +369,16 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         target = ("../" if separate else "") + "candidates/index.html"
         navigation = '<a id="candidatesNav" href="' + target + '">Candidates</a>'
     protein = None
-    if preview and "iqtree" in sets[slug]:
-        from .dual_trees import companion
-        protein = companion(sets[slug])
+    if separate and "iqtree" in sets[slug]:
+        if __package__:
+            from .dual_trees import companion
+            protein = companion(sets[slug])
+        else:
+            # The standalone archive redraws the original AA display tree without
+            # the inference dependencies. Always regenerate comparisons from it.
+            if not paired_view or paired_view["newick"] != sets[slug]["aa_newick"]:
+                raise ValueError("Missing or inconsistent archived AA tree")
+            protein = {key: paired_view[key] for key in ("newick", "description", "tree")}
     tables = {}
     if not whole:
         for key, record in sets.items():
@@ -368,17 +386,22 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
             if online:
                 from .tree_assets import prepare_assets
                 stem = key + ("-" + group.lower() if group else "")
-                brief, table = prepare_assets(assets, "candidates" if preview else "phylogeny", stem, record, table)
+                brief, table = prepare_assets(assets, section, stem, record, table)
                 data["sets"] = {key: brief}
             tables[key] = table
             if protein is not None:
                 protein_table = cached_aa or comparisons({"json": {"tree": protein["tree"]}, "fasta": record["fasta"]})
                 if online:
-                    _, protein_table = prepare_assets(assets, "candidates", stem, record, protein_table, prefix="changes-aa-")
+                    _, protein_table = prepare_assets(assets, section, stem, record, protein_table, prefix="changes-aa-")
                 protein["comparison"] = protein_table
     values = {
         "IQPAIR": ('<script type="application/json" id="iq-aa">' + encode(protein) + '</script>'
                    if protein is not None else ""),
+        "NEWICKORIGIN": (
+            "The Newick preserves the selected IQ-TREE topology before midpoint rooting, with SH-aLRT/UFBoot support where available."
+            if protein is not None else
+            "The Newick preserves the original FastTree topology before midpoint rooting, with SH-like local support values."
+        ),
         "CONNECT": (" https://api.github.com" if preview and public else "") + (" 'self'" if online else ""),
         "DATALOADING": ("Mutation details and alignments load on demand." if online and not whole else
                         "External links require a connection."),
@@ -455,7 +478,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
     return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], page)
 
 
-def render_preview(record, *, public=False, source_href=None, cached_comparison=None, assets=None, cached_aa=None):
+def render_preview(record, *, public=False, source_href=None, cached_comparison=None, assets=None, cached_aa=None, paired_view=None):
     """Return a standalone candidate tree without reading or writing Pages assets."""
     review = record.get("preview")
     if not isinstance(review, dict) or review.get("input_kind") not in {"candidate_representatives", "candidate_sequences"}:
@@ -472,4 +495,4 @@ def render_preview(record, *, public=False, source_href=None, cached_comparison=
         raise ValueError("Preview representative count does not match the tree")
     key = record["name"].lower()
     return render(None, "preview", {key: record}, key, public=public, source_href=source_href,
-                  cached_comparison=cached_comparison, assets=assets, cached_aa=cached_aa)
+                  cached_comparison=cached_comparison, assets=assets, cached_aa=cached_aa, paired_view=paired_view)

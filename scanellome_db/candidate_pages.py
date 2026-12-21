@@ -351,10 +351,10 @@ def _refresh_listing_header(document):
     return _page(unescape(parts[1]), body)
 
 
-def downloads(genus, *, representatives, sequences=None, alignments=""):
+def downloads(genus, *, representatives, sequences=None, alignments="", version=None):
     prefix = genus.lower() + "/"
     links = candidate_fasta_links(genus, representatives=representatives, sequences=sequences,
-                                  include_all=sequences is not None)
+                                  include_all=sequences is not None, version=version)
     snapshot = (f'<a download href="{prefix}tree_snapshot.json">Tree snapshot</a> - '
                 if sequences is not None else '')
     return (links + alignments + '<br>' + snapshot +
@@ -478,7 +478,7 @@ def render_catalog(entries, *, pages=None, pending=None):
             "Previous tree: generation " + str(entry["tree_generation"])
             if entry["tree_status"] == "previous" else "Some group trees unavailable" if entry["tree_status"] == "partial" else "Tree unavailable"
         )
-        links = downloads(genus, representatives=entry["representatives"],
+        links = downloads(genus, representatives=entry["representatives"], version=entry.get("target_version"),
                           sequences=entry.get("sequences") if "all_sequences_sha256" in entry else None,
                           alignments=representative_alignments.links(genus, entry, pages=pages, pending=pending))
         rows.append('<tr><td>' + escape(genus) + '</td><td>' + str(entry["generation"]) +
@@ -667,7 +667,7 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
         else:
             tree["annotation_error"] = annotation_error
         publication = {
-            "generation": state["generation"], "tree_generation": generation,
+            "generation": state["generation"], "tree_generation": generation, "target_version": state["target_version"],
             "state_sha256": bundle["state_sha256"], "status": "current",
             "representatives": state["counts"]["representatives"],
             "sequences": len(records), "open_review": state["counts"].get("open_review", 0),
@@ -707,6 +707,7 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
     download_entry = dict(state, state_sha256=bundle["state_sha256"], representative_alignments=pair,
                           representatives=state["counts"]["representatives"])
     links = downloads(genus, representatives=state["counts"]["representatives"], sequences=len(records),
+                      version=state["target_version"],
                       alignments=representative_alignments.links(genus, download_entry, pending=files))
     for group, result in results.items():
         tree = ready[group]
@@ -883,7 +884,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
             generation = tree["candidate_snapshot"]["generation"]
             status = "current" if tree["candidate_snapshot"]["representatives_sha256"] == state["representatives_sha256"] else "previous"
             tree["candidate_publication"] = {
-                "generation": state["generation"], "tree_generation": generation,
+                "generation": state["generation"], "tree_generation": generation, "target_version": state["target_version"],
                 "state_sha256": bundle["state_sha256"], "status": status,
                 "representatives": len(records), "open_review": state["counts"].get("open_review", 0),
             }
@@ -893,7 +894,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
             page = render_preview(tree, public=True, cached_comparison=table, assets=files if web else None)
         else:
             page = _page(genus + " candidate", '<p class="notice"><strong>Provisional candidate - generation ' + str(state["generation"]) +
-                         '.</strong> No compatible tree is available. The current downloads and review remain available.</p><p>' + downloads(genus, representatives=len(records)) + '</p><p>' + escape(error) + '</p>')
+                         '.</strong> No compatible tree is available. The current downloads and review remain available.</p><p>' + downloads(genus, representatives=len(records), version=state["target_version"]) + '</p><p>' + escape(error) + '</p>')
         key = genus.lower()
         files["candidates/" + key + ".html"] = page.encode()
         for name in ("state.json", "representatives.fasta", "review.json", "review.tsv"):

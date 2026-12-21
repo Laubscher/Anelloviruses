@@ -1,4 +1,4 @@
-"""Validate and present independent candidate IQ-TREE topologies on shared tips."""
+"""Validate and present independent IQ-TREE topologies on shared tips."""
 
 import base64
 from collections import Counter
@@ -50,13 +50,14 @@ def _verify_alignment(encoded, digest, names):
     return lengths.pop()
 
 
-def validate_pair(iqtree, nt_newick, aa_newick, tip_names, *, fasta=None):
+def validate_pair(iqtree, nt_newick, aa_newick, tip_names, *, fasta=None, public=False):
     """Require both original trees, matching tips, settings and content digests."""
+    policies = ("public",) if public else ("protein-x", "strict")
     if (not isinstance(iqtree, dict) or iqtree.get("models") != MODELS
             or not isinstance(iqtree.get("version"), str)
             or not re.fullmatch(r"2(?:\.\d+)+", iqtree["version"])
             or not isinstance(iqtree.get("mafft"), str) or not iqtree["mafft"].strip()
-            or iqtree.get("translation") not in ("protein-x", "strict")
+            or iqtree.get("translation") not in policies
             or not _valid_digest(iqtree.get("input_sha256"))
             or any(type(iqtree.get(k)) is not int or iqtree[k] != expected
                    for k, expected in (("seed", SEED), ("sh_alrt", 1000), ("ufboot", 1000)))):
@@ -78,7 +79,7 @@ def validate_pair(iqtree, nt_newick, aa_newick, tip_names, *, fasta=None):
         _check_tree(io.StringIO(text), tips)
     if fasta is not None:
         if not isinstance(fasta, dict) or set(fasta) != {"aa", "codons"}:
-            raise ValueError("Missing candidate alignments")
+            raise ValueError("Missing IQ-TREE alignments")
         widths = {k: _verify_alignment(fasta[label], iqtree["alignment_sha256"][k], names)
                   for k, label in _ALIGNMENT_KEYS.items()}
         if widths["nt"] != 3 * widths["aa"]:
@@ -94,11 +95,39 @@ def _rooted(text, info, counts, genus):
 
 def candidate_record(folder, stats, report, date):
     """Build the candidate base record from verified paired job files."""
+    expected = "protein-x" if report["alignment"] == "protein-x" else "strict"
+    return _pair_record(Path(folder), stats, report["genus"], report["version"],
+                        report["provenance"]["revision"], date, expected)
+
+
+def public_record(folder, stats, release, revision, date):
+    """Verify the public alignment against the freshly collected release inputs."""
+    from ..core import read_fasta
+    from .dual_inference import _check_projection
+
     folder = Path(folder)
-    genus, release = report["genus"], report["version"]
+    _check_projection(folder, dict(read_fasta(folder / "input.fa")), "public")
+    record = _pair_record(folder, stats, folder.name, release, revision, date, "public")
+    review = stats["review"]
+    record["json"]["meta"]["description"] = (
+        f"**{folder.name} - {release}** {stats['n']} of {review['database_files']} accessions "
+        f"and {stats['r']} of {review['released_representatives']} released representatives are shown. "
+        "Species and group labels come from the database directories.\n\n"
+        f"**Methods** MAFFT {record['aligner']} ({record['method']}) aligned translated ORF1 proteins. "
+        "ACG starts were translated as observed. X indicates an unresolved residue. "
+        "Aligned residues were projected to original codons without terminal stops. "
+        f"IQ-TREE {record['iqtree']['version']} - NT ({MODELS['nt']}). "
+        "Nucleotide and protein trees were inferred independently with 1,000 SH-aLRT and "
+        "1,000 ultrafast bootstrap replicates. Trees are midpoint-rooted for display. "
+        f"[Source directory](https://github.com/Laubscher/Anelloviruses/tree/{revision}/src)."
+    )
+    return record
+
+
+def _pair_record(folder, stats, genus, release, revision, date, expected):
     info = json.loads((folder / "metadata.json").read_bytes())
     iq = json.loads((folder / "iq.json").read_bytes())
-    expected = "protein-x" if report["alignment"] == "protein-x" else "strict"
+    public = expected == "public"
     if (not isinstance(iq, dict) or iq.get("input_sha256") != _sha((folder / "input.fa").read_bytes())
             or iq.get("translation") != expected):
         raise ValueError("IQ-TREE input or translation policy changed")
@@ -107,7 +136,7 @@ def candidate_record(folder, stats, report, date):
         _ALIGNMENT_KEYS[k]: base64.b64encode(gzip.compress((folder / name).read_bytes(), mtime=0)).decode("ascii")
         for k, name in ALIGNMENTS.items()
     }
-    validate_pair(iq, trees["nt"], trees["aa"], info, fasta=fasta)
+    validate_pair(iq, trees["nt"], trees["aa"], info, fasta=fasta, public=public)
     root, species = _rooted(trees["nt"], info, stats, genus)
     groups = stats.get("groups", {})
     log = (folder / "align.log").read_text(encoding="utf-8", errors="replace")
@@ -115,12 +144,12 @@ def candidate_record(folder, stats, report, date):
     meta = dict(title=f"{genus} - {release}", updated=date,
                 colorings=trait_scales(species, groups),
                 filters=(["group"] if groups else []) + ["species", "representative"],
-                panels=["tree"], scanellome={"lifecycle": "candidate"},
+                panels=["tree"], scanellome={"lifecycle": "public" if public else "candidate"},
                 display_defaults=dict(layout="rect", color_by="group" if groups else "species",
                                       distance_measure="div", language="en"),
                 description=f"IQ-TREE 2 - NT ({MODELS['nt']})")
     record = dict(name=genus, version=release, repVersion=stats.get("rep_version", release),
-                  revision=report["provenance"]["revision"], n=stats["n"], r=stats["r"],
+                  revision=revision, n=stats["n"], r=stats["r"],
                   species=dict(species), unique=stats["unique"], method=strategy[1] if strategy else "--auto",
                   aligner=iq["mafft"], iqtree=iq, newick=trees["nt"], aa_newick=trees["aa"], fasta=fasta,
                   json={"version": "v2", "meta": meta, "tree": root})
@@ -152,14 +181,15 @@ def companion(record):
             continue
         key, attrs = node["name"], node["node_attrs"]
         if key in tips:
-            raise ValueError("Duplicate candidate display tip")
+            raise ValueError("Duplicate display tip")
         tips[key] = attrs
         info[key] = dict(species=attrs["species"]["value"],
                          representative=attrs["representative"]["value"] == "Representative")
         if "group" in attrs:
             info[key]["group"] = attrs["group"]["value"]
     nt, aa, iq = record["newick"], record["aa_newick"], record["iqtree"]
-    validate_pair(iq, nt, aa, tips, fasta=record.get("fasta"))
+    public = source["meta"].get("scanellome", {}).get("lifecycle") == "public"
+    validate_pair(iq, nt, aa, tips, fasta=record.get("fasta"), public=public)
     counts = dict(n=record["n"], r=record["r"], sp=len({r["species"] for r in info.values()}),
                   groups=Counter(r["group"] for r in info.values() if "group" in r))
     root, _ = _rooted(aa, info, counts, record["name"])

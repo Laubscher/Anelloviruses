@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .render_pages import SMALL, Releases, cards, render
 from .release_hosts import enrich_public
-from .tree_assets import cached_comparison, restore_alignments
+from .tree_assets import cached_comparison, cached_protein_comparison, restore_alignments
 from ..backfill_samples import read_table
 from ..config import GROUPS, PRERELEASE_GENERA, genus_directories
 
@@ -105,6 +105,10 @@ def validate(record, genus):
         widths.append(lengths.pop())
     if not widths[0] or widths[1] != 3 * widths[0]:
         raise ValueError(f"Inconsistent alignment lengths for {genus}")
+    if "iqtree" in record or "aa_newick" in record:
+        from .dual_trees import validate_pair
+        validate_pair(record.get("iqtree"), record["newick"], record.get("aa_newick"), leaves,
+                      fasta=record["fasta"], public=True)
     return leaves, stars
 
 
@@ -187,30 +191,34 @@ def build(item, revision, repo):
                 sys.executable, "-B", "-m", "scanellome_db.visualization.trees",
                 genus, item["version"], revision, str(output),
             ]
-            # Limit each large genus separately; two builds can run concurrently.
-            timeout = 9000 if genus in GROUPS else 900
-            with subprocess.Popen(command, env=env, cwd=repo, start_new_session=True) as process:
-                try:
-                    code = process.wait(timeout=timeout)
-                except subprocess.TimeoutExpired:
+            if item.get("prepared_pair") is not None:
+                from .trees import build as assemble
+                assemble(repo, genus, item["version"], revision, output, prepared_pair=item["prepared_pair"])
+            else:
+                # Limit each large genus separately; two builds can run concurrently.
+                timeout = 9000 if genus in GROUPS else 900
+                with subprocess.Popen(command, env=env, cwd=repo, start_new_session=True) as process:
                     try:
-                        os.killpg(process.pid, signal.SIGTERM)
-                    except ProcessLookupError:
-                        pass
-                    try:
-                        process.wait(timeout=10)
+                        code = process.wait(timeout=timeout)
                     except subprocess.TimeoutExpired:
-                        pass
-                    finally:
-                        # The parent can exit before an aligner descendant.
                         try:
-                            os.killpg(process.pid, signal.SIGKILL)
+                            os.killpg(process.pid, signal.SIGTERM)
                         except ProcessLookupError:
                             pass
-                        process.wait()
-                    raise RuntimeError(f"Tree construction exceeded {timeout} seconds for {genus}") from None
-                if code:
-                    raise RuntimeError(f"Tree construction failed for {genus} (exit {code})")
+                        try:
+                            process.wait(timeout=10)
+                        except subprocess.TimeoutExpired:
+                            pass
+                        finally:
+                            # The parent can exit before an aligner descendant.
+                            try:
+                                os.killpg(process.pid, signal.SIGKILL)
+                            except ProcessLookupError:
+                                pass
+                            process.wait()
+                        raise RuntimeError(f"Tree construction exceeded {timeout} seconds for {genus}") from None
+                    if code:
+                        raise RuntimeError(f"Tree construction failed for {genus} (exit {code})")
             record = json.loads(output.read_text())
         validate_release(record, item, revision, report)
         report["tree_status"] = "complete"
@@ -262,7 +270,7 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False):
             "Run the installation commit first to publish the six approved trees"
         )
     current = initial() if first else {}
-    tables = {}
+    tables, tables_aa = {}, {}
     for genus in TREE_GENERA:
         key = genus.lower()
         existing = folder / (key + ".html")
@@ -282,6 +290,8 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False):
             current[key] = data[key]
             if bootstrap or first:
                 tables[key] = cached_comparison(existing, document, key, web=web)
+                if "iqtree" in data[key]:
+                    tables_aa[key] = cached_protein_comparison(existing, document, data[key]["aa_newick"], web=web)
     files, errors = {}, []
     refresh = first or bootstrap
     catalog_refresh = refresh
@@ -304,7 +314,7 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False):
             new = version(item["version"])
             already = version(old["version"]) if old else None
             if old and (new < already or (
-                new == already and old["repVersion"] == item["version"]
+                new == already and old["repVersion"] == item["version"] and not item.get("prepared_pair")
             )):
                 print(f"Tree already current for {name}")
                 continue
@@ -354,7 +364,8 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False):
         if key not in prepared:
             enrich_public(repo, current[key], history)
         html = prepared.get(key) or render(pages, "tree", current, key, cached_comparison=tables.get(key),
-                                            assets=files if web else None)
+                                            assets=files if web else None,
+                                            **({"cached_aa": tables_aa[key]} if key in tables_aa else {}))
         if restore_alignments(folder / (key + ".html"), payload(html)[key], files) != current[key]:
             raise ValueError("Tree export failed for " + key)
         files[f"phylogeny/{key}.html"] = html.encode("utf-8")

@@ -222,7 +222,7 @@ def test_writer_jobs_share_pages_lock_while_build_jobs_do_not():
     root = Path(__file__).parents[1] / ".github/workflows"
     workflow = lambda name: yaml.load((root / name).read_text(), Loader=yaml.BaseLoader)
     database, trees, releases = map(workflow, ["database.yml", "candidate-trees.yml", "prerelease-genus.yml"])
-    group = releases["concurrency"]["group"]
+    group = releases["jobs"]["publish"]["concurrency"]["group"]
     assert database["jobs"]["persist"]["concurrency"]["group"] == group
     assert trees["jobs"]["publish"]["concurrency"]["group"] == group
     assert "concurrency" not in database["jobs"]["database"]
@@ -231,7 +231,7 @@ def test_writer_jobs_share_pages_lock_while_build_jobs_do_not():
     assert "always()" in trees["jobs"]["publish"]["if"]
     site, annotations, iq = map(workflow, ["candidate-site.yml", "candidate-annotations.yml", "iqtree-job.yml"])
     shared = database["concurrency"]
-    writers = releases["concurrency"]
+    writers = releases["jobs"]["publish"]["concurrency"]
     assert shared["group"] != writers["group"]
     assert "concurrency" not in trees
     assert shared == site["concurrency"] == annotations["concurrency"]

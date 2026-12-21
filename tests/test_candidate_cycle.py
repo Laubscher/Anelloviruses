@@ -238,6 +238,8 @@ def test_interrupted_candidate_directory_swap_resumes(registered, tmp_path, monk
         recover_candidates(repo)
     after = load_candidate(repo, genus)
     assert after["state"]["target_version"] == "2026.2"
+    assert not (repo.root / "candidates/Hetorquevirus_2026.1.fasta").exists()
+    assert (repo.root / "candidates/Hetorquevirus_2026.2.fasta").read_bytes() == after["files"]["representatives.fasta"]
     assert after["state"]["parent_state_sha256"] == before["state_sha256"]
     assert after["files"]["representatives.fasta"] == before["files"]["representatives.fasta"]
     assert not list((repo.root / "candidates/.transactions").glob("*.json"))

@@ -261,6 +261,42 @@ def ignored_accessions(saved, genus, version):
     return prior
 
 
+def _stage_candidate_exports(repo, index, parent, names):
+    """Derive release-ready copies from the staged blobs, never from artifact paths."""
+    from .candidate_fasta import export_changes
+
+    def baseline(name):
+        entry = git(repo, "ls-tree", parent, "--", name)
+        if not entry:
+            return None
+        require(entry.startswith(b"100644 blob "), "Expected a regular candidate file")
+        return git(repo, "show", parent + ":" + name)
+
+    derived = []
+    for genus in GENERA.values():
+        meta, fasta = (f"candidates/{genus}/{f}" for f in ("state.json", "representatives.fasta"))
+        if meta not in names and fasta not in names:
+            continue
+        record = git(repo, "ls-files", "--stage", "--", fasta, index=index)
+        if not record and fasta not in names:
+            continue  # A ledger without a representative export has no downloadable FASTA.
+        require(record.startswith(b"100644 "), "Expected staged candidate representatives")
+        state = json.loads(git(repo, "show", ":" + meta, index=index))
+        data = git(repo, "show", ":" + fasta, index=index)
+        old = baseline(meta)
+        changes = export_changes(genus, state, data, json.loads(old) if old else None, baseline)
+        for name, content in changes.items():
+            if content is None:
+                git(repo, "update-index", "--force-remove", "--", name, index=index)
+                digest = None
+            else:
+                oid = record.split()[1].decode()
+                git(repo, "update-index", "--add", "--cacheinfo", "100644", oid, name, index=index)
+                digest = state["representatives_sha256"]
+            derived.append(dict(path=name, sha256=digest))
+    return derived
+
+
 def _stage_review_ignores(repo, index, parent, request):
     """Derive the shared list from the verified batch and the actual commit parent, never the artifact."""
     if not request or request["action"] != "review_batch" or not request.get("ignore_accessions"):
@@ -399,6 +435,7 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False, ru
     for row in changes:
         require(file_digest(repo, row["path"]) == row["sha256"], "Candidate data changed after preparation")
     source = base
+    exports = []
     ignored = None
     for attempt in range(3):
         if not names:
@@ -407,9 +444,12 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False, ru
             index = Path(tmp) / "index"
             git(repo, "read-tree", parent, index=index)
             git(repo, "--literal-pathspecs", "add", "-A", "--", *names, index=index)
+            exports = _stage_candidate_exports(repo, index, parent, names)
             ignored = _stage_review_ignores(repo, index, parent, request)
             staged = {p.decode() for p in git(repo, "diff", "--cached", "--name-only", "--no-renames", "-z", parent, index=index).split(b"\0") if p}
-            derived = {ignored["path"]} if ignored else set()
+            derived = {row["path"] for row in exports}
+            if ignored:
+                derived.add(ignored["path"])
             require(derived <= staged <= set(names) | derived, "Unexpected path entered the candidate commit")
             if recovered:
                 require(staged and git(repo, "write-tree", index=index) == git(repo, "rev-parse", recovered + "^{tree}"),
@@ -432,6 +472,7 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False, ru
         previous_parent = parent
         parent, recovered, prior_attempt = persistence_parent(repo, info, token=token)
         require(recovered or parent != previous_parent, "Candidate push was rejected without a new annotation request")
+    changes.extend(exports)
     if ignored:
         changes.append(ignored)
     info.update(source_sha=source, commit_parent_sha=parent if source != base else base,

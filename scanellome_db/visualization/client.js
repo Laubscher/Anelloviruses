@@ -3,7 +3,7 @@ const el=id=>document.getElementById(id);
 const {mode,initial,sets,public:publicPage}=JSON.parse(el('payload').textContent);
 const changes=JSON.parse(el('comparison-data').textContent);
 const reader=el('reader'),local=mode==='local',catalog=mode==='catalog',preview=mode==='preview';
-const protein=preview&&sets[initial]?.iqtree?JSON.parse(el('iq-aa')?.textContent||'null'):null;
+const protein=(preview||mode==='tree')&&sets[initial]?.iqtree?JSON.parse(el('iq-aa')?.textContent||'null'):null;
 let molecule=protein&&new URLSearchParams(location.search).get('molecule')==='aa'?'aa':'nt';
 let current=null,view=null,raw=null,serial=0;
 let traits=null,lastGroupFilter='',lastSpeciesFilter='';
@@ -48,7 +48,6 @@ function moleculeControls(){
   url.searchParams.set('molecule',molecule);
   link.href=url.href;
  }
- if(el('newickOrigin'))el('newickOrigin').textContent='The Newick preserves the selected IQ-TREE topology before midpoint rooting, with SH-aLRT/UFBoot support where available.';
 }
 function branchSupport(win){
  const hover=win.scanHover;
@@ -164,7 +163,7 @@ function gotoTree(key){
  if(preview)return;
  if(local)location.hash=key||'catalog';
  else if(!key){if(!catalog)location.href='../index.html'}
- else location.href=(catalog?'phylogeny/':'')+key+'.html';
+ else location.href=(catalog?'phylogeny/':'')+key+'.html'+(protein?'?molecule='+molecule:'');
 }
 el('home').onclick=()=>gotoTree('');
 el('picker').onchange=()=>gotoTree(el('picker').value);
@@ -217,7 +216,7 @@ function iqMethods(v){
  const iq=v.iqtree,unit=v.molecule==='aa'?'amino acid':'nucleotide';
  return '<p>IQ-TREE '+escapeHTML(iq.version)+' inferred two maximum-likelihood trees on the same tips, one from nucleotides (NT, '+escapeHTML(iq.models.nt)+') and one from proteins (AA, '+escapeHTML(iq.models.aa)+'). Neither determines the classification.</p>'+
   '<p>The current '+v.molecule.toUpperCase()+' tree is midpoint-rooted for display. Divergence is measured in substitutions per '+unit+' site. Hover over an internal branch to see available SH-aLRT ('+Number(iq.sh_alrt)+' replicates) and ultrafast bootstrap (UFBoot, '+Number(iq.ufboot)+' replicates) support.</p>'+
-  (v.preview.whole_tree?'':'<p>The tree selector changes the topology. Both AA and NT mutation comparisons use the selected topology. The two alignment downloads are shared between trees.</p>');
+  (v.preview?.whole_tree?'':'<p>The tree selector changes the topology. Both AA and NT mutation comparisons use the selected topology. The two alignment downloads are shared between trees.</p>');
 }
 function setPreviewInfo(v){
  const noHits=noHitAccessions(v),multiple=multipleAccessions(v),pending=noHits.length+multiple.length;
@@ -298,7 +297,7 @@ function setInfo(v){
  const title=escapeHTML(v.name);
  const source='https://github.com/Laubscher/Anelloviruses/tree/' +encodeURIComponent(v.revision)+'/src'+(traits.groups.size?'':'/db_'+title+'-NA');
  const rep='https://github.com/Laubscher/Anelloviruses/blob/' +encodeURIComponent(v.revision)+'/FASTA/'+title+'_' +escapeHTML(v.repVersion)+'.fasta';
- el('mt').textContent=v.name+' - '+v.version;
+ el('mt').textContent=v.name+' - '+v.version+(v.molecule?' - IQ-TREE '+v.molecule.toUpperCase():'');
  el('summary').innerHTML='<b>'+star +Number(v.r)+' representatives</b><span class="speciesCount">' +Number(v.n)+' accessions - '+nsp+' species</span><span class="revision">' +title+' - ' +escapeHTML(v.version)+'</span>';
  const species=Object.entries(v.species).sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true})).map(([name,count])=>escapeHTML(name)+' (' +Number(count)+')').join(' - ');
  const review=v.review;
@@ -309,9 +308,10 @@ function setInfo(v){
  const stars=review?.omitted_representatives.length?Number(v.r)+' of '+Number(review.released_representatives):'the '+Number(v.r);
  method.innerHTML='<h3>'+heading+'</h3><p>'+coverage+' Each accession has its own tip, including accessions that share an identical sequence. There are ' +Number(v.unique)+' distinct ORF1 sequences.</p>'+
  '<p>'+species+'</p><p>Stars mark '+stars+' <a target="_blank" rel="noreferrer" href="'+rep+'">representatives from ' +escapeHTML(v.repVersion)+'</a>. Their color follows the selected trait.</p>'+treeReview(review)+
- '<h3>Tree construction</h3><p>MAFFT '+escapeHTML(v.aligner)+' ('+escapeHTML(v.method)+') aligned the translated ORF1 proteins for this genus. Each aligned amino acid was replaced by its original codon, with three gaps for each protein gap. Terminal stop codons were omitted.</p><p>FastTree '+escapeHTML(v.fasttree)+' used the resulting nucleotide alignment to infer the tree by approximate maximum likelihood under GTR + CAT. The tree is midpoint-rooted for display. Divergence is measured in substitutions per nucleotide site.</p>'+
+ '<h3>Tree construction</h3><p>MAFFT '+escapeHTML(v.aligner)+' ('+escapeHTML(v.method)+') aligned the translated ORF1 proteins for this genus. Each aligned amino acid was replaced by its original codon, with three gaps for each protein gap. Terminal stop codons were omitted.</p>'+
+ (v.molecule?iqMethods(v):'<p>FastTree '+escapeHTML(v.fasttree)+' used the resulting nucleotide alignment to infer the tree by approximate maximum likelihood under GTR + CAT. The tree is midpoint-rooted for display. Divergence is measured in substitutions per nucleotide site.</p>')+
  '<p>Species labels follow the database at revision <code>'+escapeHTML(v.revision.slice(0,8))+'</code>. Only internal branches with a single species among their descendants take that species color. The initial assignment remains unchanged when filtering. Tree placement alone cannot confirm a species assignment or recombination.</p>'+
- (v.alternatives?'<p>FastTree found better local alternatives for ' +Number(v.alternatives)+' of ' +Number(v.splits)+' tested splits.</p>':'')
+ (!v.molecule&&v.alternatives?'<p>FastTree found better local alternatives for ' +Number(v.alternatives)+' of ' +Number(v.splits)+' tested splits.</p>':'')
 }
 async function decompress(encoded){
  const packed=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):Uint8Array.from(atob(encoded),s=>s.charCodeAt(0));

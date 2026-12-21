@@ -131,7 +131,7 @@ def parser():
         default=[],
         help="Genus FASTA file to use instead of the latest version",
     )
-    p = common("tree", "Build a MAFFT/FastTree phylogeny and prepare its Auspice data")
+    p = common("tree", "Build NT and AA phylogenies with MAFFT and IQ-TREE 2 for Auspice")
     p.add_argument("genus")
     p.add_argument("--version", help="Representative version; defaults to the latest for this genus")
     p.add_argument("--out", type=Path, required=True)
