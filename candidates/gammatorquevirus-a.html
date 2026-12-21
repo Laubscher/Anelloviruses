@@ -473,7 +473,7 @@ function mountGitHubAuth({el,publicPage}){
 
 'use strict';
 const el=id=>document.getElementById(id);
-const {mode,initial,sets,public:publicPage}=JSON.parse(el('payload').textContent);
+const {mode,initial,sets,public:publicPage,latestPrimates}=JSON.parse(el('payload').textContent);
 const changes=JSON.parse(el('comparison-data').textContent);
 const reader=el('reader'),local=mode==='local',catalog=mode==='catalog',preview=mode==='preview';
 const protein=(preview||mode==='tree')&&sets[initial]?.iqtree?JSON.parse(el('iq-aa')?.textContent||'null'):null;
@@ -980,6 +980,25 @@ el('source').onclick=()=>{
  const doc=reader.contentDocument,source=JSON.parse(doc.getElementById('offline-source').textContent);
  save('SCANellome-viewer-source.json',JSON.stringify({...source,outer_html:original,licenses:doc.getElementById('auspice-licenses').textContent},null,2),'application/json');
 };
+async function refreshPrimates(){
+ const base='https://github.com/Laubscher/Anelloviruses/releases/tag/';
+ const link=document.querySelector('.entries a[href^="'+base+'Anellovirus_"]');
+ if(!link||!latestPrimates)return;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
+ try{
+  const response=await fetch(latestPrimates,{credentials:'omit',redirect:'error',signal:controller.signal});
+  if(!response.ok)return;
+  const release=await response.json();
+  if(release.draft!==false||release.prerelease!==false||typeof release.tag_name!=='string')return;
+  const pattern=/^Anellovirus_(20[0-9]{2})\.([1-9][0-9]*)$/;
+  const next=pattern.exec(release.tag_name),current=pattern.exec(link.href.slice(base.length));
+  if(!next||!current||next[1]<current[1]||(next[1]===current[1]&&Number(next[2])<=Number(current[2])))return;
+  link.href=base+release.tag_name;
+  link.textContent=release.tag_name+' (Primates)';
+ }catch{
+  // The deployed version remains available offline and when GitHub limits requests.
+ }finally{clearTimeout(timer)}
+}
 function route(){
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
  if(local){const key=location.hash.slice(1).toLowerCase();if(Object.hasOwn(sets,key))display(key);else showCatalog()}
@@ -989,6 +1008,7 @@ function route(){
   curator?.initStartAlerts(query.has('no_hit')||query.has('multiple_species')?null:query.get('start_alert'));
  }
 }
+if(catalog)addEventListener('pageshow',refreshPrimates);
 if(local)addEventListener('hashchange',route);
 route();
 
