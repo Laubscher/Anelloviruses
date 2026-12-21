@@ -190,6 +190,24 @@ class GitHub:
         )
 
 
+def refresh_primates(content, api):
+    """Keep the static Primates link current for visitors without API access."""
+    if "/releases/tag/Anellovirus_" not in content:
+        return content
+    try:
+        latest = api.request("/releases/latest", missing=True)
+    except (OSError, RuntimeError, ValueError) as error:
+        print(f"::warning::Keeping the existing Primates link. {error}")
+        return content
+    if not isinstance(latest, dict) or latest.get("draft") is not False or latest.get("prerelease") is not False:
+        return content
+    tag = latest.get("tag_name")
+    match = isinstance(tag, str) and re.fullmatch(r"Anellovirus_(20[0-9]{2}\.[1-9][0-9]*)", tag)
+    if not match:
+        return content
+    return update_index(content, [dict(genus="Anellovirus", version=match[1], tag=tag)])
+
+
 def update_index(content, items):
     for item in items:
         genus = re.escape(item["genus"])
@@ -212,6 +230,10 @@ def update_index(content, items):
         old_version = old.removeprefix(item["genus"] + "_")
         if old_version != old and historical_version(old_version) > version(item["version"]):
             continue
+        # A legacy tag can have a versioned display title. Replace the entire title.
+        title = match["label"].strip()
+        if old == item["genus"] and re.fullmatch(genus + r"_20[0-9]{2}[.][0-9]+", title):
+            old = title
         if match["label"].count(old) != 1:
             raise ValueError(
                 f"Unexpected link text for {item['genus']} in index.html"
@@ -661,7 +683,7 @@ class Publisher:
             nonlocal failures
             path = checkout / "index.html"
             original = path.read_text(encoding="utf-8")
-            updated = update_index(original, items)
+            updated = update_index(refresh_primates(original, api), items)
             try:
                 from .visualization.publish import plan
 

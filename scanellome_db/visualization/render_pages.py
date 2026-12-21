@@ -13,6 +13,7 @@ else:
     from comparisons import comparisons
 
 HERE = Path(__file__).resolve().parent
+LATEST_PRIMATES = "https://api.github.com/repos/Laubscher/Anelloviruses/releases/latest"
 SMALL = (
     "Hetorquevirus",
     "Sadetorquevirus",
@@ -86,10 +87,11 @@ def links(index):
         raise ValueError("Check catalog releases before regenerating the page")
     result = []
     for genus, (tag, url) in releases.tags.items():
+        label = "Lamedtorquevirus_2024.2" if tag == "Lamedtorquevirus" else tag
         suffix = " (Primates)" if genus == "Anellovirus" else ""
         result.append(
             f'<a rel="noreferrer" target="_blank" style="background:{COLORS[genus]}" '
-            f'href="{url}">{tag}{suffix}</a>'
+            f'href="{url}">{label}{suffix}</a>'
         )
     return "".join(result)
 
@@ -199,6 +201,8 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
     data = {"mode": mode, "initial": slug if separate else "", "sets": sets}
     if public:
         data["public"] = True
+    if mode == "catalog":
+        data["latestPrimates"] = LATEST_PRIMATES
     group = allsets[slug].get("preview", {}).get("group") if preview else None
     whole = preview and allsets[slug]["preview"].get("whole_tree") is True
     if group is not None and (not isinstance(group, str) or not re.fullmatch(r"[A-Z]+", group)):
@@ -402,7 +406,8 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
             if protein is not None else
             "The Newick preserves the original FastTree topology before midpoint rooting, with SH-like local support values."
         ),
-        "CONNECT": (" https://api.github.com" if preview and public else "") + (" 'self'" if online else ""),
+        "CONNECT": (" " + LATEST_PRIMATES if mode == "catalog" else
+                    " https://api.github.com" if preview and public else "") + (" 'self'" if online else ""),
         "DATALOADING": ("Mutation details and alignments load on demand." if online and not whole else
                         "External links require a connection."),
         "GITHUBAUTH": (
