@@ -156,7 +156,19 @@ a.tile:focus-visible{transform:scale(1.1)}
 #catalogue .tile small{font-size:13px;font-weight:600;letter-spacing:.05px}
 #catalogue a.tile[data-key="sadetorquevirus"]{color:#000}
 #summary{display:contents}
-#groupNavigation{display:flex;align-items:center;gap:12px;padding:4px 14px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;background:#f4f8f9;border-bottom:1px solid #d8e4e8}
+#treeSelectors{display:flex;flex-wrap:wrap;background:#f4f8f9}
+#moleculeNavigation{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;padding:4px 12px;border-bottom:1px solid #d8e4e8;font-size:13px}
+#moleculeNavigation [role=group]{display:flex;border:1px solid #bfd1d7;border-radius:6px;background:white}
+#moleculeNavigation button{min-height:28px;padding:4px 10px;border-radius:5px;color:#165775}
+#moleculeNavigation button[aria-pressed=true]{background:#066764;color:white}
+#moleculeNavigation a{margin-left:auto;font-size:12px}
+@media(max-width:1100px){
+ #moleculeNavigation{padding:4px 8px;gap:4px 7px;font-size:12px}
+ #moleculeNavigation button{padding:4px 8px}
+ #moleculeNavigation button span{display:none}
+}
+@media(max-width:760px){#moleculeNavigation{width:100%}}
+#groupNavigation{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;padding:4px 14px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;background:#f4f8f9;border-bottom:1px solid #d8e4e8}
 #groupNavigation label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
 #noHitPickerLabel::before{content:"";width:10px;height:10px;transform:rotate(45deg);background:#d60078;border:1px solid white;box-shadow:0 0 2px #64033a}
 #noHitPickerLabel[data-has-multiple="true"]::before{background:#e87800;clip-path:polygon(50% 0,100% 100%,0 100%);transform:none;width:13px;height:13px;border:0}
@@ -255,12 +267,22 @@ a.tile:focus-visible{transform:scale(1.1)}
 
 <div id="detailInfo" hidden><div id="summary"></div><button type="button" id="license" disabled>Source &amp; license</button></div>
 </div>
+<div id="treeSelectors">
+<section id="moleculeNavigation" aria-label="IQ-TREE topology" hidden>
+<strong>IQ-TREE</strong>
+<div role="group" aria-label="Tree inferred from">
+<button id="treeNT" type="button" aria-label="Nucleotide tree (NT)" aria-controls="reader" aria-pressed="false">NT<span> - Nucleotides</span></button>
+<button id="treeAA" type="button" aria-label="Protein tree (AA)" aria-controls="reader" aria-pressed="false">AA<span> - Proteins</span></button>
+</div>
+<a id="otherTree" target="_blank" rel="noopener noreferrer"></a>
+</section>
 <section id="groupNavigation" aria-label="Group and species selection" hidden>
 <label id="groupPickerLabel" for="groupPicker">Group <select id="groupPicker"><option value="">All groups</option></select></label>
 <label for="speciesPicker">Species <select id="speciesPicker"><option value="">All species</option></select></label>
 <label id="noHitPickerLabel" for="noHitPicker" hidden><span id="noHitCount">No hit</span><select id="noHitPicker" title="Locate a pending accession and open its details"><option value="">Locate…</option></select></label>
 <button type="button" id="fullGenus" title="Select a group, then an optional species. Full genus clears filters. The tree, root and mutation coordinates stay unchanged.">Full genus</button>
 </section>
+</div>
 </div>
 <main>
 <div id="opening" role="status" hidden>Opening tree…</div>
@@ -273,7 +295,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <h3>Nextstrain Auspice 3.2.0</h3>
 <p>Copyright 2014-2022 Trevor Bedford and Richard Neher. Modified for SCANellome Database on 16 and 18 December 2026 to load embedded trees, display representative stars, export alignments and support candidate curation.</p>
 <p>The adapted viewer is distributed under the GNU Affero General Public License, version 3 only, without warranty. You may copy, modify and redistribute it under this license.</p>
-<p><a href="viewer-source.zip?v=9c2e982dcb28" download>Download the adapted viewer source and license (.zip)</a></p>
+<p><a href="viewer-source.zip?v=401fa8111a68" download>Download the adapted viewer source and license (.zip)</a></p>
 <div class="actions"><button id="source">Download viewer changes (.json)</button></div>
 <details><summary>License and third-party notices</summary><pre id="terms"></pre></details>
 </div></dialog>
@@ -291,7 +313,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <p>These estimates depend on the alignment, topology and root placement. The midpoint root is a display choice. Inferred direction is uncertain, particularly across divergent lineages. The AA and NT counts describe separate comparisons and should not be added together.</p>
 <h3>Downloads</h3>
 <p class="hint">Downloads include every tip in this tree and both alignments cover the same accessions. Filters only change the view.</p>
-<p class="hint">The JSON contains the original tree and metadata. You can copy inferred substitutions from the details panel. The viewer uses the representative field to draw stars on top of overlapping circles. The Newick preserves the original FastTree topology before midpoint rooting, with SH-like local support values.</p>
+<p class="hint">The JSON contains the original tree and metadata. You can copy inferred substitutions from the details panel. The viewer uses the representative field to draw stars on top of overlapping circles. <span id="newickOrigin">The Newick preserves the original FastTree topology before midpoint rooting, with SH-like local support values.</span></p>
 <div class="actions"><button id="json">Auspice JSON</button><button id="nwk">Newick</button><button id="aa">AA alignment (.fasta)</button><button id="codons">Codon alignment (.fasta)</button></div>
 <p id="alignmentStatus" role="status" class="hint" hidden></p>
 <p class="hint">Powered by <a href="https://nextstrain.org/" rel="noreferrer" target="_blank">Nextstrain</a> - Auspice 3.2.0, AGPL-3.0. Mutation details and alignments load on demand.</p>
@@ -301,6 +323,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <script type="text/plain" id="licenses"></script>
 <script type="application/json" id="payload">{"mode":"tree","initial":"lamedtorquevirus","sets":{"lamedtorquevirus":{"name":"Lamedtorquevirus","version":"2026.1","n":41,"r":6,"species":{"hominid11":41},"revision":"8457df2471baec3d8602f7e579c13434a02f99ca","repVersion":"2025.3","method":"L-INS-i","aligner":"7.525","fasttree":"2.1.11","splits":37,"alternatives":0,"unique":40,"distinctAligned":40,"json":{"version":"v2","meta":{"title":"Lamedtorquevirus - 2026.1","updated":"2026-12-16","colorings":[{"key":"species","title":"SCANellome species","type":"categorical","scale":[["hominid11","#2565ae"]]},{"key":"representative","title":"Representative status","type":"categorical","scale":[["Representative","#15796c"],["Other accession","#849aac"]]},{"key":"host","title":"Host","type":"categorical"},{"key":"country","title":"Country","type":"categorical"},{"key":"collection_date","title":"Collection date","type":"categorical"}],"filters":["species","representative","host","country","collection_date"],"panels":["tree"],"display_defaults":{"layout":"rect","color_by":"species","distance_measure":"div","language":"en"},"description":"**Lamedtorquevirus - 2026.1** All 41 accessions in this genus are included. The star symbol marks the 6 representatives in SCANellome Database. Species labels come from the database directories. Each accession appears once, even when sequences are identical.\n\n**Methods** MAFFT 7.525 (L-INS-i) aligned ORF1 amino acids. Each aligned residue was replaced with its original codon, without the terminal stop. FastTree 2.1.11 (GTR + CAT) inferred the tree from this nucleotide alignment, midpoint-rooted for display. Branch lengths represent substitutions per site. [Source directory](https://github.com/Laubscher/Anelloviruses/tree/8457df2471baec3d8602f7e579c13434a02f99ca/src/db_Lamedtorquevirus-NA)."},"tree":{"name":"NODE_00001","node_attrs":{"div":0,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00002","node_attrs":{"div":0.0894272105,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00003","node_attrs":{"div":0.2041271735,"species":{"value":"hominid11"}},"children":[{"name":"MN780435","node_attrs":{"div":0.2272696715,"species":{"value":"hominid11"},"representative":{"value":"Representative"},"accession":"MN780435","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"genotype":{"value":"NA"},"isolate":{"value":"SAfiA-581-6"}}},{"name":"NODE_00004","node_attrs":{"div":0.2232021145,"species":{"value":"hominid11"}},"children":[{"name":"MN780455","node_attrs":{"div":0.2250568865,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780455","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-681-1"}}},{"name":"NODE_00005","node_attrs":{"div":0.2236108805,"species":{"value":"hominid11"}},"children":[{"name":"MN780454","node_attrs":{"div":0.2270123825,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780454","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-831-6"}}},{"name":"NODE_00006","node_attrs":{"div":0.2241762755,"species":{"value":"hominid11"}},"children":[{"name":"OL694780","node_attrs":{"div":0.2258763965,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"OL694780","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Netherlands"},"collection_date":{"value":"NA"},"isolate":{"value":"TTMDV-AMS-S1-35"}}},{"name":"NODE_00007","node_attrs":{"div":0.2247443155,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00008","node_attrs":{"div":0.2253097035,"species":{"value":"hominid11"}},"children":[{"name":"MN780445","node_attrs":{"div":0.2258759145,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780445","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-232-6"}}},{"name":"MN780456","node_attrs":{"div":0.2270122585,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780456","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-642-41"}}}]},{"name":"NODE_00009","node_attrs":{"div":0.2258735925,"species":{"value":"hominid11"}},"children":[{"name":"PP728778","node_attrs":{"div":0.2281446865,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"PP728778","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Peru"},"collection_date":{"value":"07-Sep-2007"},"isolate":{"value":"ASU71892"}}},{"name":"NODE_00010","node_attrs":{"div":0.2287119635,"species":{"value":"hominid11"}},"children":[{"name":"PV858772","node_attrs":{"div":0.2287119635,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"PV858772","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"China"},"collection_date":{"value":"01-Jan-2017"},"isolate":{"value":"Lamed_L2287_1162"}}},{"name":"PV859358","node_attrs":{"div":0.2287119635,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"PV859358","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"China"},"collection_date":{"value":"01-Jan-2017"},"isolate":{"value":"Lamed_L2287_1571"}}}]}]}]}]}]}]}]},{"name":"NODE_00011","node_attrs":{"div":0.2479910055,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00019","node_attrs":{"div":0.2603326465,"species":{"value":"hominid11"}},"children":[{"name":"PP816720","node_attrs":{"div":0.2809008915,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"PP816720","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Switzerland"},"collection_date":{"value":"NA"},"isolate":{"value":"GE-0895-24-196"}}},{"name":"NODE_00020","node_attrs":{"div":0.2772159275,"species":{"value":"hominid11"}},"children":[{"name":"PP816721","node_attrs":{"div":0.3034742135,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"PP816721","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Switzerland"},"collection_date":{"value":"NA"},"isolate":{"value":"GE-0925-24-253"}}},{"name":"PV860182","node_attrs":{"div":0.2915331915,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"PV860182","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"China"},"collection_date":{"value":"01-Jan-2018"},"isolate":{"value":"Lamed_L2288_2592"}}}]}]},{"name":"NODE_00012","node_attrs":{"div":0.2785020175,"species":{"value":"hominid11"}},"children":[{"name":"MN780444","node_attrs":{"div":0.2847227305,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780444","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-403-9"}}},{"name":"NODE_00013","node_attrs":{"div":0.2814217125,"species":{"value":"hominid11"}},"children":[{"name":"MN780441","node_attrs":{"div":0.2865291635,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780441","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-296-16"}}},{"name":"NODE_00014","node_attrs":{"div":0.2814217175,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00018","node_attrs":{"div":0.2864501035,"species":{"value":"hominid11"}},"children":[{"name":"MN780439","node_attrs":{"div":0.2892628845,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780439","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-272-10"}}},{"name":"MN780440","node_attrs":{"div":0.2864501085,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780440","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-235-55"}}}]},{"name":"NODE_00015","node_attrs":{"div":0.2825869215,"species":{"value":"hominid11"}},"children":[{"name":"MN780438","node_attrs":{"div":0.2865000965,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780438","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-469-3"}}},{"name":"NODE_00016","node_attrs":{"div":0.2839185295,"species":{"value":"hominid11"}},"children":[{"name":"MN780433","node_attrs":{"div":0.2870664975,"species":{"value":"hominid11"},"representative":{"value":"Representative"},"accession":"MN780433","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"genotype":{"value":"NA"},"isolate":{"value":"SAfiA-679-3"}}},{"name":"NODE_00017","node_attrs":{"div":0.2856172115,"species":{"value":"hominid11"}},"children":[{"name":"MN780442","node_attrs":{"div":0.2909218185,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780442","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-245-26"}}},{"name":"MN780443","node_attrs":{"div":0.2899472135,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780443","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-41-7"}}}]}]}]}]}]}]}]}]},{"name":"NODE_00021","node_attrs":{"div":0.0778865755,"species":{"value":"hominid11"}},"children":[{"name":"MN780450","node_attrs":{"div":0.2932994035,"species":{"value":"hominid11"},"representative":{"value":"Representative"},"accession":"MN780450","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"genotype":{"value":"NA"},"isolate":{"value":"SAfiA-353-12"}}},{"name":"NODE_00022","node_attrs":{"div":0.1792897985,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00035","node_attrs":{"div":0.2346623035,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00036","node_attrs":{"div":0.2529373045,"species":{"value":"hominid11"}},"children":[{"name":"MN780437","node_attrs":{"div":0.2575740435,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780437","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-644-3"}}},{"name":"MN780448","node_attrs":{"div":0.2573789015,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780448","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-324-6"}}}]},{"name":"NODE_00037","node_attrs":{"div":0.2522048875,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00040","node_attrs":{"div":0.2528687555,"species":{"value":"hominid11"}},"children":[{"name":"MN780446","node_attrs":{"div":0.2551249295,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780446","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-415-3"}}},{"name":"MN780447","node_attrs":{"div":0.2545772075,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780447","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-254-17"}}}]},{"name":"NODE_00038","node_attrs":{"div":0.2549544915,"species":{"value":"hominid11"}},"children":[{"name":"MN780457","node_attrs":{"div":0.2589172615,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780457","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-96-5"}}},{"name":"NODE_00039","node_attrs":{"div":0.2549544965,"species":{"value":"hominid11"}},"children":[{"name":"MN774989","node_attrs":{"div":0.2572139275,"species":{"value":"hominid11"},"representative":{"value":"Representative"},"accession":"MN774989","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"genotype":{"value":"NA"},"isolate":{"value":"SAfiA-405-3"}}},{"name":"MN780436","node_attrs":{"div":0.2583489585,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780436","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-546-6"}}}]}]}]}]},{"name":"NODE_00023","node_attrs":{"div":0.2093786025,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00033","node_attrs":{"div":0.2595741015,"species":{"value":"hominid11"}},"children":[{"name":"MN780463","node_attrs":{"div":0.2807209705,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780463","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-577-198"}}},{"name":"NODE_00034","node_attrs":{"div":0.2782111045,"species":{"value":"hominid11"}},"children":[{"name":"MN780462","node_attrs":{"div":0.2796791935,"species":{"value":"hominid11"},"representative":{"value":"Representative"},"accession":"MN780462","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"genotype":{"value":"NA"},"isolate":{"value":"SAfiA-70-3"}}},{"name":"MN780474","node_attrs":{"div":0.2795831715,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780474","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-263-8"}}}]}]},{"name":"NODE_00024","node_attrs":{"div":0.2502012325,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00032","node_attrs":{"div":0.2897156605,"species":{"value":"hominid11"}},"children":[{"name":"PP857193","node_attrs":{"div":0.2913563755,"species":{"value":"hominid11"},"representative":{"value":"Representative"},"accession":"PP857193","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Switzerland"},"collection_date":{"value":"NA"},"genotype":{"value":"NA"},"isolate":{"value":"1047D4-0"}}},{"name":"PV679900","node_attrs":{"div":0.3034742135,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"PV679900","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Switzerland"},"collection_date":{"value":"NA"},"isolate":{"value":"GE-2579-25-0231"}}}]},{"name":"NODE_00025","node_attrs":{"div":0.2683308585,"species":{"value":"hominid11"}},"children":[{"name":"NODE_00026","node_attrs":{"div":0.2747735715,"species":{"value":"hominid11"}},"children":[{"name":"MN780476","node_attrs":{"div":0.2753449675,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780476","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-859-12"}}},{"name":"NODE_00027","node_attrs":{"div":0.2764619995,"species":{"value":"hominid11"}},"children":[{"name":"MN780477","node_attrs":{"div":0.2798493075,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780477","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-547-6"}}},{"name":"NODE_00028","node_attrs":{"div":0.2770102485,"species":{"value":"hominid11"}},"children":[{"name":"MN780461","node_attrs":{"div":0.2770102535,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780461","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-615-731"}}},{"name":"MN780475","node_attrs":{"div":0.2803824875,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780475","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-250-3"}}}]}]}]},{"name":"NODE_00029","node_attrs":{"div":0.2716607725,"species":{"value":"hominid11"}},"children":[{"name":"MN780449","node_attrs":{"div":0.2773905985,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780449","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-401-7"}}},{"name":"NODE_00030","node_attrs":{"div":0.2732570195,"species":{"value":"hominid11"}},"children":[{"name":"MN780458","node_attrs":{"div":0.2794927755,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780458","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-94-6"}}},{"name":"NODE_00031","node_attrs":{"div":0.2778152975,"species":{"value":"hominid11"}},"children":[{"name":"MN780459","node_attrs":{"div":0.2817304115,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780459","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-650-4"}}},{"name":"MN780460","node_attrs":{"div":0.2835123805,"species":{"value":"hominid11"},"representative":{"value":"Other accession"},"accession":"MN780460","ictv":{"value":"True"},"host":{"value":"Homo_sapiens"},"country":{"value":"Tanzania"},"collection_date":{"value":"2015"},"isolate":{"value":"SAfiA-89-2"}}}]}]}]}]}]}]}]}]}]}},"newick":"(MN780461:0.000000005,MN780475:0.003372239,(MN780477:0.003387308,(MN780476:0.000571396,(((PP857193:0.001640715,PV679900:0.013758553)1.000:0.039514428,((MN780463:0.021146869,(MN780462:0.001468089,MN780474:0.001372067)0.999:0.018637003)1.000:0.050195499,((MN780450:0.215412828,((MN780435:0.023142498,(MN780455:0.001854772,(MN780454:0.003401502,(((MN780445:0.000566211,MN780456:0.001702555)0.741:0.000565388,(PP728778:0.002271094,(PV858772:0.0,PV859358:0.0):0.002838371)0.871:0.001129277)0.767:0.000568040,OL694780:0.001700121)0.763:0.000565395)0.722:0.000408766)0.980:0.019074941)1.000:0.114699963,(((MN780441:0.005107451,(((MN780433:0.003147968,(MN780442:0.005304607,MN780443:0.004330002)0.726:0.001698682)0.384:0.001331608,MN780438:0.003913175)0.217:0.001165204,(MN780439:0.002812781,MN780440:0.000000005)0.986:0.005028386)0.887:0.000000005)0.889:0.002919695,MN780444:0.006220713)0.999:0.030511012,(PP816720:0.020568245,(PP816721:0.026258286,PV860182:0.014317264)0.997:0.016883281)0.255:0.012341641)1.000:0.158563795)1.000:0.167313786)1.000:0.101403223,((MN780437:0.004636739,MN780448:0.004441597)0.998:0.018275001,((MN780457:0.003962770,(MN774989:0.002259431,MN780436:0.003394462)0.888:0.000000005)0.955:0.002749604,(MN780446:0.002256174,MN780447:0.001708452)0.425:0.000663868)0.994:0.017542584)1.000:0.055372505)0.878:0.030088804)1.000:0.040822630)0.992:0.018129626,(MN780449:0.005729826,(MN780458:0.006235756,(MN780459:0.003915114,MN780460:0.005697083)0.988:0.004558278)0.848:0.001596247)0.893:0.003329914)0.980:0.006442713)0.912:0.001688428)0.753:0.000548249);\n","fasta":{"aa":{"url":"data/lamedtorquevirus/aa.bin?v=a23be03d35b02488","sha256":"a23be03d35b0248855d17e27120622349c0e292cf9e6d48439fbe2fcdf2bd5cd"},"codons":{"url":"data/lamedtorquevirus/codons.bin?v=fd37d2ad04ac10f8","sha256":"fd37d2ad04ac10f895cb899f1241d55d3a5516d972a59d465a977c25db927261"}},"exemplars":["MN774989"]}}}</script>
 <script type="application/json" id="comparison-data">{"lamedtorquevirus":{"root":"NODE_00001","columns":[[670,673],[2010,2019]],"summary":{"NODE_00002":[0,0,0,0,0],"NODE_00003":[0,32,110,32,110],"MN780435":[0,1,22,37,134],"NODE_00004":[0,2,16,37,129],"MN780455":[0,2,2,40,132],"NODE_00005":[0,0,0,37,129],"MN780454":[0,2,6,38,133],"NODE_00006":[0,0,1,37,130],"OL694780":[0,0,3,37,132],"NODE_00007":[0,1,1,37,129],"NODE_00008":[0,0,1,37,130],"MN780445":[0,0,1,37,131],"MN780456":[0,3,3,38,131],"NODE_00009":[0,0,2,37,130],"PP728778":[0,2,4,38,132],"NODE_00010":[0,0,5,37,131],"PV858772":[0,0,0,37,131],"PV859358":[0,0,0,37,131],"NODE_00011":[0,46,133,46,133],"NODE_00019":[0,5,13,50,144],"PP816720":[0,8,18,59,171],"NODE_00020":[0,2,18,55,163],"PP816721":[0,12,36,62,192],"PV860182":[0,3,20,55,172],"NODE_00012":[0,9,26,58,172],"MN780444":[0,4,10,61,184],"NODE_00013":[0,3,4,61,176],"MN780441":[0,4,6,63,177],"NODE_00014":[0,0,0,61,177],"NODE_00018":[0,0,6,61,179],"MN780439":[0,3,5,60,177],"MN780440":[0,1,0,62,179],"NODE_00015":[0,0,2,61,177],"MN780438":[0,2,4,60,178],"NODE_00016":[0,1,1,62,179],"MN780433":[0,0,4,63,182],"NODE_00017":[0,0,3,61,178],"MN780442":[0,4,9,62,179],"MN780443":[0,3,7,63,179],"NODE_00021":[0,0,0,0,0],"MN780450":[0,67,182,67,182],"NODE_00022":[0,27,77,27,77],"NODE_00035":[0,15,44,47,139],"NODE_00036":[0,1,26,48,163],"MN780437":[0,0,5,49,168],"MN780448":[0,1,5,49,170],"NODE_00037":[0,2,17,47,160],"NODE_00040":[0,0,1,48,164],"MN780446":[0,0,3,48,164],"MN780447":[0,2,3,49,164],"NODE_00038":[0,0,4,47,164],"MN780457":[0,3,5,48,167],"NODE_00039":[0,0,0,48,165],"MN774989":[0,2,3,48,167],"MN780436":[0,1,5,47,166],"NODE_00023":[0,6,28,34,108],"NODE_00033":[0,11,47,43,158],"MN780463":[0,5,23,49,179],"NODE_00034":[0,2,16,47,177],"MN780462":[0,1,2,48,178],"MN780474":[0,0,2,49,179],"NODE_00024":[0,15,31,46,145],"NODE_00032":[0,8,43,46,179],"PP857193":[0,0,3,47,183],"PV679900":[0,11,18,52,192],"NODE_00025":[0,1,21,48,173],"NODE_00026":[0,1,7,49,177],"MN780476":[0,1,1,49,176],"NODE_00027":[0,1,3,50,179],"MN780477":[0,4,6,52,181],"NODE_00028":[0,0,1,50,179],"MN780461":[0,0,0,50,179],"MN780475":[0,1,6,50,180],"NODE_00029":[0,2,4,46,173],"MN780449":[0,2,10,46,179],"NODE_00030":[0,0,2,46,172],"MN780458":[0,2,11,46,171],"NODE_00031":[0,0,8,46,171],"MN780459":[0,0,7,46,175],"MN780460":[0,3,10,47,171]},"parts":[{"url":"data/lamedtorquevirus/changes-0.bin?v=e01c49ad8fec3a32","sha256":"e01c49ad8fec3a3204748ff3d0683b1362aafd658f016755103a8f13cc3e69f3"}]}}</script>
+
 <script src="reader.js?v=b22616031525"></script>
 <script>
 
@@ -311,13 +334,64 @@ const el=id=>document.getElementById(id);
 const {mode,initial,sets,public:publicPage}=JSON.parse(el('payload').textContent);
 const changes=JSON.parse(el('comparison-data').textContent);
 const reader=el('reader'),local=mode==='local',catalog=mode==='catalog',preview=mode==='preview';
+const protein=preview&&sets[initial]?.iqtree?JSON.parse(el('iq-aa')?.textContent||'null'):null;
+let molecule=protein&&new URLSearchParams(location.search).get('molecule')==='aa'?'aa':'nt';
 let current=null,view=null,raw=null,serial=0;
-let traits=null,lastGroupFilter='';
+let traits=null,lastGroupFilter='',lastSpeciesFilter='';
 const githubSession=typeof mountGitHubAuth==='function'?mountGitHubAuth({el,publicPage}):null;
 const editorOptions={auth:githubSession,el,reader,getRecord:()=>view,getTicket:()=>serial,getName:()=>current,publicPage};
 const annotationEditor=typeof mountCandidateAnnotations==='function'?mountCandidateAnnotations(editorOptions):null;
 const curator=typeof mountCandidateCuration==='function'?mountCandidateCuration(editorOptions,annotationEditor):null;
 const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+// Keep the source record and its curation contexts intact across tree changes.
+function topologyRecord(record){
+ if(!protein)return record;
+ const aa=molecule==='aa',base=record.json;
+ const meta={...base.meta,title:base.meta.title+' - IQ-TREE '+molecule.toUpperCase(),
+  description:aa?protein.description:base.meta.description,
+  scanellome:{...base.meta.scanellome,molecule,iqtree:record.iqtree}};
+ return {...record,molecule,newick:aa?protein.newick:record.newick,
+  json:{...base,meta,tree:aa?protein.tree:base.tree}};
+}
+function moleculeURL(kind){
+ const url=new URL(location.href);
+ url.searchParams.set('molecule',kind);
+ return url.href;
+}
+function moleculeControls(){
+ const other=molecule==='aa'?'nt':'aa';
+ el('moleculeNavigation').hidden=false;
+ for(const kind of ['nt','aa']){
+  const button=el('tree'+kind.toUpperCase());
+  button.setAttribute('aria-pressed',String(molecule===kind));
+  button.onclick=()=>{
+   if(kind===molecule)return;
+   molecule=kind;
+   // Some browsers disallow URL updates on standalone file:// pages.
+   try{window.history.replaceState(window.history.state,'',moleculeURL(kind))}catch{}
+   return display(current,{group:lastGroupFilter,species:lastSpeciesFilter});
+  };
+ }
+ el('otherTree').href=moleculeURL(other);
+ el('otherTree').textContent='Open '+other.toUpperCase()+' in new tab ↗';
+ for(const link of document.querySelectorAll('#candidatesNav + a, #candidateDetails nav[aria-label="Candidate groups"] a')){
+  const url=new URL(link.href);
+  url.searchParams.set('molecule',molecule);
+  link.href=url.href;
+ }
+ if(el('newickOrigin'))el('newickOrigin').textContent='The Newick preserves the selected IQ-TREE topology before midpoint rooting, with SH-aLRT/UFBoot support where available.';
+}
+function branchSupport(win){
+ const hover=win.scanHover;
+ if(typeof hover!=='function')return;
+ win.scanHover=(React,node)=>{
+  const changes=hover(React,node);
+  const sh=node.node_attrs?.sh_alrt?.value,uf=node.node_attrs?.ufboot?.value;
+  if(!Number.isFinite(sh)||!Number.isFinite(uf))return changes;
+  return React.createElement(React.Fragment,null,
+   React.createElement('div',{className:'scan-hover'},'SH-aLRT '+sh+'% - UFBoot '+uf+'%'),changes);
+ };
+}
 function displayDataset(record){
  const dataset=JSON.parse(JSON.stringify(record.json));
  // Auspice treats the literal "Unassigned" as missing and drops it from filters.
@@ -402,10 +476,10 @@ function fillOptions(select,rows,allLabel,selected){
 }
 function setGroupControls(group='',species=''){
  const available=traits?.groups.size>0;
+ lastGroupFilter=group;lastSpeciesFilter=species;
  el('groupNavigation').hidden=!available;
  if(!available)return;
  el('groupPickerLabel').hidden=!!(preview&&sets[current]?.preview?.group);
- lastGroupFilter=group;
  fillOptions(el('groupPicker'),new Map([...traits.groups].map(([name,info])=>[name,info.count])),'All groups',group);
  fillOptions(el('speciesPicker'),groupSpecies(traits,group),'All species',species);
 }
@@ -470,6 +544,12 @@ function multipleAccessions(v){
  const p=v?.preview;
  return preview&&p?.whole_tree&&Array.isArray(p.multiple_species_accessions)?p.multiple_species_accessions:[];
 }
+function iqMethods(v){
+ const iq=v.iqtree,unit=v.molecule==='aa'?'amino acid':'nucleotide';
+ return '<p>IQ-TREE '+escapeHTML(iq.version)+' inferred two maximum-likelihood trees on the same tips, one from nucleotides (NT, '+escapeHTML(iq.models.nt)+') and one from proteins (AA, '+escapeHTML(iq.models.aa)+'). Neither determines the classification.</p>'+
+  '<p>The current '+v.molecule.toUpperCase()+' tree is midpoint-rooted for display. Divergence is measured in substitutions per '+unit+' site. Hover over an internal branch to see available SH-aLRT ('+Number(iq.sh_alrt)+' replicates) and ultrafast bootstrap (UFBoot, '+Number(iq.ufboot)+' replicates) support.</p>'+
+  (v.preview.whole_tree?'':'<p>The tree selector changes the topology. Both AA and NT mutation comparisons use the selected topology. The two alignment downloads are shared between trees.</p>');
+}
 function setPreviewInfo(v){
  const noHits=noHitAccessions(v),multiple=multipleAccessions(v),pending=noHits.length+multiple.length;
  const p=v.preview,title=escapeHTML(v.name),species=Object.keys(v.species).filter(key=>!noHits.length||key!=='Unassigned').length;
@@ -494,7 +574,9 @@ function setPreviewInfo(v){
  el('summary').innerHTML='<b>'+Number(v.r)+' candidate representatives</b><span class="speciesCount">'+Number(v.n)+' sequences - '+species+' species labels</span><span class="revision">'+title+group+' - '+escapeHTML(v.version)+'</span>';
  if(p.whole_tree){
   el('mt').textContent=v.name+' - Full candidate tree '+v.version;
-  el('genusMethods').innerHTML='<h3>Full candidate tree</h3><p>This view uses the whole-genus tree from the candidate report. The midpoint root is for display. Filters keep the original branches and group labels.</p><p>Stars identify the '+Number(v.r)+' representatives in this tree. Group review highlights tips reported by the whole-genus check. The check covers whole species nested in a different group. The placement alone does not establish misclassification or recombination.</p><h3>Downloads</h3><p>The Newick is the original tree from the report. The Auspice JSON includes the display root and metadata. Both contain all '+Number(v.n)+' tips. Alignment and mutation details are available in the separate group views.</p>';
+  el('genusMethods').innerHTML='<h3>Full candidate tree</h3><p>This view uses the whole-genus tree from the candidate report. The midpoint root is for display. Filters keep the original branches and group labels.</p><p>Stars identify the '+Number(v.r)+' representatives in this tree. Group review highlights tips reported by the whole-genus check. The check covers whole species nested in a different group. The placement alone does not establish misclassification or recombination.</p>'+
+   (v.molecule?'<h3>Tree construction</h3>'+iqMethods(v):'')+
+   '<h3>Downloads</h3><p>The Newick is the original tree from the report. The Auspice JSON includes the display root and metadata. Both contain all '+Number(v.n)+' tips. Alignment and mutation details are available in the separate group views.</p>';
   if(multiple.length)el('genusMethods').innerHTML+='<h3>Multiple species</h3><p>Orange triangles mark accessions matching multiple species. Use Review to locate one, inspect the recorded 3SEQ result and choose a decision. Pending accessions are shown in the full tree only. They are excluded from the candidate FASTA and group checks.</p>';
   if(noHits.length)el('genusMethods').innerHTML+='<h3>No hit</h3><p>Pink diamonds mark unassigned accessions awaiting review. Choose an accession to open its details. If a filter hides it, the full tree reopens.</p>';
   return;
@@ -511,9 +593,10 @@ function setPreviewInfo(v){
   '<h3>Translation review</h3><p>X codons: '+Number(counts.x_codons||0)+'; ambiguous codons: '+Number(counts.ambiguous_codons||0)+'; certain internal stops: '+Number(counts.internal_stops||0)+'; noncanonical starts: '+Number(counts.noncanonical_starts||0)+'; missing or unresolved terminal stops: '+Number(counts.missing_terminal_stops||0)+'; terminal stops removed: '+Number(counts.terminal_stops_removed||0)+'.</p><p>Codon diagnostics use positions in the original input sequence, starting at 1. '+diagnosticsLink+'</p>':'';
  el('genusMethods').innerHTML='<h3>Candidate '+(allSequences?'sequence':'representative')+' tree</h3><p>'+escapeHTML(p.label)+'. This tree contains '+Number(v.n)+' retained sequences'+(p.group?' from group '+escapeHTML(p.group):'')+' supplied in <code>'+escapeHTML(p.source_label)+'</code>, including '+Number(v.r)+' representatives. '+(allSequences?'Sequences held for review are listed separately.':'This is a representative-only export, not the complete genus database.')+' It is not a published release.</p>'+
  '<p>Species and group labels are copied from the candidate FASTA metadata. Stars mark representatives; circles mark other accessions. '+(allSequences?'A thick magenta border marks representatives absent from the latest published genus FASTA. Published representatives keep their black border. The fill color follows the selected trait. ':'')+'A star does not indicate approval. Filtering keeps the original tree, root and alignment coordinates.</p>'+
- (p.reused_tree===true?'<p>The genotype annotations were updated while retaining the existing alignment, tree and inferred mutations.</p>':'')+'<h3>Tree construction</h3><p>MAFFT'+aligner+strategy+' aligned the translated ORF1 proteins. Each aligned amino acid was replaced by its original codon, with three gaps for each protein gap.</p>'+translationMethod+'<p>FastTree'+fasttree+' inferred the tree from this nucleotide alignment under GTR + CAT. The tree is midpoint-rooted for display. Divergence is measured in substitutions per nucleotide site.</p>'+review+
+ (p.reused_tree===true?'<p>The genotype annotations were updated while retaining the existing alignment, tree and inferred mutations.</p>':'')+'<h3>Tree construction</h3><p>MAFFT'+aligner+strategy+' aligned the translated ORF1 proteins. Each aligned amino acid was replaced by its original codon, with three gaps for each protein gap.</p>'+translationMethod+
+ (v.molecule?iqMethods(v):'<p>FastTree'+fasttree+' inferred the tree from this nucleotide alignment under GTR + CAT. The tree is midpoint-rooted for display. Divergence is measured in substitutions per nucleotide site.</p>')+review+
  '<p>Tree placement alone cannot confirm a species assignment or recombination.</p>'+
- (v.alternatives?'<p>FastTree found better local alternatives for '+Number(v.alternatives)+' of '+Number(v.splits)+' tested splits.</p>':'');
+ (!v.molecule&&v.alternatives?'<p>FastTree found better local alternatives for '+Number(v.alternatives)+' of '+Number(v.splits)+' tested splits.</p>':'');
 }
 function treeReview(review){
  if(!review)return '';
@@ -628,12 +711,15 @@ window.scanGetCluster=function(ticket,accession){
  const cluster=memberIndexes.get(context).get(accession);
  return cluster?{representative:cluster.representative,members:cluster.members.slice()}:null;
 };
+function comparisonTable(){
+ return view?.molecule==='aa'?protein.comparison:changes[current];
+}
 window.scanLoadChanges=async function(ticket,name){
- const data=changes[current],part=data?.summary?.[name]?.[0];
+ const data=comparisonTable(),part=data?.summary?.[name]?.[0];
  if(ticket!==serial||typeof name!=='string'||!Number.isInteger(part)||part<0||!data.parts?.[part]){
   throw new Error('Mutation details are unavailable for this selection.');
  }
- const chunk=await treeAsset(data.parts[part],'changes-'+part);
+ const chunk=await treeAsset(data.parts[part],(view.molecule==='aa'?'changes-aa-':'changes-')+part);
  if(ticket!==serial||!Array.isArray(chunk.nodes?.[name]))throw new Error('Reopen this branch in the current tree.');
  return {row:chunk.nodes[name],gaps:chunk.gaps?.[name]};
 };
@@ -646,6 +732,7 @@ async function unpack(){
 }
 function controls(loading){
  for(const id of ['reset','about','json','nwk','source','aa','codons','license','groupPicker','speciesPicker','noHitPicker','fullGenus'])el(id).disabled=loading;
+ if(protein)el('treeNT').disabled=el('treeAA').disabled=loading;
 }
 function showCatalog(){
  ++serial;current=null;view=null;reader.hidden=true;el('catalogue').hidden=false;
@@ -657,7 +744,8 @@ async function display(id,navigation={}){
  const ticket=++serial;
  if(current!==id||barsAutoHidden)setTreeBars(true);
  treeFocus.hidden=false;
- current=id;view=sets[id];
+ current=id;view=topologyRecord(sets[id]);
+ if(protein){reader.hidden=true;moleculeControls()}
  const noHits=noHitAccessions(view),multiple=multipleAccessions(view);
  const locate=multiple.includes(navigation.multiple_species)?navigation.multiple_species:
   noHits.includes(navigation.no_hit)?navigation.no_hit:undefined;
@@ -677,7 +765,7 @@ async function display(id,navigation={}){
  setInfo(view);
  el('alignmentStatus').hidden=true;
  try{
-  const data=changes[id];
+  const data=comparisonTable();
   const [base,comparisons]=await Promise.all([unpack(),typeof data==='string'?decompress(data):
    data?JSON.stringify({columns:data.columns,root:data.root,summary:data.summary}):'{}']);
   if(ticket!==serial)return;
@@ -694,12 +782,18 @@ async function display(id,navigation={}){
   }
   reader.hidden=false;reader.srcdoc=markup;
  }catch(e){
+  if(ticket!==serial)return;
+  if(protein)el('treeNT').disabled=el('treeAA').disabled=false;
   el('opening').textContent='Unable to open this tree. Use a current version of Chrome, Firefox or Edge and check the viewer files.';el('reset').disabled=false
  }
 }
 reader.addEventListener('load',()=>{
  const doc=reader.contentDocument;
  if(!current||!doc?.getElementById('auspice-dataset')||reader.contentWindow.SCAN_NAME!==current)return;
+ if(protein){
+  if(JSON.parse(doc.getElementById('scan-navigation').textContent).ticket!==serial)return;
+  branchSupport(reader.contentWindow);
+ }
  followTreeScroll(doc);
  el('terms').textContent=doc.getElementById('auspice-licenses').textContent;
  controls(false);el('opening').hidden=true;
@@ -721,8 +815,9 @@ addEventListener('message',event=>{
  setGroupControls(query.get('f_group')||'',query.get('f_species')||'');
 });
 const filename=()=>'SCANellome-'+view.name+(preview&&view.preview.group?'-group-'+view.preview.group:'')+'-'+view.version+(view.preview?.whole_tree?'-full-tree':preview?'-preview':'');
-el('json').onclick=()=>save(filename()+'.json',JSON.stringify(view.json),'application/json');
-el('nwk').onclick=()=>save(filename()+'.nwk',view.newick);
+const treeFilename=()=>filename()+(view.molecule?'-IQ-TREE-'+view.molecule.toUpperCase():'');
+el('json').onclick=()=>save(treeFilename()+'.json',JSON.stringify(view.json),'application/json');
+el('nwk').onclick=()=>save(treeFilename()+'.nwk',view.newick);
 for(const k of ['aa','codons'])el(k).onclick=async()=>{
  const ticket=serial,name=filename()+'-ORF1-'+k+'.aligned.fasta',status=el('alignmentStatus');
  status.textContent='Preparing alignment…';status.hidden=false;
@@ -749,6 +844,7 @@ function route(){
  else if(catalog)showCatalog();else{
   const query=new URLSearchParams(location.search);
   display(initial,{no_hit:query.get('no_hit'),multiple_species:query.get('multiple_species')});
+  curator?.initStartAlerts(query.has('no_hit')||query.has('multiple_species')?null:query.get('start_alert'));
  }
 }
 if(local)addEventListener('hashchange',route);

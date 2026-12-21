@@ -157,7 +157,19 @@ a.tile:focus-visible{transform:scale(1.1)}
 #catalogue .tile small{font-size:13px;font-weight:600;letter-spacing:.05px}
 #catalogue a.tile[data-key="sadetorquevirus"]{color:#000}
 #summary{display:contents}
-#groupNavigation{display:flex;align-items:center;gap:12px;padding:4px 14px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;background:#f4f8f9;border-bottom:1px solid #d8e4e8}
+#treeSelectors{display:flex;flex-wrap:wrap;background:#f4f8f9}
+#moleculeNavigation{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;padding:4px 12px;border-bottom:1px solid #d8e4e8;font-size:13px}
+#moleculeNavigation [role=group]{display:flex;border:1px solid #bfd1d7;border-radius:6px;background:white}
+#moleculeNavigation button{min-height:28px;padding:4px 10px;border-radius:5px;color:#165775}
+#moleculeNavigation button[aria-pressed=true]{background:#066764;color:white}
+#moleculeNavigation a{margin-left:auto;font-size:12px}
+@media(max-width:1100px){
+ #moleculeNavigation{padding:4px 8px;gap:4px 7px;font-size:12px}
+ #moleculeNavigation button{padding:4px 8px}
+ #moleculeNavigation button span{display:none}
+}
+@media(max-width:760px){#moleculeNavigation{width:100%}}
+#groupNavigation{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;padding:4px 14px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;background:#f4f8f9;border-bottom:1px solid #d8e4e8}
 #groupNavigation label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
 #noHitPickerLabel::before{content:"";width:10px;height:10px;transform:rotate(45deg);background:#d60078;border:1px solid white;box-shadow:0 0 2px #64033a}
 #noHitPickerLabel[data-has-multiple="true"]::before{background:#e87800;clip-path:polygon(50% 0,100% 100%,0 100%);transform:none;width:13px;height:13px;border:0}
@@ -256,12 +268,22 @@ a.tile:focus-visible{transform:scale(1.1)}
 
 <div id="detailInfo" hidden><div id="summary"></div><button type="button" id="license" disabled>Source &amp; license</button></div>
 </div>
+<div id="treeSelectors">
+<section id="moleculeNavigation" aria-label="IQ-TREE topology" hidden>
+<strong>IQ-TREE</strong>
+<div role="group" aria-label="Tree inferred from">
+<button id="treeNT" type="button" aria-label="Nucleotide tree (NT)" aria-controls="reader" aria-pressed="false">NT<span> - Nucleotides</span></button>
+<button id="treeAA" type="button" aria-label="Protein tree (AA)" aria-controls="reader" aria-pressed="false">AA<span> - Proteins</span></button>
+</div>
+<a id="otherTree" target="_blank" rel="noopener noreferrer"></a>
+</section>
 <section id="groupNavigation" aria-label="Group and species selection" hidden>
 <label id="groupPickerLabel" for="groupPicker">Group <select id="groupPicker"><option value="">All groups</option></select></label>
 <label for="speciesPicker">Species <select id="speciesPicker"><option value="">All species</option></select></label>
 <label id="noHitPickerLabel" for="noHitPicker" hidden><span id="noHitCount">No hit</span><select id="noHitPicker" title="Locate a pending accession and open its details"><option value="">Locate…</option></select></label>
 <button type="button" id="fullGenus" title="Select a group, then an optional species. Full genus clears filters. The tree, root and mutation coordinates stay unchanged.">Full genus</button>
 </section>
+</div>
 </div>
 <main>
 <div id="opening" role="status" hidden>Opening tree…</div>
@@ -302,7 +324,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <p>These estimates depend on the alignment, topology and root placement. The midpoint root is a display choice. Inferred direction is uncertain, particularly across divergent lineages. The AA and NT counts describe separate comparisons and should not be added together.</p>
 <h3>Downloads</h3>
 <p class="hint">Downloads include every tip in this tree and both alignments cover the same accessions. Filters only change the view.</p>
-<p class="hint">The JSON contains the original tree and metadata. You can copy inferred substitutions from the details panel. The viewer uses the representative field to draw stars on top of overlapping circles. The Newick preserves the original FastTree topology before midpoint rooting, with SH-like local support values.</p>
+<p class="hint">The JSON contains the original tree and metadata. You can copy inferred substitutions from the details panel. The viewer uses the representative field to draw stars on top of overlapping circles. <span id="newickOrigin">The Newick preserves the original FastTree topology before midpoint rooting, with SH-like local support values.</span></p>
 <div class="actions"><button id="json">Auspice JSON</button><button id="nwk">Newick</button><button id="aa">AA alignment (.fasta)</button><button id="codons">Codon alignment (.fasta)</button></div>
 <p id="alignmentStatus" role="status" class="hint" hidden></p>
 <p class="hint">Powered by <a href="https://nextstrain.org/" rel="noreferrer" target="_blank">Nextstrain</a> - Auspice 3.2.0, AGPL-3.0. External links require a connection.</p>
@@ -313,6 +335,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <script type="application/json" id="payload">{"mode":"catalog","initial":"","sets":{}}</script>
 <script type="application/json" id="comparison-data">{}</script>
 
+
 <script>
 
 
@@ -322,13 +345,64 @@ const el=id=>document.getElementById(id);
 const {mode,initial,sets,public:publicPage}=JSON.parse(el('payload').textContent);
 const changes=JSON.parse(el('comparison-data').textContent);
 const reader=el('reader'),local=mode==='local',catalog=mode==='catalog',preview=mode==='preview';
+const protein=preview&&sets[initial]?.iqtree?JSON.parse(el('iq-aa')?.textContent||'null'):null;
+let molecule=protein&&new URLSearchParams(location.search).get('molecule')==='aa'?'aa':'nt';
 let current=null,view=null,raw=null,serial=0;
-let traits=null,lastGroupFilter='';
+let traits=null,lastGroupFilter='',lastSpeciesFilter='';
 const githubSession=typeof mountGitHubAuth==='function'?mountGitHubAuth({el,publicPage}):null;
 const editorOptions={auth:githubSession,el,reader,getRecord:()=>view,getTicket:()=>serial,getName:()=>current,publicPage};
 const annotationEditor=typeof mountCandidateAnnotations==='function'?mountCandidateAnnotations(editorOptions):null;
 const curator=typeof mountCandidateCuration==='function'?mountCandidateCuration(editorOptions,annotationEditor):null;
 const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+// Keep the source record and its curation contexts intact across tree changes.
+function topologyRecord(record){
+ if(!protein)return record;
+ const aa=molecule==='aa',base=record.json;
+ const meta={...base.meta,title:base.meta.title+' - IQ-TREE '+molecule.toUpperCase(),
+  description:aa?protein.description:base.meta.description,
+  scanellome:{...base.meta.scanellome,molecule,iqtree:record.iqtree}};
+ return {...record,molecule,newick:aa?protein.newick:record.newick,
+  json:{...base,meta,tree:aa?protein.tree:base.tree}};
+}
+function moleculeURL(kind){
+ const url=new URL(location.href);
+ url.searchParams.set('molecule',kind);
+ return url.href;
+}
+function moleculeControls(){
+ const other=molecule==='aa'?'nt':'aa';
+ el('moleculeNavigation').hidden=false;
+ for(const kind of ['nt','aa']){
+  const button=el('tree'+kind.toUpperCase());
+  button.setAttribute('aria-pressed',String(molecule===kind));
+  button.onclick=()=>{
+   if(kind===molecule)return;
+   molecule=kind;
+   // Some browsers disallow URL updates on standalone file:// pages.
+   try{window.history.replaceState(window.history.state,'',moleculeURL(kind))}catch{}
+   return display(current,{group:lastGroupFilter,species:lastSpeciesFilter});
+  };
+ }
+ el('otherTree').href=moleculeURL(other);
+ el('otherTree').textContent='Open '+other.toUpperCase()+' in new tab ↗';
+ for(const link of document.querySelectorAll('#candidatesNav + a, #candidateDetails nav[aria-label="Candidate groups"] a')){
+  const url=new URL(link.href);
+  url.searchParams.set('molecule',molecule);
+  link.href=url.href;
+ }
+ if(el('newickOrigin'))el('newickOrigin').textContent='The Newick preserves the selected IQ-TREE topology before midpoint rooting, with SH-aLRT/UFBoot support where available.';
+}
+function branchSupport(win){
+ const hover=win.scanHover;
+ if(typeof hover!=='function')return;
+ win.scanHover=(React,node)=>{
+  const changes=hover(React,node);
+  const sh=node.node_attrs?.sh_alrt?.value,uf=node.node_attrs?.ufboot?.value;
+  if(!Number.isFinite(sh)||!Number.isFinite(uf))return changes;
+  return React.createElement(React.Fragment,null,
+   React.createElement('div',{className:'scan-hover'},'SH-aLRT '+sh+'% - UFBoot '+uf+'%'),changes);
+ };
+}
 function displayDataset(record){
  const dataset=JSON.parse(JSON.stringify(record.json));
  // Auspice treats the literal "Unassigned" as missing and drops it from filters.
@@ -413,10 +487,10 @@ function fillOptions(select,rows,allLabel,selected){
 }
 function setGroupControls(group='',species=''){
  const available=traits?.groups.size>0;
+ lastGroupFilter=group;lastSpeciesFilter=species;
  el('groupNavigation').hidden=!available;
  if(!available)return;
  el('groupPickerLabel').hidden=!!(preview&&sets[current]?.preview?.group);
- lastGroupFilter=group;
  fillOptions(el('groupPicker'),new Map([...traits.groups].map(([name,info])=>[name,info.count])),'All groups',group);
  fillOptions(el('speciesPicker'),groupSpecies(traits,group),'All species',species);
 }
@@ -481,6 +555,12 @@ function multipleAccessions(v){
  const p=v?.preview;
  return preview&&p?.whole_tree&&Array.isArray(p.multiple_species_accessions)?p.multiple_species_accessions:[];
 }
+function iqMethods(v){
+ const iq=v.iqtree,unit=v.molecule==='aa'?'amino acid':'nucleotide';
+ return '<p>IQ-TREE '+escapeHTML(iq.version)+' inferred two maximum-likelihood trees on the same tips, one from nucleotides (NT, '+escapeHTML(iq.models.nt)+') and one from proteins (AA, '+escapeHTML(iq.models.aa)+'). Neither determines the classification.</p>'+
+  '<p>The current '+v.molecule.toUpperCase()+' tree is midpoint-rooted for display. Divergence is measured in substitutions per '+unit+' site. Hover over an internal branch to see available SH-aLRT ('+Number(iq.sh_alrt)+' replicates) and ultrafast bootstrap (UFBoot, '+Number(iq.ufboot)+' replicates) support.</p>'+
+  (v.preview.whole_tree?'':'<p>The tree selector changes the topology. Both AA and NT mutation comparisons use the selected topology. The two alignment downloads are shared between trees.</p>');
+}
 function setPreviewInfo(v){
  const noHits=noHitAccessions(v),multiple=multipleAccessions(v),pending=noHits.length+multiple.length;
  const p=v.preview,title=escapeHTML(v.name),species=Object.keys(v.species).filter(key=>!noHits.length||key!=='Unassigned').length;
@@ -505,7 +585,9 @@ function setPreviewInfo(v){
  el('summary').innerHTML='<b>'+Number(v.r)+' candidate representatives</b><span class="speciesCount">'+Number(v.n)+' sequences - '+species+' species labels</span><span class="revision">'+title+group+' - '+escapeHTML(v.version)+'</span>';
  if(p.whole_tree){
   el('mt').textContent=v.name+' - Full candidate tree '+v.version;
-  el('genusMethods').innerHTML='<h3>Full candidate tree</h3><p>This view uses the whole-genus tree from the candidate report. The midpoint root is for display. Filters keep the original branches and group labels.</p><p>Stars identify the '+Number(v.r)+' representatives in this tree. Group review highlights tips reported by the whole-genus check. The check covers whole species nested in a different group. The placement alone does not establish misclassification or recombination.</p><h3>Downloads</h3><p>The Newick is the original tree from the report. The Auspice JSON includes the display root and metadata. Both contain all '+Number(v.n)+' tips. Alignment and mutation details are available in the separate group views.</p>';
+  el('genusMethods').innerHTML='<h3>Full candidate tree</h3><p>This view uses the whole-genus tree from the candidate report. The midpoint root is for display. Filters keep the original branches and group labels.</p><p>Stars identify the '+Number(v.r)+' representatives in this tree. Group review highlights tips reported by the whole-genus check. The check covers whole species nested in a different group. The placement alone does not establish misclassification or recombination.</p>'+
+   (v.molecule?'<h3>Tree construction</h3>'+iqMethods(v):'')+
+   '<h3>Downloads</h3><p>The Newick is the original tree from the report. The Auspice JSON includes the display root and metadata. Both contain all '+Number(v.n)+' tips. Alignment and mutation details are available in the separate group views.</p>';
   if(multiple.length)el('genusMethods').innerHTML+='<h3>Multiple species</h3><p>Orange triangles mark accessions matching multiple species. Use Review to locate one, inspect the recorded 3SEQ result and choose a decision. Pending accessions are shown in the full tree only. They are excluded from the candidate FASTA and group checks.</p>';
   if(noHits.length)el('genusMethods').innerHTML+='<h3>No hit</h3><p>Pink diamonds mark unassigned accessions awaiting review. Choose an accession to open its details. If a filter hides it, the full tree reopens.</p>';
   return;
@@ -522,9 +604,10 @@ function setPreviewInfo(v){
   '<h3>Translation review</h3><p>X codons: '+Number(counts.x_codons||0)+'; ambiguous codons: '+Number(counts.ambiguous_codons||0)+'; certain internal stops: '+Number(counts.internal_stops||0)+'; noncanonical starts: '+Number(counts.noncanonical_starts||0)+'; missing or unresolved terminal stops: '+Number(counts.missing_terminal_stops||0)+'; terminal stops removed: '+Number(counts.terminal_stops_removed||0)+'.</p><p>Codon diagnostics use positions in the original input sequence, starting at 1. '+diagnosticsLink+'</p>':'';
  el('genusMethods').innerHTML='<h3>Candidate '+(allSequences?'sequence':'representative')+' tree</h3><p>'+escapeHTML(p.label)+'. This tree contains '+Number(v.n)+' retained sequences'+(p.group?' from group '+escapeHTML(p.group):'')+' supplied in <code>'+escapeHTML(p.source_label)+'</code>, including '+Number(v.r)+' representatives. '+(allSequences?'Sequences held for review are listed separately.':'This is a representative-only export, not the complete genus database.')+' It is not a published release.</p>'+
  '<p>Species and group labels are copied from the candidate FASTA metadata. Stars mark representatives; circles mark other accessions. '+(allSequences?'A thick magenta border marks representatives absent from the latest published genus FASTA. Published representatives keep their black border. The fill color follows the selected trait. ':'')+'A star does not indicate approval. Filtering keeps the original tree, root and alignment coordinates.</p>'+
- (p.reused_tree===true?'<p>The genotype annotations were updated while retaining the existing alignment, tree and inferred mutations.</p>':'')+'<h3>Tree construction</h3><p>MAFFT'+aligner+strategy+' aligned the translated ORF1 proteins. Each aligned amino acid was replaced by its original codon, with three gaps for each protein gap.</p>'+translationMethod+'<p>FastTree'+fasttree+' inferred the tree from this nucleotide alignment under GTR + CAT. The tree is midpoint-rooted for display. Divergence is measured in substitutions per nucleotide site.</p>'+review+
+ (p.reused_tree===true?'<p>The genotype annotations were updated while retaining the existing alignment, tree and inferred mutations.</p>':'')+'<h3>Tree construction</h3><p>MAFFT'+aligner+strategy+' aligned the translated ORF1 proteins. Each aligned amino acid was replaced by its original codon, with three gaps for each protein gap.</p>'+translationMethod+
+ (v.molecule?iqMethods(v):'<p>FastTree'+fasttree+' inferred the tree from this nucleotide alignment under GTR + CAT. The tree is midpoint-rooted for display. Divergence is measured in substitutions per nucleotide site.</p>')+review+
  '<p>Tree placement alone cannot confirm a species assignment or recombination.</p>'+
- (v.alternatives?'<p>FastTree found better local alternatives for '+Number(v.alternatives)+' of '+Number(v.splits)+' tested splits.</p>':'');
+ (!v.molecule&&v.alternatives?'<p>FastTree found better local alternatives for '+Number(v.alternatives)+' of '+Number(v.splits)+' tested splits.</p>':'');
 }
 function treeReview(review){
  if(!review)return '';
@@ -639,12 +722,15 @@ window.scanGetCluster=function(ticket,accession){
  const cluster=memberIndexes.get(context).get(accession);
  return cluster?{representative:cluster.representative,members:cluster.members.slice()}:null;
 };
+function comparisonTable(){
+ return view?.molecule==='aa'?protein.comparison:changes[current];
+}
 window.scanLoadChanges=async function(ticket,name){
- const data=changes[current],part=data?.summary?.[name]?.[0];
+ const data=comparisonTable(),part=data?.summary?.[name]?.[0];
  if(ticket!==serial||typeof name!=='string'||!Number.isInteger(part)||part<0||!data.parts?.[part]){
   throw new Error('Mutation details are unavailable for this selection.');
  }
- const chunk=await treeAsset(data.parts[part],'changes-'+part);
+ const chunk=await treeAsset(data.parts[part],(view.molecule==='aa'?'changes-aa-':'changes-')+part);
  if(ticket!==serial||!Array.isArray(chunk.nodes?.[name]))throw new Error('Reopen this branch in the current tree.');
  return {row:chunk.nodes[name],gaps:chunk.gaps?.[name]};
 };
@@ -657,6 +743,7 @@ async function unpack(){
 }
 function controls(loading){
  for(const id of ['reset','about','json','nwk','source','aa','codons','license','groupPicker','speciesPicker','noHitPicker','fullGenus'])el(id).disabled=loading;
+ if(protein)el('treeNT').disabled=el('treeAA').disabled=loading;
 }
 function showCatalog(){
  ++serial;current=null;view=null;reader.hidden=true;el('catalogue').hidden=false;
@@ -668,7 +755,8 @@ async function display(id,navigation={}){
  const ticket=++serial;
  if(current!==id||barsAutoHidden)setTreeBars(true);
  treeFocus.hidden=false;
- current=id;view=sets[id];
+ current=id;view=topologyRecord(sets[id]);
+ if(protein){reader.hidden=true;moleculeControls()}
  const noHits=noHitAccessions(view),multiple=multipleAccessions(view);
  const locate=multiple.includes(navigation.multiple_species)?navigation.multiple_species:
   noHits.includes(navigation.no_hit)?navigation.no_hit:undefined;
@@ -688,7 +776,7 @@ async function display(id,navigation={}){
  setInfo(view);
  el('alignmentStatus').hidden=true;
  try{
-  const data=changes[id];
+  const data=comparisonTable();
   const [base,comparisons]=await Promise.all([unpack(),typeof data==='string'?decompress(data):
    data?JSON.stringify({columns:data.columns,root:data.root,summary:data.summary}):'{}']);
   if(ticket!==serial)return;
@@ -705,12 +793,18 @@ async function display(id,navigation={}){
   }
   reader.hidden=false;reader.srcdoc=markup;
  }catch(e){
+  if(ticket!==serial)return;
+  if(protein)el('treeNT').disabled=el('treeAA').disabled=false;
   el('opening').textContent='Unable to open this tree. Use a current version of Chrome, Firefox or Edge and check the viewer files.';el('reset').disabled=false
  }
 }
 reader.addEventListener('load',()=>{
  const doc=reader.contentDocument;
  if(!current||!doc?.getElementById('auspice-dataset')||reader.contentWindow.SCAN_NAME!==current)return;
+ if(protein){
+  if(JSON.parse(doc.getElementById('scan-navigation').textContent).ticket!==serial)return;
+  branchSupport(reader.contentWindow);
+ }
  followTreeScroll(doc);
  el('terms').textContent=doc.getElementById('auspice-licenses').textContent;
  controls(false);el('opening').hidden=true;
@@ -732,8 +826,9 @@ addEventListener('message',event=>{
  setGroupControls(query.get('f_group')||'',query.get('f_species')||'');
 });
 const filename=()=>'SCANellome-'+view.name+(preview&&view.preview.group?'-group-'+view.preview.group:'')+'-'+view.version+(view.preview?.whole_tree?'-full-tree':preview?'-preview':'');
-el('json').onclick=()=>save(filename()+'.json',JSON.stringify(view.json),'application/json');
-el('nwk').onclick=()=>save(filename()+'.nwk',view.newick);
+const treeFilename=()=>filename()+(view.molecule?'-IQ-TREE-'+view.molecule.toUpperCase():'');
+el('json').onclick=()=>save(treeFilename()+'.json',JSON.stringify(view.json),'application/json');
+el('nwk').onclick=()=>save(treeFilename()+'.nwk',view.newick);
 for(const k of ['aa','codons'])el(k).onclick=async()=>{
  const ticket=serial,name=filename()+'-ORF1-'+k+'.aligned.fasta',status=el('alignmentStatus');
  status.textContent='Preparing alignment…';status.hidden=false;
@@ -760,6 +855,7 @@ function route(){
  else if(catalog)showCatalog();else{
   const query=new URLSearchParams(location.search);
   display(initial,{no_hit:query.get('no_hit'),multiple_species:query.get('multiple_species')});
+  curator?.initStartAlerts(query.has('no_hit')||query.has('multiple_species')?null:query.get('start_alert'));
  }
 }
 if(local)addEventListener('hashchange',route);
