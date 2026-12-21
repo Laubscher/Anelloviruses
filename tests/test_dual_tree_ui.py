@@ -1,0 +1,100 @@
+"""Changing the candidate topology must switch the tree, comparisons and downloads together."""
+
+import json
+
+import pytest
+
+from test_candidate_ui import candidate
+from test_group_ui import HERE, run_js
+
+
+@pytest.mark.parametrize("mode", ["offline", "web", "whole"])
+def test_candidate_topology_switch(candidate, mode):
+    candidate.update(iqtree={"version": "2.3", "models": {"nt": "GTR+F+G4", "aa": "LG+F+G4"},
+                             "sh_alrt": 1000, "ufboot": 1000},
+                     annotation_context={"generation": 5}, curation_context={"generation": 5})
+    if mode == "whole":
+        candidate["preview"]["whole_tree"] = True
+    client = (HERE / "client.js").read_text().removesuffix("route();\n")
+    result = run_js(
+        "const record=" + json.dumps(candidate) + ",scenario=" + json.dumps(mode) + ";\n" + r"""
+const assert=require('node:assert/strict'),{gzipSync}=require('node:zlib');
+const {webcrypto,createHash}=require('node:crypto');
+if(!globalThis.crypto)globalThis.crypto=webcrypto;
+const location=new URL('https://example.test/candidates/example.html?molecule=aa');
+const files=new Map(),elements=new Map(),saved=[];
+const document={documentElement:{outerHTML:''},querySelectorAll:()=>[],
+ createElement:()=>({get innerHTML(){return this.textContent}}),
+ getElementById(id){
+  if(!elements.has(id))elements.set(id,{hidden:true,
+   addEventListener(key,cb){this[key]=cb},setAttribute(k,v){this[k]=v},
+   replaceChildren(){},add(){}});
+  return elements.get(id);
+ }};
+function Option(){}
+function addEventListener(){}
+const window={history:{replaceState(_s,_t,href){location.href=href}}};
+function table(kind){
+ if(scenario==='whole')return null;
+ const payload={nodes:{inner:[kind]},root:kind};
+ const encoded=gzipSync(JSON.stringify(payload));
+ if(scenario==='offline')return encoded.toString('base64');
+ const sha256=createHash('sha256').update(encoded).digest('hex');
+ const url='data/example/changes-'+(kind==='aa'?'aa-':'')+'0.bin?v='+sha256.slice(0,16);
+ files.set(new URL(url,location.href).href,encoded);
+ return {summary:{inner:[0,1,2,3,4]},root:kind,parts:[{url,sha256}]};
+}
+async function fetch(url){assert(files.has(url.href));return new Response(files.get(url.href))}
+const source={mode:'preview',sets:{example:record},initial:'example'};
+const alternate={tree:structuredClone(record.json.tree),description:'Protein tree',newick:'((AC1,AC3),AC2);',comparison:table('aa')};
+const tips=alternate.tree.children;
+[tips[0].children[1],tips[1]]=[tips[1],tips[0].children[1]];
+for(const [id,data] of Object.entries({payload:source,'comparison-data':{example:table('nt')},'iq-aa':alternate})){
+ document.getElementById(id).textContent=JSON.stringify(data);
+}
+window.SCAN_READER=gzipSync('<script id="auspice-dataset">{}</script><script id="scan-navigation">{}</script><script id="scan-comparisons">{}</script>').toString('base64');
+""" + client + r"""
+function embedded(key){return JSON.parse(reader.srcdoc.split('id="'+key+'">')[1].split('<')[0])}
+(async()=>{
+ save=(filename,body)=>saved.push([filename,body]);
+ await display('example',{group:'A',species:'homin1'});
+ for(const kind of ['aa','nt','aa']){
+  const aa=kind==='aa',other=aa?'nt':'aa';
+  assert.equal(el('moleculeNavigation').hidden,false);
+  assert.equal(el('tree'+kind.toUpperCase())['aria-pressed'],'true');
+  assert.equal(new URL(el('otherTree').href).searchParams.get('molecule'),other);
+  assert.equal(location.searchParams.get('molecule'),kind);
+  assert.equal(view.annotation_context,sets.example.annotation_context);
+  assert.equal(view.curation_context,sets.example.curation_context);
+  assert.match(el('genusMethods').innerHTML,/IQ-TREE 2\.3/);
+  assert.doesNotMatch(el('genusMethods').innerHTML,/FastTree/);
+  const data=embedded('auspice-dataset'),nav=embedded('scan-navigation'),table=embedded('scan-comparisons');
+  assert.equal(data.tree.children[1].name,aa?'AC2':'AC3');
+  assert.equal(data.meta.scanellome.molecule,kind);
+  assert.match(nav.query,/f_group=A&f_species=homin1/);
+  if(scenario==='whole')assert.deepEqual(table,{});
+  else assert.equal(table.root,kind);
+  if(scenario==='web')assert.deepEqual((await window.scanLoadChanges(serial,'inner')).row,[kind]);
+  if(scenario==='offline')assert.deepEqual(table.nodes.inner,[kind]);
+  reader.contentWindow={SCAN_NAME:current,scanHover:()=>null};
+  reader.contentDocument={addEventListener(){},getElementById(){return {textContent:JSON.stringify(nav)}}};
+  reader.load();
+  const react={createElement:(_tag,_props,...children)=>children};
+  assert.match(reader.contentWindow.scanHover(react,{node_attrs:{sh_alrt:{value:0},ufboot:{value:93}}})[0][0],/SH-aLRT 0% - UFBoot 93%/);
+  el('nwk').onclick();el('json').onclick();
+  const [nwk,json]=saved.splice(0);
+  assert(nwk[0].endsWith('-IQ-TREE-'+kind.toUpperCase()+'.nwk'));
+  assert.equal(nwk[1],aa?alternate.newick:record.newick);
+  assert(json[0].endsWith('-IQ-TREE-'+kind.toUpperCase()+'.json'));
+  assert.deepEqual(JSON.parse(json[1]).tree,data.tree);
+  const old=serial;
+  await el('tree'+other.toUpperCase()).onclick();
+  reader.load(); // A late load event from the previous topology cannot unlock the controls.
+  assert.equal(el('nwk').disabled,true);
+  await assert.rejects(window.scanLoadChanges(old,'inner'));
+ }
+ assert.deepEqual(sets.example,record);
+ console.log(JSON.stringify(true));
+})().catch(e=>{console.error(e);process.exitCode=1});
+""")
+    assert result is True

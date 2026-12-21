@@ -1,0 +1,113 @@
+name: SCANellome - candidate IQ-TREE pair
+on:
+  workflow_call:
+    inputs:
+      unit:
+        type: string
+        required: true
+      digest:
+        type: string
+        required: true
+      plan_id:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  align:
+    name: Shared MAFFT
+    uses: ./.github/workflows/candidate-iq-stage.yml
+    with:
+      unit: ${{ inputs.unit }}
+      digest: ${{ inputs.digest }}
+      stage: align
+      artifact_id: ${{ inputs.plan_id }}
+
+  # Separate calls keep an immutable artifact ID per molecule, including
+  # when only one branch of the pair is re-run.
+  nt:
+    name: IQ-TREE 2 nucleotides
+    needs: align
+    uses: ./.github/workflows/candidate-iq-stage.yml
+    with:
+      unit: ${{ inputs.unit }}
+      digest: ${{ inputs.digest }}
+      stage: nt
+      artifact_id: ${{ needs.align.outputs.artifact_id }}
+
+  aa:
+    name: IQ-TREE 2 proteins
+    needs: align
+    uses: ./.github/workflows/candidate-iq-stage.yml
+    with:
+      unit: ${{ inputs.unit }}
+      digest: ${{ inputs.digest }}
+      stage: aa
+      artifact_id: ${{ needs.align.outputs.artifact_id }}
+
+  pair:
+    name: Check the alignment and both topologies
+    needs: [align, nt, aa]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      # An empty artifact-ids filter would download every artifact in the run.
+      - name: Require three exact artifact IDs
+        env:
+          ALIGN_ID: ${{ needs.align.outputs.artifact_id }}
+          NT_ID: ${{ needs.nt.outputs.artifact_id }}
+          AA_ID: ${{ needs.aa.outputs.artifact_id }}
+        run: |
+          [[ "$ALIGN_ID" =~ ^[0-9]+$ ]]
+          [[ "$NT_ID" =~ ^[0-9]+$ ]]
+          [[ "$AA_ID" =~ ^[0-9]+$ ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scanellome_db
+          persist-credentials: false
+      - name: Download the shared alignment
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.align.outputs.artifact_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/task
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Download the nucleotide tree
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.nt.outputs.artifact_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/task/nt
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Download the protein tree
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.aa.outputs.artifact_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/task/aa
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Verify the pair before collection
+        env:
+          UNIT: ${{ inputs.unit }}
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[trees]'
+          mkdir "$RUNNER_TEMP/pairs"
+          .venv/bin/python -m scanellome_db.dual_jobs pair \
+            --work "$RUNNER_TEMP/task" --out "$RUNNER_TEMP/pairs/$UNIT"
+      - name: Publish this unit to the collector
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: true
+          name: candidate-pair-${{ inputs.plan_id }}-${{ inputs.unit }}
+          overwrite: true
+          path: ${{ runner.temp }}/pairs
+          if-no-files-found: error
+          retention-days: 14

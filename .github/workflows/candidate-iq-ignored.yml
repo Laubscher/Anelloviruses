@@ -1,0 +1,56 @@
+name: SCANellome - update candidate trees after review changes
+
+on:
+  push:
+    branches: [dev]
+    paths: ['.github/requests/review-ignored/*/*.json']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  select:
+    if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      genera: ${{ steps.changed.outputs.genera }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare eligible review tips before and after the push
+        id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from scanellome_db.tree_ignores import changed_genera
+
+          genera = changed_genera(Path.cwd(), os.environ["BEFORE"])
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print("genera=" + json.dumps(genera), file=output)
+          PY
+
+  rebuild:
+    needs: select
+    if: needs.select.outputs.genera != '' && needs.select.outputs.genera != '[]'
+    name: ${{ matrix.genus }}
+    strategy:
+      fail-fast: false
+      matrix:
+        genus: ${{ fromJSON(needs.select.outputs.genera) }}
+    permissions:
+      contents: write
+      pages: write
+      actions: read
+    uses: ./.github/workflows/candidate-trees.yml
+    with:
+      run_id: current
+      genus: ${{ matrix.genus }}

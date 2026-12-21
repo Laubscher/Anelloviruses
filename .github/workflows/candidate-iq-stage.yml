@@ -1,0 +1,150 @@
+name: SCANellome - candidate tree calculation
+on:
+  workflow_call:
+    inputs:
+      unit:
+        type: string
+        required: true
+      digest:
+        type: string
+        required: true
+      stage:
+        type: string
+        required: true
+      artifact_id:
+        type: string
+        required: true
+    outputs:
+      artifact_id:
+        value: ${{ jobs.compute.outputs.artifact_id }}
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compute:
+    name: ${{ inputs.stage }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    concurrency:
+      group: candidate-iq-${{ inputs.stage }}-${{ inputs.digest }}
+      queue: max
+      cancel-in-progress: false
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+    env:
+      UNIT: ${{ inputs.unit }}
+      STAGE: ${{ inputs.stage }}
+      DIGEST: ${{ inputs.digest }}
+    steps:
+      - name: Check inputs and reserve upload time
+        env:
+          ARTIFACT_ID: ${{ inputs.artifact_id }}
+        run: |
+          [[ "$UNIT" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]]
+          [[ "$STAGE" =~ ^(align|nt|aa)$ ]]
+          [[ "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
+          echo "SCANELLOME_IQ_DEADLINE=$(($(date +%s) + 320 * 60))" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scanellome_db
+          persist-credentials: false
+      - name: Download only the requested plan or alignment
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ inputs.artifact_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/input
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Select the unit, install its tool and identify compatible work
+        id: identity
+        run: |
+          if [[ "$STAGE" == align ]]; then
+            tool=mafft
+            mv "$RUNNER_TEMP/input/$UNIT" "$RUNNER_TEMP/task"
+            echo "result=$RUNNER_TEMP/task" >> "$GITHUB_OUTPUT"
+          else
+            tool=iqtree
+            mv "$RUNNER_TEMP/input" "$RUNNER_TEMP/task"
+            echo "result=$RUNNER_TEMP/task/$STAGE" >> "$GITHUB_OUTPUT"
+          fi
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends "$tool"
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[trees]'
+          # The engine independently verifies tool versions, arguments,
+          # alignment policy and file digests when reusing each checkpoint.
+          key=$(
+            set -o pipefail
+            {
+              dpkg-query -W "$tool"
+              sha256sum scanellome_db/{codons,iq_engine,visualization/{protein,dual_inference}}.py
+              cd "$RUNNER_TEMP/task"
+              sha256sum input.fa
+              if [[ "$STAGE" != align ]]; then
+                sha256sum aligned-aa.fasta aligned-codons.fasta
+              fi
+            } | sha256sum | cut -d' ' -f1
+          )
+          echo "prefix=scanellome-dual-v1-$STAGE-$DIGEST-$key-" >> "$GITHUB_OUTPUT"
+      - name: Restore a complete result or the most recent matching checkpoint
+        id: cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ${{ runner.temp }}/iq-cache
+          key: ${{ steps.identity.outputs.prefix }}done
+          restore-keys: ${{ steps.identity.outputs.prefix }}partial-
+      - name: Run one stage within its own budget
+        id: run
+        env:
+          SCANELLOME_IQ_CACHE: ${{ runner.temp }}/iq-cache
+        run: |
+          args=(align)
+          if [[ "$STAGE" != align ]]; then
+            args=(infer --molecule "$STAGE")
+          fi
+          status=0
+          .venv/bin/python -m scanellome_db.dual_jobs "${args[@]}" \
+            --work "$RUNNER_TEMP/task" || status=$?
+          case "$status" in
+            0)  echo "suffix=done" >> "$GITHUB_OUTPUT" ;;
+            75) echo "suffix=partial-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT" ;;
+            *)  exit "$status" ;;
+          esac
+      - name: Save compatible results or progress for a retry
+        if: steps.cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ${{ runner.temp }}/iq-cache
+          key: ${{ steps.identity.outputs.prefix }}${{ steps.run.outputs.suffix }}
+      - name: Keep a recovery copy when paused
+        if: startsWith(steps.run.outputs.suffix, 'partial-')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: true
+          name: candidate-paused-${{ inputs.unit }}-${{ inputs.stage }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/iq-cache
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Stop publication and make a paused job retryable
+        if: startsWith(steps.run.outputs.suffix, 'partial-')
+        run: |
+          echo "::error::$UNIT / $STAGE reached its time budget. Re-run failed jobs."
+          echo "### Paused - $UNIT - $STAGE" >> "$GITHUB_STEP_SUMMARY"
+          echo "Re-run failed jobs. IQ-TREE resumes when a compatible checkpoint is cached. A timed-out MAFFT alignment starts over." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+      - name: Share only the completed result
+        id: upload
+        if: steps.run.outputs.suffix == 'done'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: true
+          name: candidate-${{ inputs.stage }}-${{ inputs.unit }}-${{ github.run_attempt }}
+          path: ${{ steps.identity.outputs.result }}
+          if-no-files-found: error
+          retention-days: 14

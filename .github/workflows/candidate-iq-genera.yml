@@ -1,0 +1,39 @@
+name: SCANellome - rebuild candidate trees by genus
+
+# Each selected genus owns a complete pipeline. A slow or paused whole tree
+# delays that genus only. The existing shared Pages lock serializes writes.
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        type: choice
+        description: Rebuild current candidates with independent publication per genus
+        required: true
+        default: all
+        options: [all, major, small]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  genera:
+    if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev'
+    name: ${{ matrix.genus }}
+    strategy:
+      fail-fast: false
+      matrix:
+        genus: >-
+          ${{ fromJSON(inputs.scope == 'major' && '["alpha","beta","gamma"]' ||
+                      inputs.scope == 'small' && '["he","sade","yod","lamed","mem","samek"]' ||
+                      '["alpha","beta","gamma","he","sade","yod","lamed","mem","samek"]') }}
+    # The reusable workflow narrows this ceiling to read-only for all jobs
+    # except its final checked publication step.
+    permissions:
+      contents: write
+      pages: write
+      actions: read
+    uses: ./.github/workflows/candidate-trees.yml
+    with:
+      run_id: current
+      genus: ${{ matrix.genus }}
