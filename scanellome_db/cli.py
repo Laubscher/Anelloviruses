@@ -283,6 +283,7 @@ def execute(args):
             args.out,
             threads=args.threads,
             keep_intermediates=args.keep_intermediates,
+            candidate_mode=repo.history.name == "accessions.tsv",
         )
         if args.apply:
             from .application import apply_run

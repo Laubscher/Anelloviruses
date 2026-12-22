@@ -203,6 +203,8 @@ def apply_pending(repo, selected, observations, output, threads, changes):
                 reviews[genus] = review
     if not pending:
         return {}
+    from .start_alerts import known_starts
+    exceptions = known_starts(repo.root)
     work = output / "start-revisions"
     work.mkdir(exist_ok=True)
     with locked(repo.src):
@@ -227,6 +229,9 @@ def apply_pending(repo, selected, observations, output, threads, changes):
             paths[acc], headers[acc], revised[acc] = path, header, new
             raw["files"].setdefault(genus, {"hosts": {}})["hosts"][acc] = fields(item["header"])["HOST"]
             issues = policy.quality(new)
+            if (item["actor"] == "SCANellome-auto-start"
+                    and (fields(item["header"])["SPECIES"], seq[:3]) in exceptions):
+                issues = ["start_exception_added"]
             if issues:
                 decisions.append((genus, acc, "review", "+".join(issues)))
             else:

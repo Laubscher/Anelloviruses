@@ -31,7 +31,7 @@ class CurationPolicy:
             entries = parse(path.read_bytes())
             return cls(
                 {k: (e.status, e.reason) for k, e in entries.items() if e.status in BLOCKED},
-                genus_queue=destinations(entries),
+                genus_queue=destinations(entries, path.parent.parent),
                 retry_no_hit=retry_destinations(path.parent.parent, entries),
             )
         if path.exists():

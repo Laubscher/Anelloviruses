@@ -124,7 +124,15 @@ def test_assigned_retry_enters_candidate_once(no_hit_repo, tmp_path, monkeypatch
     assert not review_sequences(GENUS, bundle, [])
 
 
-@pytest.mark.parametrize("outcome", ["patent", "partial"])
+def test_partial_retry_is_checked_and_can_be_accepted(no_hit_repo, tmp_path, monkeypatch):
+    repo = no_hit_repo
+    bundle = retry(repo, tmp_path / "partial", monkeypatch, outcome="partial")
+    assert parse(repo.history.read_bytes())[ACC].status == "integrated"
+    assert all(row["status"] == "superseded" for row in rows(bundle).values())
+    assert not CurationPolicy.load(repo.curation).retry_no_hit
+
+
+@pytest.mark.parametrize("outcome", ["patent"])
 def test_new_exclusion_closes_original_holds(no_hit_repo, tmp_path, monkeypatch, outcome):
     repo = no_hit_repo
     bundle = retry(repo, tmp_path / outcome, monkeypatch, outcome=outcome)

@@ -20,7 +20,7 @@ from .core import (
 )
 from .genbank_orf1 import COLUMNS, DECISIONS, screen_annotation
 from .metadata import fields
-from .genus_queue import selected_routes, supplement
+from .genus_queue import PARTIAL, selected_routes, supplement
 from .ncbi import NCBI, query_for
 from .policy import CurationPolicy, POLICY
 from .sample_metadata import parse_sample, validate_samples
@@ -228,6 +228,7 @@ def collect(repo, genera, output, *, email="", client=None, check_only=False):
                     "hosts": {key: hosts[key] for key, _ in active},
                     "samples": validate_samples(samples),
                     "quarantine_count": len(held),
+                    "partial_hosts": {k: hosts[k] for k, _ in held if annotations[k][1] in PARTIAL},
                 }
                 if held:
                     quarantine = output / (genus + ".quarantine.fasta")
@@ -324,7 +325,7 @@ def _check_quarantine(folder, genus, entry, records, annotations):
     return held
 
 
-def load_snapshot(repo, folder, policy):
+def load_snapshot(repo, folder, policy, *, reassess_partial=False):
     folder = Path(folder).resolve()
     raw = json.loads((folder / "snapshot.json").read_text())
     require(
@@ -337,6 +338,7 @@ def load_snapshot(repo, folder, policy):
         and set(raw["genera"]) == set(raw["files"]) == set(raw["searches"]),
         "The genus lists do not match",
     )
+    raw.pop("reassessed", None)
     needed, ledger = select_inputs(repo, raw, policy)
     screened = raw["schema"] == "scanellome-input-v2"
     require(not raw.get("retry_no_hit") or (screened and raw.get("orf1") is False),
@@ -365,8 +367,17 @@ def load_snapshot(repo, folder, policy):
             "Incomplete snapshot. Repeat collection.",
         )
         work[genus] = []
+        partial = {k for k in held if annotations[genus][k][1] in PARTIAL}
+        if reassess_partial and partial:
+            hosts = entry.get("partial_hosts", {})
+            require(not hosts or set(hosts) == partial, "Inconsistent partial ORF1 host metadata")
+            quarantine = dict(read_fasta(folder / (genus + ".quarantine.fasta")))
+            entry["hosts"].update({k: hosts.get(k, "") for k in partial})
         for key in needed[genus]:
-            if key in held:
+            if reassess_partial and key in partial:
+                raw.setdefault("reassessed", {})[key] = annotations[genus][key][1]
+                work[genus].append((key, quarantine[key]))
+            elif key in held:
                 ledger.append((genus, key, *annotations[genus][key]))
             else:
                 work[genus].append((key, records[key]))

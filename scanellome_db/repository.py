@@ -59,6 +59,9 @@ class Repository:
         policy = self.root / POLICY
         if policy.exists() or policy.is_symlink():
             paths.append(policy)
+        starts = self.root / "config/alternative_starts.tsv"
+        if starts.exists() or starts.is_symlink():
+            paths.append(starts)
         decisions = reference_decisions_path(self.root)
         if decisions is not None:
             paths.append(decisions)

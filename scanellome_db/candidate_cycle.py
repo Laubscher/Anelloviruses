@@ -325,6 +325,14 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         review = review_edit
         archive_starts(repo, genus, review, sequences)
     registry = parse(repo.history.read_bytes())
+    from .genus_queue import automatic_partial
+    for row in review["records"].values():
+        prior = registry.get(row["accession"])
+        if (automatic_partial(row) and prior and prior.source == "apply"
+                and (prior.status != "excluded" or prior.reason != row["reasons"][0])):
+            row.update(status="superseded", resolution=dict(
+                action="retry_partial", previous=row["resolution"], registry_status=prior.status,
+                registry_reason=prior.reason))
     supersede_no_hits(review, retries, observations, registry)
     for observation in observations:
         key = _observe(review, sequences, observation)
@@ -708,7 +716,9 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             options = {"changes": changes} if resolution["action"] in {"release", "exclude", "correct_orf1", "recheck", "accept_review", "review_batch", "withdraw", "restore"} else {}
             review_args[selected[0]] = decide(repo, selected[0], resolution, output, threads, **options)
         elif not refresh_only:
+            from .auto_start import queue_existing
             review_args = apply_pending(repo, selected, observations, output, threads, changes)
+            queue_existing(repo, selected, observations, review_args, output, threads, changes)
         automatic = {}
         if resolution is None:
             from .auto_reference_recheck import recheck_references

@@ -31,7 +31,7 @@ from .reference_decisions import ReferenceFlags, accepted_references, matches_re
 SHEET = ["genus", "accession", "status", "reason"]
 
 
-def screen(repo, work, folder, ledger, threads, policy, *, orf1=False, keep=False):
+def screen(repo, work, folder, ledger, threads, policy, *, orf1=False, keep=False, partial=None):
     passing = []
     for genus, rows in work.items():
         if not rows:
@@ -57,25 +57,21 @@ def screen(repo, work, folder, ledger, threads, policy, *, orf1=False, keep=Fals
             "Incomplete ORF inventory for " + genus,
         )
         for acc, reason, _ in issues:
-            ledger.append(
-                (
-                    genus,
-                    ids[acc],
-                    "processed" if reason == "no_complete_ORF" else "review",
-                    reason,
-                )
-            )
+            key = ids[acc]
+            status = "processed" if reason == "no_complete_ORF" else "review"
+            if partial and key in partial and status == "processed":
+                status, reason = "review", partial[key] + "+" + reason
+            ledger.append((genus, key, status, reason))
         for acc, seq in unique:
             reasons = policy.quality(seq)
             if reasons:
-                ledger.append(
-                    (
-                        genus,
-                        ids[acc],
-                        "excluded" if "ambiguity_over_0.5pct" in reasons else "review",
-                        "+".join(reasons),
-                    )
-                )
+                key = ids[acc]
+                status = "excluded" if "ambiguity_over_0.5pct" in reasons else "review"
+                if partial is not None and (key in partial or seq.startswith("ACG")):
+                    status = "review"
+                    if key in partial:
+                        reasons = [partial[key], *reasons]
+                ledger.append((genus, key, status, "+".join(reasons)))
             else:
                 passing.append((acc, seq, genus, ids[acc]))
         if not keep:
@@ -86,10 +82,11 @@ def screen(repo, work, folder, ledger, threads, policy, *, orf1=False, keep=Fals
 def prepare_inputs(repo, snapshot, output, threads):
     policy = CurationPolicy.load(repo.curation)
     with locked(repo.src, shared=True):
-        raw, work, ledger = load_snapshot(repo, snapshot, policy)
+        raw, work, ledger = load_snapshot(repo, snapshot, policy, reassess_partial=True)
         output.mkdir()
         initial = len(ledger)
-        passing = screen(repo, work, output / "orf", ledger, threads, policy, orf1=raw.get("orf1", False))
+        passing = screen(repo, work, output / "orf", ledger, threads, policy, orf1=raw.get("orf1", False),
+                         partial=raw.get("reassessed", {}))
         decisions = ledger[initial:]
         save_json(output / "screen.json", dict(
             input_sha256=digest(snapshot / "snapshot.json"), passing=passing, decisions=decisions))
@@ -156,7 +153,7 @@ def reference_flags(repo, refs, raw, policy):
 
 def classify_batch(
     repo, passing, refs, compare, statuses, flags, raw, stage, reports, ledger,
-    *, quality_gate=None, previous_by_genus=None, revision_paths=None, recheck=None,
+    *, quality_gate=None, previous_by_genus=None, revision_paths=None, recheck=None, auto_policy=None,
 ):
     if isinstance(flags, ReferenceFlags):
         flags.write(reports / "reference_flags.tsv")
@@ -169,6 +166,11 @@ def classify_batch(
     classifier = Classifier(refs, compare, statuses)
     classifier.exhaustive_groups = quality_gate is not None
     accepted, routing, matches, traced, proposals = [], {}, {}, {}, {}
+    changes, start_log = {}, {}
+    if auto_policy is not None:
+        from .auto_start import resolve_start
+        from .start_alerts import known_starts
+        exceptions = known_starts(repo.root)
     pending = sorted(passing)
     pass_id = 0
     while pending:
@@ -179,7 +181,19 @@ def classify_batch(
             if i > 1 and (i - 1) % 100 == 0:
                 print(f"Classified {i - 1}/{len(pending)}", flush=True)
             try:
-                hits, sp, decision, sources, steps = classifier.decide(acc, seq, g)
+                result = classifier.decide(acc, seq, g)
+                if auto_policy is not None and seq.startswith("ACG"):
+                    result, revised, why = resolve_start(
+                        classifier, result, acc, seq, g, auto_policy, exceptions, start_log)
+                    if why:
+                        ledger.append((g, key, "review", why))
+                        routing[acc] = (key, g, "", pass_id, why, "")
+                        classifier.forget(acc)
+                        continue
+                    if revised != seq:
+                        changes[acc] = revised
+                        seq = revised
+                hits, sp, decision, sources, steps = result
             except (InvalidORF1, ValueError) as exc:
                 if quality_gate is None:
                     raise
@@ -304,6 +318,9 @@ def classify_batch(
                 ledger.append((genus, key, "review", routing[a][4]))
             break
         pending = unresolved
+    if auto_policy is not None:
+        from .auto_start import record_changes
+        record_changes(reports, passing, start_log, changes, ledger)
     write_tsv(
         reports / "classification.tsv",
         [
@@ -377,7 +394,7 @@ def review(
     output = repo.output(output)
     policy = CurationPolicy.load(repo.curation)
     with locked(repo.src, shared=True):
-        raw, work, ledger = load_snapshot(repo, snapshot, policy)
+        raw, work, ledger = load_snapshot(repo, snapshot, policy, reassess_partial=candidate_mode)
         info = stamp(repo, raw["genera"])
         info.update(
             schema="scanellome-review-v1",
@@ -418,7 +435,8 @@ def review(
             flags = reference_flags(repo, refs, raw, policy)
             if prepared_inputs is None:
                 passing = screen(repo, work, reports / "orf", ledger, threads, policy,
-                                 orf1=raw.get("orf1", False), keep=keep_intermediates)
+                                 orf1=raw.get("orf1", False), keep=keep_intermediates,
+                                 partial=raw.get("reassessed", {}) if candidate_mode else None)
             else:
                 passing = _screened_inputs(prepared_inputs, snapshot, work, ledger, reports)
             screen_info = False
@@ -441,6 +459,7 @@ def review(
                     batch_decisions,
                     quality_gate=quality_gate,
                     previous_by_genus=previous_by_genus,
+                    auto_policy=policy if candidate_mode else None,
                 )
                 ledger.extend(batch_decisions)
                 if candidate_mode:

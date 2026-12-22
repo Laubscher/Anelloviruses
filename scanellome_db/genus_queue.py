@@ -10,11 +10,62 @@ from .core import accession
 from .registry import encode, parse
 
 
-def destinations(entries):
+PARTIAL = {"partial_orf1_5prime", "partial_orf1_3prime", "partial_orf1_both"}
+
+
+def automatic_partial(row):
+    reasons = row.get("reasons", [])
+    return (row.get("status") == "rejected" and row.get("kinds") == ["download"]
+            and row.get("registry_status_at_hold") == "excluded"
+            and len(reasons) == 1 and reasons[0] in PARTIAL
+            and row.get("resolution") == {"registry_source": "apply", "registry_reason": reasons[0]})
+
+
+def partial_routes(root, entries):
+    """Retry only automatic exclusions still backed by the original download."""
+    keys = {key for key, item in entries.items()
+            if item.status == "excluded" and item.reason in PARTIAL and item.source == "apply"
+            and not item.in_database and not item.in_history and re.fullmatch(r"[A-Z][A-Z0-9_]*[0-9]", key)}
+    if not keys or root is None:
+        return {}
+    from .candidate_state import load_candidate
+    routed, blocked = {}, set()
+    for genus in (*GENERA.values(), UNCLASSIFIED):
+        folder = Path(root) / "candidates" / genus
+        path = folder / "review.json"
+        if folder.is_symlink() or path.is_symlink():
+            raise ValueError("Invalid candidate review path: " + genus)
+        if not path.is_file():
+            continue
+        data = json.loads(path.read_bytes())
+        for field in ("withdrawn", "start_revisions", "monitored"):
+            blocked.update(keys.intersection(data.get(field, {})))
+        candidates = [r for r in data["records"].values() if r["accession"] in keys]
+        if not candidates:
+            continue
+        if not any(automatic_partial(r) for r in candidates):
+            blocked.update(r["accession"] for r in candidates)
+            continue
+        bundle = load_candidate(root, genus)
+        if not bundle or json.loads(bundle["files"]["review.json"]) != data:
+            raise ValueError("Unverified partial review for " + genus)
+        members = json.loads(bundle["files"]["members.json"])
+        blocked.update(keys.intersection(members))
+        for row in candidates:
+            acc = row["accession"]
+            if (acc in routed or not automatic_partial(row)
+                    or row["reasons"] != [entries[acc].reason]):
+                blocked.add(acc)
+            else:
+                routed[acc] = genus
+    return {k: v for k, v in routed.items() if k not in blocked}
+
+
+def destinations(entries, root=None):
     """Legacy other_genus entries have no recorded destination."""
     routes = {"other_genus": UNCLASSIFIED}
     routes.update({"other_genus_" + genus.lower(): genus for genus in GENERA.values()})
-    return {
+    return partial_routes(root, entries) | {
         key: routes[row.reason]
         for key, row in entries.items()
         if row.reason in routes and row.status == "deferred" and row.source == "apply"
@@ -98,7 +149,7 @@ def replaceable(before, routes, existing, files, decisions, *, retry_no_hit=None
     if not routes and not retry_no_hit:
         return before
     entries = parse(before)
-    allowed = destinations(entries)
+    allowed = destinations(entries, root)
     if retry_no_hit:
         pending = retry_destinations(root, entries)
         if routes.keys() & retry_no_hit.keys() or not retry_no_hit.items() <= pending.items():

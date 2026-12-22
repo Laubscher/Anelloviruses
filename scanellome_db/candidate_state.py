@@ -206,7 +206,7 @@ def observe_review(review, sequences, *, accession, sequence, reasons, origin, h
         accession=accession, sequence_sha256=digest, sequence_file=filename,
         file_sha256=sha(raw), status="open", reasons=[], origins=[], headers=[], kinds=[],
     ))
-    if entry["status"] == "superseded" and entry.get("resolution", {}).get("action") == "retry_no_hit":
+    if entry["status"] == "superseded" and entry.get("resolution", {}).get("action") in {"retry_no_hit", "retry_partial"}:
         from .review_reasons import archive_hold
         archive_hold(entry)
         for field in ("resolution", "registry_status_at_hold", "recheck"):
