@@ -471,6 +471,43 @@ def _open_accessions_link(genus, pages, pending=None):
     return f'<a href="{genus.lower()}/review.html">{len(accessions):,}</a>'
 
 
+AB049607_SHA256 = "c8116d4595e75b1620fd8b08e0074dcf31f3a0e706a87ea1dad7db3dbe6a2340"
+
+
+def _frame_diagnostic(genus, bundle, representatives, records, descriptor):
+    """Render only the reviewed exception, outside every sequence or tree artifact."""
+    accession = "AB049607"
+    if genus != GENERA["alpha"] or accession in records or accession not in representatives:
+        return ""
+    reasons = [row.get("reason") for row in descriptor.get("omitted_records", [])
+               if row["accession"] == accession]
+    sequence, _ = representatives[accession]
+    digest = sha256(sequence.encode())
+    if reasons != ["orf1_frame"] or len(sequence) != 2219 or digest != AB049607_SHA256:
+        return ""
+    files = bundle["files"]
+    member = json.loads(files["members.json"]).get(accession, {})
+    review = json.loads(files["review.json"])
+    key = review_key(accession, sequence)
+    row = review["records"].get(key, {})
+    decision = row.get("resolution") or {}
+    monitor = review.get("monitored", {}).get(accession, {})
+    if not (member.get("status") == "eligible" and member.get("representative") == accession
+            and row.get("accession") == accession and row.get("status") == "validated"
+            and "candidate_tree:orf1_frame" in row.get("reasons", [])
+            and decision.get("action") == "accept_review" and decision.get("genus") == genus
+            and decision.get("monitor") is True and monitor.get("attention") is False
+            and decision.get("review_id") == monitor.get("review_id") == key
+            and all(item.get("sequence_sha256") == digest for item in (member, row, monitor))):
+        return ""
+    triplets = " ".join(sequence[i:i + 3] for i in range(0, len(sequence), 3))
+    return ('<details><summary>AB049607 NT frame view</summary>'
+            '<p id="ab049607-frame">AB049607 is validated with monitoring. The terminal dash marks the incomplete '
+            'triplet for display only. All 2,219 source nucleotides are unchanged. '
+            'This sequence is excluded from the shared alignments and trees.</p>'
+            '<code>' + escape(triplets) + '<mark>-</mark></code></details>')
+
+
 def render_catalog(entries, *, pages=None, pending=None):
     rows = []
     for genus, entry in sorted(entries.items()):
@@ -481,6 +518,8 @@ def render_catalog(entries, *, pages=None, pending=None):
         links = downloads(genus, representatives=entry["representatives"], version=entry.get("target_version"),
                           sequences=entry.get("sequences") if "all_sequences_sha256" in entry else None,
                           alignments=representative_alignments.links(genus, entry, pages=pages, pending=pending))
+        if genus == GENERA["alpha"] and entry.get("frame_view_state") == entry.get("state_sha256", ""):
+            links += '<br><a href="alphatorquevirus.html#ab049607-frame">AB049607 NT frame view</a>'
         rows.append('<tr><td>' + escape(genus) + '</td><td>' + str(entry["generation"]) +
                     '</td><td>' + str(entry.get("sequences", entry["representatives"])) + '</td><td>' + str(entry["representatives"]) + '</td><td>' + _open_accessions_link(genus, pages, pending) +
                     '</td><td><a href="' + genus.lower() + '.html">' + tree + '</a><br>' + links + '</td></tr>')
@@ -565,7 +604,8 @@ def _no_hit_context(genus, bundle, records, extras):
                 no_hit_next=proposals(genus, choices, existing))
 
 
-def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=None, baseline=None, *, web=False, repo=None):
+def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=None, baseline=None, *,
+                    representatives, web=False, repo=None):
     samples = json.loads(bundle["files"].get("samples.json", b"{}"))
     state = bundle["state"]
     records, descriptor = tree_inputs(genus, bundle)
@@ -748,7 +788,11 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
         body = ('<p class="notice"><strong>Provisional - review required.</strong> Candidate generation ' + str(state["generation"]) +
                 '. Each group tree includes all retained candidate sequences. New representatives and new accessions have outlined symbols.</p>')
         body += group_check.notice(check, whole_tree=whole_available)
-        body += '<p>' + links + '</p><table><thead><tr><th>Group</th><th>Sequences</th><th>Representatives</th><th>Tree</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table>'
+        view = _frame_diagnostic(genus, bundle, representatives, records, descriptor)
+        if view:
+            entry["frame_view_state"] = bundle["state_sha256"]
+        body += '<p>' + links + '</p>' + view
+        body += '<table><thead><tr><th>Group</th><th>Sequences</th><th>Representatives</th><th>Tree</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table>'
         if not groups:
             body += '<p>No retained sequences are available for a group tree.</p>'
         files["candidates/" + genus.lower() + ".html"] = _page(genus + " candidate groups", body).encode()
@@ -827,7 +871,8 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
             raise ValueError("Candidate parent state differs from the published state")
         if "all_sequences_sha256" in state:
             new_files, entry, alerts = _snapshot_pages(
-                pages, genus, bundle, trees.get(genus), producer_commit, history, (baselines or {}).get(genus), web=web, repo=repo
+                pages, genus, bundle, trees.get(genus), producer_commit, history, (baselines or {}).get(genus),
+                representatives=records, web=web, repo=repo
             )
             files.update(new_files)
             key = genus.lower()

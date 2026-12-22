@@ -8,7 +8,7 @@ import json
 import os
 import re
 from xml.etree import ElementTree
-from .config import select_genera, locked, source_fingerprint, save_json
+from .config import UNCLASSIFIED, select_genera, locked, source_fingerprint, save_json
 from .core import (
     accession,
     digest,
@@ -48,6 +48,11 @@ def stamp(repo, genera):
 
 def select_inputs(repo, info, policy):
     by_genus, anywhere, history, excluded = inventory(repo.src)
+    order = info["genera"]
+    if info.get("family_survey"):
+        from .screening.survey import archived_accessions
+        history.update(archived_accessions(repo))
+        order = sorted(order, key=lambda genus: genus == UNCLASSIFIED)
     work, ledger = {}, []
     seen = set()
     routes = selected_routes(info, policy.genus_queue)
@@ -61,7 +66,7 @@ def select_inputs(repo, info, policy):
             for label in ("patent", "synthetic"):
                 for item in search[label]["ids"]:
                     flagged.setdefault(accession(item), set()).add(label)
-    for genus in info["genera"]:
+    for genus in order:
         found = info["searches"][genus]
         ids = found["all"]["ids"]
         require(
@@ -111,7 +116,7 @@ def select_inputs(repo, info, policy):
     return work, ledger
 
 
-def fetch(client, ids, *, annotations=None, samples=None):
+def fetch(client, ids, *, annotations=None, samples=None, taxonomy=None):
     records, hosts = {}, {}
     for start in range(0, len(ids), 60):
         batch = ids[start : start + 60]
@@ -119,7 +124,7 @@ def fetch(client, ids, *, annotations=None, samples=None):
             "efetch.fcgi", db="nuccore", id=",".join(batch), rettype="gb", retmode="xml"
         )
         root = ElementTree.fromstring(xml)
-        require(root.tag == "GBSet", "Unexpected NCBI response")
+        require(root.tag == "GBSet" and all(rec.tag == "GBSeq" for rec in root), "Unexpected NCBI response")
         for rec in root.findall("GBSeq"):
             key = rec.findtext("GBSeq_accession-version")
             seq = (rec.findtext("GBSeq_sequence") or "").upper()
@@ -127,8 +132,8 @@ def fetch(client, ids, *, annotations=None, samples=None):
             require(
                 key in batch
                 and key not in records
-                and seq
-                and len(seq) == int(rec.findtext("GBSeq_length"))
+                and ((seq and len(seq) == int(rec.findtext("GBSeq_length")))
+                     or (not seq and taxonomy is not None and rec.findtext("GBSeq_contig", "").strip()))
                 and not set(seq) - set("ACGTRYSWKMBDHVN"),
                 "Incomplete or unexpected NCBI record",
             )
@@ -136,6 +141,9 @@ def fetch(client, ids, *, annotations=None, samples=None):
                 division and division not in {"PAT", "SYN"},
                 "NCBI division changed. Repeat collection.",
             )
+            if taxonomy is not None:
+                from .screening.discovery import _genus, _host
+                taxonomy[key] = (_host(rec), _genus(rec))
             values = {
                 q.findtext("GBQualifier_value", "").strip().lower()
                 for feature in rec.findall(".//GBFeature")
@@ -167,7 +175,7 @@ def fetch(client, ids, *, annotations=None, samples=None):
     return records, hosts
 
 
-def collect(repo, genera, output, *, email="", client=None, check_only=False):
+def collect(repo, genera, output, *, email="", client=None, check_only=False, family_survey=False):
     """Save search results and downloaded records with their checksums."""
     selected = select_genera(genera)
     require(bool(selected), "Select at least one genus")
@@ -177,9 +185,12 @@ def collect(repo, genera, output, *, email="", client=None, check_only=False):
     with locked(repo.src, shared=True):
         info = stamp(repo, selected)
         searches = {}
+        if family_survey:
+            info["family_survey"] = True
         for genus in selected:
             print("Searching NCBI for " + genus, flush=True)
-            term, found = query_for(genus), {}
+            term = query_for(genus, family_survey=True) if family_survey else query_for(genus)
+            found = {}
             for label, div in DIVISIONS.items():
                 query = f"({term}) AND {div}[PROP]" if div else term
                 ids, details = client.search(genus, term=query)
@@ -190,6 +201,11 @@ def collect(repo, genera, output, *, email="", client=None, check_only=False):
                         "Could not verify the NCBI division",
                     )
                 found[label] = {"ids": sorted(ids), "query": details}
+            if family_survey and genus == UNCLASSIFIED and not check_only:
+                # This is an ID-only search. Fetch each record once in the normal batches.
+                ids, details = client.search(genus, term=query_for(genus))
+                require(len(ids) == details["count"], "Incomplete legacy host search")
+                found["legacy"] = {"ids": sorted(ids), "query": details}
             supplement(client, genus, found, {**policy.genus_queue, **policy.retry_no_hit}, DIVISIONS)
             searches[genus] = found
         info.update(searches=searches, files={}, source="ncbi", orf1=False)
@@ -198,6 +214,13 @@ def collect(repo, genera, output, *, email="", client=None, check_only=False):
         needed, ledger = select_inputs(repo, info, policy)
         output.mkdir(parents=True)
         annotation_rows = []
+        audit = None
+        if family_survey:
+            from .screening.inventory_audit import write_history
+            write_history(repo, output, info)
+        if family_survey and not check_only:
+            from .screening.family import FamilyAudit
+            audit = FamilyAudit(client, info)
         if not check_only:
             info["schema"] = "scanellome-input-v2"
         info["status"] = "running"
@@ -210,7 +233,14 @@ def collect(repo, genera, output, *, email="", client=None, check_only=False):
             )
             if not check_only:
                 annotations, samples = {}, {}
-                records, hosts = fetch(client, ids, annotations=annotations, samples=samples)
+                if audit:
+                    taxonomy = {}
+                    records, hosts = fetch(client, ids, annotations=annotations, samples=samples, taxonomy=taxonomy)
+                    minima = audit.select(genus, ids, taxonomy, records, hosts, ledger)
+                    ids = [key for key in ids if accession(key) in minima]
+                    samples = {key: samples[key] for key in ids}
+                else:
+                    records, hosts = fetch(client, ids, annotations=annotations, samples=samples)
                 active, held = [], []
                 for key in ids:
                     status, reason, locations = annotations[key]
@@ -230,12 +260,16 @@ def collect(repo, genera, output, *, email="", client=None, check_only=False):
                     "quarantine_count": len(held),
                     "partial_hosts": {k: hosts[k] for k, _ in held if annotations[k][1] in PARTIAL},
                 }
+                if audit:
+                    entry["minimum_by_accession"] = minima
                 if held:
                     quarantine = output / (genus + ".quarantine.fasta")
                     write_fasta(quarantine, held)
                     entry["quarantine_sha256"] = digest(quarantine)
                     print(f"{genus} - ORF1 annotations: {len(held)} held, {len(active)} eligible")
                 info["files"][genus] = entry
+        if audit:
+            audit.save(output, info)
         if not check_only:
             report = output / "genbank_orf1.tsv"
             write_tsv(report, COLUMNS, annotation_rows)
@@ -344,6 +378,16 @@ def load_snapshot(repo, folder, policy, *, reassess_partial=False):
     require(not raw.get("retry_no_hit") or (screened and raw.get("orf1") is False),
             "A no_hit retry requires a screened NCBI download")
     annotations = _annotations(folder, raw) if screened else {}
+    pending = {}
+    if raw.get("family_survey"):
+        require(screened, "Expected a screened family survey")
+        from .screening.family import checked_pending
+        from .screening.inventory_audit import check_history
+        check_history(repo, folder, raw)
+        pending = checked_pending(folder, raw, annotations)
+    elif any(key in raw for key in ("family_survey_sha256", "history_only_sha256", "history_only_counts")) or any(
+            "minimum_by_accession" in entry for entry in raw["files"].values()):
+        raise ValueError("Missing family survey flag")
     work = {}
     for genus in raw["genera"]:
         path = folder / (genus + ".fasta")
@@ -363,7 +407,7 @@ def load_snapshot(repo, folder, policy, *, reassess_partial=False):
         require(
             len(records) == len(pairs) == entry["count"]
             and set(records) == set(entry["hosts"])
-            and set(needed[genus]) <= (set(records) | held),
+            and set(needed[genus]) <= (set(records) | held | set(pending.get(genus, {}))),
             "Incomplete snapshot. Repeat collection.",
         )
         work[genus] = []
@@ -374,7 +418,9 @@ def load_snapshot(repo, folder, policy, *, reassess_partial=False):
             quarantine = dict(read_fasta(folder / (genus + ".quarantine.fasta")))
             entry["hosts"].update({k: hosts.get(k, "") for k in partial})
         for key in needed[genus]:
-            if reassess_partial and key in partial:
+            if key in pending.get(genus, {}):
+                ledger.append((genus, key, "skipped", pending[genus][key]))
+            elif reassess_partial and key in partial:
                 raw.setdefault("reassessed", {})[key] = annotations[genus][key][1]
                 work[genus].append((key, quarantine[key]))
             elif key in held:

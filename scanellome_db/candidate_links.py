@@ -40,25 +40,30 @@ def _open_matrix(root):
     return IdentityMatrix(path)
 
 
-def rank_members(root, genus, current, representatives, members, previous, stage):
+def rank_members(root, genus, current, representatives, members, previous, stage, *,
+                 review_links=None, pending_representatives=()):
     """Compare eligible members to all final representatives in the same group and species.
 
     CD-HIT and protected baselines already determined membership eligibility.
     Only rank those links here. Keep the existing link if the panel is incomplete.
     """
     panels = defaultdict(list)
-    incomplete = set()
+    incomplete = defaultdict(list)
+    for key in sorted(pending_representatives):
+        # A temporarily withdrawn leader can return after its start review.
+        incomplete[_context(genus, current[key])].append(key)
     for rep, record in sorted(representatives.items()):
         context = _context(genus, record)
         if context is None:
             continue
-        panels[context].append(rep)
-        if (not _usable(rep, record, members) or members[rep].get("representative") != rep):
-            incomplete.add(context)
+        if not _usable(rep, record, members) or members[rep].get("representative") != rep:
+            incomplete[context].append(rep)
+        else:
+            panels[context].append(rep)
 
-    updates, report = {}, []
+    updates, report, held = {}, [], set()
     matrix = None
-    comparisons = held = 0
+    comparisons = suggestions = 0
     with ExitStack() as stack:
         for key, row in sorted(members.items()):
             if key in representatives or row.get("status") != "eligible":
@@ -69,11 +74,16 @@ def rank_members(root, genus, current, representatives, members, previous, stage
             record = current[key]
             context = _context(genus, record)
             panel = panels.get(context, ())
-            if old not in panel or context in incomplete or not _usable(key, record, members):
-                report.append([key, old, old, "", "", "review_incomplete_panel_or_member"])
-                held += 1
+            missing = ",".join(incomplete.get(context, ()))
+            if old not in panel or not _usable(key, record, members):
+                reason = "review_unverified_representative" if old not in panel else "review_unverified_member"
+                report.append([key, old, old, "", "", reason, missing, "", ""])
+                held.add(key)
                 continue
             if len(panel) == 1:
+                if missing:
+                    report.append([key, old, old, "", "", "review_incomplete_panel", missing, "", ""])
+                    held.add(key)
                 continue
             if matrix is None:
                 matrix = stack.enter_context(_open_matrix(root))
@@ -86,14 +96,27 @@ def rank_members(root, genus, current, representatives, members, previous, stage
             prior = previous.get(key, {}).get("representative")
             preferred = prior if prior in panel else old
             best = min(panel, key=lambda rep: (-scores[rep], rep != preferred, rep))
+            initial_pct, best_pct = f"{float(scores[old]):.6f}", f"{float(scores[best]):.6f}"
+            if missing:
+                # Report the best verified alternative without treating a partial
+                # comparison as evidence for an assignment or a genotype.
+                held.add(key)
+                suggestions += 1
+                report.append([key, old, old, initial_pct, initial_pct, "review_incomplete_panel",
+                               missing, best, best_pct])
+                continue
             if old != best:
                 updates[key] = best
-            report.append([key, old, best, f"{float(scores[old]):.6f}", f"{float(scores[best]):.6f}",
-                           "changed" if old != best else "retained"])
+            report.append([key, old, best, initial_pct, best_pct,
+                           "changed" if old != best else "retained", "", "", ""])
     write_tsv(stage / "member_links.tsv",
               ["accession", "initial_representative", "final_representative",
-               "initial_identity_pct", "final_identity_pct", "status"], report)
+               "initial_identity_pct", "final_identity_pct", "status", "unverified_representatives",
+               "suggested_representative", "suggested_identity_pct"], report)
+    if review_links is not None:
+        review_links.update(held)
     for key, rep in updates.items():
         members[key]["representative"] = rep
-    return dict(member_link_changes=len(updates), member_link_review=held,
+    return dict(member_link_changes=len(updates), member_link_review=len(held),
+                member_link_suggestions=suggestions,
                 member_comparisons=comparisons, member_cache_hits=matrix.hits if matrix else 0)

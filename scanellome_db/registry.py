@@ -42,6 +42,7 @@ class Entry:
 
 
 PENDING_TAXONOMY = "pending_taxonomy"
+SHORT_ORF1_SOURCE = "apply|orf1_minimum_1500="
 
 
 def release_entry(species):
@@ -235,21 +236,23 @@ def reason_code(reason):
     return "|".join(sorted(values))
 
 
-def update_bytes(before, existing, accepted, no_orf, decisions):
+def update_bytes(before, existing, accepted, no_orf, decisions, *, short_orf1=None):
     entries = parse(before)
     existing, accepted, no_orf = map(set, (existing, accepted, no_orf))
+    short_orf1 = {} if short_orf1 is None else short_orf1
+    if (not isinstance(short_orf1, dict) or not short_orf1.keys() <= accepted
+            or any(not isinstance(v, str) or not re.fullmatch("[0-9a-f]{64}", v)
+                   for v in short_orf1.values())):
+        raise ValueError("Invalid short ORF1 admission records")
     if accepted & (entries.keys() | existing | no_orf):
         raise ValueError("A new accession already exists or has a conflicting decision")
     if no_orf & existing:
         raise ValueError("A record without a complete ORF is already in the database")
     for key in (existing | accepted) - entries.keys():
-        entries[key] = Entry(
-            "integrated",
-            "record_present",
-            True,
-            True,
-            "apply" if key in accepted else "database",
-        )
+        source = "apply" if key in accepted else "database"
+        if key in short_orf1:
+            source = SHORT_ORF1_SOURCE + short_orf1[key]
+        entries[key] = Entry("integrated", "record_present", True, True, source)
     pending = {}
     for key, status, reason in decisions:
         key = accession(key)

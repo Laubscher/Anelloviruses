@@ -66,6 +66,10 @@ def test_regular_refresh_corrects_first_hit_before_inheritance(repo, tmp_path):
     assert again["state_sha256"] == after["state_sha256"]
     summary = json.loads((repeated / "run.json").read_text())["summary"]
     assert summary["member_link_changes"] == 0 and summary["member_cache_hits"] == 4
+    assert refresh("repeat", "2026.2")[0]["state_sha256"] == again["state_sha256"]
+    (repeated / "member_links.tsv").write_text("changed")
+    with pytest.raises(ValueError, match="no longer matches"):
+        refresh("repeat", "2026.2")
 
 
 def panel():
@@ -116,3 +120,50 @@ def test_exclusions_holds_and_pending_links_are_out_of_scope(tmp_path):
     before = json.dumps(members)
     result = rank_members(tmp_path, GENUS, current, reps, members, {}, tmp_path)
     assert json.dumps(members) == before and result["member_link_review"] == result["member_comparisons"] == 0
+
+
+@pytest.mark.parametrize("pending", [False, True])
+def test_partial_panel_suggestions_are_separate_from_assignments_and_annotations(tmp_path, pending):
+    pytest.importorskip("parasail")
+    from scanellome_db import candidate_annotations as annotations
+    current, reps, members = panel()
+    for key, changes in (("A1", 8), ("B1", 1), ("E1", 0)):
+        header = current["A1"][0].replace("A1,", key + ",").replace("GENOTYPE=n/a", "GENOTYPE=G1")
+        current[key] = reps[key] = (header, sequence(changes))
+        members[key] = dict(representative=key, status="eligible", sequence_sha256=sha(sequence(changes).encode()))
+    members["Y1"]["representative"] = "E1"
+    if pending:
+        del reps["E1"]
+        members["E1"]["status"] = "excluded"
+        members["Y1"].update(representative=None, pending_representative="E1")
+    else:
+        del members["E1"]
+    held = set()
+    before = json.dumps(members)
+    summary = rank_members(tmp_path, GENUS, current, reps, members, {}, tmp_path, review_links=held,
+                           pending_representatives={"E1"} if pending else ())
+    assert json.dumps(members) == before
+    assert held == ({"X1"} if pending else {"X1", "Y1"})
+    assert summary["member_comparisons"] == 2 and summary["member_link_suggestions"] == 1
+    assert summary["member_link_review"] == len(held) and summary["member_link_changes"] == 0
+    with (tmp_path / "member_links.tsv").open() as stream:
+        report = {row["accession"]: row for row in csv.DictReader(stream, delimiter="\t")}
+    assert report.keys() == held
+    assert report["X1"]["final_representative"] == "A1"
+    assert report["X1"]["suggested_representative"] == "B1"
+    assert report["X1"]["unverified_representatives"] == "E1"
+    if not pending:
+        assert report["Y1"]["status"] == "review_unverified_representative"
+        assert report["Y1"]["suggested_representative"] == ""
+    for key in held:
+        members[key]["link_review"] = True
+    ledger = annotations.empty_annotations(GENUS)
+    rows, _, _ = annotations.apply_rules(GENUS, current, reps, members, ledger, inherit=True)
+    assert rows["X1"] == current["X1"] and rows["Y1"] == current["Y1"]
+    ledger["rules"]["A1"] = dict(field="GENOTYPE", value="G3", **annotations._context(reps["A1"]))
+    rows, _, saved = annotations.apply_rules(GENUS, current, reps, members, ledger, inherit=True)
+    assert rows["X1"] == current["X1"] and "A1" in saved["conflicts"]
+    rows, _, saved = annotations.apply_rules(GENUS, current, reps, members, ledger, inherit=True, reviewed={"A1"})
+    assert fields(rows["X1"][0])["GENOTYPE"] == "G3"
+    rows, _, _ = annotations.apply_rules(GENUS, current, reps, members, saved, inherit=True, fresh_source=True)
+    assert fields(rows["X1"][0])["GENOTYPE"] == "G3"

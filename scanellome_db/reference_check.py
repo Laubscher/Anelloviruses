@@ -1,12 +1,35 @@
 """Check reference translations without changing historical FASTA files."""
 
 from collections import Counter
+from hashlib import sha256
 from .align import prepare_sequence
 from .core import write_tsv
+from .registry import SHORT_ORF1_SOURCE, history_path, parse
+
+
+def reference_minimum(src):
+    """Honor a 1500-nt admission only while the registered ORF1 is unchanged."""
+    approved = None
+
+    def minimum(key, sequence):
+        nonlocal approved
+        if len(sequence) >= 1800:
+            return 1800
+        if approved is None:
+            path = history_path(src)
+            entries = parse(path.read_bytes()) if path.name == "accessions.tsv" else {}
+            approved = {k: entry.source.removeprefix(SHORT_ORF1_SOURCE) for k, entry in entries.items()
+                        if entry.status == "integrated" and entry.source.startswith(SHORT_ORF1_SOURCE)}
+        if key in approved and sha256(sequence.encode()).hexdigest() == approved[key]:
+            return 1500
+        return 1800
+
+    return minimum
 
 
 def check_references(references, output, skip_invalid=False, *, allow_empty=False):
     rows, invalid, counts = [], [], Counter()
+    minimum = reference_minimum(references.src)
     collections = [
         ("species", root, records) for root, records in references.by_root.items()
     ]
@@ -32,8 +55,9 @@ def check_references(references, output, skip_invalid=False, *, allow_empty=Fals
             else:
                 retained.append((label, acc, sequence))
                 state = "warning"
-                if len(sequence) < 1800:
-                    messages.append("Reference shorter than 1800 nt")
+                cutoff = minimum(acc, sequence)
+                if len(sequence) < cutoff:
+                    messages.append(f"Reference shorter than {cutoff} nt")
                 if sequence[:3] not in {"ATG", "ACG"}:
                     messages.append("Nonstandard start %s" % sequence[:3])
                 if set(sequence) - set("ACGT"):

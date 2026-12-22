@@ -101,6 +101,7 @@ class Classifier:
         self.group_cache = {}
         self.scan_cache = {}
         self.exhaustive_groups = False
+        self.group_guide = None
         self.expanded_groups = defaultdict(set)
         self.expanded_genera = set()
         self.last_progress = time.monotonic()
@@ -157,6 +158,8 @@ class Classifier:
         groups = self.preclassify(acc, sequence, genus)
         roots = self.refs.roots[genus]
         first = sorted(groups) if groups else roots
+        if self.group_guide is not None and genus in self.refs.groups:
+            first = self.group_guide.order(genus, acc, sequence, roots, first)
         hits = self.scan(acc, sequence, first)
         stages = [genus + (":predicted_group" if groups else ":all_groups")]
         if set(first) != set(roots) and (self.exhaustive_groups or not any(h[0] > SPECIES_BOUNDARY for h in hits.values())):

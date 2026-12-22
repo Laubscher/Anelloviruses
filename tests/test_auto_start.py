@@ -131,7 +131,8 @@ def test_partial_cycle(registered, tmp_path, monkeypatch, valid):
 
 
 @pytest.mark.parametrize("new_exception", [False, True])
-def test_stored_candidates_two_commits_and_review(repo, tmp_path, new_exception):
+@pytest.mark.parametrize("version", ["2026.1", "2026.2"])
+def test_stored_candidates_two_commits_and_review(repo, tmp_path, new_exception, version):
     if not shutil.which("cd-hit-est"):
         pytest.skip("CD-HIT unavailable")
     from scanellome_db.review_removal import eligible_removals
@@ -139,6 +140,11 @@ def test_stored_candidates_two_commits_and_review(repo, tmp_path, new_exception)
     from scanellome_db.candidate_state import review_key
     ref = repo.src / "db_Hetorquevirus-NA" / S
     invalid = "ACG" + T[3:]
+    if version == "2026.2":
+        published = next(repo.fasta.glob(G + "_*.fasta"))
+        header, seq = read_fasta(published)[0]
+        write_fasta(published, [(header.replace("GENOTYPE=n/a", "GENOTYPE=G1"), seq)])
+        write_fasta(ref / "XY123458.fasta", [("XY123458", seq)])
     for acc, sequence in [(A, Q), ("XY123457", invalid)]:
         write_fasta(ref / (acc + ".fasta"), [(acc, sequence)])
     (repo.src / "accessions.tsv").write_bytes(migrate_bytes(repo.root))
@@ -150,9 +156,17 @@ def test_stored_candidates_two_commits_and_review(repo, tmp_path, new_exception)
     acquisition.import_fasta(repo, G, empty, tmp_path / "snapshot", orf1=True)
     def advance(n):
         result = candidate_cycle(repo, [G], tmp_path / ("step" + str(n)),
-                                 input=tmp_path / "snapshot", threads=1)
+                                 input=tmp_path / "snapshot", version=version, threads=1)
         assert result["status"] == "ready", result
-        return load_candidate(repo, G)
+        export = tmp_path / ("step" + str(n)) / "representatives" / G
+        summary = json.loads((export / "run.json").read_bytes())["summary"]
+        assert (export / "member_links.tsv").exists() == (version == "2026.2")
+        assert ("member_comparisons" in summary) == (version == "2026.2")
+        candidate = load_candidate(repo, G)
+        if version == "2026.2":
+            ledger = json.loads(candidate["files"]["annotations.json"])
+            assert ledger["inherited"]["XY123458"]["value"] == "G1"
+        return candidate
     first = advance(1)
     assert source_file(repo, G, A)[2] == Q
     assert json.loads(first["files"]["review.json"])["start_revisions"][A][0]["start_nt"] == 7

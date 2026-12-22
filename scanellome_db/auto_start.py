@@ -5,12 +5,12 @@ from .core import (InvalidORF1, SPECIES_BOUNDARY, accession, read_fasta,
 from .metadata import species_name
 
 
-def first_atg(seq, acc, policy):
+def first_atg(seq, acc, policy, *, minimum=1800):
     for offset in range(3, len(seq) - 2, 3):
         if seq[offset:offset + 3] == "ATG":
             revised = seq[offset:]
             try:
-                validate_orf1(revised, acc)
+                validate_orf1(revised, acc, minimum=minimum)
             except InvalidORF1:
                 break
             if policy.quality(revised):
@@ -26,7 +26,7 @@ def assigned(result):
         return species
 
 
-def resolve_start(classifier, result, acc, seq, genus, policy, exceptions, log):
+def resolve_start(classifier, result, acc, seq, genus, policy, exceptions, log, *, minimum=1800):
     species = assigned(result)
     if not species:
         return result, seq, ""
@@ -34,7 +34,7 @@ def resolve_start(classifier, result, acc, seq, genus, policy, exceptions, log):
     if (name, "ACG") in exceptions:
         log[acc] = (name, 1, len(seq), len(seq), "listed_exception")
         return result, seq, ""
-    offset, why = first_atg(seq, acc, policy)
+    offset, why = first_atg(seq, acc, policy, minimum=minimum)
     if why:
         log[acc] = (name, "", len(seq), "", why)
         return result, seq, why

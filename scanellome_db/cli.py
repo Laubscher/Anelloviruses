@@ -40,6 +40,7 @@ def parser():
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--email", default=os.getenv("NCBI_EMAIL", ""))
     p.add_argument("--check", action="store_true", help="Search without downloading")
+    p.add_argument("--family-survey", action="store_true", help="Enable 2026.2 host screening and history audit")
     p = common(
         "import", "Save a snapshot of a local FASTA or previously extracted ORFs"
     )
@@ -266,7 +267,8 @@ def execute(args):
         from .acquisition import collect
 
         return collect(
-            repo, args.genera, args.out, email=args.email, check_only=args.check
+            repo, args.genera, args.out, email=args.email, check_only=args.check,
+            **({"family_survey": True} if args.family_survey else {})
         )
     if args.command == "import":
         from .acquisition import import_fasta

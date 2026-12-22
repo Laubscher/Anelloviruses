@@ -52,7 +52,11 @@ def minimum(genus, host):
 
 def known_accessions(repo):
     _, present, history, excluded = inventory(repo.src)
-    known = present | history | excluded
+    return {k.upper() for k in present | history | excluded} | archived_accessions(repo)
+
+
+def archived_accessions(repo):
+    known = set()
     for path in (repo.root / "candidates").glob("*/all_sequences.fasta"):
         if path.stat().st_size:
             known.update(fasta_accessions(path))

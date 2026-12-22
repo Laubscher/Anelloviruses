@@ -22,7 +22,7 @@ from .core import (
     fasta_snapshot,
     write_lines,
 )
-from .registry import history_path, parse, refresh_json, update_bytes
+from .registry import SHORT_ORF1_SOURCE, history_path, parse, refresh_json, update_bytes
 from .genus_queue import replaceable
 
 
@@ -30,14 +30,17 @@ def checksum(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def prepared_files(src, output):
+def prepared_files(src, output, *, short_orf1=None):
+    short_orf1 = {} if short_orf1 is None else short_orf1
+    if not isinstance(short_orf1, dict):
+        raise ValueError("Invalid short ORF1 admissions")
     entries, seen = [], set()
     for path in sorted(output.glob("staging/src/db_*/*/*.fasta")):
         if path.is_symlink() or any(
             p.is_symlink() for p in path.parents if p != output.parent
         ):
             raise ValueError("Cannot add a symbolic link: " + str(path))
-        rows, checksum = fasta_snapshot(path)
+        rows, file_sha256 = fasta_snapshot(path)
         if len(rows) != 1:
             raise ValueError("Expected one FASTA record in " + str(path))
         acc = accession(rows[0][0])
@@ -45,6 +48,10 @@ def prepared_files(src, output):
             re.escape(acc) + r"(?:\.[A-Za-z0-9_-]+)?\.fasta", path.name
         ):
             raise ValueError("Duplicate accession or mismatched filename for " + acc)
+        if acc in short_orf1:
+            seq = rows[0][1]
+            if not (1500 <= len(seq) < 1800 and checksum(seq.encode()) == short_orf1[acc]):
+                raise ValueError("Staged short ORF1 differs from the reviewed sequence")
         seen.add(acc)
         relative = str(Path(path.parents[1].name) / path.parent.name / path.name)
         target = src / relative
@@ -58,10 +65,12 @@ def prepared_files(src, output):
             {
                 "prepared": str(path.relative_to(output)),
                 "target": relative,
-                "sha256": checksum,
+                "sha256": file_sha256,
                 "accession": acc,
             }
         )
+    if not short_orf1.keys() <= seen:
+        raise ValueError("No matching file for a short ORF1 admission")
     return entries
 
 
@@ -122,9 +131,11 @@ def apply_additions(
     registry_decisions=(),
     genus_queue=None,
     retry_no_hit=None,
+    short_orf1=None,
 ):
     genus_queue = genus_queue or {}
     retry_no_hit = retry_no_hit or {}
+    short_orf1 = {} if short_orf1 is None else short_orf1
     journal = output / "application.json"
     marker = src / APPLICATION_MARKER
     history = history_path(src)
@@ -134,12 +145,14 @@ def apply_additions(
     decisions = [list(row) for row in registry_decisions] if registry else []
     schema = "SCANellome-application-v2" if registry else "SCANellome-application-v1"
     no_complete_orfs = sorted({accession(a) for a in no_complete_orfs})
-    entries = prepared_files(src, output)
+    entries = prepared_files(src, output, short_orf1=short_orf1)
     if (
         expected_additions is not None
         and {e["prepared"]: e["sha256"] for e in entries} != expected_additions
     ):
         raise ValueError("Staged additions changed before the update")
+    if short_orf1 and not registry:
+        raise ValueError("Short ORF1 admissions require the accession registry")
     if journal.exists():
         plan = json.loads(journal.read_text())
         if (
@@ -148,6 +161,7 @@ def apply_additions(
             or plan.get("registry_decisions", []) != decisions
             or plan.get("genus_queue", {}) != genus_queue
             or plan.get("retry_no_hit", {}) != retry_no_hit
+            or plan.get("short_orf1", {}) != short_orf1
             or plan.get("src") != str(src)
             or plan.get("files") != entries
             or plan.get("acc_before_sha256") != expected_acc_hash
@@ -196,7 +210,7 @@ def apply_additions(
         missing = sorted((existing | accepted | set(no_complete_orfs)) - known)
         if registry:
             after = update_bytes(
-                base, existing, accepted, set(no_complete_orfs), decisions
+                base, existing, accepted, set(no_complete_orfs), decisions, short_orf1=short_orf1
             )
             if not entries and after == before:
                 refresh_json(src)
@@ -225,6 +239,7 @@ def apply_additions(
             plan["registry_decisions"] = decisions
             plan["genus_queue"] = genus_queue
             plan["retry_no_hit"] = retry_no_hit
+            plan["short_orf1"] = short_orf1
             atomic_bytes(pending, after)
         save_json(journal, plan)
     if checksum(before) != plan["acc_before_sha256"]:
@@ -276,12 +291,18 @@ def apply_run(repo, output):
         }:
             raise ValueError("Missing, incompatible or incomplete result")
         if info["status"] == "applied":
-            entries = prepared_files(repo.src, output)
+            short_orf1 = info.get("short_orf1") or {}
+            entries = prepared_files(repo.src, output, short_orf1=short_orf1)
             history = history_path(repo.src)
+            if short_orf1 and history.name != "accessions.tsv":
+                raise ValueError("Short ORF1 admissions require the accession registry")
             if history.name == "accessions.tsv":
                 rows = parse(history.read_bytes())
                 known = set(rows)
                 integrated = {key for key, row in rows.items() if row.in_database}
+                if any(k not in integrated or rows[k].status != "integrated"
+                       or rows[k].source != SHORT_ORF1_SOURCE + sha for k, sha in short_orf1.items()):
+                    raise ValueError("Applied short ORF1 admission differs from the registry")
                 if not {row[0] for row in info.get("registry_decisions", [])} <= known:
                     raise ValueError("An applied accession decision is missing")
             else:
@@ -320,6 +341,7 @@ def apply_run(repo, output):
             info.get("registry_decisions", []),
             info.get("genus_queue", {}),
             info.get("retry_no_hit", {}),
+            short_orf1=info.get("short_orf1", {}),
         )
         info.update(
             status="applied",

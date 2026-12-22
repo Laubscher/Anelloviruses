@@ -49,8 +49,12 @@ def _tracked_inputs(repo):
 def _completion_digest(output, inputs, metadata, snapshot):
     """Bind a reusable result to the post-cycle repository and its exported files."""
     reports = [output / "cycle.json", output / "changed-files.json"]
-    for pattern in ("*.fasta", "run.json", "summary.tsv"):
+    for pattern in ("*.fasta", "run.json", "summary.tsv", "member_links.tsv"):
         reports.extend((output / "representatives").glob("*/" + pattern))
+    for name in ("family_survey.tsv", "history_only.tsv"):
+        reports.extend((output / "input").glob(name))
+    for pattern in ("group_preclassification.tsv", "group_guides/*.json"):
+        reports.extend(output.glob("review*/reports/" + pattern))
     exports = {p.relative_to(output).as_posix(): sha(p.read_bytes()) for p in reports}
     supplied = ({p.name: sha(p.read_bytes()) for p in snapshot.iterdir() if p.is_file()}
                 if snapshot is not None else None)
@@ -204,6 +208,21 @@ def _target_version(repo, genus, published, existing, requested):
     return _default_version(repo, genus)
 
 
+def expanded_update(repo, requested, version):
+    """Use the 2026.2 route for explicit versions and for matching auto targets."""
+    if version:
+        return parse_version(version)[:2] >= (2026, 2)
+    for genus in requested:
+        if genus == UNCLASSIFIED:
+            continue
+        published = previous(repo, genus).stem[len(genus)+1:]
+        bundle = load_candidate(repo, genus)
+        existing = bundle["state"]["target_version"] if bundle else None
+        if parse_version(_target_version(repo, genus, published, existing, None))[:2] >= (2026, 2):
+            return True
+    return UNCLASSIFIED in requested
+
+
 def _ignored(repo, genus, bundle, version):
     published = previous(repo, genus).stem[len(genus) + 1:]
     target = _target_version(repo, genus, published, bundle["state"]["target_version"], version)
@@ -292,7 +311,8 @@ def _correct_representative(repo, genus, change, protected, ledger):
             rule["sequence_sha256"] = change["revised_sha256"]
 
 
-def _build_genus(repo, genus, output, *, requested_version, threads, observations, review_edit=None, samples=None, retries=(), automatic_review=None):
+def _build_genus(repo, genus, output, *, requested_version, threads, observations, review_edit=None,
+                 samples=None, retries=(), automatic_review=None, automatic_start_update=False):
     bundle = load_candidate(repo, genus)
     initial_hash = bundle["state_sha256"] if bundle else None
     published_path = previous(repo, genus)
@@ -439,7 +459,9 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
     # A manual review must not also refresh previously excluded registry releases.
     # Keep their exact candidate membership until the next regular refresh.
     pending_releases = set()
-    if review_edit and bundle and review.get("decisions"):
+    use_matrix = parse_version(target)[:2] >= (2026, 2)
+    regular_refresh = review_edit is None or (automatic_start_update and use_matrix)
+    if not regular_refresh and review_edit and bundle and review.get("decisions"):
         decision = review["decisions"][-1]
         if (decision.get("action") in {"review_batch", "accept_review", "exclude"}
                 and decision.get("expected_state_sha256") == bundle["state_sha256"]):
@@ -459,8 +481,10 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
                 raise ValueError("Pending cluster changed during start review: " + key)
             waiting[key] = leader
     promotions = {}
-    if review_edit is None and not bootstrap:
-        blocked_keys = held | set(waiting) | set(review.get("withdrawn", {}))
+    if regular_refresh and not bootstrap:
+        blocked_keys = held | set(waiting) | set(review.get("withdrawn", {})) | returning
+        blocked_keys.update(key for key, history in review.get("start_revisions", {}).items()
+                            if history[-1]["status"] == "pending")
         blocked_keys.update(row["accession"] for row in review["records"].values() if row["status"] == "open")
         promotions = exemplars.plan(repo.root, genus, current, protected, members, registry, blocked_keys, ledger)
     displaced = {old for old in promotions.values() if old}
@@ -522,13 +546,19 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
                 if key in final or leader in final:
                     raise ValueError("Unexpected replacement during start revision")
                 next_members[key].update(representative=None, pending_representative=leader)
-        # Begin automatic inheritance on a regular refresh, never as a side
-        # effect of a limited review edit on a pre-migration snapshot.
-        inherit = review_edit is None and parse_version(target)[:2] >= (2026, 2)
+        # A normal update can also queue or resolve automatic start revisions.
+        # Keep targeted curator edits and frozen selections scoped to their decision.
+        inherit = regular_refresh and use_matrix and not bootstrap
         link_summary = {}
-        if inherit and not bootstrap:
+        if inherit:
             from .candidate_links import rank_members
-            link_summary = rank_members(repo.root, genus, source_records, final, next_members, members, staged)
+            pending_reps = {key for key, history in review.get("start_revisions", {}).items()
+                            if history[-1]["status"] == "pending" and history[-1].get("was_representative")}
+            review_links = set()
+            link_summary = rank_members(repo.root, genus, source_records, final, next_members, members, staged,
+                                        review_links=review_links, pending_representatives=pending_reps)
+            for key in review_links:
+                next_members[key]["link_review"] = True
             if link_summary["member_link_changes"] and decisions:
                 for key, decision in decisions.items():
                     leader = next_members[key].get("representative")
@@ -537,6 +567,11 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
                 columns = list(next(iter(decisions.values())))
                 write_tsv(staged / "decisions.tsv", columns,
                           [[row[col] for col in columns] for row in decisions.values()])
+        else:
+            # A narrow edit cannot certify a link left uncertain by the last refresh.
+            for key, row in next_members.items():
+                if members.get(key, {}).get("link_review") and key not in final:
+                    row["link_review"] = True
         if has_annotations or inherit:
             current, final, ledger = apply_rules(genus, source_records, final, next_members, ledger,
                                                  inherit=inherit, fresh_source=True)
@@ -657,9 +692,11 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             if ci_stage:
                 plan["metadata_sha256"] = repo.metadata_fingerprint(include_annotations=False)
             _save(plan_path, plan)
+        expanded = not refresh_only and expanded_update(repo, requested, version)
+        collection = {"family_survey": True} if expanded else {}
         if ci_stage == "prepare":
             from .pipeline import prepare_inputs
-            collect(repo, requested, output / "input", email=email)
+            collect(repo, requested, output / "input", email=email, **collection)
             prepare_inputs(repo, output / "input", output / "screened", threads)
             plan["status"] = "screened"
             _save(plan_path, plan)
@@ -680,7 +717,7 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             if not (snapshot / "snapshot.json").exists():
                 if ci_stage:
                     raise ValueError("Missing download checkpoint")
-                collect(repo, requested, snapshot, email=email)
+                collect(repo, requested, snapshot, email=email, **collection)
             snapshot_info = _read(snapshot / "snapshot.json")
             if set(snapshot_info.get("genera", [])) != set(requested):
                 raise ValueError("Input snapshot genera differ from the requested cycle")
@@ -711,6 +748,8 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                                 if (acc, sha(sequence.encode())) in hashes and acc not in prior_ids:
                                     held.add(acc)
                 options = {"prepared_inputs": output / "screened"} if ci_stage == "classify" else {}
+                if expanded:
+                    options["group_phylogeny"] = True
                 prepare_review(repo, snapshot, run, threads=threads, candidate_mode=True,
                                previous_by_genus=baselines, held_accessions=held, **options)
             if ci_stage == "classify":
@@ -718,6 +757,9 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                 plan["status"] = "classified"
                 _save(plan_path, plan)
                 return dict(status="classified")
+            if snapshot_info.get("family_survey"):
+                from .screening.inventory_audit import check_history
+                check_history(repo, snapshot, snapshot_info)
             samples = read_samples(snapshot)
             apply_run(repo, run)
             for acc, source in snapshot_info.get("retry_no_hit", {}).items():
@@ -765,7 +807,8 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                     item = _build_genus(repo, genus, destination, requested_version=requested_version, threads=threads,
                                         observations=observations.get(genus, []), samples=batches.get(genus),
                                         review_edit=review_args.get(genus), retries=retries.get(genus, ()),
-                                        automatic_review=automatic.get(genus))
+                                        automatic_review=automatic.get(genus),
+                                        automatic_start_update=resolution is None and genus in review_args)
             except (ValueError, RuntimeError, OSError) as exc:
                 if genus in automatic:
                     raise ValueError("Automatic reference recheck could not be finalized: " + str(exc)) from exc

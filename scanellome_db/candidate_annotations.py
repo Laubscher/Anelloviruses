@@ -227,7 +227,7 @@ def _inherit_genotypes(genus, current, representatives, members, ledger):
     for key, row in members.items():
         rep = row.get("representative")
         if (key in representatives or key not in current or row.get("status") != "eligible"
-                or rep not in parents or key in ledger["rules"]):
+                or row.get("link_review") or rep not in parents or key in ledger["rules"]):
             continue
         record, parent = current[key], parents[rep]
         tags = fields(record[0])
@@ -269,6 +269,9 @@ def apply_rules(genus, current, representatives, members, ledger, *, stable_only
             prior = ledger["applied"].get(key, {})
             authorized = (prior.get("representative") == rep and _same_context(record, prior)
                           and prior.get("previous_genotype") == tags["GENOTYPE"])
+            if (key != rep and members[key].get("link_review") and rep not in reviewed and not authorized):
+                conflicts[rep] = dict(reason="Unverified representative link. Review " + key)
+                continue
             if (key != rep and tags["GENOTYPE"] not in ("n/a", rule["value"])
                     and rep not in reviewed and not authorized):
                 conflicts[rep] = dict(reason="Documented member genotype retained. Review " + key)
