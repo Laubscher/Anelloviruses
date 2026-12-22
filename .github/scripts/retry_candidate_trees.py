@@ -4,6 +4,7 @@ import json
 import os
 import re
 import subprocess
+import time
 
 REPO = "Laubscher/Anelloviruses"
 WORKFLOWS = {
@@ -12,24 +13,57 @@ WORKFLOWS = {
     ".github/workflows/candidate-iq-ignored.yml": {"push"},
 }
 MAX_RETRIES = 5
+READ_DELAYS = (2, 4, 8)
+JOB_PAGE_SIZE = 25
 PAUSE_STEP = "Stop publication and make a paused job retryable"
 JOB = re.compile(r"(?:.* / )?([a-z0-9-]+) / IQ-TREE 2 (nucleotides / nt|proteins / aa)")
 CACHE = re.compile(r"scanellome-dual-v1-(nt|aa)-[0-9a-f]{64}-[0-9a-f]{64}-partial-([0-9]+)-([0-9]+)")
 
 
 def api(path, method="GET"):
-    data = subprocess.check_output(
-        ["gh", "api", "--method", method, f"repos/{REPO}/actions/{path}"], timeout=45
-    )
-    return json.loads(data) if data.strip() else {}
+    # A lost response to a POST does not mean the rerun was rejected.
+    delays = READ_DELAYS if method == "GET" else ()
+    command = ["gh", "api", "--method", method, f"repos/{REPO}/actions/{path}"]
+    for n in range(len(delays) + 1):
+        try:
+            data = subprocess.check_output(command, timeout=25, stderr=subprocess.PIPE)
+            if method == "POST" and not data.strip():
+                return {}
+            return json.loads(data)
+        except subprocess.CalledProcessError as exc:
+            detail = (exc.stderr or b"").decode("utf-8", "replace")
+            status = re.search(r"\bHTTP(?:/[\d.]+)?\s+(\d{3})\b", detail)
+            reason = status[0] if status else "gh exit " + str(exc.returncode)
+            temporary = (status[1] in {"408", "500", "502", "503", "504"} if status else
+                         bool(re.search(r"timeout|timed out|connection reset|unexpected EOF", detail, re.I)))
+            if not temporary:
+                raise RuntimeError(f"{method} {path} failed ({reason}).") from exc
+        except (subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
+            reason = type(exc).__name__
+        if n == len(delays):
+            raise RuntimeError(f"{method} {path} failed ({reason}) after {n + 1} request(s).")
+        print(f"::warning::GET {path} failed ({reason}). Retrying in {delays[n]}s.", flush=True)
+        time.sleep(delays[n])
 
 
 def pages(endpoint, key):
     delimiter = "&" if "?" in endpoint else "?"
-    for page in range(1, 51):
-        result = api(f"{endpoint}{delimiter}per_page=100&page={page}")
-        yield from result[key]
-        if page * 100 >= result["total_count"]:
+    # Job responses include all steps and can exceed GitHub's API time budget.
+    size = JOB_PAGE_SIZE if key == "jobs" else 100
+    seen = set()
+    total = None
+    for page in range(1, 5000 // size + 1):
+        result = api(f"{endpoint}{delimiter}per_page={size}&page={page}")
+        rows = result[key]
+        if key == "jobs":
+            if total is None:
+                total = result["total_count"]
+            if (total != result["total_count"] or len(rows) != min(size, total - len(seen))
+                    or len({row["id"] for row in rows} - seen) != len(rows)):
+                raise RuntimeError("Incomplete or changing job list. No retry requested.")
+            seen.update(row["id"] for row in rows)
+        yield from rows
+        if page * size >= result["total_count"]:
             return
     raise RuntimeError("Too many results to establish retry eligibility")
 
