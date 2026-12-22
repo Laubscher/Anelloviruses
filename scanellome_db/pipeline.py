@@ -544,6 +544,7 @@ def review(
                 method=METHOD,
                 reference_check=ref_check,
                 comparisons=compare.calls,
+                outside_group_skips=getattr(compare, "group_skips", 0),
                 threads=threads,
                 candidate_mode=candidate_mode,
                 candidates=len(accepted),

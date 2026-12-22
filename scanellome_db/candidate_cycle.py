@@ -37,7 +37,9 @@ def _save(path, value):
 
 
 def _tracked_inputs(repo):
+    from .identity_store import tracked_files
     paths = list(repo.src.glob("db_*/*/*.fasta"))
+    paths.extend(tracked_files(repo.root))
     paths.append(repo.root / exemplars.POLICY)
     paths += [repo.src / "accessions.tsv", repo.src / "accessions.json", repo.src / "lookUpTable/ICTV.csv"]
     paths += [p for p in (repo.root / "candidates").glob("*/*") if p.is_file()]
@@ -51,6 +53,7 @@ def _completion_digest(output, inputs, metadata, snapshot):
     reports = [output / "cycle.json", output / "changed-files.json"]
     for pattern in ("*.fasta", "run.json", "summary.tsv", "member_links.tsv"):
         reports.extend((output / "representatives").glob("*/" + pattern))
+    reports.extend((output / "representatives").glob("*/identities/*"))
     for name in ("family_survey.tsv", "history_only.tsv"):
         reports.extend((output / "input").glob(name))
     for pattern in ("group_preclassification.tsv", "group_guides/*.json"):
@@ -495,7 +498,8 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         or members.get(a, {}).get("representative") not in active_protected
     )]
     output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="candidate-select-", dir=output.parent) as temporary:
+    with ExitStack() as resources:
+        temporary = resources.enter_context(tempfile.TemporaryDirectory(prefix="candidate-select-", dir=output.parent))
         staged = Path(temporary) / "export"
         if restored or corrected:
             protected_path = Path(temporary) / "restored.fasta"
@@ -552,11 +556,13 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         link_summary = {}
         if inherit:
             from .candidate_links import rank_members
+            from .identity_store import PairArchive, catalogue
+            archive = resources.enter_context(PairArchive(repo.root, genus))
             pending_reps = {key for key, history in review.get("start_revisions", {}).items()
                             if history[-1]["status"] == "pending" and history[-1].get("was_representative")}
             review_links = set()
             link_summary = rank_members(repo.root, genus, source_records, final, next_members, members, staged,
-                                        review_links=review_links, pending_representatives=pending_reps)
+                                        review_links=review_links, pending_representatives=pending_reps, archive=archive)
             for key in review_links:
                 next_members[key]["link_review"] = True
             if link_summary["member_link_changes"] and decisions:
@@ -593,6 +599,14 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
                                         annotations=ledger if ledger["rules"] or "inherited" in ledger or
                                         (bundle and "annotations.json" in bundle["files"]) else None,
                                         samples=samples)
+        if inherit:
+            table = catalogue(genus, files)
+            archive.project(table)
+            folder = staged / "identities"
+            folder.mkdir()
+            saved = archive.export(folder, table, files["state.json"])
+            _save(folder / "summary.json", dict(saved, genus=genus, **link_summary))
+            link_summary["stored_identity_pairs"] = saved["pair_count"]
         atomic_bytes(staged / "candidate_sequences.fasta", tree_files["all_sequences.fasta"])
         manifest = _read(staged / "run.json")
         manifest["candidate_tree"] = json.loads(tree_files["tree_snapshot.json"])
@@ -620,6 +634,8 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         shutil.copytree(staged, output)
         if (output / f"{genus}_{target}.fasta").read_bytes() != bundle["files"]["representatives.fasta"]:
             raise ValueError("Candidate export differs from persistent representatives")
+        if inherit:
+            archive.install()
     return dict(genus=genus, version=target, status="ready", generation=bundle["state"]["generation"],
                 state_sha256=bundle["state_sha256"], export=str(output), changed=bundle["state_sha256"] != initial_hash)
 
@@ -648,7 +664,7 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
         raise ValueError("Save cycle artifacts outside reference directories")
     if repo.src == output or repo.src in output.parents:
         raise ValueError("Save cycle artifacts outside src")
-    if output == repo.root or output.is_relative_to(repo.fasta) or output.is_relative_to(repo.root / "candidates"):
+    if output == repo.root or output.is_relative_to(repo.fasta) or output.is_relative_to(repo.root / "candidates") or output.is_relative_to(repo.root / "identities"):
         raise ValueError("Keep cycle artifacts outside published FASTA and persistent candidates")
     if input is not None:
         input = Path(input).resolve()

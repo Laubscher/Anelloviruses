@@ -120,6 +120,8 @@ def checkpoint_summary(root, env, status, selected, base):
             review = root / plan.get("review_directory", "review")
             info = json.loads((review / "run.json").read_bytes())
             details = f"Proposed additions — {int(info['candidates'])}. Awaiting the candidate commit." + guide_summary(review)
+            if info.get("outside_group_skips"):
+                details += f" Out-of-group alignments ruled out below the threshold - {int(info['outside_group_skips']):,}."
         with open(path, "a", encoding="utf-8") as stream:
             stream.write(f"### Checkpoint ready / {status} / {', '.join(selected)} / {base[:12]}\n\n{details}\n")
     except (OSError, KeyError, ValueError, TypeError, AttributeError):
@@ -282,6 +284,7 @@ def _run():
             Path.cwd(), root, result, base_sha=base, origin_sha=env.get("GITHUB_SHA") or base,
             run_id=int(env.get("GITHUB_RUN_ID") or "0"),
             run_attempt=int(env.get("GITHUB_RUN_ATTEMPT") or "1"),
+            identity_mode=mode, run_context=env if env.get("GITHUB_ACTIONS") == "true" else None,
         )
         if env.get("GITHUB_OUTPUT"):
             with open(env["GITHUB_OUTPUT"], "a") as stream:
@@ -332,6 +335,14 @@ def _run():
             summary.write("**Some genera are incomplete. Successful finalized data are retained; inspect cycle.json.**\n\n")
         if mode in {"check", "download"}:
             summary.write(survey_summary(root) + "\n\n")
+        for table in sorted((root / "representatives").glob("*/identities/summary.json")):
+            pairs = json.loads(table.read_bytes())
+            summary.write(f"### Pairwise nucleotide identities - {table.parents[1].name}\n\n"
+                          f"{pairs['pair_count']:,} stored pairs. {pairs['member_archive_hits']:,} "
+                          "comparisons reused from dev for member assignment. "
+                          "See `" + table.parent.relative_to(root).as_posix()
+                          + "/index.html` and the TSV files in the database artifact. "
+                          f"Report parts - {pairs['report_parts']}.\n\n")
         for table in root.rglob("3seq-review.tsv"):
             summary.write("### 3SEQ - manual review required\n\n```text\n" + table.read_text()[:64000] + "```\n\n")
         for path in root.rglob("summary.tsv"):

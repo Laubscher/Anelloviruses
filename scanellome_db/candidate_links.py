@@ -41,7 +41,7 @@ def _open_matrix(root):
 
 
 def rank_members(root, genus, current, representatives, members, previous, stage, *,
-                 review_links=None, pending_representatives=()):
+                 review_links=None, pending_representatives=(), archive=None):
     """Compare eligible members to all final representatives in the same group and species.
 
     CD-HIT and protected baselines already determined membership eligibility.
@@ -63,6 +63,7 @@ def rank_members(root, genus, current, representatives, members, previous, stage
 
     updates, report, held = {}, [], set()
     matrix = None
+    hashes = {k: row.get("sequence_sha256") for k, row in members.items()}
     comparisons = suggestions = 0
     with ExitStack() as stack:
         for key, row in sorted(members.items()):
@@ -89,7 +90,10 @@ def rank_members(root, genus, current, representatives, members, previous, stage
                 matrix = stack.enter_context(_open_matrix(root))
             scores = {}
             for rep in panel:
-                scores[rep] = matrix.compare(representatives[rep][1], record[1])[0]
+                if archive is None:
+                    scores[rep] = matrix.compare(representatives[rep][1], record[1])[0]
+                else:
+                    scores[rep] = archive.compare(matrix, rep, key, hashes, representatives[rep][1], record[1])
                 comparisons += 1
                 if comparisons % 512 == 0:
                     matrix.checkpoint()
@@ -117,6 +121,7 @@ def rank_members(root, genus, current, representatives, members, previous, stage
         review_links.update(held)
     for key, rep in updates.items():
         members[key]["representative"] = rep
-    return dict(member_link_changes=len(updates), member_link_review=len(held),
+    restored = archive.reused if archive else 0
+    return dict(member_archive_hits=restored, member_link_changes=len(updates), member_link_review=len(held),
                 member_link_suggestions=suggestions,
-                member_comparisons=comparisons, member_cache_hits=matrix.hits if matrix else 0)
+                member_comparisons=comparisons, member_cache_hits=restored + (matrix.hits if matrix else 0))

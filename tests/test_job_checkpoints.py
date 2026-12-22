@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -40,6 +41,9 @@ def jobs(repo, tmp_path, monkeypatch):
     actions.git(repo.root, "-c", "user.name=Local", "-c", "user.email=test@example.invalid", "commit", "-qm", "initial")
     base = repo.revision()
     for key, value in dict(GITHUB_SHA=base, GITHUB_RUN_ID="128", GITHUB_ACTOR="qa",
+                           GITHUB_ACTIONS="true", GITHUB_EVENT_NAME="workflow_dispatch",
+                           GITHUB_REPOSITORY=actions.REPOSITORY, GITHUB_REF="refs/heads/dev",
+                           GITHUB_WORKFLOW_REF=f"{actions.REPOSITORY}/{actions.WORKFLOW}@refs/heads/dev",
                            REQUEST_GENERA="beta", REQUEST_MODE="update", REQUEST_VERSION="2026.1",
                            REQUEST_THREADS="2", REQUEST_RECORDS="", REQUEST_SPECIES="").items():
         monkeypatch.setenv(key, value)
@@ -59,6 +63,11 @@ def jobs(repo, tmp_path, monkeypatch):
         monkeypatch.setenv("GITHUB_OUTPUT", str(job / "output"))
         monkeypatch.setenv("GITHUB_RUN_ATTEMPT", str(attempt))
         monkeypatch.setenv("UPDATE_STAGE", stage)
+        # Use the simulated database request even when pytest itself runs in tests.yml.
+        event = job / "event.json"
+        inputs = {k: os.environ["REQUEST_" + k.upper()] for k in ("mode", "version", "genera")}
+        event.write_text(json.dumps({"inputs": inputs}))
+        monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
         if mutate:
             mutate(output, work)
         runner.run()

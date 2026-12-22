@@ -131,7 +131,7 @@ class Classifier:
             groups[genus] = found
         return groups[genus]
 
-    def scan(self, acc, sequence, roots):
+    def scan(self, acc, sequence, roots, *, predicted=None):
         self._query(acc, sequence)
         scans = self.scan_cache.setdefault(acc, {})
         hits = {}
@@ -139,7 +139,10 @@ class Classifier:
             processed, previous = scans.get(root, (0, {}))
             refs = self.refs.by_root[root]
             new_refs = refs[processed:]
-            results = self.comparator.compare_many(
+            compare = self.comparator.compare_many
+            if predicted and root != predicted and not root.endswith("-NA"):
+                compare = getattr(self.comparator, "compare_other_groups", compare)
+            results = compare(
                 (r[2] for r in new_refs), sequence, minimum=SPECIES_BOUNDARY
             )
             for (species, ref_acc, reference), result in zip(new_refs, results):
@@ -158,9 +161,15 @@ class Classifier:
         groups = self.preclassify(acc, sequence, genus)
         roots = self.refs.roots[genus]
         first = sorted(groups) if groups else roots
+        predicted = None
         if self.group_guide is not None and genus in self.refs.groups:
             first = self.group_guide.order(genus, acc, sequence, roots, first)
-        hits = self.scan(acc, sequence, first)
+            # A changed sequence, weak guide, or conflicting group evidence
+            # always keeps the original full search.
+            guided = self.group_guide.predicted(genus, acc)
+            if guided and (not groups or set(groups) == {guided}):
+                predicted = guided
+        hits = self.scan(acc, sequence, first, predicted=predicted)
         stages = [genus + (":predicted_group" if groups else ":all_groups")]
         if set(first) != set(roots) and (self.exhaustive_groups or not any(h[0] > SPECIES_BOUNDARY for h in hits.values())):
             self.expanded_groups[acc].add(genus)

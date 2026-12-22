@@ -134,7 +134,7 @@ class Comparator:
         self.parasail, self.matrix = parasail, parasail.blosum62
         self.cache = OrderedDict()
         self.cache_size = cache_size
-        self.calls = self.cache_hits = self.length_skips = 0
+        self.calls = self.cache_hits = self.length_skips = self.group_skips = 0
         self.lock = Lock()
         self.pool = ThreadPoolExecutor(max_workers=threads) if threads > 1 else None
 
@@ -148,7 +148,14 @@ class Comparator:
 
         return self.pool.map(pair, references) if self.pool else map(pair, references)
 
-    def compare(self, reference, query, minimum=0):
+    def compare_other_groups(self, references, query, minimum):
+        """Use the optional rejection bound only in guided out-of-group searches."""
+        def pair(reference):
+            return self.compare(reference, query, minimum, outside_group=True)
+
+        return self.pool.map(pair, references) if self.pool else map(pair, references)
+
+    def compare(self, reference, query, minimum=0, *, outside_group=False):
         first, second = prepare_sequence(reference), prepare_sequence(query)
         denominator = max(len(reference), len(query))
         if 100 * min(len(reference), len(query)) < minimum * denominator:
@@ -163,6 +170,12 @@ class Comparator:
                 self.cache_hits += 1
                 self.cache.move_to_end(key)
                 return self.cache[key]
+        if outside_group and reference != query:
+            from .group_bound import can_skip
+            if can_skip(reference, query, minimum):
+                with self.lock:
+                    self.group_skips += 1
+                return None
         if reference == query:
             matches = len(reference)
         else:

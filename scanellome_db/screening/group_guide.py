@@ -125,6 +125,10 @@ class GroupGuide:
                                  ",".join(ordered + [r for r in roots if r not in ordered]))
         return ordered
 
+    def predicted(self, genus, acc):
+        row = self.used.get((genus, acc))
+        return row[4] if row and row[3] == "patristic_distance" else None
+
     def save(self, reports):
         write_tsv(reports / "group_preclassification.tsv",
                   ["accession", "genus", "batch", "method", "predicted_group", "search_order"],

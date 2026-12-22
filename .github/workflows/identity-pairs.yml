@@ -1,0 +1,124 @@
+name: SCANellome - complete identity pairs
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch' &&
+      format('Identities / {0} / {1} / {2}', inputs.genus, inputs.group || 'within named groups', inputs.scope) ||
+      github.event.head_commit.message }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      genus:
+        description: "Select branch dev and one genus"
+        required: true
+        type: choice
+        options: [alpha, beta, gamma]
+      group:
+        description: "One named group, e.g. G. Blank processes each named group separately, excluding n/a"
+        required: false
+        type: string
+      scope:
+        description: "Records to compare"
+        required: true
+        type: choice
+        options: [representatives, all]
+        default: representatives
+      max_pairs:
+        description: "Maximum new pairs in this run (1 to 250000)"
+        required: true
+        type: number
+        default: 10000
+  push:
+    branches: [dev]
+    paths: ['.github/requests/identity-pairs.json']
+
+permissions: {}
+
+concurrency:
+  group: scanellome-processing
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  calculate:
+    name: Calculate missing identity pairs on dev
+    if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: read
+    outputs:
+      base_sha: ${{ steps.fill.outputs.base_sha }}
+      artifact_id: ${{ steps.delta.outputs.artifact-id }}
+    steps:
+      - name: Check out dev after the processing queue
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: dev
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install the shared package
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[all]'
+      - name: Fill the requested batch and validate changes
+        id: fill
+        run: .venv/bin/python -u .github/scripts/run_identity_pairs.py calculate
+      - name: Save the local identity viewer and measurements
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: true
+          name: identity-view-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/identity-view/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Save only verified identity changes
+        id: delta
+        if: steps.fill.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: true
+          name: identity-delta-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/identity-delta/
+          if-no-files-found: error
+          retention-days: 7
+
+  persist:
+    name: Verify and commit identity files only
+    needs: calculate
+    if: >-
+      github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev' &&
+      needs.calculate.outputs.artifact_id != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: publication-db-anellovirus
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - name: Check out trusted persistence code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: consumer
+          persist-credentials: false
+      - name: Check out the exact calculation baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.calculate.outputs.base_sha }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download the verified changes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.calculate.outputs.artifact_id }}
+          path: ${{ runner.temp }}/identity-delta
+          digest-mismatch: error
+      - name: Validate the delta again and update dev
+        working-directory: consumer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: PYTHONPATH="$PWD" python3 -S -B .github/scripts/run_identity_pairs.py persist
