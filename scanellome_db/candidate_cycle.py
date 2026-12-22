@@ -17,7 +17,7 @@ from .candidate_state import (
     supersede_no_hits, tree_groups,
 )
 from .config import GENERA, UNCLASSIFIED, select_genera, source_fingerprint
-from .core import accession, atomic_bytes, read_fasta, read_ictv, records
+from .core import accession, atomic_bytes, read_fasta, read_ictv, records, write_tsv
 from .metadata import annotated_records, database_records, previous, version as parse_version
 from .start_revision import apply_pending, archive_starts, compatible_revision, guard_revisions, pending_links, revision_hold
 from .pipeline import review as prepare_review
@@ -525,6 +525,18 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         # Begin automatic inheritance on a regular refresh, never as a side
         # effect of a limited review edit on a pre-migration snapshot.
         inherit = review_edit is None and parse_version(target)[:2] >= (2026, 2)
+        link_summary = {}
+        if inherit and not bootstrap:
+            from .candidate_links import rank_members
+            link_summary = rank_members(repo.root, genus, source_records, final, next_members, members, staged)
+            if link_summary["member_link_changes"] and decisions:
+                for key, decision in decisions.items():
+                    leader = next_members[key].get("representative")
+                    if leader and leader != decision["final_representative"]:
+                        decision.update(final_representative=leader, decision="closest_representative")
+                columns = list(next(iter(decisions.values())))
+                write_tsv(staged / "decisions.tsv", columns,
+                          [[row[col] for col in columns] for row in decisions.values()])
         if has_annotations or inherit:
             current, final, ledger = apply_rules(genus, source_records, final, next_members, ledger,
                                                  inherit=inherit, fresh_source=True)
@@ -551,7 +563,10 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         manifest["candidate_tree"] = json.loads(tree_files["tree_snapshot.json"])
         manifest["summary"]["all_sequences"] = tree_count
         manifest["summary"]["eligible_sequences"] = counts["eligible_sequences"]
-        from .core import write_tsv
+        if link_summary:
+            from .align import METHOD
+            manifest["member_link_method"] = METHOD
+            manifest["summary"].update(link_summary)
         write_tsv(staged / "summary.tsv", list(manifest["summary"]), [list(manifest["summary"].values())])
         _save(staged / "run.json", manifest)
         if changed:
