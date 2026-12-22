@@ -121,7 +121,7 @@ def validate_release(record, item, revision, report):
     if (
         record["revision"] != revision
         or record["version"] != item["version"]
-        or record["repVersion"] != item["version"]
+        or record["repVersion"] != item.get("rep_version", item["version"])
         or record.get("review") != review
         or tip_digest(leaves) != report["tips_sha256"]
         or (stars | omitted) != set(item["records"])
@@ -160,7 +160,11 @@ def build(item, revision, repo):
         cwd=repo,
     ):
         raise ValueError("Uncommitted changes in tree input directories for " + genus)
-    report = inspect_genus(repo, genus, item["version"])
+    rep_version = item.get("rep_version", item["version"])
+    report = inspect_genus(repo, genus, rep_version)
+    if rep_version != item["version"]:
+        report["tree_version"] = item["version"]
+        report["representative_tag"] = item["tag"]
     report["revision"] = revision
     report["tree_status"] = "ready" if report["ready"] else "blocked"
     report_root = os.environ.get("SCANELLOME_TREE_REPORTS")
@@ -193,7 +197,8 @@ def build(item, revision, repo):
             ]
             if item.get("prepared_pair") is not None:
                 from .trees import build as assemble
-                assemble(repo, genus, item["version"], revision, output, prepared_pair=item["prepared_pair"])
+                assemble(repo, genus, item["version"], revision, output,
+                         prepared_pair=item["prepared_pair"], rep_version=rep_version)
             else:
                 # Limit each large genus separately; two builds can run concurrently.
                 timeout = 9000 if genus in GROUPS else 900
@@ -243,7 +248,7 @@ def show_card(index, key, record):
     return index
 
 
-def plan(pages, index, items, revision, bootstrap, repo, *, web=False):
+def plan(pages, index, items, revision, bootstrap, repo, *, web=False, metadata_repo=None):
     requested = {}
     for item in items:
         name = item["genus"]
@@ -313,6 +318,10 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False):
                 )
             new = version(item["version"])
             already = version(old["version"]) if old else None
+            if (old and item.get("rep_version", item["version"]) != item["version"]
+                    and (new != already or old["repVersion"] != item["rep_version"]
+                         or old["revision"] != revision)):
+                raise ValueError("The reviewed tree snapshot changed. Retaining the current tree.")
             if old and (new < already or (
                 new == already and old["repVersion"] == item["version"] and not item.get("prepared_pair")
             )):
@@ -322,7 +331,8 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False):
         except Exception as exc:
             errors.append(f"{name} {item['version']} - tree not updated. {exc}")
 
-    history = read_table(repo) if refresh or queued else {}
+    metadata_repo = repo if metadata_repo is None else metadata_repo
+    history = read_table(metadata_repo) if refresh or queued else {}
     prepared = {}
     with ThreadPoolExecutor(max_workers=2) as executor:
         jobs = [(key, item, executor.submit(build, item, revision, repo)) for key, item in queued]
@@ -331,7 +341,7 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False):
             try:
                 candidate = future.result()
                 validate(candidate, name)
-                enrich_public(repo, candidate, history, item)
+                enrich_public(metadata_repo, candidate, history, item)
                 pending = {}
                 html = render(pages, "tree", {key: candidate}, key, assets=pending if web else None)
                 if restore_alignments(folder / (key + ".html"), payload(html)[key], pending) != candidate:
@@ -362,7 +372,7 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False):
         raise ValueError("Missing Auspice reader")
     for key in sorted(changed):
         if key not in prepared:
-            enrich_public(repo, current[key], history)
+            enrich_public(metadata_repo, current[key], history)
         html = prepared.get(key) or render(pages, "tree", current, key, cached_comparison=tables.get(key),
                                             assets=files if web else None,
                                             **({"cached_aa": tables_aa[key]} if key in tables_aa else {}))

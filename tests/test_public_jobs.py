@@ -146,3 +146,82 @@ def test_release_cli_only_allows_preview_on_dev(repo, monkeypatch, capsys):
     assert publication.main([*args, "--dry-run"]) == 0
     assert publication.main([*args, "--publish"]) == 1
     assert "require main" in capsys.readouterr().err
+
+
+@pytest.fixture
+def historical(repo, pair, monkeypatch):
+    monkeypatch.delenv("GITHUB_SHA", raising=False)
+    monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+    service = publication.Publisher(repo.root)
+    git = service.git
+    git("init", "-q", "-b", "main")
+    git("config", "user.name", "Local fixture")
+    git("config", "user.email", "test@example.invalid")
+    rep = repo.fasta / f"{GENUS}_{VERSION}.fasta"
+    old = repo.fasta / f"{GENUS}_2025.1.fasta"
+    rep.rename(old)
+    git("add", "src", "FASTA")
+    git("commit", "-qm", "Original representatives")
+    tag_commit = git("rev-parse", "HEAD").decode().strip()
+    old.rename(rep)
+    git("add", "FASTA")
+    git("commit", "-qm", "Reviewed tree source")
+    source = git("rev-parse", "HEAD").decode().strip()
+    git("commit", "--allow-empty", "-qm", "Newer code")
+    reviewed = dict(version="2026.1", repVersion=VERSION, revision=source)
+    monkeypatch.setattr(public_jobs, "initial", lambda: {GENUS.lower(): reviewed})
+    return service, tag_commit, reviewed
+
+
+@pytest.mark.parametrize("tag", [GENUS + "_2025.1", GENUS])
+def test_verified_old_download_keeps_tree_and_rep_versions(historical, tag, pair, pages, tmp_path):
+    service, old, reviewed = historical
+    service.git("tag", tag, old)
+    item = public_jobs.release(service, "alpha")
+    assert item["tag"] == tag and item["revision"] == reviewed["revision"]
+    assert item["version"] == "2026.1" and item["rep_version"] == VERSION
+    current = dict(tree_record(GENUS), **reviewed)
+    index = catalog(install(pages, [current])).replace(GENUS + "_" + VERSION, tag)
+    (pages / "index.html").write_text(index)
+    service.commit_pages = lambda api, planner, msg: planner(pages)
+    with public_jobs.snapshot(service, item) as source:
+        unit = public_jobs.prepare(tmp_path / "inputs", item, source)
+        pairs = tmp_path / "pairs"
+        pairs.mkdir()
+        target = pairs / unit["unit"]
+        pair.rename(target)
+        (target / "unit.json").write_text(json.dumps(unit))
+        files = public_jobs.publish(pairs, item, source, service, None)
+        result = publish.payload(files[f"phylogeny/{GENUS.lower()}.html"].decode())[GENUS.lower()]
+        assert result["version"] == "2026.1" and result["repVersion"] == VERSION
+        assert result["revision"] == reviewed["revision"] and "aa_newick" in result
+        assert publish.release_tags(files["index.html"].decode()) == publish.release_tags(index)
+        (pages / "index.html").write_text(index.replace(tag, GENUS + "_2027.1"))
+        with pytest.raises(ValueError, match="release changed"):
+            public_jobs.publish(pairs, item, source, service, None)
+
+
+@pytest.mark.parametrize("case", ["mismatch", "ambiguous", "exact_conflict", "unreviewed", "wrong_snapshot"])
+def test_historical_release_requires_an_unambiguous_byte_match(historical, case):
+    service, old, reviewed = historical
+    if case == "mismatch":
+        path = service.repo / "FASTA" / f"{GENUS}_2025.1.fasta"
+        path.write_bytes((path.parent / f"{GENUS}_{VERSION}.fasta").read_bytes() + b"\n")
+        service.git("add", str(path))
+        service.git("commit", "-qm", "Changed tagged bytes")
+        # Keep the tagged directory limited to the older release.
+        service.git("rm", f"FASTA/{GENUS}_{VERSION}.fasta")
+        service.git("commit", "-qm", "Historical directory")
+        old = service.git("rev-parse", "HEAD").decode().strip()
+        service.git("checkout", "--detach", reviewed["revision"])
+    elif case == "ambiguous":
+        service.git("tag", GENUS, old)
+    elif case == "exact_conflict":
+        service.git("tag", GENUS + "_" + VERSION, old)
+    elif case == "unreviewed":
+        reviewed["repVersion"] = "2025.2"
+    else:
+        reviewed["revision"] = old
+    service.git("tag", GENUS + "_2025.1", old)
+    with pytest.raises(ValueError, match="historical FASTA|matching published FASTA"):
+        public_jobs.release(service, "alpha")
