@@ -272,7 +272,7 @@ def tool_version(argv):
     return re.search(r"\d+\.\d+(?:\.\d+)?", result.stdout + result.stderr)[0]
 
 
-def build(repo, genus, release, revision, output, *, threads=2, prepared_pair=None):
+def build(repo, genus, release, revision, output, *, threads=2, prepared_pair=None, rep_version=None):
     """Build a tree and check that its input files remain unchanged."""
     from ..config import locked, source_fingerprint
     from ..repository import Repository
@@ -283,7 +283,8 @@ def build(repo, genus, release, revision, output, *, threads=2, prepared_pair=No
         before = source_fingerprint(repository.src)
         metadata = repository.metadata_fingerprint()
         result = _build(
-            repository.root, genus, release, revision, output, threads=threads, prepared_pair=prepared_pair
+            repository.root, genus, release, revision, output, threads=threads,
+            prepared_pair=prepared_pair, rep_version=rep_version
         )
         if (
             source_fingerprint(repository.src) != before
@@ -294,7 +295,7 @@ def build(repo, genus, release, revision, output, *, threads=2, prepared_pair=No
         return result
 
 
-def _build(repo, genus, release, revision, output, *, threads=2, prepared_pair=None):
+def _build(repo, genus, release, revision, output, *, threads=2, prepared_pair=None, rep_version=None):
     from . import dual_inference
     from .dual_trees import public_record
     from ..core import atomic_bytes
@@ -306,7 +307,7 @@ def _build(repo, genus, release, revision, output, *, threads=2, prepared_pair=N
         raise ValueError("Unsupported tree release")
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("Missing source revision")
-    records, metadata, stats = read_genus(repo, genus, release)
+    records, metadata, stats = read_genus(repo, genus, release if rep_version is None else rep_version)
     if len(metadata) < 4:
         raise ValueError("Public IQ-TREE pair unavailable: at least four eligible accessions are required")
     date = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
