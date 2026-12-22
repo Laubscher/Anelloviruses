@@ -209,3 +209,31 @@ def test_public_nonrepresentative_genotype_requires_matching_snapshot(tmp_path, 
     release_hosts.enrich_public(tmp_path, record, {})
     assert tip["node_attrs"].get("genotype") == ({"value": "G7"} if variant == "matched" else None)
     assert "Candidate_host" not in json.dumps(record)
+
+
+@pytest.mark.parametrize("previous", [None, "AC123456.1", "AC123456.2"])
+def test_public_sample_labels_use_compatible_main_metadata(pages, tmp_path, monkeypatch, previous):
+    records = install(pages)
+    archived, current = tmp_path / "archived", tmp_path / "current"
+    for repo in (archived, current):
+        (repo / "config").mkdir(parents=True)
+    published(archived, "2026.1", "Release_host")
+    published(current, "2026.1", "New_host")
+    header = "accession\taccession_version\tcollection_date\tcountry\tisolate\n"
+    if previous:
+        (archived / "config/sample_metadata.tsv").write_text(
+            header + f"AC123456\t{previous}\tNA\tFrance\tNA\n")
+    (current / "config/sample_metadata.tsv").write_text(
+        header + "AC123456\tAC123456.1\t2015\tTanzania\tSample 1\n")
+    monkeypatch.setattr(publish, "build", lambda *args: tree_record(GENUS, "2026.1"))
+    _, files, errors = publish.plan(pages, catalog(records, {GENUS: "2026.1"}), [item(GENUS, "2026.1")],
+                                    REVISION, False, archived, sample_repo=current)
+    assert not errors
+    attrs = stored(files)["json"]["tree"]["node_attrs"]
+    assert attrs["host"]["value"] == "Release_host"
+    assert attrs["country"]["value"] == ("France" if previous else "Tanzania")
+    if previous == "AC123456.2":
+        assert "isolate" not in attrs and attrs["collection_date"]["value"] == "NA"
+    else:
+        assert attrs["isolate"]["value"] == "Sample 1"
+        assert attrs["collection_date"]["value"] == "2015"

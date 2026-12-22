@@ -15,7 +15,7 @@ from pathlib import Path
 from .render_pages import SMALL, Releases, cards, render
 from .release_hosts import enrich_public
 from .tree_assets import cached_comparison, cached_protein_comparison, restore_alignments
-from ..backfill_samples import read_table
+from .sample_info import sample_history
 from ..config import GROUPS, PRERELEASE_GENERA, genus_directories
 
 HERE = Path(__file__).resolve().parent
@@ -248,7 +248,7 @@ def show_card(index, key, record):
     return index
 
 
-def plan(pages, index, items, revision, bootstrap, repo, *, web=False, metadata_repo=None):
+def plan(pages, index, items, revision, bootstrap, repo, *, web=False, metadata_repo=None, sample_repo=None):
     requested = {}
     for item in items:
         name = item["genus"]
@@ -332,7 +332,7 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False, metadata_
             errors.append(f"{name} {item['version']} - tree not updated. {exc}")
 
     metadata_repo = repo if metadata_repo is None else metadata_repo
-    history = read_table(metadata_repo) if refresh or queued else {}
+    history = sample_history(metadata_repo, sample_repo) if refresh or queued else {}
     prepared = {}
     with ThreadPoolExecutor(max_workers=2) as executor:
         jobs = [(key, item, executor.submit(build, item, revision, repo)) for key, item in queued]

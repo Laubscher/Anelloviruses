@@ -1,6 +1,10 @@
 name: SCANellome - genus releases and phylogenies
 
 on:
+  workflow_run:
+    workflows: [SCANellome - public IQ-TREE]
+    branches: [main]
+    types: [completed]
   push:
     branches: [main]
     paths:
@@ -44,7 +48,11 @@ jobs:
     if: >-
       github.repository == 'Laubscher/Anelloviruses' &&
       github.ref == 'refs/heads/main' &&
-      !github.event.created && !github.event.deleted && !github.event.forced
+      ((github.event_name == 'push' && !github.event.created && !github.event.deleted && !github.event.forced) ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_dispatch' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_sha != github.sha &&
+        github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -57,6 +65,7 @@ jobs:
           python3 -m venv .venv
           .venv/bin/python -m pip install '.[trees]'
       - name: Publish tagged FASTAs and update the download catalogue
+        if: github.event_name == 'push'
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -64,11 +73,16 @@ jobs:
           AFTER_SHA: ${{ github.sha }}
         run: |
           .venv/bin/python -B -m scanellome_db.publication --before "$BEFORE_SHA" --after "$AFTER_SHA" --publish --defer-trees
+      - name: Refresh public labels after an older calculation finishes
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .venv/bin/python -B -m scanellome_db.public_jobs refresh
 
   public_trees:
     name: Public IQ-TREE / ${{ matrix.genus }}
     needs: publish
-    if: needs.publish.outputs.genera != '' && needs.publish.outputs.genera != '[]'
+    if: github.event_name == 'push' && needs.publish.outputs.genera != '' && needs.publish.outputs.genera != '[]'
     strategy:
       fail-fast: false
       matrix:

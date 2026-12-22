@@ -139,7 +139,7 @@ def publish(folder, item, source, service, api):
         # The original six-tree snapshot predates the public sample and exemplar tables.
         metadata_repo = service.repo if item["rep_version"] != item["version"] else source
         updated, files, errors = plan(checkout, index, [prepared], item["revision"], False, source,
-                                      web=True, metadata_repo=metadata_repo)
+                                      web=True, metadata_repo=metadata_repo, sample_repo=service.repo)
         if errors:
             raise ValueError(" | ".join(errors))
         if "phylogeny/" + item["genus"].lower() + ".html" not in files:
@@ -151,11 +151,23 @@ def publish(folder, item, source, service, api):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("action", choices=["prepare", "publish"])
-    cli.add_argument("--genus", required=True)
-    cli.add_argument("--folder", type=Path, required=True)
+    cli.add_argument("action", choices=["prepare", "publish", "refresh"])
+    cli.add_argument("--genus")
+    cli.add_argument("--folder", type=Path)
     args = cli.parse_args()
     service = Publisher(Path.cwd())
+    if args.action == "refresh":
+        if args.genus or args.folder:
+            cli.error("Refresh uses existing public trees only")
+        service.require_main()
+        revision = service.git("rev-parse", "HEAD").decode().strip()
+        if revision != os.environ.get("GITHUB_SHA", revision):
+            raise ValueError("Wrong workflow revision")
+        api = GitHub("Laubscher/Anelloviruses", os.environ["GH_TOKEN"])
+        service.update_pages([], api, revision, bootstrap=True, defer_trees=True)
+        return
+    if not args.genus or not args.folder:
+        cli.error("Both --genus and --folder are required")
     if args.action == "publish":
         service.require_main()
     item = release(service, args.genus)

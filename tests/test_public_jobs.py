@@ -225,3 +225,38 @@ def test_historical_release_requires_an_unambiguous_byte_match(historical, case)
     service.git("tag", GENUS + "_2025.1", old)
     with pytest.raises(ValueError, match="historical FASTA|matching published FASTA"):
         public_jobs.release(service, "alpha")
+
+
+def test_refresh_after_an_older_run_uses_main_and_never_publishes_fastas(monkeypatch):
+    import sys
+    from unittest.mock import Mock
+    check = Mock()
+    check.git.return_value = b"a" * 40
+    monkeypatch.setattr(public_jobs, "Publisher", lambda repo: check)
+    monkeypatch.setattr(public_jobs, "GitHub", lambda *_: None)
+    monkeypatch.setattr(public_jobs, "release", lambda *_: pytest.fail("Unexpected release"))
+    monkeypatch.setenv("GITHUB_SHA", "a"*40)
+    monkeypatch.setenv("GH_TOKEN", "test")
+    monkeypatch.setattr(sys, "argv", ["public_jobs", "refresh"])
+    public_jobs.main()
+    check.require_main.assert_called_once()
+    check.update_pages.assert_called_once_with([], None, "a"*40, bootstrap=True, defer_trees=True)
+    monkeypatch.setenv("GITHUB_SHA", "b"*40)
+    with pytest.raises(ValueError, match="Wrong workflow revision"):
+        public_jobs.main()
+    assert check.update_pages.call_count == 1
+
+
+def test_refresh_never_dispatches_public_calculations():
+    path = Path(__file__).parents[1] / ".github/workflows/prerelease-genus.yml"
+    flow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+    assert flow["on"]["workflow_run"] == dict(workflows=["SCANellome - public IQ-TREE"],
+                                               branches=["main"], types=["completed"])
+    assert "scanellome_db/visualization/sample_info.py" in flow["on"]["push"]["paths"]
+    job = flow["jobs"]["publish"]
+    assert "head_repository.full_name == github.repository" in job["if"]
+    assert "head_sha != github.sha" in job["if"]
+    assert "conclusion == 'success'" in job["if"]
+    assert next(s for s in job["steps"] if s.get("id") == "release")["if"] == "github.event_name == 'push'"
+    assert next(s for s in job["steps"] if "public_jobs refresh" in s.get("run", ""))["if"] == "github.event_name == 'workflow_run'"
+    assert "github.event_name == 'push'" in flow["jobs"]["public_trees"]["if"]
