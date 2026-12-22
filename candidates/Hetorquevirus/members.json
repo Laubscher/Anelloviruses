@@ -503,6 +503,18 @@
     "sequence_sha256": "1e20072f28a547b5d27a5b0eb849c2d550e39c46afa0f8b0013c8b28c7e9f1b2",
     "status": "eligible"
   },
+  "PZ726560": {
+    "record_sha256": "eb1a7571e7596ed59a013f49ec3e9b3009ac35bc6fa747b9d651bbfae8aef4bf",
+    "representative": "MN769899",
+    "sequence_sha256": "07c74849dbeb35d53a266e5641e87619a6d54a1e7d24152e12602cf526df20ec",
+    "status": "eligible"
+  },
+  "PZ726655": {
+    "record_sha256": "b09bd1903c7e3571c74b65c1a504778c5cf7e2f9c7206f7c7683ae8e3c749b06",
+    "representative": "MN769899",
+    "sequence_sha256": "9f9f3b3bcb8552cb4dd730e1ae1fa7c5c38e26c85c1b5caf982b24fbaa7322be",
+    "status": "eligible"
+  },
   "PZ934725": {
     "record_sha256": "524db119dad78ced448431dd76357494699317a2feb00288888579825a2257b3",
     "representative": "MN771617",

@@ -1,0 +1,46 @@
+{
+  "genus": "Zetatorquevirus",
+  "records": {
+    "1a073fd6d0e5e7919f4a583a83377b55cce909ab581f26b313081fbf79f9c9d5": {
+      "accession": "NC_014087",
+      "file_sha256": "73fde96fd5316866495ee9f87e83a9d4364be00d6e0a04cd3223bb7c6487fdce",
+      "headers": [
+        "NC_014087.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "host_code_unverified+host_unverified"
+      ],
+      "registry_status_at_hold": "deferred",
+      "sequence_file": "sequences/0a815685a2a08fedc016ae641e1bef4fec52fc2354123aecee4e0678017ab23b.fasta",
+      "sequence_sha256": "0a815685a2a08fedc016ae641e1bef4fec52fc2354123aecee4e0678017ab23b",
+      "status": "open"
+    },
+    "4537653cabe7ab79d18559c6072fd84712e896344d4e511072c0a1a66e8822eb": {
+      "accession": "NC_014087",
+      "file_sha256": "069c5ce371676d7de9b6dde9c552ab2c37b1096390bd307c47f8a0526d694ccb",
+      "headers": [
+        "NC_014087"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "host_code_unverified+host_unverified"
+      ],
+      "registry_status_at_hold": "deferred",
+      "sequence_file": "sequences/c3e85d1077d0c93b820173c9f216a96cf40eab7a58ec726de0031f15336cd6cb.fasta",
+      "sequence_sha256": "c3e85d1077d0c93b820173c9f216a96cf40eab7a58ec726de0031f15336cd6cb",
+      "status": "open"
+    }
+  },
+  "schema": "scanellome-candidate-review-v1"
+}

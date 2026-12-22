@@ -1,0 +1,14 @@
+{
+  "KT027939": {
+    "record_sha256": "97d3f06458926c4774b5c3dfea81d99e9bcab792f1203745800eab0ea3a68eef",
+    "representative": "KT027939",
+    "sequence_sha256": "e7d7c7de9518c4fe952f849de8448c1695e9f76589b441e684200c36dc2098d4",
+    "status": "eligible"
+  },
+  "KT027940": {
+    "record_sha256": "847df662b7f75ad9432d19cb86291b4c7c5614d1251bbcd094dac1ce9c249743",
+    "representative": "KT027940",
+    "sequence_sha256": "bcad9e3ce42a60030d10ae31cbd4b8835fdbd77289d08950495d2bc2beed3137",
+    "status": "eligible"
+  }
+}

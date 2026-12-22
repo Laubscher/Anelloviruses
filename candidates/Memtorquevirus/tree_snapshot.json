@@ -54,8 +54,11 @@
     "MN778921",
     "PP728782",
     "PP816719",
-    "PV861508"
+    "PV861508",
+    "PZ726606",
+    "PZ726753",
+    "PZ726811"
   ],
   "schema": "scanellome-candidate-tree-snapshot-v1",
-  "sha256": "d163b4d7b5e4c5455f1d7748636919c762f43eedc0ca0b3b17bfa1a1540ffd07"
+  "sha256": "efcb4a6747d53b46d1486b916b04bc4a781a05420c16cb5fde25f7a91316cf63"
 }

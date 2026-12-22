@@ -1,0 +1,39 @@
+{
+  "genus": "Gammatorquevirus",
+  "method": {
+    "algorithm": "Global protein alignment, nw_trace_striped_16 with scan_32 on saturation",
+    "ambiguity": "Unresolved residues use X. Nucleotide identity uses exact IUPAC symbol matches.",
+    "engine": "parasail",
+    "gap_cost": "11 + (length - 1), including terminal gaps",
+    "gap_extend": 1,
+    "gap_open": 11,
+    "genetic_code": 1,
+    "group_threshold": ">=64",
+    "identity": "100 * identical_nucleotide_columns / max_raw_nucleotide_length",
+    "matrix": "BLOSUM62",
+    "pair_order": "Lexicographic on nucleotide strings",
+    "python_package": "1.3.4",
+    "revision": "2026-10-21-protein1",
+    "species_threshold": ">69",
+    "terminal_stop": "Removed before translation and included in nucleotide identity",
+    "translation": "Literal codons, ATG=M and ACG=T, no frameshift correction"
+  },
+  "method_sha256": "d03c2980f53401b95c464c8b29cc33eeda191767b1725a9e7f832fbd5eb5736f",
+  "pages": {
+    "pairs-00000.tsv": "a104a95a180e79aa62bc6ce00381c1fef107484a2d7cb000407341dd2fa7c57a",
+    "pairs-00001.tsv": "5582ff6f2818a945fd6a0a9c2bed12159928c21da31259c3886e309fd9a92c28",
+    "pairs-00002.tsv": "bdafa8f02e707a6504109c1a91cd0595b0f752a4d45caa548f476c6811716087",
+    "pairs-00003.tsv": "fc065f22168bf64619afd73e3750770fc1373d5478b6f6187f673ec02cec874d",
+    "pairs-00004.tsv": "7f0404ff5c07db011de2d4cd9db1b6d450fa5a8b9e042311b5c42bd37b9d09a5",
+    "pairs-00005.tsv": "7a338222252ab4e193626be25202f830769f6716131200cc59c6dd36b4dbc3e1",
+    "pairs-00006.tsv": "8e9038031339dd9bb8e6f71a253e472be6bcaf0fc4be9237b6c6057ed40805c5",
+    "pairs-00007.tsv": "3d792c7f07cbeb229306bb8a988529d08eee2087d0e4a642b993e841ad987220",
+    "pairs-00008.tsv": "e33b4023352bff9134e2ec08121dbb107c768d52c1dd8f995a167ca0847d9344"
+  },
+  "pair_count": 420806,
+  "record_count": 6547,
+  "records_sha256": "cb376affd17de9717bc1238afaafc476169400584fff9f235aa484672cd1d5a6",
+  "schema": "scanellome-pairwise-v1",
+  "state_sha256": "80b9b27517621ed453ea7ae05ec88bfeb1385873ce01ca226fdefe71fbebbe2d",
+  "target_version": "2026.2"
+}

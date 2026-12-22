@@ -1,0 +1,31 @@
+{
+  "genus": "Samektorquevirus",
+  "method": {
+    "algorithm": "Global protein alignment, nw_trace_striped_16 with scan_32 on saturation",
+    "ambiguity": "Unresolved residues use X. Nucleotide identity uses exact IUPAC symbol matches.",
+    "engine": "parasail",
+    "gap_cost": "11 + (length - 1), including terminal gaps",
+    "gap_extend": 1,
+    "gap_open": 11,
+    "genetic_code": 1,
+    "group_threshold": ">=64",
+    "identity": "100 * identical_nucleotide_columns / max_raw_nucleotide_length",
+    "matrix": "BLOSUM62",
+    "pair_order": "Lexicographic on nucleotide strings",
+    "python_package": "1.3.4",
+    "revision": "2026-10-21-protein1",
+    "species_threshold": ">69",
+    "terminal_stop": "Removed before translation and included in nucleotide identity",
+    "translation": "Literal codons, ATG=M and ACG=T, no frameshift correction"
+  },
+  "method_sha256": "d03c2980f53401b95c464c8b29cc33eeda191767b1725a9e7f832fbd5eb5736f",
+  "pages": {
+    "pairs-00000.tsv": "56eb11a9076499af7d8d18ded0987017e2ad3820a0098730e939b2d8995ec5b6"
+  },
+  "pair_count": 1707,
+  "record_count": 172,
+  "records_sha256": "a8998b0ab0c3a91b74c96d692617385237d6e5a656f3c5655b0a1b3bca2103e0",
+  "schema": "scanellome-pairwise-v1",
+  "state_sha256": "5f48f3f63a1bd5c599fafc6e7a7612627d8cd2266a881baa4e28dfde91c3543e",
+  "target_version": "2026.2"
+}

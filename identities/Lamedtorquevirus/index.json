@@ -1,0 +1,31 @@
+{
+  "genus": "Lamedtorquevirus",
+  "method": {
+    "algorithm": "Global protein alignment, nw_trace_striped_16 with scan_32 on saturation",
+    "ambiguity": "Unresolved residues use X. Nucleotide identity uses exact IUPAC symbol matches.",
+    "engine": "parasail",
+    "gap_cost": "11 + (length - 1), including terminal gaps",
+    "gap_extend": 1,
+    "gap_open": 11,
+    "genetic_code": 1,
+    "group_threshold": ">=64",
+    "identity": "100 * identical_nucleotide_columns / max_raw_nucleotide_length",
+    "matrix": "BLOSUM62",
+    "pair_order": "Lexicographic on nucleotide strings",
+    "python_package": "1.3.4",
+    "revision": "2026-10-21-protein1",
+    "species_threshold": ">69",
+    "terminal_stop": "Removed before translation and included in nucleotide identity",
+    "translation": "Literal codons, ATG=M and ACG=T, no frameshift correction"
+  },
+  "method_sha256": "d03c2980f53401b95c464c8b29cc33eeda191767b1725a9e7f832fbd5eb5736f",
+  "pages": {
+    "pairs-00000.tsv": "13dbeba4d2eab523d08027d2c6315d46a187eb6820b43bc14538ef271853b21d"
+  },
+  "pair_count": 246,
+  "record_count": 47,
+  "records_sha256": "8ea35c2a35e2cead6b49719a1b92b2720dcd4cedec5637ce744914fe2ce967db",
+  "schema": "scanellome-pairwise-v1",
+  "state_sha256": "301647a3a95cb644ebccdbd2969733c7866ad9187257e7734e172fbcf57a1b08",
+  "target_version": "2026.2"
+}

@@ -1,0 +1,32 @@
+{
+  "fasta": "candidate_sequences.fasta",
+  "groups": {},
+  "omitted_records": [],
+  "published_fasta_sha256": "858d95627b62e265dc72b897333853644343db90818e60a448b8f3ccbbf1a0f9",
+  "published_representatives": [
+    "AB041960",
+    "MH760402",
+    "OM416781",
+    "OM416782",
+    "OM416784",
+    "OM416785",
+    "OM416786",
+    "OM416787",
+    "OM416790",
+    "OM416792"
+  ],
+  "representatives": [
+    "AB041960",
+    "MH760402",
+    "OM416781",
+    "OM416782",
+    "OM416784",
+    "OM416785",
+    "OM416786",
+    "OM416787",
+    "OM416790",
+    "OM416792"
+  ],
+  "schema": "scanellome-candidate-tree-snapshot-v1",
+  "sha256": "1b94aa9de0c3a04d596c7b40d6e19b1e4c5d2cc86cefdbbb9cbb98ca7b7f8518"
+}

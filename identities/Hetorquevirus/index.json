@@ -1,0 +1,31 @@
+{
+  "genus": "Hetorquevirus",
+  "method": {
+    "algorithm": "Global protein alignment, nw_trace_striped_16 with scan_32 on saturation",
+    "ambiguity": "Unresolved residues use X. Nucleotide identity uses exact IUPAC symbol matches.",
+    "engine": "parasail",
+    "gap_cost": "11 + (length - 1), including terminal gaps",
+    "gap_extend": 1,
+    "gap_open": 11,
+    "genetic_code": 1,
+    "group_threshold": ">=64",
+    "identity": "100 * identical_nucleotide_columns / max_raw_nucleotide_length",
+    "matrix": "BLOSUM62",
+    "pair_order": "Lexicographic on nucleotide strings",
+    "python_package": "1.3.4",
+    "revision": "2026-10-21-protein1",
+    "species_threshold": ">69",
+    "terminal_stop": "Removed before translation and included in nucleotide identity",
+    "translation": "Literal codons, ATG=M and ACG=T, no frameshift correction"
+  },
+  "method_sha256": "d03c2980f53401b95c464c8b29cc33eeda191767b1725a9e7f832fbd5eb5736f",
+  "pages": {
+    "pairs-00000.tsv": "c9432030ad5012d2b74a3cbe31a3778b537f6a3d7278360516c4e6a356431fc2"
+  },
+  "pair_count": 151,
+  "record_count": 87,
+  "records_sha256": "efd4543afcd03ea00c10b0e383a3872df12a001bd3ce7940835faceec178bc5a",
+  "schema": "scanellome-pairwise-v1",
+  "state_sha256": "cdc85a92b1b043b83b59eeaeb7b79fc7dd640102bc1bf2d853f0568526ce2404",
+  "target_version": "2026.2"
+}

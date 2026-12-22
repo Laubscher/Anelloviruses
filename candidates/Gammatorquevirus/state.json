@@ -1,22 +1,22 @@
 {
-  "all_sequences_sha256": "8615c41f3719fbcdf56c03e18073978e2bf09b2a12984c4c9f65d9034e46fee1",
+  "all_sequences_sha256": "6d7eb3af8c2a201b3a65f004520eb65dffb1d6c97bd603f95c542d2929406e96",
   "annotations_sha256": "1d82b03ff0d3a0904f326fa8b22f6894e5fb66edf3eecdd55073c704f1534ae9",
-  "base_commit": "73a9790aba47640d5d4f241927fbd12ab7f5e7a0",
+  "base_commit": "0a298ccbb90176e4bfccd3ab04aceaaadadbd9f8",
   "counts": {
-    "eligible_sequences": 6532,
-    "open_review": 9,
-    "representatives": 1884,
-    "tree_sequences": 6532
+    "eligible_sequences": 6547,
+    "open_review": 195,
+    "representatives": 1889,
+    "tree_sequences": 6547
   },
-  "generation": 14,
+  "generation": 16,
   "genus": "Gammatorquevirus",
-  "members_sha256": "ebce2bee41b614ea47724cd26dee365cf5a147f7c828e3329892561cca5a5dcc",
-  "parent_state_sha256": "fbdaa66d69d3ea85b3053713cf13c40c7790504cd8a6d3c870313b516949a1bc",
-  "representatives_sha256": "e01e4ff590747d547cca9298e19f3e6d2c0979258cd8d9a7bd611b512652648d",
-  "review_sha256": "740e30533585018500fef8489eebcfe58ab364979e5ad8b06e1b06a557f35186",
-  "review_tsv_sha256": "9dd85c408db1fc84bfaaa086357e2c02ba054de511a320ef23ac03d2d9e4cdd5",
-  "samples_sha256": "c0ed535f39e204dab03ed9ad8366bc43f292ec7c8f6e22653a0a5c4096fda727",
+  "members_sha256": "0dd871f10ced052c3747cb190105e5ad11c50fb46792bf5b542364051f7f354e",
+  "parent_state_sha256": "9f11772d055f598bef1e8a43d24ae5071d2350b8bdc4219085f2f2ec5ef059c2",
+  "representatives_sha256": "1657f030053951e4e5e6ce2ac2af31438d8dfec5ea729514103ef284be245288",
+  "review_sha256": "057464909e53356824ec8580b3073e3853dc17264c5d890b41fad1d88236975c",
+  "review_tsv_sha256": "9ec97c26940d2e2152365c845829ffa7cc2e05c0a5dee9652ed751e87280d038",
+  "samples_sha256": "5b90d88ebfd648f501972909161362536bf0c841ab3a0d56b3d0f939aaa62021",
   "schema": "scanellome-candidate-state-v1",
-  "target_version": "2026.1",
-  "tree_snapshot_sha256": "4bdf527648e297a530308e52fc4701ef1629915a5ee4f4529a291e2e16d879a6"
+  "target_version": "2026.2",
+  "tree_snapshot_sha256": "8162624c387c21ee33a29d8e72fbc48a135aaeadc32b70398947dd3d3703b0d6"
 }

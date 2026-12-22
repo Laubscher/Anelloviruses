@@ -1,20 +1,21 @@
 {
-  "all_sequences_sha256": "0880630baa0cbd5be2cfa9dbed5c16faff1ba85fa8062afc36ddf465fd832a73",
-  "base_commit": "a5fe65c901444fd4f1d6fe31a4d837863e3f3470",
+  "all_sequences_sha256": "b43a78124c93cf5d5d5d0b7a7de9288d6a0f89a0512eda94021e3ba29ee95f1d",
+  "base_commit": "0a298ccbb90176e4bfccd3ab04aceaaadadbd9f8",
   "counts": {
-    "eligible_sequences": 21,
+    "eligible_sequences": 24,
     "open_review": 0,
     "representatives": 3,
-    "tree_sequences": 21
+    "tree_sequences": 24
   },
-  "generation": 2,
+  "generation": 3,
   "genus": "Yodtorquevirus",
-  "members_sha256": "6e7d2cfca7306a4a0bc6be38abb5baa303b67abfaf94095ca0aa21e0f3ce9f08",
-  "parent_state_sha256": "84dc87988c2f2fe727fb611ae21133a7d30585ba96d9d5671a9a155a0369ee6a",
+  "members_sha256": "753735f055f4dec2ab9b6c7353279a48e70022d5e43530b8bac5743a7ee1b15b",
+  "parent_state_sha256": "f956ec60f8368009b36097ba2da775c59f64f35a968bf6ea1c239f544ffc26af",
   "representatives_sha256": "73e6b1deebabd93292da7c6ca7d94472e03c38645105652b9d83870e29d9e964",
   "review_sha256": "9756cd57547521bcc6a5ae19c4aae2076d6781d1f8eb1c2e6285aa2b2812859d",
   "review_tsv_sha256": "3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644",
+  "samples_sha256": "9d62bfb2d14277e521d1c0917d7585ffa11a717f76e7bc9c298559f4393c673b",
   "schema": "scanellome-candidate-state-v1",
   "target_version": "2026.2",
-  "tree_snapshot_sha256": "8aaaa1a3ebcd0dd2e502647c20849660b4e77cb8770554a0d6cd7af1ba984a72"
+  "tree_snapshot_sha256": "86ca5122dddcf4b1f748cf69b126fc6cbe8728ed2effd2e6c68b20fbbb4e0e96"
 }

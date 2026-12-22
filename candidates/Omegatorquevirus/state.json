@@ -1,0 +1,20 @@
+{
+  "all_sequences_sha256": "2e4613b89e0509b1ed457cb00fc999cb983edcdcb406f6cbc1163a1c8ee44ea2",
+  "base_commit": "0a298ccbb90176e4bfccd3ab04aceaaadadbd9f8",
+  "counts": {
+    "eligible_sequences": 2,
+    "open_review": 0,
+    "representatives": 2,
+    "tree_sequences": 2
+  },
+  "generation": 1,
+  "genus": "Omegatorquevirus",
+  "members_sha256": "b584a66bd18104319b881b266053d0e21476b2cc5b747b9b377c556b3381727d",
+  "parent_state_sha256": null,
+  "representatives_sha256": "2e4613b89e0509b1ed457cb00fc999cb983edcdcb406f6cbc1163a1c8ee44ea2",
+  "review_sha256": "9185eb3534eec5a2af1bce534fc21a8303198b423d2da10e778960040aab5a84",
+  "review_tsv_sha256": "3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644",
+  "schema": "scanellome-candidate-state-v1",
+  "target_version": "2026.2",
+  "tree_snapshot_sha256": "70221a7e1aefd6124e79d7597f55f7fb61cd1c967c7cce00a782fa21938071ba"
+}

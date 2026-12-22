@@ -1,0 +1,26 @@
+{
+  "genus": "Epsilontorquevirus",
+  "records": {
+    "4241370db0dd04b0816d9a7c68c5f9ad85cb1b6d69e6c28aa679f145ca653b7e": {
+      "accession": "OM416788",
+      "file_sha256": "2b9ba344a0a9280c40c43f85f4aa3c4aa1a5e1cb8b40788c9e0e04d4a06b5d47",
+      "headers": [
+        "OM416788.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_complete_ORF"
+      ],
+      "registry_status_at_hold": "processed",
+      "sequence_file": "sequences/ded4beb1cf998e206d3c779f36bdb3b9cf007cbc4be6bff48e78a2375b3492a1.fasta",
+      "sequence_sha256": "ded4beb1cf998e206d3c779f36bdb3b9cf007cbc4be6bff48e78a2375b3492a1",
+      "status": "open"
+    }
+  },
+  "schema": "scanellome-candidate-review-v1"
+}

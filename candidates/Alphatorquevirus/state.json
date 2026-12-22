@@ -1,21 +1,22 @@
 {
-  "all_sequences_sha256": "2a6674d5967a14bd0aee9307148b89a178adcfe3e45a8f01515c0a53251e7683",
-  "annotations_sha256": "34f2059377fa0d5f90d6e0444efab242c908ba2a8dc91340fc86d6c95bdea23b",
-  "base_commit": "132c4c7e4720a2ac9e278e5d85744fb274bfbef3",
+  "all_sequences_sha256": "96b2542188352aae47b87c52266cc6682355c7ab46d6b678d9e4e68d1311517b",
+  "annotations_sha256": "3ee085364219b29e43c025b56cd67f57f066682f5e2318ae7737935bf5befcfb",
+  "base_commit": "0a298ccbb90176e4bfccd3ab04aceaaadadbd9f8",
   "counts": {
-    "eligible_sequences": 7075,
-    "open_review": 0,
-    "representatives": 688,
-    "tree_sequences": 7075
+    "eligible_sequences": 7058,
+    "open_review": 41,
+    "representatives": 699,
+    "tree_sequences": 7058
   },
-  "generation": 7,
+  "generation": 8,
   "genus": "Alphatorquevirus",
-  "members_sha256": "c01e20c4094fb0f394d73e3b5d305e69ed3fff312431ae5c59fc7105ef06da1c",
-  "parent_state_sha256": "aafb187456893ba8eb22cc5d9eecae78ac019b848f0510e8e49d79445c05b836",
-  "representatives_sha256": "8218f057833ca25dcb17f5b8649fbb0d999663ed60501518751a334830061ce3",
-  "review_sha256": "635b6cde38b64c957e87b6117a5103a42e8899bc65d4d38abe4e57b13f16799e",
-  "review_tsv_sha256": "f1b1fff4eafa16dc882eadd5dcb029c2f48cee2477f1fe63c40b495635dcb631",
+  "members_sha256": "9416482615b40311d245bd6b9408792fd6baed6fc321ad85e99cac7b72150762",
+  "parent_state_sha256": "28570cf3a645466e9fc68727179b7f446e7de74b68cb484d61138fddbc40fdf6",
+  "representatives_sha256": "65e86c97c872cf862efbe2ef110fed98c72f50d5ad0c3a588ba32d4014244b25",
+  "review_sha256": "e4ef06eef45a85dcd2da723fdd0292fd596e15f37cd4ac5a3629ee8a1a745b6f",
+  "review_tsv_sha256": "f35c6bbd4aa700696d2c4da6c509ad12ea7402f74103578640aedf3cadb97c8c",
+  "samples_sha256": "4af8891de951709a80b9d5d2ed6862ab60b95af59d974337601aaf29bf53eb06",
   "schema": "scanellome-candidate-state-v1",
   "target_version": "2026.2",
-  "tree_snapshot_sha256": "e83b09189cbc7e12c846ea1187f85cc3093fa4377174072f6ec50db4dff7d236"
+  "tree_snapshot_sha256": "a67bab885bcc5f19c5dbf52590e24e9fdc3756b8a8d7fd3d86778df3eb3de3bb"
 }

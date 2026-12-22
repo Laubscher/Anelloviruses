@@ -1,0 +1,62 @@
+{
+  "AB041960": {
+    "record_sha256": "9061c685bbcd369fd21c1d319c1e865aea902dbe21b3a1f47d1e5528160cc5ef",
+    "representative": "AB041960",
+    "sequence_sha256": "a21a0606523f16e111f352c42e34c7f3c3f4a7c5297ac3bfb6b8bbf73e10750a",
+    "status": "eligible"
+  },
+  "MH760402": {
+    "record_sha256": "2797b982a7a1af36b758683ef4df238b64cec6ad407f27ffa8f88988e616bc66",
+    "representative": "MH760402",
+    "sequence_sha256": "e38e9a95d8068d454fb4d454419cd39326209c89e882fc9d7c8e1ff636e0ad44",
+    "status": "eligible"
+  },
+  "OM416781": {
+    "record_sha256": "8880772b4ba621cea34fcb531a3ba9165245d45c1e40ca750f026bcae83da113",
+    "representative": "OM416781",
+    "sequence_sha256": "c2e92d654933216a199c0631f0fb81a1fa00938ac96f8f3b6db8e56a8c09bb4f",
+    "status": "eligible"
+  },
+  "OM416782": {
+    "record_sha256": "3b88307e9e60729efd4b3923622ba64a2c661d4bdaa94f4466ad82ab5685220b",
+    "representative": "OM416782",
+    "sequence_sha256": "cbd06c9cd12768984a0c9180458c95d3890bf3147be1244130faa19c04052900",
+    "status": "eligible"
+  },
+  "OM416784": {
+    "record_sha256": "3f37a78bd18845af198c586d86969a8661d88ad08b9d7359e4c1cd17136dae43",
+    "representative": "OM416784",
+    "sequence_sha256": "50533bf9880ea0b39f102fac93c63767470fe803c2208af69fe275d547516590",
+    "status": "eligible"
+  },
+  "OM416785": {
+    "record_sha256": "1e25a06ac0d53dee6c5e1ae7f7eb02f26feabee4e3dfbefa5cceb88bfab3239a",
+    "representative": "OM416785",
+    "sequence_sha256": "0306fc4bff06afa77db11d5c5117e74fe08b989f5d6feaaacb568c1cfeeac0fc",
+    "status": "eligible"
+  },
+  "OM416786": {
+    "record_sha256": "942dfe54a785ffb19362f126637b8d4e883a8d4545665986dd7d802bcfea5309",
+    "representative": "OM416786",
+    "sequence_sha256": "71f6ca28ce358811d5e7bb4d4309a85e8b16cee136a774848c5236413f7789f6",
+    "status": "eligible"
+  },
+  "OM416787": {
+    "record_sha256": "41c8241e53014870d83509c5de712a15ea0f8b94ab5928a394c36298b36aa449",
+    "representative": "OM416787",
+    "sequence_sha256": "95b02167b3f644e85d9a2a2de9fbc6d927a2ca4b2a38b3f4836beed0a89b0877",
+    "status": "eligible"
+  },
+  "OM416790": {
+    "record_sha256": "6bd9e126e6084aaa0b4a46056d08ec8f7d5c6a860b653ce36c11cb9dc2ca8866",
+    "representative": "OM416790",
+    "sequence_sha256": "588ec9a6a4c82fee812caa48b957cdb2514c6dfb388ac2806de84aeb7cd5ba1d",
+    "status": "eligible"
+  },
+  "OM416792": {
+    "record_sha256": "c44ff04cf9af5ab60569c28da89f73b7dfd5fd3770c002af440111ea8448f262",
+    "representative": "OM416792",
+    "sequence_sha256": "8c85f0a83ee222992ceea196249abf263b2275e88ebe6c9bffdbcbeff56ebb30",
+    "status": "eligible"
+  }
+}

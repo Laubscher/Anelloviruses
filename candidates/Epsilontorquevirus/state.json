@@ -1,0 +1,21 @@
+{
+  "all_sequences_sha256": "1b94aa9de0c3a04d596c7b40d6e19b1e4c5d2cc86cefdbbb9cbb98ca7b7f8518",
+  "base_commit": "0a298ccbb90176e4bfccd3ab04aceaaadadbd9f8",
+  "counts": {
+    "eligible_sequences": 10,
+    "open_review": 1,
+    "representatives": 10,
+    "tree_sequences": 10
+  },
+  "generation": 2,
+  "genus": "Epsilontorquevirus",
+  "members_sha256": "f2e45a8d5ae4d4fb66e90d7b932300b7ea13633e07bd8f9c2e48b68467785364",
+  "parent_state_sha256": "0566c60dfb342cc0ea80338683f56818f33921fb2cf01f47fa81952c3e2d74e3",
+  "representatives_sha256": "858d95627b62e265dc72b897333853644343db90818e60a448b8f3ccbbf1a0f9",
+  "review_sha256": "830f2f4da2a42d20775d4fc58bffab5ae018344645129a177d2eab594ccd09af",
+  "review_tsv_sha256": "cbebcb9298379c208b112ee36877b51d0bac23145dcc049f7d89dbbeee362637",
+  "samples_sha256": "939c696d77765981f6234bf5add5cfa35be4cf239fc792bd30e90f11a71a9c79",
+  "schema": "scanellome-candidate-state-v1",
+  "target_version": "2026.2",
+  "tree_snapshot_sha256": "e207f5bcada6706ad07edeaa0a86876e972002853452ec74cd6d128d042851ce"
+}
