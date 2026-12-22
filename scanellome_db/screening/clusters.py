@@ -75,26 +75,14 @@ def _read_group(bundle, group, scope):
     return result
 
 
-def _cover(graph, representatives):
-    """Cover remaining members directly, with reproducible accession tie breaks."""
-    centers = set(representatives)
-    pending = set(graph)
-    for rep in centers:
-        pending.difference_update(graph[rep])
-    while pending:
-        leader = min(pending, key=lambda k: (-len(graph[k].keys() & pending), k))
-        centers.add(leader)
-        pending.difference_update(graph[leader])
-    return centers
-
-
 def _pct(value):
     return f"{float(value):.6f}"
 
 
 def _evaluate(rows, cutoff, matrix, out):
     reps = {item.representative for item in rows.values()}
-    graph = {key: {key: Fraction(100)} for key in rows}
+    # Keep the entire pair report, but only rank direct links to fixed representatives.
+    best = {}
     previous = {rep: Fraction(100) for rep in reps}
     conflicts = overlaps = 0
     with (gzip.open(out / "pairs.tsv.gz", "wt", newline="", encoding="utf-8") as pairs,
@@ -122,31 +110,40 @@ def _evaluate(rows, cutoff, matrix, out):
             if a in reps and b in reps:
                 overlaps += 1
                 audit.writerow(["protected_overlap", a, left.species, b, right.species, _pct(score)])
-            graph[a][b] = graph[b][a] = score
+                continue
+            if a not in reps and b not in reps:
+                continue
+            key, rep = (b, a) if a in reps else (a, b)
+            rank = (-score, rep != rows[key].representative, rep)
+            if key not in best or rank < best[key]:
+                best[key] = rank
 
-    centers = _cover(graph, reps)
     assignments = []
+    uncovered = []
     changed = 0
     for key in sorted(rows):
         row = rows[key]
         old = row.representative
-        links = graph[key]
-        choice = key if key in centers else min(
-            links.keys() & centers, key=lambda rep: (-links[rep], rep != old, rep)
-        )
+        choice, score = old, previous[key]
+        review = key not in reps and key not in best
+        if review:
+            uncovered.append(key)
+        elif key in best:
+            negative_score, _, choice = best[key]
+            score = -negative_score
         changed += int(old != choice)
         assignments.append([
             key, row.species, sha(row.sequence.encode()), old, _pct(previous[key]),
-            previous[key] >= cutoff, choice, _pct(links[choice]), old != choice,
+            previous[key] >= cutoff, choice, _pct(score), old != choice, review,
         ])
     write_tsv(out / "assignments.tsv", [
         "accession", "species", "sequence_sha256", "current", "current_pct",
-        "current_covered", "proposed", "proposed_pct", "changed",
+        "current_covered", "proposed", "proposed_pct", "changed", "review_required",
     ], assignments)
     return dict(
         current_direct=sum(v >= cutoff for v in previous.values()),
-        proposed_direct=len(assignments), changed_links=changed,
-        added_representatives=sorted(centers - reps), protected_overlaps=overlaps,
+        proposed_direct=len(assignments) - len(uncovered), changed_links=changed,
+        added_representatives=[], uncovered=uncovered, protected_overlaps=overlaps,
         cross_species_pairs=conflicts, cache_hits=matrix.hits, cache_writes=matrix.misses,
     )
 

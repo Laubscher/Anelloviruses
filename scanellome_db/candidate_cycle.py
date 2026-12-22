@@ -380,8 +380,11 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         if conflicts:
             raise ValueError("Published representatives differ from the current candidate baseline; review before continuing: " + ", ".join(conflicts[:12]))
     current, _ = database_records(repo, genus, metadata_history, preview_labels={})
-    if ledger["rules"] or ledger.get("hosts"):
-        current, _, _ = apply_rules(genus, current, protected, json.loads(bundle["files"]["members.json"]), ledger, stable_only=True)
+    source_records = current
+    has_annotations = ledger["rules"] or ledger.get("hosts") or "inherited" in ledger
+    if has_annotations:
+        current, _, _ = apply_rules(genus, source_records, protected, json.loads(bundle["files"]["members.json"]),
+                                    ledger, stable_only=True, fresh_source=True)
     for row in review["records"].values():
         source = current.get(row["accession"])
         status = registry.get(row["accession"])
@@ -519,8 +522,12 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
                 if key in final or leader in final:
                     raise ValueError("Unexpected replacement during start revision")
                 next_members[key].update(representative=None, pending_representative=leader)
-        if ledger["rules"] or ledger.get("hosts"):
-            current, final, ledger = apply_rules(genus, current, final, next_members, ledger)
+        # Begin automatic inheritance on a regular refresh, never as a side
+        # effect of a limited review edit on a pre-migration snapshot.
+        inherit = review_edit is None and parse_version(target)[:2] >= (2026, 2)
+        if has_annotations or inherit:
+            current, final, ledger = apply_rules(genus, source_records, final, next_members, ledger,
+                                                 inherit=inherit, fresh_source=True)
             for key, record in current.items():
                 next_members[key]["record_sha256"] = _record_hash(record)
             atomic_bytes(final_path, fasta_bytes(final))
@@ -536,7 +543,8 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         counts = dict(representatives=len(final), eligible_sequences=sum(row["status"] == "eligible" for row in next_members.values()), tree_sequences=tree_count, open_review=sum(row["status"] == "open" for row in review["records"].values()))
         files, changed = snapshot_files(repo, genus, final_path.read_bytes(), next_members, review, sequences,
                                         version=target, counts=counts, previous=bundle, tree_files=tree_files,
-                                        annotations=ledger if ledger["rules"] or bundle and "annotations.json" in bundle["files"] else None,
+                                        annotations=ledger if ledger["rules"] or "inherited" in ledger or
+                                        (bundle and "annotations.json" in bundle["files"]) else None,
                                         samples=samples)
         atomic_bytes(staged / "candidate_sequences.fasta", tree_files["all_sequences.fasta"])
         manifest = _read(staged / "run.json")

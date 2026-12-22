@@ -77,7 +77,7 @@ def validate_annotations(genus, ledger):
     require(isinstance(ledger, dict) and ledger.get("schema") == SCHEMA
             and ledger.get("genus") == genus and genus in GENERA.values(), "Invalid candidate annotation ledger")
     required = {"schema", "genus", "rules", "requests", "applied", "conflicts"}
-    require(set(ledger) - {"ictv_corrections", "species_corrections"} in (required, required | {"hosts", "host_conflicts"}),
+    require(set(ledger) - {"ictv_corrections", "species_corrections", "inherited"} in (required, required | {"hosts", "host_conflicts"}),
             "Unexpected candidate annotation ledger fields")
     for key in set(ledger) - {"schema", "genus"}:
         require(isinstance(ledger[key], dict), "Invalid candidate annotation " + key)
@@ -123,6 +123,13 @@ def validate_annotations(genus, ledger):
         genotype(row["value"])
         require(isinstance(row["previous_genotype"], str) and row["previous_genotype"]
                 and not any(c in row["previous_genotype"] for c in ",=\r\n"), "Invalid previous genotype")
+    for key, row in ledger.get("inherited", {}).items():
+        require(isinstance(key, str) and KEY.fullmatch(key) and key not in ledger["applied"]
+                and isinstance(row, dict) and set(row) == {"representative", "sequence_sha256", "value"}
+                and isinstance(row["representative"], str) and KEY.fullmatch(row["representative"])
+                and row["representative"] != key and isinstance(row["sequence_sha256"], str)
+                and HASH.fullmatch(row["sequence_sha256"]) and row["value"] != "n/a"
+                and genotype(row["value"]) == row["value"], "Invalid inherited genotype")
     for field, rules in (("conflicts", "rules"), ("host_conflicts", "hosts")):
         for key, row in ledger.get(field, {}).items():
             require(key in ledger[rules] and isinstance(row, dict) and set(row) == {"reason"}
@@ -194,16 +201,53 @@ def source_metadata(values, ledger):
 def restore_genotypes(values, ledger):
     restored = dict(values)
     for key, record in values.items():
+        inherited = ledger.get("inherited", {}).get(key)
+        if (inherited and sha(record[1].encode("ascii")) == inherited["sequence_sha256"]
+                and fields(record[0])["GENOTYPE"] == inherited["value"]):
+            restored[key] = with_genotype(record, "n/a")
         prior = ledger["applied"].get(key)
         if prior and fields(record[0])["GENOTYPE"] == prior["value"]:
             restored[key] = with_genotype(record, prior["previous_genotype"] if _same_context(record, prior) else "n/a")
     return restored
 
 
-def apply_rules(genus, current, representatives, members, ledger, *, stable_only=False):
+def _inherit_genotypes(genus, current, representatives, members, ledger):
+    """Fill blanks from verified direct links. Never promote or relabel a representative."""
+    parents = {}
+    for rep, record in representatives.items():
+        row = members.get(rep, {})
+        if (rep in ledger["rules"] or row.get("status") != "eligible"
+                or row.get("representative") != rep
+                or row.get("sequence_sha256") != sha(record[1].encode("ascii"))):
+            continue
+        tags = fields(record[0])
+        if tags["GENUS"] == genus and tags["GENOTYPE"] != "n/a":
+            parents[rep] = tags
+    inherited = {}
+    for key, row in members.items():
+        rep = row.get("representative")
+        if (key in representatives or key not in current or row.get("status") != "eligible"
+                or rep not in parents or key in ledger["rules"]):
+            continue
+        record, parent = current[key], parents[rep]
+        tags = fields(record[0])
+        if (tags["GENOTYPE"] != "n/a" or tags["GENUS"] != genus
+                or tags["SPECIES"] != parent["SPECIES"] or _group(tags) != _group(parent)
+                or row.get("sequence_sha256") != sha(record[1].encode("ascii"))):
+            continue
+        value = genotype(parent["GENOTYPE"])
+        current[key] = with_genotype(record, value)
+        inherited[key] = dict(representative=rep, sequence_sha256=row["sequence_sha256"], value=value)
+    if inherited or "inherited" in ledger:
+        ledger["inherited"] = inherited
+
+
+def apply_rules(genus, current, representatives, members, ledger, *, stable_only=False,
+                inherit=False, fresh_source=False, reviewed=()):
     """Annotate stored coverage links without changing sequences or assignments."""
     ledger = deepcopy(validate_annotations(genus, ledger))
-    current = restore_genotypes(current, ledger)
+    # A new documented value can equal the last inherited label.
+    current = dict(current) if fresh_source else restore_genotypes(current, ledger)
     representatives = restore_genotypes(representatives, ledger)
     applied, conflicts = {}, {}
     for rep, rule in ledger["rules"].items():
@@ -222,6 +266,13 @@ def apply_rules(genus, current, representatives, members, ledger, *, stable_only
                 continue
             if stable_only and key != rep and members[key].get("sequence_sha256") != sha(record[1].encode("ascii")):
                 continue
+            prior = ledger["applied"].get(key, {})
+            authorized = (prior.get("representative") == rep and _same_context(record, prior)
+                          and prior.get("previous_genotype") == tags["GENOTYPE"])
+            if (key != rep and tags["GENOTYPE"] not in ("n/a", rule["value"])
+                    and rep not in reviewed and not authorized):
+                conflicts[rep] = dict(reason="Documented member genotype retained. Review " + key)
+                continue
             changed = with_genotype(record, rule["value"])
             applied[key] = dict(representative=rep, **_context(record), value=rule["value"], previous_genotype=tags["GENOTYPE"])
             if key in current:
@@ -236,6 +287,8 @@ def apply_rules(genus, current, representatives, members, ledger, *, stable_only
             if key == rep:
                 representatives[key] = changed
     ledger["applied"], ledger["conflicts"] = applied, conflicts
+    if inherit or "inherited" in ledger:
+        _inherit_genotypes(genus, current, representatives, members, ledger)
     if "hosts" in ledger:
         ledger["host_conflicts"] = {}
         for key, rule in ledger["hosts"].items():
@@ -347,6 +400,7 @@ def annotation_context(genus, bundle):
         clusters[rep].add(key)
     ledger = ledger_for(genus, bundle)
     result = {}
+    conflicts = deepcopy(ledger["conflicts"])
     for rep, keys in sorted(clusters.items()):
         # A representative omitted from the tree is read-only until its input is resolved.
         if rep not in sequence_records:
@@ -355,6 +409,11 @@ def annotation_context(genus, bundle):
         cluster_rows = [(key, *sequence_records[key]) for key in keys]
         digest = sha(json_bytes(dict(genus=genus, representative=rep, records=cluster_rows)))
         values = {key: fields(sequence_records[key][0])["GENOTYPE"] for key in keys}
+        if values[rep] != "n/a":
+            different = [key for key in keys if values[key] not in ("n/a", values[rep])]
+            if different:
+                conflicts.setdefault(rep, dict(reason="Different member genotypes retained. Review "
+                                                + ", ".join(different[:10])))
         result[rep] = dict(representative=rep, members=keys, count=len(keys), cluster_sha256=digest,
                            genotype=values[rep], genotypes=sorted(set(values.values())), values=values,
                            **_context(representatives[rep]))
@@ -362,7 +421,7 @@ def annotation_context(genus, bundle):
                 generation=state["generation"], target_version=state["target_version"],
                 request_path=REQUEST_DIRECTORY + "/" + genus + ".json", clusters=result,
                 hosts=hosts, host_conflicts=deepcopy(ledger.get("host_conflicts", {})),
-                receipts=deepcopy(ledger["requests"]), conflicts=deepcopy(ledger["conflicts"]))
+                receipts=deepcopy(ledger["requests"]), conflicts=conflicts)
 
 
 def _validate_request(value, genus):
@@ -392,7 +451,7 @@ def _validate_request(value, genus):
     return value
 
 
-def _store(repo, genus, bundle, ledger, *, apply):
+def _store(repo, genus, bundle, ledger, *, apply, reviewed=()):
     files, state = bundle["files"], bundle["state"]
     representatives = _records(files["representatives.fasta"])
     current = _records(files["all_sequences.fasta"])
@@ -402,7 +461,7 @@ def _store(repo, genus, bundle, ledger, *, apply):
             previous = ledger_for(genus, bundle)
             current = _restore_hosts(current, previous)
             representatives = _restore_hosts(representatives, previous)
-        current, representatives, ledger = apply_rules(genus, current, representatives, members, ledger)
+        current, representatives, ledger = apply_rules(genus, current, representatives, members, ledger, reviewed=reviewed)
         for key, record in current.items():
             if key in members:
                 members[key]["record_sha256"] = sha((record[0] + "\n" + record[1]).encode("ascii"))
@@ -535,7 +594,8 @@ def apply_requests(repo, output, genera=None):
                     ledger["requests"][request["request_id"]] = dict(request_sha256=checksum, status=status, reason=reason,
                                                                    base_state_sha256=request["base_state_sha256"])
                     require(path.read_bytes() == raw, "Annotation request changed during processing")
-                    bundle = _store(repo, genus, bundle, ledger, apply=status == "applied")
+                    reviewed = {e["representative"] for e in request["edits"] if e["field"] == "GENOTYPE"}
+                    bundle = _store(repo, genus, bundle, ledger, apply=status == "applied", reviewed=reviewed)
                 for name, data in bundle["files"].items():
                     if before["files"].get(name) != data:
                         result["changed_files"].append("candidates/" + genus + "/" + name)

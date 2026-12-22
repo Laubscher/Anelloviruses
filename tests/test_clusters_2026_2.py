@@ -59,29 +59,33 @@ def test_read_only_estimates_and_budget(snapshot, capsys, tmp_path):
     assert not list(tmp_path.iterdir())
 
 
-def test_protected_links_direct_cover_and_cache(snapshot, capsys):
+def test_protected_links_direct_coverage_and_cache(snapshot, capsys):
     pytest.importorskip("parasail")
     args, files = snapshot
     original = files.copy()
     clusters.main(args + ["--run", "--identity", "90"])
     result = json.loads(capsys.readouterr().out)
-    assert result["current_direct"] == 4 and result["proposed_direct"] == 5
-    assert result["added_representatives"] == ["C"]
-    assert result["changed_links"] == 1
+    assert result["current_direct"] == 4 and result["proposed_direct"] == 4
+    assert result["added_representatives"] == []
+    assert result["uncovered"] == ["C"]
+    assert result["changed_links"] == 0
     assert result["cross_species_pairs"] == 2
     assert result["protected_overlaps"] == 1
     out = Path(result["output"])
     with (out / "assignments.tsv").open() as stream:
-        links = {row["accession"]: row["proposed"] for row in csv.DictReader(stream, delimiter="\t")}
-    # A-B and B-C meet 90%, A-C does not. B keeps the tied old link.
-    assert links == {"A": "A", "B": "A", "C": "C", "D": "D", "E": "E"}
+        data = {row["accession"]: row for row in csv.DictReader(stream, delimiter="\t")}
+    # A-B and B-C meet 90%. C still needs a direct link to a representative.
+    assert {k: row["proposed"] for k, row in data.items()} == {"A": "A", "B": "A", "C": "A", "D": "D", "E": "E"}
+    assert [k for k, row in data.items() if row["review_required"] == "True"] == ["C"]
+    assert data["C"]["proposed_pct"] == data["C"]["current_pct"]
     with gzip.open(out / "pairs.tsv.gz", "rt") as stream:
         assert len(list(csv.DictReader(stream, delimiter="\t"))) == 10
     assert (out / "conflicts.tsv").read_text().count("different_species") == 2
     clusters.main(args + ["--run", "--identity", "90.000001"])
     second = json.loads(capsys.readouterr().out)
     assert second["cache_hits"] == 10 and second["cache_writes"] == 0
-    assert second["added_representatives"] == ["B", "C"]
+    assert second["added_representatives"] == []
+    assert second["uncovered"] == ["B", "C"]
     assert second["output"] != result["output"] and out.is_dir()
     assert files == original
 
@@ -113,7 +117,7 @@ def test_interruption_retains_only_completed_checkpoints(tmp_path):
         assert matrix.hits == matrix.misses == 1
 
 
-def test_greedy_cover_adds_center_and_keeps_old_links(snapshot, capsys):
+def test_similar_uncovered_members_cannot_become_representatives(snapshot, capsys):
     pytest.importorskip("parasail")
     args, files = snapshot
     # Move both representatives farther from B and C than B and C are from each other.
@@ -125,11 +129,33 @@ def test_greedy_cover_adds_center_and_keeps_old_links(snapshot, capsys):
     files["members.json"] = json.dumps(members).encode()
     clusters.main(args + ["--run", "--identity", "90"])
     result = json.loads(capsys.readouterr().out)
-    assert result["added_representatives"] == ["B"]
-    assert result["changed_links"] == 2
+    assert result["added_representatives"] == []
+    assert result["changed_links"] == 0
+    assert result["proposed_direct"] == 3
+    assert result["uncovered"] == ["B", "C"]
     with (Path(result["output"]) / "assignments.tsv").open() as stream:
         links = {r["accession"]: r["proposed"] for r in csv.DictReader(stream, delimiter="\t")}
-    assert links == {"A": "A", "B": "B", "C": "B", "D": "D", "E": "E"}
+    assert links == {"A": "A", "B": "A", "C": "A", "D": "D", "E": "E"}
+
+
+def test_direct_scores_choose_closest_then_old_then_accession(tmp_path):
+    class Matrix:
+        hits = misses = 0
+
+        def compare(self, a, b):
+            score = {"AX": 91, "BX": 98, "AY": 95, "BY": 95, "AZ": 94, "BZ": 94}.get(a + b, 80)
+            return score, score, 100
+
+    original = {"A": "A", "B": "B", "C": "C", "X": "A", "Y": "B", "Z": "C"}
+    rows = {k: clusters.Member("s", k, rep) for k, rep in original.items()}
+    result = clusters._evaluate(rows, 91, Matrix(), tmp_path)
+    with (tmp_path / "assignments.tsv").open() as stream:
+        data = {row["accession"]: row for row in csv.DictReader(stream, delimiter="\t")}
+    assert data["X"]["proposed"] == "B" and data["X"]["proposed_pct"] == "98.000000"
+    assert data["Y"]["proposed"] == "B"
+    assert data["Z"]["proposed"] == "A"
+    assert result["current_direct"] == 5 and result["proposed_direct"] == 6
+    assert result["changed_links"] == 2 and result["uncovered"] == []
 
 
 def test_incomplete_group_and_redirected_cache_are_refused(snapshot, tmp_path, capsys):

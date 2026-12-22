@@ -130,7 +130,7 @@ def verify_members(repo, original, current, accepted, excluded, files, sources, 
             require(header.startswith(acc + ",") and tags["HOST"] == host
                     and tags["ICTV"] == str(ictv.get(folder.name)), MISMATCH)
             source[acc] = with_genotype(after[acc], "n/a")
-    if ledger["rules"] or ledger.get("hosts"):
+    if ledger["rules"] or ledger.get("hosts") or "inherited" in ledger:
         source, reps, ledger = apply_rules(genus, source, final, members, ledger)
         require(reps == final, MISMATCH)
     require(source == after and ledger_for(genus, current) == ledger
