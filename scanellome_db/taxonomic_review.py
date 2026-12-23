@@ -175,7 +175,7 @@ def render(*, preview=None):
             .replace("@@DATA@@", data)).encode()
 
 
-def attach(pages, files, repo, *, states=None, current_states=None, service=None):
+def attach(pages, files, repo, *, states=None, current_states=None, service=None, specimens=None):
     """Refresh only checked-out snapshots. An outdated page cannot submit a newer state."""
     root = Path(pages)
     index = root / INDEX
@@ -183,6 +183,14 @@ def attach(pages, files, repo, *, states=None, current_states=None, service=None
         return
     if index.is_symlink() or index.parent.is_symlink():
         raise ValueError("Unexpected candidate index link")
+    from .backfill_samples import read_table
+    from .specimen_view import display_index, enrich_specimens
+    from .repository import Repository
+    root_repo = repo.root if isinstance(repo, Repository) else Path(repo)
+    read = (lambda name: service.blob("origin/dev", name)) if service else None
+    if specimens is None:
+        specimens = display_index(root_repo, read=read)
+    history = read_table(root_repo) if specimens else {}
     files[PAGE] = render()
     document = files[INDEX].decode() if INDEX in files else index.read_text()
     if 'id="taxonomy-link"' not in document:
@@ -204,4 +212,11 @@ def attach(pages, files, repo, *, states=None, current_states=None, service=None
         if current_states is not None and current_states.get(genus) != bundle["files"]["state.json"]:
             continue
         data = snapshot(repo, genus, bundle, service=service)
+        if specimens and data["tips"]:
+            nodes = [{"name": key, "node_attrs": {}} for key in data["tips"]]
+            view = {"json": {"meta": {}, "tree": {"children": nodes}}}
+            samples = json.loads(bundle["files"].get("samples.json", b"{}"))
+            enrich_specimens(view, specimens, samples, history)
+            data["specimens"] = {n["name"]: n["node_attrs"] for n in nodes if n["node_attrs"]}
+            data["specimen_references"] = view["json"].get("specimen_references", {})
         files["candidates/taxonomy/" + genus.lower() + ".json"] = _json(data).encode()

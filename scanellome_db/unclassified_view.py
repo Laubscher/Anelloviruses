@@ -272,6 +272,8 @@ def render(rows, *, context=None) -> str:
         for field, label in columns:
             value = row.get(field)
             text = f"{value:,}" if field == "length" else escape(str(value or "—"))
+            if field == "host" and row.get("sample_type"):
+                text += '<small>Sample type &nbsp; ' + escape(row["sample_type"]) + '</small>'
             if field == "length" and short_flag == "yes":
                 text = f'<span>{text}<small class="caution">Short</small></span>'
             body.append(f'<td data-label="{label}">{text}</td>')

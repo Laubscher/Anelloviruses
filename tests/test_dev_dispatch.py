@@ -17,7 +17,7 @@ ROUTES = {
         version="", records="ID1 ID2", species="name with 'quotes' and $HOME",
         withdrawal_reason="manual_withdrawal", threads="4")),
     "candidate-annotations.yml": ("annotate", {"genera": "alpha beta"}),
-    "candidate-site.yml": ("publish", {}),
+    "candidate-site.yml": ("publish", {"specimens": "missing"}),
     TREES: ("trees", {"run_id": "345", "genus": "all", "source_attempt": "2"}),
     "candidate-iq-genera.yml": ("genera", {"scope": "major"}),
     "iqtree-all.yml": ("tree", dict(genus="gamma", molecule="nt", publish="false", fresh="true")),

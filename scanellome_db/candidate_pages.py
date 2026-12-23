@@ -29,6 +29,7 @@ from .visualization.tree_assets import restore_alignments
 from .visualization.sample_info import enrich_tree, mark_exemplars
 from .visualization.tip_history import mark_new_accessions, published_accessions
 from .sample_metadata import validate_samples
+from .specimen_view import display_index, enrich_specimens
 
 
 SCHEMA = "scanellome-candidate-pages-v1"
@@ -628,7 +629,7 @@ def _no_hit_context(genus, bundle, records, extras):
 
 
 def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=None, baseline=None, *,
-                    representatives, web=False, repo=None):
+                    representatives, web=False, repo=None, specimens=None):
     samples = json.loads(bundle["files"].get("samples.json", b"{}"))
     state = bundle["state"]
     records, descriptor = tree_inputs(genus, bundle)
@@ -717,6 +718,7 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
     )
 
     def render_current(tree, group, generation, whole_tree):
+        enrich_specimens(tree, specimens, samples, history)
         enrich_tree(tree, samples, history, {key: tags["HOST"] for key, tags in tree["proposed_metadata"].items()})
         tree.pop("annotation_context", None)
         tree.pop("annotation_error", None)
@@ -869,7 +871,8 @@ def _generation_change(previous, current, previous_sha256):
     return change
 
 
-def plan(pages, states, trees, *, latest_states, producer_commit, history=None, baselines=None, web=False, repo=None, service=None):
+def plan(pages, states, trees, *, latest_states, producer_commit, history=None, baselines=None, web=False,
+         repo=None, service=None, specimens=None):
     """Prepare one atomic Pages update from verified, current candidate states."""
     pages = Path(pages)
     if not COMMIT.fullmatch(producer_commit):
@@ -893,6 +896,8 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
             entry.get("tree_generation") is not None and type(entry["tree_generation"]) is not int
         ):
             raise ValueError("Invalid candidate catalogue tree status")
+    if specimens is None and repo is not None:
+        specimens = display_index(repo)
     catalog = deepcopy(catalog)
     files = {}
     references = None
@@ -919,7 +924,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
         if "all_sequences_sha256" in state:
             new_files, entry, alerts = _snapshot_pages(
                 pages, genus, bundle, trees.get(genus), producer_commit, history, (baselines or {}).get(genus),
-                representatives=records, web=web, repo=repo
+                representatives=records, web=web, repo=repo, specimens=specimens
             )
             files.update(new_files)
             key = genus.lower()
@@ -984,6 +989,7 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
                 "representatives": len(records), "open_review": state["counts"].get("open_review", 0),
             }
             samples = json.loads(bundle["files"].get("samples.json", b"{}"))
+            enrich_specimens(tree, specimens, samples, history)
             enrich_tree(tree, samples, history, {k: v[1].get("HOST", "NA") for k, v in records.items()})
             mark_exemplars(tree, repo)
             page = render_preview(tree, public=True, cached_comparison=table, assets=files if web else None)
@@ -1170,11 +1176,14 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
                 if genus in states:
                     service.git("merge-base", "--is-ancestor", prior["producer_commit"], producer_commit)
         from .backfill_samples import read_table
-        files = plan(pages, states, trees, latest_states=authoritative(), producer_commit=producer_commit,
-                     history=read_table(repo), baselines=baselines, web=True, repo=repo, service=service)
+        verified_states = authoritative()
+        specimens = pending.specimens()
+        files = plan(pages, states, trees, latest_states=verified_states, producer_commit=producer_commit,
+                     history=read_table(repo), baselines=baselines, web=True, repo=repo,
+                     service=service, specimens=specimens)
         from . import taxonomic_review
-        taxonomic_review.attach(pages, files, repo, service=service, states=states)
-        return pending.plan(pages, files)
+        taxonomic_review.attach(pages, files, repo, service=service, states=states, specimens=specimens)
+        return pending.plan(pages, files, specimens=specimens)
 
     def before_push(_pages):
         authoritative()

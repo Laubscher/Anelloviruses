@@ -16,6 +16,7 @@ from .render_pages import SMALL, Releases, cards, render
 from .release_hosts import enrich_public
 from .tree_assets import cached_comparison, cached_protein_comparison, restore_alignments
 from ..backfill_samples import read_table
+from ..specimen_view import display_index, reference_link
 from ..config import GROUPS, PRERELEASE_GENERA, genus_directories
 
 HERE = Path(__file__).resolve().parent
@@ -333,6 +334,7 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False, metadata_
 
     metadata_repo = repo if metadata_repo is None else metadata_repo
     history = read_table(metadata_repo) if refresh or queued else {}
+    specimens = display_index(metadata_repo) if refresh or queued else {}
     prepared = {}
     with ThreadPoolExecutor(max_workers=2) as executor:
         jobs = [(key, item, executor.submit(build, item, revision, repo)) for key, item in queued]
@@ -341,7 +343,7 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False, metadata_
             try:
                 candidate = future.result()
                 validate(candidate, name)
-                enrich_public(metadata_repo, candidate, history, item)
+                enrich_public(metadata_repo, candidate, history, item, specimens=specimens)
                 pending = {}
                 html = render(pages, "tree", {key: candidate}, key, assets=pending if web else None)
                 if restore_alignments(folder / (key + ".html"), payload(html)[key], pending) != candidate:
@@ -372,13 +374,18 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False, metadata_
         raise ValueError("Missing Auspice reader")
     for key in sorted(changed):
         if key not in prepared:
-            enrich_public(metadata_repo, current[key], history)
+            enrich_public(metadata_repo, current[key], history, specimens=specimens)
         html = prepared.get(key) or render(pages, "tree", current, key, cached_comparison=tables.get(key),
                                             assets=files if web else None,
                                             **({"cached_aa": tables_aa[key]} if key in tables_aa else {}))
         if restore_alignments(folder / (key + ".html"), payload(html)[key], files) != current[key]:
             raise ValueError("Tree export failed for " + key)
         files[f"phylogeny/{key}.html"] = html.encode("utf-8")
+    if specimens or (folder / "references.html").is_file():
+        from ..specimen_report import report_files
+        reports = report_files(current.values(), "phylogeny")
+        files.update(reports)
+        index = reference_link(index, bool(reports), public=True)
     if release_tags(index) != tags or any(
         index.count(f'href="phylogeny/{k}.html"') != 1 for k in current
     ):

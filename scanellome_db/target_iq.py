@@ -109,7 +109,7 @@ def selection(repo, request):
     return canonical_fasta(seqs), info, len(set(seqs.values()))
 
 
-def review(folder, request, revision, info, unique):
+def review(folder, request, revision, info, unique, *, repo=None):
     counts = dict(n=len(info), r=sum(t["representative"] for t in info.values()),
                   unique=unique, sp=len({t["species"] for t in info.values()}),
                   groups=dict(Counter(t["group"] for t in info.values() if "group" in t)))
@@ -151,6 +151,12 @@ def review(folder, request, revision, info, unique):
         elif tip["representative"]:
             status = "Published representative" if tip["published"] else "New candidate representative"
         node["node_attrs"]["candidate_status"] = {"value": status}
+    if repo is not None:
+        from .backfill_samples import read_table
+        from .specimen_view import display_index, enrich_specimens
+        bundle = load_candidate(repo, request["genus"])
+        samples = json.loads(bundle["files"].get("samples.json", b"{}"))
+        enrich_specimens(record, display_index(repo.root), samples, read_table(repo.root))
     (folder / "viewer-source.zip").write_bytes((Path(__file__).parent / "visualization/viewer-source.zip").read_bytes())
     return render_preview(record, source_href="viewer-source.zip")
 
@@ -167,7 +173,7 @@ def build(repo, request, out, threads=4):
         (folder / "metadata.json").write_bytes(json_bytes(info))
         dual_inference.infer_pair(folder, threads, translation="protein-x")
         revision = repo.revision()
-        page = review(folder, request, revision, info, unique)
+        page = review(folder, request, revision, info, unique, repo=repo)
         (folder / "index.html").write_text(page, encoding="utf-8")
         files = {f.name: sha(f.read_bytes()) for f in folder.iterdir() if f.is_file()}
         manifest = dict(schema="scanellome-target-iq-report-v1", source_commit=revision, request=request,

@@ -107,13 +107,14 @@ def _current_start_alerts(directory, genus, entry, raw, known):
 
 
 def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(), review_registry=None, repo=None,
-                  references=None):
+                  references=None, specimens=None):
     """Refresh candidate UI, retiring raw downloads without rebuilding trees."""
     from .candidate_pages import _open_accessions_link, _refresh_listing_header, review_references
     from .config import GENERA
     from .review_privacy import refresh_published
     from . import start_alerts
     from .sample_metadata import validate_samples
+    from .specimen_view import display_index, enrich_specimens
     from .visualization.sample_info import add_isolates, mark_exemplars
     from .visualization.tree_assets import cached_comparison, cached_protein_comparison, restore_alignments
     from .visualization.render_pages import candidate_fasta_link, render_preview
@@ -133,6 +134,8 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
     alerts = {name: _current_start_alerts(pages / "candidates" / slug, name, entries.get(name, {}),
                                           current_states.get(name), known_starts)
               for slug, name in known.items()}
+    if specimens is None and repo is not None:
+        specimens = display_index(repo)
     choices = {}
     samples = {}
     for path in sorted((pages / "candidates").glob("*.html")):
@@ -215,7 +218,7 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
         if expected == "whole" and digest and context.get("state_sha256") == digest and context.get("no_hits"):
             choices[slug] = {k: context[k] for k in ("no_hit_groups", "no_hit_hosts", "no_hit_next", "no_hit_species")
                              if k in context}
-        if history:
+        if history or specimens:
             if slug not in samples:
                 directory = pages / "candidates" / slug
                 state, data = directory / "state.json", directory / "samples.json"
@@ -228,7 +231,9 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
                     if (hashlib.sha256(raw_state).hexdigest() == publication.get("state_sha256")
                             and hashlib.sha256(raw_samples).hexdigest() == json.loads(raw_state).get("samples_sha256")):
                         samples[slug] = validate_samples(json.loads(raw_samples))
-            add_isolates(record, samples[slug], history)
+            if history:
+                add_isolates(record, samples[slug], history)
+        enrich_specimens(record, specimens, samples.get(slug), history)
         start_alerts.attach(record, alerts[genus])
         mark_exemplars(record, repo)
         cached = cached_comparison(path, document, slug, web=web)
@@ -273,12 +278,14 @@ def publish_pages(repo, *, token):
             planned_states.clear()
             planned_states.update(states)
             hosts = (service.blob("origin/dev", "src/lookUpTable/HOST.csv") or b"").decode("utf-8-sig")
+            specimens = pending.specimens()
             files = refresh_pages(pages, current_states=states, history=read_table(repo), web=True, repo=repo,
                                   host_rows=list(csv.reader(hosts.splitlines())), review_registry=registry,
-                                  references=references)
+                                  references=references,
+                                  specimens=specimens)
             from . import taxonomic_review
-            taxonomic_review.attach(pages, files, repo, service=service, current_states=states)
-            return pending.plan(pages, files)
+            taxonomic_review.attach(pages, files, repo, service=service, current_states=states, specimens=specimens)
+            return pending.plan(pages, files, specimens=specimens)
 
         def before_push(_pages):
             service.git("fetch", "origin", "+refs/heads/dev:refs/remotes/origin/dev")

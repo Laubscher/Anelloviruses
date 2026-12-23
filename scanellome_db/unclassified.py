@@ -113,7 +113,7 @@ def add_sources(rows, raw):
             row["study"] = sources[row["version"]]
 
 
-def attach(pages, files, read, *, revision=None):
+def attach(pages, files, read, *, revision=None, specimens=None):
     """Refresh the listing and download together, outside all genus counts."""
     from .unclassified_view import link, render
 
@@ -129,6 +129,9 @@ def attach(pages, files, read, *, revision=None):
         rows, fasta = export(read)
         add_sources(rows, read(SOURCES))
         count, context = len(rows), None
+    if specimens:
+        for row in rows:
+            row["sample_type"] = specimens.get(row["version"], {}).get("sample_type")
     files[DOWNLOAD] = fasta
     files[LISTING] = render(rows, context=context).encode()
     index = pages / INDEX
@@ -143,6 +146,7 @@ def attach(pages, files, read, *, revision=None):
             page = page.replace(download, download.replace("Download FASTA", f"Without a genus ({n:,}) - FASTA")
                                 if n else "")
         files[INDEX] = page.encode()
+    return rows
 
 
 class CandidateDownload:
@@ -154,13 +158,26 @@ class CandidateDownload:
 
     def _inputs(self):
         return self.service.git("ls-tree", "origin/dev", "--", "src/accessions.tsv", "candidates", SOURCES,
-                                "curation/unclassified", "config/unclassified_placements.json", "mirror/family.tsv")
+                                "curation/unclassified", "config/unclassified_placements.json", "mirror/family.tsv",
+                                "config/specimen_metadata.jsonl")
 
-    def plan(self, pages, files):
+    def specimens(self):
+        from .specimen_view import display_index
+        if not self.service.git("ls-tree", "origin/dev", "--", "config/specimen_metadata.jsonl"):
+            return {}
+        return display_index(read=lambda name: self.service.blob("origin/dev", name))
+
+    def plan(self, pages, files, *, specimens=None):
         self.snapshot = self._inputs()
         if self.snapshot:
             ref = self.service.git("rev-parse", "origin/dev").decode().strip()
-            attach(pages, files, lambda name: self.service.blob(ref, name), revision=ref)
+            from .specimen_view import candidate_references, display_index
+            def read(name):
+                return self.service.blob(ref, name)
+            if specimens is None:
+                specimens = display_index(read=read)
+            rows = attach(pages, files, read, revision=ref, specimens=specimens)
+            candidate_references(pages, files, rows or [], specimens)
         return files
 
     def verify(self):

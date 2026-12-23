@@ -145,7 +145,7 @@ def _snapshot_data(repo, genus, version, published, tips):
     return samples, genotypes
 
 
-def enrich_public(repo, record, history, release=None):
+def enrich_public(repo, record, history, release=None, *, specimens=None):
     repo = Path(repo)
     genus = record["name"]
     mark_exemplars(record, repo)
@@ -165,6 +165,8 @@ def enrich_public(repo, record, history, release=None):
         published, rows = release.get("data", b""), release.get("records", {})
     hosts = {key: _label(tags["HOST"]) for key, (_, tags) in rows.items() if key in tips and "HOST" in tags}
     samples, genotypes = _snapshot_data(repo, genus, record["version"], published, tips)
+    from ..specimen_view import display_index, enrich_specimens
+    enrich_specimens(record, display_index(repo) if specimens is None else specimens, samples, history)
     genotypes.update({key: _label(tags["GENOTYPE"]) for key, (_, tags) in rows.items()
                       if key in tips and "GENOTYPE" in tags})
     missing = tips.keys() - (hosts.keys() & genotypes.keys())

@@ -30,7 +30,7 @@ const unclassified = (() => {
  }
  function prepare(row){
   const c=row.current||{},h=row.genus_hint||{},s=row.study||{};
-  const terms=[row.version,row.accession,c.genus,c.group,c.species,c.note,h.genus,h.group,s.title,s.doi,s.study_label,s.reported_genus,s.publication,
+  const terms=[row.version,row.accession,row.sample_type,c.genus,c.group,c.species,c.note,h.genus,h.group,s.title,s.doi,s.study_label,s.reported_genus,s.publication,
     ...Object.keys(metadata).flatMap(k=>[info(row,k),original(row,k)]),...flags(row)];
   return {row,accession:row.accession,status:c.status||'open',classification:c.genus||h.genus||s.reported_genus||'',
     genus:unique([c.genus,h.genus,s.reported_genus]),host:label(info(row,'host')),study:publication(row),length:row.length,
@@ -98,11 +98,11 @@ const unclassified = (() => {
   }
   const keys=Object.keys(metadata);
   const t=[['accession','version','status','genus','group','species','provisional_genus','provisional_species',...keys,
-     ...keys.map(k=>'original_'+k),'orf1_nt','reported_genus','predicted_genus','predicted_group','method','study_label','doi','flags','duplicates','note']];
+     ...keys.map(k=>'original_'+k),'sample_type','orf1_nt','reported_genus','predicted_genus','predicted_group','method','study_label','doi','flags','duplicates','note']];
   for(const r of rows){
    const c=value(r), h=r.genus_hint||{},s=r.study||{};
    t.push([r.accession,r.version,r.current.status,c.genus,c.group,c.species,c.provisional_genus,c.provisional_species,
-      ...keys.map(k=>info(r,k)),...keys.map(k=>original(r,k)),r.length,s.reported_genus,h.genus,h.group,h.method,
+      ...keys.map(k=>info(r,k)),...keys.map(k=>original(r,k)),r.sample_type,r.length,s.reported_genus,h.genus,h.group,h.method,
       s.study_label,s.doi,flags(r).join('|'),(r.duplicates||[]).join('|'),c.note]);
   }
   return t.map(line=>line.map(cell).join('\t')).join('\n')+'\n';
@@ -367,6 +367,7 @@ if(typeof document!=='undefined') (()=>{
    const second=[source,group&&group!=='NA'?'Group '+group:'',c.species,c.provisional_species?'Provisional species':''].filter(Boolean).join(' / ');
    if(second)add(cls,'small',second);
    const host=td('host');add(host,'i',api.label(info(r,'host'))||'—');if(info(r,'country'))add(host,'small',info(r,'country'));
+   if(r.sample_type)add(host,'small',r.sample_type);
    const length=td('length');length.textContent=r.length.toLocaleString('en');length.className='right';
    const q=td('flags'),checks=flags(r);
    if(checks.length){add(q,'span',checks[0]+(checks.length>1?' +'+(checks.length-1):''),'tag warning');q.title=checks.join(', ')}
@@ -458,6 +459,7 @@ if(typeof document!=='undefined') (()=>{
    if(current.note)field(fields,'Curation note',current.note);
    if(r.placement)add(state,'div',r.placement,'strip');
    const meta=add(section(body,'Sample and source'),'dl');
+   if(r.sample_type)field(meta,'Sample type',r.sample_type);
    for(const [key,title] of Object.entries(api.metadata)){
     const dd=field(meta,title,info(r,key));
     if(info(r,key)!==original(r,key))add(dd,'small','Original - '+(original(r,key)||'—'));

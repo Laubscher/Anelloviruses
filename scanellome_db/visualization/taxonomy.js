@@ -88,7 +88,7 @@ const taxonomy = (() => {
   }));
   check(seen.size===record.n);
   const comparison=preview?preview.comparison:getJSON(html,'comparison-data')[slug];
-  return {nt,aa,matched,record,alternate:alt,comparisons:{nt:comparison,aa:alt.comparison},parts:preview?.parts};
+  return {nt,aa,matched,record,specimens:data.specimens,credits:data.specimen_references,alternate:alt,comparisons:{nt:comparison,aa:alt.comparison},parts:preview?.parts};
  }
  async function mutationPart(pair,m,part){
   const ref=pair.comparisons[m]?.parts?.[part],slug=pair.record.name.toLowerCase();
@@ -108,9 +108,25 @@ const taxonomy = (() => {
   const short=value=>value?.startsWith(record.name+'_')?value.slice(record.name.length+1):value;
   const labels={true:'Recognized',false:'Not recognized'};
   const stack=[dataset.tree];
-  let hasStatus=false;
+  let hasStatus=false,hasSample=false;
   while(stack.length){
    const node=stack.pop(),attrs=node.node_attrs;
+   if(!node.children?.length){
+    const extra=pair.matched?.has(node.name)&&pair.specimens?.[node.name];
+    if(extra&&(!attrs.specimen_version||attrs.specimen_version.value===extra.specimen_version?.value)){
+     for(const key of ['sample_type','specimen_version','isolation_source','tissue_type','biosample',
+                       'bioproject','biosample_source','biosample_tissue','specimen_ref_ids']){
+      if(extra[key])attrs[key]=extra[key];else delete attrs[key];
+     }
+     for(const id of (attrs.specimen_ref_ids?.value||'').split(' ')){
+      if(/^[a-f0-9]{24}$/.test(id)&&pair.credits?.[id]){
+       dataset.specimen_references??={};
+       dataset.specimen_references[id]=pair.credits[id];
+      }
+     }
+    }
+    if(attrs.sample_type?.value)hasSample=true;
+   }
    if(attrs.species)attrs.species.value=short(attrs.species.value);
    if(node.children?.length)stack.push(...node.children);
    else if(attrs.ictv){
@@ -125,6 +141,12 @@ const taxonomy = (() => {
    meta.colorings.push({key:'ictv',type:'categorical',title:'ICTV status',
     scale:[['Recognized','#168678'],['Not recognized','#a77025'],['Unknown','#8495a2']]});
    meta.filters=[...new Set([...(meta.filters||[]),'ictv'])];
+  }
+  meta.colorings=meta.colorings.filter(row=>row.key!=='sample_type');
+  meta.filters=(meta.filters||[]).filter(key=>key!=='sample_type');
+  if(hasSample){
+   meta.colorings.push({key:'sample_type',title:'Sample type',type:'categorical'});
+   meta.filters.push('sample_type');
   }
   return dataset;
  }
