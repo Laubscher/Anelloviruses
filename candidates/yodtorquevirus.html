@@ -339,6 +339,20 @@ a.tile:focus-visible{transform:scale(1.1)}
 #previewNotice:has(#startAlertPicker){min-width:0;max-width:100%}
 #startAlertPicker{width:156px;max-width:40vw;min-height:30px;padding:3px 5px;border:1px solid #bf8528;border-radius:6px;background:#fff9ec;color:#744100;cursor:pointer;font:600 13px system-ui}
 #startAlertPicker:focus-visible{outline:2px solid teal;outline-offset:2px}
+#previewNotice:has(#unclassifiedPicker){min-width:0;max-width:100%;flex-wrap:wrap}
+#previewNotice:has(#unclassifiedPicker) #candidateDetails{min-width:115px}
+#unclassifiedPicker{min-height:30px;max-width:100%;padding:3px 6px;color:#165775;background:white;border:1px solid #99bccc;border-radius:6px;font:600 13px system-ui;cursor:pointer}
+#unclassifiedPicker:focus-visible{outline:2px solid teal;outline-offset:2px}
+#unclassifiedDialog{width:min(1000px,96vw);height:92vh;height:92dvh;max-height:96dvh;overflow:hidden}
+#unclassifiedDialog[open]{display:flex;flex-direction:column}
+#unclassifiedDialog .top{padding:8px 14px}
+#unclassifiedDialog h2{font-size:16px}
+#unclassifiedDialog .top button{font:600 13px system-ui;color:#165775;background:#eaf3f6;white-space:nowrap;min-height:32px}
+#unclassifiedFrame{flex:1;min-height:0}
+@media(max-width:520px){
+ #unclassifiedPicker{font-size:12px;padding-inline:3px}
+ #unclassifiedDialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+}
 @media(max-width:520px){#startAlertPicker{font-size:12px;width:138px;padding-inline:2px}}
 #curationDialog #curationSave.validate{background:#006d50}
 #curationDialog #curationMonitor{background:#ffdc94;color:#633500}
@@ -395,6 +409,10 @@ a.tile:focus-visible{transform:scale(1.1)}
 #curationDialog.start-mode .actions{margin-top:8px}
 @media(max-width:520px){#startEditor .startControls{margin-left:0}#startGrid{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));padding:5px}#curationDialog.start-mode .top{padding-block:8px}}
 </style>
+<dialog id="unclassifiedDialog" aria-labelledby="unclassifiedTitle">
+ <div class="top"><h2 id="unclassifiedTitle">Unclassified curation</h2><button id="unclassifiedClose" type="button">Back to tree</button></div>
+ <iframe id="unclassifiedFrame" title="Review genus, group and species" referrerpolicy="no-referrer"></iframe>
+</dialog>
 <dialog id="curationDialog" aria-labelledby="curationTitle">
  <div class="top"><h2 id="curationTitle">Curate accessions</h2><button id="curationClose" type="button" aria-label="Close">×</button></div>
  <div class="content">
@@ -526,9 +544,12 @@ function createGitHubSession(options={}){
  }
  function disconnect(){const cleared=removeStored();clearMemory();return cleared}
  function suspend(){clearMemory()}
- async function authenticate(value,restore=false){
+ function savedMatches(raw){
+  try{return storage?.getItem(key)===raw}catch{storageWorks=false;return false}
+ }
+ async function authenticate(value,saved=null){
   clearMemory();const current=epoch;
-  if(!restore)removeStored();
+  if(!saved)removeStored();
   const controller=new AbortController();pending=controller;
   const timer=win.setTimeout(()=>controller.abort(),30000);
   async function call(url){
@@ -549,14 +570,17 @@ function createGitHubSession(options={}){
       repo?.full_name!=='Laubscher/Anelloviruses'||repo.permissions?.push!==true){
     throw new Error('This GitHub account cannot edit Laubscher/Anelloviruses.');
    }
-   remembered=false;
-   if(storageWorks){
+   // Revalidation must never write a token back after a sign-out in another frame.
+   if(saved&&!savedMatches(saved))throw new Error('The saved GitHub connection changed.');
+   remembered=!!saved;
+   if(storageWorks&&!saved){
     try{storage.setItem(key,JSON.stringify({token:value}));remembered=true}catch{storageWorks=false;removeStored()}
    }
    token=value;login=user.login;notify();return login;
   }catch(error){
    if(current!==epoch)throw new Error('GitHub connection was cancelled.');
-   removeStored();token='';login='';notify();
+   if(!saved||savedMatches(saved))removeStored();
+   token='';login='';notify();
    if(error?.name==='AbortError'||error instanceof TypeError)throw new Error('GitHub could not verify this connection. Try again.');
    throw error;
   }finally{
@@ -569,6 +593,8 @@ function createGitHubSession(options={}){
   credential:()=>token,
   remembered:()=>remembered,
   storageAvailable:()=>storageWorks,
+  sessionChanged:event=>storageWorks&&event.storageArea===storage&&(event.key===key||event.key===null)
+   &&savedMatches(event.newValue),
   disconnect,suspend,
   async connect(value){
    const candidate=typeof value==='string'?value.trim():'';
@@ -584,7 +610,7 @@ function createGitHubSession(options={}){
    let candidate;
    try{const data=JSON.parse(saved);candidate=data.token}catch{removeStored();return ''}
    if(!validToken(candidate)){removeStored();return ''}
-   return authenticate(candidate,true);
+   return authenticate(candidate,saved);
   },
   subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)}
  };
@@ -642,8 +668,16 @@ function mountGitHubAuth({el,publicPage}){
   }catch(error){if(active===operation)status.textContent=error.message}
   finally{if(active===operation){busy=false;controls()}}
  }
- addEventListener('pagehide',()=>{operation++;busy=false;input.value='';session.suspend()});
- addEventListener('pageshow',event=>{if(event.persisted)restore()});
+ let suspended=false;
+ addEventListener('storage',event=>{
+  if(suspended||!session.sessionChanged(event))return;
+  // A same-tab change supersedes any pending check. Restore reads the shared store.
+  busy=false;
+  if(dialog.open)dialog.close();
+  restore();
+ });
+ addEventListener('pagehide',()=>{suspended=true;operation++;busy=false;input.value='';session.suspend()});
+ addEventListener('pageshow',event=>{suspended=false;if(event.persisted)restore()});
  controls();restore();return session;
 }
 
@@ -1501,6 +1535,18 @@ function mountCandidateCuration(options,annotations){
  const confirm=el('curationConfirm'),save=el('curationSave');
  const multipleAction=el('multipleAction'),validation=el('curationRecord'),monitor=el('curationMonitor');
  const byAccession=new Map();
+ const picker=el('unclassifiedPicker'),review=el('unclassifiedDialog');
+ const projected=new Set(online?Array.from(picker?.options||[],item=>item.value).filter(Boolean):[]);
+ if(projected.size){
+  const frame=el('unclassifiedFrame');
+  picker.onchange=()=>{
+   const key=picker.value;
+   picker.value='';
+   if(projected.has(key))open(key);
+  };
+  el('unclassifiedClose').onclick=()=>review.close();
+  review.onclose=()=>frame.removeAttribute('src');
+ }
  let noHit=null,multiple=null;
  let client,context,busy=false,locked=false,selection=null;
  const starts=mountStartEditor(options,()=>{if(action.value==='revise_start')showSelection()});
@@ -1694,7 +1740,13 @@ function mountCandidateCuration(options,annotations){
   if(keys.includes(requested))open(requested,true);
  }
  function open(key,reviewStart=false){
-  if(!available()||busy)return;
+  if(!available()||busy||review?.open)return;
+  if(projected.has(key)){
+   if(dialog.open)return;
+   el('unclassifiedFrame').src='unclassified.html?accession='+encodeURIComponent(key)+'&embedded=1';
+   review.showModal();
+   return;
+  }
   if(locked){dialog.showModal();return}
   const record=getRecord(),next=record.curation_context;
   if(context&&context.state_sha256!==next.state_sha256)return;
@@ -1774,6 +1826,7 @@ function mountCandidateCuration(options,annotations){
   const current=!!record?.curation_context&&record.candidate_publication?.status==='current'&&
    record.curation_context.state_sha256===record.candidate_publication.state_sha256&&
    (online||Object.keys(record.curation_context.starts||{}).length>0);
+  if(picker)picker.hidden=!current||!projected.size;
   launch.hidden=!current;return current;
  }
  launch.onclick=()=>open();
@@ -1816,7 +1869,8 @@ function mountCandidateCuration(options,annotations){
   addEventListener('pagehide',()=>{if(options.auth)options.auth.suspend();else disconnect()});
  }
  addEventListener('message',event=>{
-  if(!reader||event.source!==reader.contentWindow||event.data?.type!=='scanellome-curate'||event.data.name!==getName()||
+  const editProjectedHost=event.data?.type==='scanellome-edit-host'&&projected.has(event.data.accession);
+  if(!reader||event.source!==reader.contentWindow||(!editProjectedHost&&event.data?.type!=='scanellome-curate')||event.data.name!==getName()||
      event.data.ticket!==getTicket()||typeof event.data.accession!=='string'||dialog.open)return;
   const key=event.data.accession,record=getRecord();
   if(!available())return;

@@ -362,9 +362,12 @@ function createGitHubSession(options={}){
  }
  function disconnect(){const cleared=removeStored();clearMemory();return cleared}
  function suspend(){clearMemory()}
- async function authenticate(value,restore=false){
+ function savedMatches(raw){
+  try{return storage?.getItem(key)===raw}catch{storageWorks=false;return false}
+ }
+ async function authenticate(value,saved=null){
   clearMemory();const current=epoch;
-  if(!restore)removeStored();
+  if(!saved)removeStored();
   const controller=new AbortController();pending=controller;
   const timer=win.setTimeout(()=>controller.abort(),30000);
   async function call(url){
@@ -385,14 +388,17 @@ function createGitHubSession(options={}){
       repo?.full_name!=='Laubscher/Anelloviruses'||repo.permissions?.push!==true){
     throw new Error('This GitHub account cannot edit Laubscher/Anelloviruses.');
    }
-   remembered=false;
-   if(storageWorks){
+   // Revalidation must never write a token back after a sign-out in another frame.
+   if(saved&&!savedMatches(saved))throw new Error('The saved GitHub connection changed.');
+   remembered=!!saved;
+   if(storageWorks&&!saved){
     try{storage.setItem(key,JSON.stringify({token:value}));remembered=true}catch{storageWorks=false;removeStored()}
    }
    token=value;login=user.login;notify();return login;
   }catch(error){
    if(current!==epoch)throw new Error('GitHub connection was cancelled.');
-   removeStored();token='';login='';notify();
+   if(!saved||savedMatches(saved))removeStored();
+   token='';login='';notify();
    if(error?.name==='AbortError'||error instanceof TypeError)throw new Error('GitHub could not verify this connection. Try again.');
    throw error;
   }finally{
@@ -405,6 +411,8 @@ function createGitHubSession(options={}){
   credential:()=>token,
   remembered:()=>remembered,
   storageAvailable:()=>storageWorks,
+  sessionChanged:event=>storageWorks&&event.storageArea===storage&&(event.key===key||event.key===null)
+   &&savedMatches(event.newValue),
   disconnect,suspend,
   async connect(value){
    const candidate=typeof value==='string'?value.trim():'';
@@ -420,7 +428,7 @@ function createGitHubSession(options={}){
    let candidate;
    try{const data=JSON.parse(saved);candidate=data.token}catch{removeStored();return ''}
    if(!validToken(candidate)){removeStored();return ''}
-   return authenticate(candidate,true);
+   return authenticate(candidate,saved);
   },
   subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)}
  };
@@ -478,8 +486,16 @@ function mountGitHubAuth({el,publicPage}){
   }catch(error){if(active===operation)status.textContent=error.message}
   finally{if(active===operation){busy=false;controls()}}
  }
- addEventListener('pagehide',()=>{operation++;busy=false;input.value='';session.suspend()});
- addEventListener('pageshow',event=>{if(event.persisted)restore()});
+ let suspended=false;
+ addEventListener('storage',event=>{
+  if(suspended||!session.sessionChanged(event))return;
+  // A same-tab change supersedes any pending check. Restore reads the shared store.
+  busy=false;
+  if(dialog.open)dialog.close();
+  restore();
+ });
+ addEventListener('pagehide',()=>{suspended=true;operation++;busy=false;input.value='';session.suspend()});
+ addEventListener('pageshow',event=>{suspended=false;if(event.persisted)restore()});
  controls();restore();return session;
 }
 
