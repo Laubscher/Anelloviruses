@@ -1,0 +1,98 @@
+{
+  "PZ726331.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_1S_DNA_890",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726332.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_1S_DNA_892",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726373.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_5S_DNA_659",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726374.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_5S_DNA_660",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726393.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_16S_DNA_854",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726409.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_20S_DNA_1211",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726435.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "KARI24_16S_DNA_272",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726524.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_3S_DNA_950",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726558.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_647",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726682.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_11S_DNA_1053",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726714.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_4S_DNA_811",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726715.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_4S_DNA_824",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726717.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_9S_DNA_594",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726749.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_11S_DNA_561",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726750.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_11S_DNA_563",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726782.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_17S_DNA_383",
+    "source_host": "Homo sapiens"
+  }
+}
