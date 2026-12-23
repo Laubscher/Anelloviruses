@@ -335,6 +335,7 @@ a.tile:focus-visible{transform:scale(1.1)}
 <dialog id="annotationDialog" aria-labelledby="annotationTitle"><div class="top"><h2 id="annotationTitle">Annotate genotype</h2><button id="annotationClose" type="button" aria-label="Close">×</button></div><div class="content"><p><span id="annotationSubject">Representative</span> - <strong id="annotationRepresentative"></strong></p><p id="annotationScope"></p><p id="annotationCurrent"></p><p id="annotationConflict" role="status" hidden></p><details id="annotationDetails"><summary>Cluster members</summary><ul id="annotationMembers" class="members"></ul></details><label id="annotationLabel" for="annotationValue">Genotype</label><input id="annotationValue" maxlength="64" autocomplete="off" spellcheck="false"><p class="hint" id="annotationHint">Use letters, digits, dots, underscores or hyphens. Leave empty for n/a.</p><div class="actions"><button id="annotationAdd" type="button">Add to changes</button></div><ul id="annotationPending"></ul><p id="annotationAccount" class="hint">Use Connect GitHub in the page header to save changes.</p><p id="annotationStatus" role="status" aria-live="polite">Add changes, connect GitHub, then save the batch.</p><div class="actions"><button id="annotationSave" type="button" disabled>Save to GitHub</button><a id="annotationCommit" href="#" target="_blank" rel="noreferrer" hidden>View saved request on GitHub</a></div><p class="hint">Saving creates a request on dev. Candidate processing applies validated changes and refreshes the tree. Published releases are separate.</p></div></dialog>
 <style>
 #orfDialog{width:min(940px,96vw);max-height:92dvh;font-variant-numeric:tabular-nums}
+#orfDialog .top{z-index:3}
 #orfDialog button{cursor:pointer}
 #orfDialog button:disabled{cursor:default}
 #orfDialog .orfTools,#orfDialog .orfPair{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -353,6 +354,10 @@ a.tile:focus-visible{transform:scale(1.1)}
 #orfDialog tr[aria-selected=true] td{background:#def2ee;color:#095b58}
 #orfDialog .orfTable button{font-size:12px;padding:5px 8px;color:#12597e;text-decoration:underline;text-underline-offset:3px}
 #orfDialog .orfTable button[aria-pressed=true]{text-decoration:none;color:white}
+#orfDialog .orfTable .orfDownload{padding:6px 9px;color:#104e6d;background:white;border:1px solid #b3cdd6;text-decoration:none}
+#orfDialog .orfDownload+.orfDownload{margin-left:6px}
+#orfDialog .orfDownload::before{content:"↓";margin-right:4px}
+#orfDialog .orfTable .orfDownload:hover{border-color:#086863;background:#ebf5f5}
 #orfDialog .orfBadge{font-size:11px;color:#32627b;font-weight:500;margin-left:6px}
 #orfDialog .orfAlign{margin:10px 0;border-radius:8px;background:#112c3d;color:#e6f0f3;max-height:245px;overflow:auto;padding:12px 10px;line-height:1.5}
 #orfDialog .orfBlock{display:grid;grid-template-columns:max-content auto;column-gap:14px;row-gap:4px;align-items:center;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;width:max-content}
@@ -361,15 +366,28 @@ a.tile:focus-visible{transform:scale(1.1)}
 #orfDialog mark{background:#ffde96;color:#182938;border-radius:2px}
 #orfDialog mark.indel{background:#8ae3da}
 #orfDialog .orfSwatch{display:inline-block;padding:0 5px;border-radius:3px;color:#193340}
-#orfDialog .orfSwap{border-top:1px solid #dbe7eb;margin-top:14px;padding-top:12px}
-#orfDialog summary{font-weight:650;color:#075c58;cursor:pointer;padding:5px 0}
+#orfDialog .orfSwap{margin:0 0 12px}
+#orfDialog .orfSwap summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;cursor:pointer;list-style:none;border-radius:7px}
+#orfDialog .orfSwap summary::-webkit-details-marker{display:none}
+#orfDialog .orfSwap summary:focus-visible{outline:3px solid #009d9c;outline-offset:3px}
+#orfDialog #orfActionLabel{font-weight:650;border-radius:7px;background:#086863;color:white;padding:8px 12px}
+#orfDialog summary:hover #orfActionLabel{background:#065550}
+#orfDialog #orfActionLabel::after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 3px 12px}
+#orfDialog details[open] #orfActionLabel::after{transform:rotate(225deg);margin-bottom:0}
+#orfDialog #orfTarget{font-weight:600;color:#075c58;overflow-wrap:anywhere}
+#orfDialog #orfChange[data-locked] #orfActionLabel{color:#486474;background:#ecf3f6}
+#orfDialog #orfChange[open]{padding-bottom:12px;border-bottom:1px solid #dbe7eb}
+#orfDialog #orfConfirm{vertical-align:middle;margin:0 4px 0 0;width:16px;height:16px;accent-color:#086863}
+#orfDialog #orfStatus:empty{display:none}
+#orfDialog #orfEffect{max-width:95ch}
+#orfDialog #orfSelectionHint{margin:6px 0 0}
 #orfDialog #orfReason{display:block;width:100%;border:1px solid #9eb9c4;border-radius:6px;padding:8px 10px;font:inherit;margin:5px 0 12px}
 #orfDialog .orfSwap label{display:block;font-size:13px;line-height:1.5}
 #orfDialog .orfSwap p{font-size:13px}
 #orfDialog #orfSubmit{padding:9px 14px}
-#orfDialog #orfStatus{overflow-wrap:anywhere;color:#075b57}
+#orfDialog #orfStatus{margin-bottom:0;overflow-wrap:anywhere;color:#075b57}
 #orfDialog #orfStatus[role=alert]{color:#9f3d12}
-@media(max-width:600px){
+@media(max-width:700px){
  #orfDialog .content{padding:0 10px 12px}
  #orfDialog :is(th,td){padding:6px}
  #orfDialog .orfBlock{font-size:11px;column-gap:6px}
@@ -382,7 +400,9 @@ a.tile:focus-visible{transform:scale(1.1)}
  #orfDialog .orfTable td:nth-child(2)::after{content:" nt"}
  #orfDialog .orfTable td:nth-child(3)::after{content:" aa"}
  #orfDialog .orfTable td:nth-child(5){grid-column:1/3}
- #orfDialog .orfTable td:nth-child(5)::before{content:"FASTA"}
+ #orfDialog .orfTable td:nth-child(5)::before{content:"FASTA";margin-right:5px;font-size:12px}
+ #orfDialog .orfTable .orfDownload{padding:6px}
+ #orfDialog #orfReason{font-size:16px}
  #orfDialog .orfTable tr[aria-selected=true]{background:#def2ee}
  #orfDialog .orfTable td:nth-child(6){align-self:center}
  #orfDialog .orfTable button{font-size:13px;padding:6px}
@@ -395,8 +415,20 @@ a.tile:focus-visible{transform:scale(1.1)}
   <p id="orfInfo"></p>
   <p id="orfLoad" role="status">Loading ORF1…</p>
   <div id="orfBody" hidden>
+   <div class="orfSwap" id="orfActions">
+    <details id="orfChange"><summary id="orfSummary"><span id="orfActionLabel">Change representative</span><span id="orfTarget"></span></summary>
+     <p id="orfEffect"></p>
+     <div id="orfForm">
+      <label>Reason for this change<input id="orfReason" type="text" maxlength="500" autocomplete="off"></label>
+      <label><input id="orfConfirm" type="checkbox"> <span id="orfDecision"></span></label>
+      <div class="actions"><button id="orfSubmit" disabled>Save request to dev</button><a id="orfReceipt" target="_blank" rel="noreferrer" hidden>View request on GitHub</a></div>
+     </div>
+     <p role="status" aria-live="polite" id="orfStatus"></p>
+    </details>
+    <p class="hint" id="orfSelectionHint" hidden>Use Compare to choose a different member for this change.</p>
+   </div>
    <div class="orfTable"><table aria-label="ORF1 sequences in this cluster">
-    <thead><tr><th>Accession</th><th>nt</th><th>aa</th><th title="Direct nucleotide identity to the current representative, including gaps">NT identity</th><th>FASTA</th><th id="orfPairLabel">Compare</th></tr></thead>
+    <thead><tr><th>Accession</th><th>nt</th><th>aa</th><th title="Direct nucleotide identity to the current representative, including gaps">NT identity</th><th>Download ORF1 FASTA</th><th id="orfPairLabel">Compare</th></tr></thead>
     <tbody id="orfMembers"></tbody>
    </table></div>
    <div class="orfPair" id="orfFiles"><strong>Cluster FASTA</strong><div class="orfTools">
@@ -415,17 +447,6 @@ a.tile:focus-visible{transform:scale(1.1)}
     <div class="orfAlign" id="orfAlign" tabindex="0" aria-label="Pairwise view of the tree alignment"></div>
     <div class="hint">Positions in each ORF1 start at 1. <mark class="orfSwatch">Substitution</mark> <mark class="indel orfSwatch">Gap</mark> - Columns shared as gaps are hidden.</div>
    </section>
-   <div class="orfSwap" id="orfActions">
-    <details id="orfChange"><summary id="orfSummary">Change representative</summary>
-     <p id="orfEffect"></p>
-     <div id="orfForm">
-      <label>Reason for this change<input id="orfReason" type="text" maxlength="500" autocomplete="off"></label>
-      <label><input id="orfConfirm" type="checkbox"> <span id="orfDecision"></span></label>
-      <div class="actions"><button id="orfSubmit" disabled>Save request to dev</button><a id="orfReceipt" target="_blank" rel="noreferrer" hidden>View request on GitHub</a></div>
-     </div>
-     <p role="status" aria-live="polite" id="orfStatus"></p>
-    </details>
-   </div>
   </div>
  </div>
 </dialog>
@@ -2257,7 +2278,12 @@ function mountClusterView(options,editor){
    const pct=cell(id===rep&&state.cluster?'Reference':pair?(100*pair[0]/pair[1]).toFixed(2)+'%':'—');
    if(pair)pct.title=pair[0]+' / '+pair[1]+' direct NT alignment columns';
    const downloads=cell('');
-   for(const unit of ['NT','AA'])button(downloads,unit,()=>output([id],unit));
+   for(const unit of ['NT','AA']){
+    const b=button(downloads,unit,()=>output([id],unit));
+    b.className='orfDownload';
+    b.title='Download '+id+' ORF1 '+unit+' FASTA';
+    b.setAttribute('aria-label',b.title);
+   }
    if(other){
     const pick=cell('');
     if(id===rep)pick.textContent='Current';
@@ -2345,10 +2371,15 @@ function mountClusterView(options,editor){
   el('orfConfirm').checked=false;el('orfReason').value='';
   const lock=record.cluster_orf1[rep].exemplar;
   el('orfForm').hidden=!!lock;
-  put('orfSummary',lock?'Protected ICTV exemplar':'Change representative');
+  el('orfChange').toggleAttribute('data-locked',!!lock);
+  el('orfSelectionHint').hidden=!!lock||state.ids.length<3;
+  put('orfActionLabel',lock?'Protected ICTV exemplar':'Change representative');
+  put('orfTarget',lock?rep:rep+' → '+id);
   put('orfEffect',lock?'The current representative is fixed by the ICTV reference policy.':
-    rep+' will stay in this cluster as a member. The change applies to '+record.name+' '+record.version+' on dev. Published releases stay unchanged.');
-  put('orfDecision','Replace '+rep+' with '+id+' as representative of these '+state.ids.length+' sequences.');
+    'The workflow keeps '+id+' as a representative and checks each cluster member against it. '+
+    'For members below 91% nucleotide identity, it tries other eligible representatives in the same group and species, then adds representatives if needed. '+
+    rep+' stays in the '+record.name+' '+record.version+' candidate on dev. Published releases stay unchanged.');
+  put('orfDecision','Replace '+rep+' with '+id+' and recheck the cluster.');
   status(saved?'Request saved. Reload after the workflow finishes.':'');controls();compare(unit);
  }
  el('orfBack').onclick=()=>moveGap(-1);
