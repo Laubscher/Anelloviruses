@@ -14,14 +14,14 @@ from .representative_swap import approved_swap
 from .acquisition import collect
 from .application import apply_run
 from .candidate_annotations import (
-    apply_rules, finalize_export_metadata, ledger_for, normalize_he_group, published_compatible, source_metadata,
+    apply_rules, finalize_export_metadata, ledger_for, normalize_candidate_group, published_compatible, source_metadata,
 )
 from .candidate_state import (
     GenerationBase, candidate_lease, empty_review, filtered_tree_files, install_candidate, json_bytes, load_candidate,
     observe_review, open_holds, recover_candidates, repository, review_table, sample_file, sha, snapshot_files,
     supersede_no_hits, tree_groups,
 )
-from .config import GENERA, UNCLASSIFIED, select_genera, source_fingerprint
+from .config import GENERA, GROUPS, UNCLASSIFIED, select_genera, source_fingerprint
 from .core import accession, atomic_bytes, read_fasta, read_ictv, records, write_tsv
 from .metadata import annotated_records, database_records, previous, version as parse_version
 from .start_revision import apply_pending, archive_starts, compatible_revision, guard_revisions, pending_links, revision_hold
@@ -547,8 +547,8 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
     with ExitStack() as resources:
         temporary = resources.enter_context(tempfile.TemporaryDirectory(prefix="candidate-select-", dir=output.parent))
         staged = Path(temporary) / "export"
-        if genus == GENERA["he"]:
-            normalized = {key: normalize_he_group(record) for key, record in protected.items()}
+        if genus not in GROUPS:
+            normalized = {key: normalize_candidate_group(record) for key, record in protected.items()}
             corrected = corrected or normalized != protected
             protected = normalized
         if restored or corrected or provisional:

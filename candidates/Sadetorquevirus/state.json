@@ -1,21 +1,21 @@
 {
-  "all_sequences_sha256": "0af2430791b98437820e64f9605814bac6372c2f3e8bcb572f77c7e795696a0c",
-  "base_commit": "53f84aceb08fae430f8115d924f0290060291bfd",
+  "all_sequences_sha256": "cae7eb9f7c6b99e86ad2d401e24caadd3d7fc6f0d8ffd555004a2cc24176fa33",
+  "base_commit": "c4523610fa2f83d70306a4c9d316817af7c25631",
   "counts": {
     "eligible_sequences": 44,
     "open_review": 0,
     "representatives": 6,
     "tree_sequences": 44
   },
-  "generation": 4,
+  "generation": 5,
   "genus": "Sadetorquevirus",
   "members_sha256": "b4c1895a4817656f983833aa732b49007ed0b904cc99acedc08dc55368241c0a",
-  "parent_state_sha256": "d6f85daf185b4dec364e68e34062462ad47b3b31981f2c36c12866cadcbdb364",
-  "representatives_sha256": "2addba868a1a0b1052e268bfafec5d6882edc713755c82a172f18f3ce90941db",
+  "parent_state_sha256": "a5ba49f9157aff50a9236d0de8df8762a13e1768bc552bdb2b45e9c3920f82f8",
+  "representatives_sha256": "b388fd7fcc26adf28708857dc56dca2c39a600a0c861e34882c3a3ef08f516d4",
   "review_sha256": "a1ff9115404c30564513434f5b70dedf45336505add9cb22323bc6960a538279",
   "review_tsv_sha256": "3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644",
   "samples_sha256": "c5c3d4a51d66bf412fe3abc24b3c84ebfda7cd626e0b493bb345624b546cb20a",
   "schema": "scanellome-candidate-state-v1",
   "target_version": "2026.2",
-  "tree_snapshot_sha256": "5f0b2418dcf8bdea39d4294b1f042c334c0aaa212c780c3c5d74614b0cf1021c"
+  "tree_snapshot_sha256": "bdec3bdceb4b2f7127a1711c49a7bd99ecffab498d9b84de96c8595fcd46ae64"
 }

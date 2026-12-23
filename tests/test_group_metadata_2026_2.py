@@ -5,7 +5,7 @@ import json
 import pytest
 
 from scanellome_db import acquisition, pipeline, representatives
-from scanellome_db.candidate_annotations import empty_annotations, published_compatible
+from scanellome_db.candidate_annotations import empty_annotations, normalize_candidate_group, published_compatible
 from scanellome_db.candidate_cycle import _persist_unclassified, candidate_cycle
 from scanellome_db.candidate_state import load_candidate
 from scanellome_db.config import GENERA, UNCLASSIFIED
@@ -168,28 +168,28 @@ def test_metadata_retry_transaction(repo, held, tmp_path, monkeypatch, conflict)
     assert json.loads(held.read_bytes())["records"] == rows
 
 
-
-def test_retained_he_headers_are_normalized_once(repo, tmp_path):
-    genus = GENERA["he"]
+@pytest.mark.parametrize("alias", ["he", "sade"])
+def test_retained_headers_are_normalized_once(repo, tmp_path, alias):
+    genus = GENERA[alias]
     path = repo.fasta / f"{genus}_2025.3.fasta"
     expected = path.read_bytes()
-    legacy = expected.replace(b",GROUP=n/a,", b",GROUP=Hetorquevirus,")
+    legacy = expected.replace(b",GROUP=n/a,", f",GROUP={genus},".encode())
     path.write_bytes(legacy)
     (repo.src / "accessions.tsv").write_bytes(migrate_bytes(repo.root))
     for run in ("first", "second"):
-        result = candidate_cycle(repo, ["he"], tmp_path / run, version="2026.2", refresh_only=True)
+        result = candidate_cycle(repo, [alias], tmp_path / run, version="2026.2", refresh_only=True)
         assert result["status"] == "ready", result
         if run == "second":
             assert not result["changed_files"]
         bundle = load_candidate(repo, genus)
         for name in ("representatives.fasta", "all_sequences.fasta"):
             assert bundle["files"][name] == expected
-        assert (repo.root / "candidates/Hetorquevirus_2026.2.fasta").read_bytes() == expected
+        assert (repo.root / f"candidates/{genus}_2026.2.fasta").read_bytes() == expected
         assert path.read_bytes() == legacy
 
 
-def test_he_group_correction_does_not_authorize_other_changes(repo):
-    genus = GENERA["he"]
+@pytest.mark.parametrize("genus", [GENERA["he"], GENERA["sade"]])
+def test_group_correction_does_not_authorize_other_changes(repo, genus):
     (header, seq), = read_fasta(repo.fasta / f"{genus}_2025.3.fasta")
     original = (header.replace("GROUP=n/a", "GROUP=" + genus), seq)
     key = header.split(",")[0]
@@ -198,3 +198,9 @@ def test_he_group_correction_does_not_authorize_other_changes(repo):
     assert not published_compatible(key, original, (header.replace("GROUP=n/a", "GROUP=B"), seq), ledger)
     assert not published_compatible(key, original, (header, seq[:-3]), ledger)
     assert not published_compatible(key, original, (header.replace("hominid1", "hominid2"), seq), ledger)
+
+
+def test_candidate_group_keeps_other_headers_intact(repo):
+    for genus in GENERA.values():
+        (header, sequence), = read_fasta(repo.fasta / f"{genus}_2025.3.fasta")
+        assert normalize_candidate_group((header, sequence)) == (header, sequence)
