@@ -389,6 +389,9 @@ def load_snapshot(repo, folder, policy, *, reassess_partial=False):
     screened = raw["schema"] == "scanellome-input-v2"
     require(not raw.get("retry_no_hit") or (screened and raw.get("orf1") is False),
             "A no_hit retry requires a screened NCBI download")
+    from .metadata import SPECIES_METADATA
+    if any(policy.rules.get(acc) == ("deferred", SPECIES_METADATA) for acc in raw.get("genus_queue", {})):
+        require(screened and raw.get("orf1") is False, "A metadata retry requires a screened NCBI download")
     annotations = _annotations(folder, raw) if screened else {}
     pending = {}
     if raw.get("family_survey"):

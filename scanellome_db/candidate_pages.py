@@ -1113,6 +1113,9 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
         for name, candidate in states.items() if "tree_snapshot.json" in candidate["files"]
     }
 
+    from .unclassified import CandidateDownload
+    pending = CandidateDownload(service)
+
     def planner(pages):
         current = pages / "candidates/catalog.json"
         if current.is_file():
@@ -1120,11 +1123,16 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
                 if genus in states:
                     service.git("merge-base", "--is-ancestor", prior["producer_commit"], producer_commit)
         from .backfill_samples import read_table
-        return plan(pages, states, trees, latest_states=authoritative(), producer_commit=producer_commit,
-                    history=read_table(repo), baselines=baselines, web=True, repo=repo)
+        files = plan(pages, states, trees, latest_states=authoritative(), producer_commit=producer_commit,
+                     history=read_table(repo), baselines=baselines, web=True, repo=repo)
+        return pending.plan(pages, files)
+
+    def before_push(_pages):
+        authoritative()
+        pending.verify()
 
     if dry_run:
         return {"genera": genera, "states": {genus: item["state_sha256"] for genus, item in latest.items()}, "producer_commit": producer_commit}
     if api is None:
         raise ValueError("A GitHub client is required to publish candidate pages")
-    return service.commit_pages(api, planner, "Update candidate trees - " + ", ".join(genera), before_push=lambda _pages: authoritative())
+    return service.commit_pages(api, planner, "Update candidate trees - " + ", ".join(genera), before_push=before_push)

@@ -51,6 +51,8 @@ def _tracked_inputs(repo):
 def _completion_digest(output, inputs, metadata, snapshot):
     """Bind a reusable result to the post-cycle repository and its exported files."""
     reports = [output / "cycle.json", output / "changed-files.json"]
+    if (output / "Unclassified.fasta").is_file():
+        reports.append(output / "Unclassified.fasta")
     for pattern in ("*.fasta", "run.json", "summary.tsv", "member_links.tsv"):
         reports.extend((output / "representatives").glob("*/" + pattern))
     reports.extend((output / "representatives").glob("*/identities/*"))
@@ -769,6 +771,11 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                     options["group_phylogeny"] = True
                 prepare_review(repo, snapshot, run, threads=threads, candidate_mode=True,
                                previous_by_genus=baselines, held_accessions=held, **options)
+            prepared = _read(run / "run.json")
+            for acc in prepared.get("metadata_retries", ()):
+                if prepared["genus_queue"].get(acc) != UNCLASSIFIED:
+                    raise ValueError("Missing metadata route: " + acc)
+                retries.setdefault(UNCLASSIFIED, set()).add(acc)
             if ci_stage == "classify":
                 shutil.rmtree(output / "screened")
                 plan["status"] = "classified"
@@ -849,6 +856,11 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                 raise ValueError("Candidate review could not be finalized: " + str(result["exports"]))
             from .candidate_review import verify_decision
             verify_decision(repo, selected[0], resolution)
+        if UNCLASSIFIED in requested:
+            from .unclassified import export, local_reader
+            rows, data = export(local_reader(repo.root))
+            atomic_bytes(output / "Unclassified.fasta", data)
+            result["unclassified"] = dict(file="Unclassified.fasta", count=len(rows), sha256=sha(data))
         after = _tracked_inputs(repo)
         result["changed_files"] = sorted(path for path in set(plan["before"]) | set(after) if plan["before"].get(path) != after.get(path))
         _save(output / "changed-files.json", result["changed_files"])

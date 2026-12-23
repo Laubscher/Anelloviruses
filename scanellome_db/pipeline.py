@@ -24,7 +24,7 @@ from .core import (
     write_fasta,
     write_tsv,
 )
-from .metadata import accession_filename, annotation, prior
+from .metadata import SPECIES_METADATA, accession_filename, annotation, prior
 from .policy import CurationPolicy
 from .reference_check import check_references, reference_minimum
 from .reference_decisions import ReferenceFlags, accepted_references, matches_reference
@@ -549,6 +549,8 @@ def review(
                 candidate_mode=candidate_mode,
                 candidates=len(accepted),
                 genus_queue=raw.get("genus_queue", {}),
+                metadata_retries=sorted(acc for acc, origin in raw.get("genus_queue", {}).items()
+                                        if origin == UNCLASSIFIED and policy.rules.get(acc) == ("deferred", SPECIES_METADATA)),
                 retry_no_hit=raw.get("retry_no_hit", {}),
                 recombination_screen=screen_info,
                 registry_decisions=sorted(

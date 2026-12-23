@@ -163,9 +163,8 @@ def _records(data):
 
 
 def _group(tags):
-    if tags["GENUS"] in {"Hetorquevirus", "Sadetorquevirus"} and tags["GROUP"] == tags["GENUS"]:
-        return "n/a"
-    return tags["GROUP"]
+    from .metadata import canonical_group
+    return canonical_group(tags["GENUS"], tags["GROUP"])
 
 
 def _context(record):

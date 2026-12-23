@@ -33,6 +33,7 @@ jobs:
       source_sha: ${{ steps.input.outputs.source_sha || steps.current.outputs.source_sha }}
       ready: ${{ steps.input.outputs.ready || steps.current.outputs.ready }}
       publish_ready: ${{ steps.input.outputs.publish_ready || steps.current.outputs.publish_ready }}
+      unclassified_changed: ${{ steps.input.outputs.unclassified_changed }}
       matrix: ${{ steps.plan.outputs.matrix }}
       planned: ${{ steps.plan.outputs.planned }}
       plan_id: ${{ steps.units.outputs.artifact-id }}
@@ -136,6 +137,32 @@ jobs:
           path: ${{ runner.temp }}/candidate-results/provenance.json
           if-no-files-found: ignore
           retention-days: 14
+
+  publish_unclassified:
+    name: Refresh Unclassified candidates
+    needs: prepare
+    if: >-
+      github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev' &&
+      needs.prepare.outputs.unclassified_changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: write
+    concurrency:
+      group: publication-db-anellovirus
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish the current Unclassified FASTA and listing from dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m scanellome_db.unclassified --publish-pages
 
   calculate:
     name: ${{ matrix.unit }}

@@ -452,6 +452,11 @@ def main(argv=None):
             stream.write(f"source_sha={info['source_sha']}\nready={str(info['ready']).lower()}\n")
             stream.write("publish_ready=" + str(bool(info.get("producer")
                          and (info["ready"] or info["producer"].get("genera")))).lower() + "\n")
+            changes = (info.get("producer") or {}).get("changes", [])
+            if any(isinstance(row, dict) and row.get("path") in (
+                    "candidates/Unclassified/review.json", "candidates/Unclassified/samples.json")
+                   for row in changes):
+                stream.write("unclassified_changed=true\n")
     if not info["ready"]:
         print(info["skip_reason"])
         if os.environ.get("GITHUB_STEP_SUMMARY"):

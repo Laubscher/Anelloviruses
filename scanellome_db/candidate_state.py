@@ -213,7 +213,8 @@ def observe_review(review, sequences, *, accession, sequence, reasons, origin, h
         accession=accession, sequence_sha256=digest, sequence_file=filename,
         file_sha256=sha(raw), status="open", reasons=[], origins=[], headers=[], kinds=[],
     ))
-    if entry["status"] == "superseded" and entry.get("resolution", {}).get("action") in {"retry_no_hit", "retry_partial"}:
+    if entry["status"] == "superseded" and entry.get("resolution", {}).get("action") in {
+            "retry_no_hit", "retry_partial", "retry_metadata"}:
         from .review_reasons import archive_hold
         archive_hold(entry)
         for field in ("resolution", "registry_status_at_hold", "recheck"):
@@ -233,9 +234,11 @@ def observe_review(review, sequences, *, accession, sequence, reasons, origin, h
 
 
 def supersede_no_hits(review, accessions, observations, entries):
-    """Retire stale no-hit records while preserving an identical, still-open result."""
+    """Retire retried observations, keeping identical no-hit results stable."""
     if not accessions:
         return
+    from .genus_queue import GROUP_ORIGIN
+    from .metadata import SPECIES_METADATA
     observed = {}
     for item in observations:
         if item["accession"] in accessions:
@@ -243,14 +246,18 @@ def supersede_no_hits(review, accessions, observations, entries):
             observed.setdefault(key, set()).add(item["kind"])
     for key, row in review["records"].items():
         acc = row["accession"]
-        if acc not in accessions or row["status"] != "open" or row["reasons"] != ["no_hit"]:
+        if acc not in accessions or row["status"] != "open":
+            continue
+        metadata = row["reasons"] == [SPECIES_METADATA] and row["origins"] == [GROUP_ORIGIN]
+        if not metadata and row["reasons"] != ["no_hit"]:
             continue
         result = entries[acc]
-        if result.status == "review" and result.reason == "no_hit" and observed.get(key) == set(row["kinds"]):
+        if not metadata and result.status == "review" and result.reason == "no_hit" and observed.get(key) == set(row["kinds"]):
             continue
         # Reclassification is not manual approval. Keep normal pre-cluster checks enabled.
         status = "rejected" if result.status == "excluded" and key not in observed else "superseded"
-        row.update(status=status, resolution=dict(action="retry_no_hit", registry_status=result.status,
+        row.update(status=status, resolution=dict(action="retry_metadata" if metadata else "retry_no_hit",
+                                                registry_status=result.status,
                                                 registry_reason=result.reason))
 
 

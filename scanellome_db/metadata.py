@@ -8,6 +8,7 @@ from .config import GENERA, genus_directories
 from .core import accession, read_fasta, read_ictv
 
 FIELDS = ("GENUS", "GROUP", "SPECIES", "GENOTYPE", "HOST", "ICTV")
+SPECIES_METADATA = "missing_or_conflicting_species_metadata"
 ALPHA_GROUPS = dict(
     A="1", B="2", C="3", D="3a", E="3b", F="3c", G="4", H="5", J="6", K="7", NA="n/a"
 )
@@ -78,6 +79,13 @@ def previous(repo, genus, selected=None, *, before=None):
     return max(found)[1]
 
 
+def canonical_group(genus, group):
+    """The old He/Sade FASTAs repeated GENUS for the ungrouped database."""
+    if genus in (GENERA["he"], GENERA["sade"]) and group == genus:
+        return "n/a"
+    return group
+
+
 def prior(repo, genus, selected=None):
     path = previous(repo, genus, selected)
     records = annotated_records(path, ictv=read_ictv(repo.src))
@@ -86,7 +94,7 @@ def prior(repo, genus, selected=None):
         f = fields(header)
         if f["GENUS"] != genus:
             raise ValueError("Inconsistent GENUS field in " + str(path))
-        metadata[f["SPECIES"]].add((f["GROUP"], f["GENOTYPE"], f["ICTV"]))
+        metadata[f["SPECIES"]].add((canonical_group(genus, f["GROUP"]), f["GENOTYPE"], f["ICTV"]))
     return path, records, metadata
 
 
@@ -111,7 +119,7 @@ def annotation(row, metadata, ictv):
     group = group_name(genus, row["database"])
     options = metadata.get(species, set())
     if not options or {v[0] for v in options} != {group}:
-        return "", "missing_or_conflicting_species_metadata"
+        return "", SPECIES_METADATA
     status = ictv.get(folder.replace("&", "%"))
     if status is None:
         return "", "missing_ictv_status"

@@ -64,7 +64,13 @@ def test_read_only_calculations_with_pinned_actions_and_checked_downloads():
     for workflow_data in (MAIN, UNIT, STAGE):
         assert workflow_data["permissions"] == {"actions": "read", "contents": "read"}
         for name, job in workflow_data["jobs"].items():
-            if name != "publish":
+            if workflow_data is MAIN and name == "publish_unclassified":
+                assert job["permissions"] == {"contents": "write", "pages": "write"}
+                assert "github.ref == 'refs/heads/dev'" in job["if"]
+                assert "github.repository == 'Laubscher/Anelloviruses'" in job["if"]
+                assert job["steps"][0]["with"]["ref"] == "${{ github.sha }}"
+                assert not any("download-artifact" in step.get("uses", "") for step in job["steps"])
+            elif name != "publish":
                 assert "write" not in job.get("permissions", {}).values()
             for step in job.get("steps", []):
                 if "run" in step:

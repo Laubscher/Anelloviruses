@@ -5,6 +5,7 @@ on:
     branches: [dev]
     paths:
       - 'config/sample_metadata.tsv'
+      - 'config/unclassified_sources.tsv'
       - 'config/alternative_starts.tsv'
       - 'scanellome_db/start_alerts.py'
       - 'config/ictv_exemplars.tsv'
@@ -14,6 +15,10 @@ on:
       - 'scanellome_db/visualization/reader.js'
       - 'scanellome_db/github_auth.py'
       - 'scanellome_db/candidate_pages.py'
+      - 'scanellome_db/unclassified.py'
+      - 'scanellome_db/unclassified_view.py'
+      - 'candidates/Unclassified/review.json'
+      - 'candidates/Unclassified/samples.json'
       - 'scanellome_db/review_board.py'
       - 'scanellome_db/review_alignment.py'
       - 'scanellome_db/review_profile.py'

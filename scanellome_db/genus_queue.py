@@ -7,10 +7,61 @@ from pathlib import Path
 from .candidate_state import sha
 from .config import GENERA, UNCLASSIFIED
 from .core import accession
+from .metadata import SPECIES_METADATA
 from .registry import encode, parse
 
 
 PARTIAL = {"partial_orf1_5prime", "partial_orf1_3prime", "partial_orf1_both"}
+
+# Pin the one-time GROUP migration to the original review from run 51108869320.
+# A new metadata conflict, even on the same accession, must stay on hold.
+GROUP_ORIGIN = "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+
+
+def metadata_routes(root, entries):
+    """Recollect only the original, untouched automatic Unclassified holds."""
+    pending = {key for key, row in entries.items()
+               if row.status == "deferred" and row.reason == SPECIES_METADATA
+               and row.source == "apply" and not row.in_database and not row.in_history
+               and re.fullmatch(r"[A-Z][A-Z0-9_]*[0-9]", key)}
+    if not pending or root is None:
+        return {}
+    from .review_removal import _verified
+    candidates = Path(root) / "candidates"
+    found = {}
+    for genus in (*GENERA.values(), UNCLASSIFIED):
+        folder = candidates / genus
+        path = folder / "review.json"
+        if any(p.is_symlink() for p in (candidates, folder, path)):
+            raise ValueError("Invalid candidate review path: " + genus)
+        if not path.is_file():
+            continue
+        review = json.loads(path.read_bytes())
+        if review.get("genus") != genus or review.get("schema") != "scanellome-candidate-review-v1":
+            raise ValueError("Invalid candidate review ledger: " + genus)
+        for field in ("withdrawn", "start_revisions", "monitored"):
+            pending.difference_update(review.get(field, {}))
+        for key, row in review["records"].items():
+            acc = row["accession"]
+            if acc not in pending:
+                continue
+            if (genus != UNCLASSIFIED or row["status"] != "open"
+                    or row.get("origins") != [GROUP_ORIGIN] or row.get("reasons") != [SPECIES_METADATA]
+                    or row.get("registry_status_at_hold") not in (None, "deferred")
+                    or any(field in row for field in ("recombination", "resolution", "recheck", "prior_holds"))):
+                pending.discard(acc)
+                continue
+            digest = row["sequence_sha256"]
+            if not re.fullmatch("[0-9a-f]{64}", digest):
+                raise ValueError("Invalid hold digest: " + acc)
+            name = "sequences/" + digest + ".fasta"
+            path = folder / name
+            if (path.parent.is_symlink() or path.is_symlink() or not path.is_file()
+                    or not _verified({name: path.read_bytes()}, key, row)):
+                raise ValueError("Unverified metadata hold: " + acc)
+            found.setdefault(acc, []).append(tuple(row["kinds"]))
+    return {acc: UNCLASSIFIED for acc, kinds in found.items()
+            if acc in pending and sorted(kinds) == [("download",), ("orf1",)]}
 
 
 def automatic_partial(row):
@@ -65,7 +116,7 @@ def destinations(entries, root=None):
     """Legacy other_genus entries have no recorded destination."""
     routes = {"other_genus": UNCLASSIFIED}
     routes.update({"other_genus_" + genus.lower(): genus for genus in GENERA.values()})
-    return partial_routes(root, entries) | {
+    return partial_routes(root, entries) | metadata_routes(root, entries) | {
         key: routes[row.reason]
         for key, row in entries.items()
         if row.reason in routes and row.status == "deferred" and row.source == "apply"
@@ -80,6 +131,17 @@ def retry_destinations(root, entries):
     Keep these distinct from other_genus transfers. A new assignment in a
     different genus must still pass the normal transfer procedure.
     """
+    def read(name):
+        path = Path(root) / name
+        if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink():
+            raise ValueError("Invalid candidate review path: " + name)
+        return path.read_bytes() if path.is_file() else None
+
+    return active_no_hits(read, entries)
+
+
+def active_no_hits(read, entries):
+    """Share review eligibility between acquisition and the candidate download."""
     pending = {
         key for key, row in entries.items()
         if row.status == "review" and row.reason == "no_hit" and row.source == "apply"
@@ -90,14 +152,12 @@ def retry_destinations(root, entries):
         return {}
     routes, blocked = {}, set()
     for genus in (*GENERA.values(), UNCLASSIFIED):
-        folder = Path(root) / "candidates" / genus
-        path, state = folder / "review.json", folder / "state.json"
-        if path.is_symlink() or folder.is_symlink() or state.is_symlink():
-            raise ValueError("Invalid candidate review path: " + genus)
-        if not path.is_file():
+        prefix = "candidates/" + genus + "/"
+        raw = read(prefix + "review.json")
+        if raw is None:
             continue
-        raw = path.read_bytes()
-        if state.is_file() and json.loads(state.read_bytes()).get("review_sha256") != sha(raw):
+        state = read(prefix + "state.json")
+        if state is not None and json.loads(state).get("review_sha256") != sha(raw):
             raise ValueError("Candidate review checksum mismatch: " + genus)
         review = json.loads(raw)
         if review.get("genus") != genus or review.get("schema") != "scanellome-candidate-review-v1":

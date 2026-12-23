@@ -18,7 +18,7 @@ from tempfile import TemporaryDirectory
 from . import align
 from .config import GENERA
 from .core import accession, digest, records, write_tsv
-from .metadata import fields, version
+from .metadata import canonical_group as _bucket, fields, version
 from .identity_view import COLUMNS, write_view
 
 SCHEMA = "scanellome-pairwise-v1"
@@ -121,12 +121,6 @@ def _read_records(data, index):
 
 def _pct(m, n):
     return f"{100 * m / n:.6f}"
-
-
-def _bucket(genus, group):
-    if genus in (GENERA["he"], GENERA["sade"]) and group == genus:
-        return "n/a"
-    return group
 
 
 def _pairs(index, table, read):

@@ -64,7 +64,7 @@ function displayDataset(record){
  const dataset=JSON.parse(JSON.stringify(record.json));
  // Auspice treats the literal "Unassigned" as missing and drops it from filters.
  const showNoHits=record.preview?.whole_tree&&record.preview.no_hit_accessions?.length;
- const displayLabel=value=>showNoHits&&value==='Unassigned'?'Unassigned (no hit)':value;
+ const displayLabel=value=>showNoHits&&value==='Unassigned'?'Unclassified (no hit)':value;
  const short=value=>{
   const prefix=record.name;
   return typeof value==='string'&&prefix&&value.startsWith(prefix)&&['_','-',' '].includes(value[prefix.length])?value.slice(prefix.length+1):value;

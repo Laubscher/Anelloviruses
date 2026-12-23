@@ -355,6 +355,11 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
         target = str(decision.get("species", "")).split("/")
         provisional = (kind == "validated" and reason == "no_hit" and decision.get("action") == "release"
                        and len(target) == 3 and provisional_label(genus, target[0], target[1]))
+        pending_species = (kind == "review" and reason == "no_hit" and not decision
+                           and any("orf1" in item.get("kinds", ()) for _, item in pair))
+        if pending_species:
+            names = ["Unclassified"]
+            note = "Species pending manual validation. Rechecked on the next update."
         if provisional:
             names = [target[1]]
             text = "Species pending manual classification"
@@ -471,7 +476,7 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
                         f'autocomplete="off">{name}')
         data = " ".join(f'data-{k}="{escape(str(v))}"' for k, v in attrs.items())
         badge = escape(BADGES.get(kind, kind.capitalize()))
-        if provisional:
+        if provisional or pending_species:
             badge = "Unclassified"
         color = kind if kind in BADGES else "other"
         if attrs.get("hold"):

@@ -229,10 +229,12 @@ def publish_pages(repo, *, token):
     from .config import GENERA
     from .publication import GitHub, Publisher
     from .registry import parse
+    from .unclassified import CandidateDownload
 
     if not token:
         raise ValueError("Set GH_TOKEN to publish the candidate interface")
     service = Publisher(repo)
+    pending = CandidateDownload(service)
 
     with git_credentials(token):
         service.git("fetch", "origin", "+refs/heads/dev:refs/remotes/origin/dev")
@@ -247,12 +249,14 @@ def publish_pages(repo, *, token):
             planned_states.clear()
             planned_states.update(states)
             hosts = (service.blob("origin/dev", "src/lookUpTable/HOST.csv") or b"").decode("utf-8-sig")
-            return refresh_pages(pages, current_states=states, history=read_table(repo), web=True, repo=repo,
-                                 host_rows=list(csv.reader(hosts.splitlines())), review_registry=registry,
-                                 references=references)
+            files = refresh_pages(pages, current_states=states, history=read_table(repo), web=True, repo=repo,
+                                  host_rows=list(csv.reader(hosts.splitlines())), review_registry=registry,
+                                  references=references)
+            return pending.plan(pages, files)
 
         def before_push(_pages):
             service.git("fetch", "origin", "+refs/heads/dev:refs/remotes/origin/dev")
+            pending.verify()
             if service.blob("origin/dev", "src/accessions.tsv") != registry_data:
                 raise ValueError("Accession registry changed. Refresh the candidate interface again.")
             if references != review_references(repo, service=service, ref="origin/dev", registry=registry):
