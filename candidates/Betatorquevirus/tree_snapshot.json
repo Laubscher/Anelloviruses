@@ -1,4 +1,7 @@
 {
+  "curation_overlay": [
+    "PZ726406"
+  ],
   "fasta": "candidate_sequences.fasta",
   "groups": {
     "A": 1392,
@@ -10,7 +13,7 @@
     "G": 1823,
     "H": 376,
     "J": 414,
-    "K": 1524,
+    "K": 1525,
     "NA": 44
   },
   "omitted_records": [],
@@ -5112,5 +5115,5 @@
     "PZ934702"
   ],
   "schema": "scanellome-candidate-tree-snapshot-v1",
-  "sha256": "1a6bce59557ef0dce969bc726d9c138963dcb13a8332b3550a2b2701f96ac79d"
+  "sha256": "f174ab84e94ee52d86e8be28c4f77dacc1338518dee2fe64eea7a36056da6de6"
 }
