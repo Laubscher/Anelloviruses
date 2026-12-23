@@ -882,9 +882,16 @@ window.scanGetCluster=function(ticket,accession){
     context.schema!=='scanellome-candidate-annotation-context-v1'||context.genus!==view.name||
     !published.state_sha256||published.state_sha256!==context.state_sha256||
     context.generation!==published.generation)return null;
- if(!memberIndexes.has(context)){
+ if(!memberIndexes.has(view)){
   const index=new Map(),invalid=new Set();
-  for(const [rep,cluster] of Object.entries(context.clusters)){
+  const clusters=new Map(Object.entries(context.clusters));
+  for(const [rep,projected] of Object.entries(view.projected_clusters||{})){
+   if(!Array.isArray(projected?.members)||!projected.members.every(id=>Object.hasOwn(view.cluster_orf1||{},id)))continue;
+   const regular=clusters.get(rep);
+   if(regular&&!regular.members?.every(id=>projected.members.includes(id)))continue;
+   clusters.set(rep,{...projected,projected:true});
+  }
+  for(const [rep,cluster] of clusters){
    if(cluster?.representative!==rep||!Array.isArray(cluster.members)||
       cluster.members.length!==cluster.count||!cluster.members.includes(rep))continue;
    for(const key of cluster.members){
@@ -895,10 +902,13 @@ window.scanGetCluster=function(ticket,accession){
    }
   }
   for(const [key,cluster] of index)if(invalid.has(cluster))index.delete(key);
-  memberIndexes.set(context,index);
+  memberIndexes.set(view,index);
  }
- const cluster=memberIndexes.get(context).get(accession);
- return cluster?{representative:cluster.representative,members:cluster.members.slice()}:null;
+ const cluster=memberIndexes.get(view).get(accession);
+ if(!cluster)return null;
+ const result={representative:cluster.representative,members:cluster.members.slice()};
+ if(cluster.projected)result.projected=true;
+ return result;
 };
 function comparisonTable(){
  return view?.molecule==='aa'?protein.comparison:changes[current];

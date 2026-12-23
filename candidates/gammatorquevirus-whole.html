@@ -2275,7 +2275,8 @@ function mountClusterView(options,editor){
   const pair=orfTrim([rep,other].map(key=>rows.get(key)['aligned'+unit]));
   const {gaps,gapSites,substitutions}=orfDifferences(...pair);
   put('orfComparison',rep+' vs '+other);
-  put('orfStats',substitutions+' substitutions - '+gapSites+' gap columns');
+  put('orfStats',substitutions+(substitutions===1?' substitution':' substitutions')+' - '+
+    gapSites+(gapSites===1?' gap column':' gap columns'));
   el('orfNext').disabled=el('orfBack').disabled=gaps.length<2;
   el('orfNext').hidden=el('orfBack').hidden=gaps.length<2;
   put('orfGap','No gaps');
@@ -2304,6 +2305,7 @@ function mountClusterView(options,editor){
  }
  function permission(){
   if(!valid())return 'Reload the current candidate.';
+  if(state.cluster?.projected)return 'Representative changes are unavailable for provisional clusters.';
   if(state.record.cluster_orf1[state.rep].exemplar)return 'This representative is an ICTV exemplar. The cluster is read-only here.';
   if(!editor?.available())return 'Preview only. Open the current candidate tree on the SCANellome website to save a change.';
   if(saved)return 'Request saved. Reload after candidate processing finishes.';
@@ -2329,6 +2331,7 @@ function mountClusterView(options,editor){
    b.setAttribute('aria-pressed',String(on));b.closest('tr').setAttribute('aria-selected',String(on));
   }
   el('orfChange').open=false;
+  el('orfActions').hidden=!!state.cluster?.projected;
   el('orfReceipt').hidden=true;
   el('orfConfirm').checked=false;el('orfReason').value='';
   const lock=record.cluster_orf1[rep].exemplar;
@@ -2379,7 +2382,8 @@ function mountClusterView(options,editor){
    el('orfLoad').hidden=true;el('orfBody').hidden=false;
    for(const key of ['orfFiles','orfCompare','orfActions','orfPairLabel'])el(key).hidden=!other;
    put('orfNote','NT FASTA preserves the original ORF1, including any terminal stop. AA and aligned files follow the tree alignment.'+
-     (other?' Identity uses the direct NT comparison with '+rep+'.':''));
+     (other?' Identity uses the direct NT comparison with '+rep+'.':'')+
+     (cluster?.projected?' This cluster includes provisional assignments. Its representative is read-only.':''));
    writeRows();if(other)choose(other);
    dialog.scrollTop=0;
   }catch(e){el('orfBody').hidden=true;el('orfLoad').hidden=false;put('orfLoad',e.message+' Reopen the current tree to retry.')}
@@ -2773,9 +2777,16 @@ window.scanGetCluster=function(ticket,accession){
     context.schema!=='scanellome-candidate-annotation-context-v1'||context.genus!==view.name||
     !published.state_sha256||published.state_sha256!==context.state_sha256||
     context.generation!==published.generation)return null;
- if(!memberIndexes.has(context)){
+ if(!memberIndexes.has(view)){
   const index=new Map(),invalid=new Set();
-  for(const [rep,cluster] of Object.entries(context.clusters)){
+  const clusters=new Map(Object.entries(context.clusters));
+  for(const [rep,projected] of Object.entries(view.projected_clusters||{})){
+   if(!Array.isArray(projected?.members)||!projected.members.every(id=>Object.hasOwn(view.cluster_orf1||{},id)))continue;
+   const regular=clusters.get(rep);
+   if(regular&&!regular.members?.every(id=>projected.members.includes(id)))continue;
+   clusters.set(rep,{...projected,projected:true});
+  }
+  for(const [rep,cluster] of clusters){
    if(cluster?.representative!==rep||!Array.isArray(cluster.members)||
       cluster.members.length!==cluster.count||!cluster.members.includes(rep))continue;
    for(const key of cluster.members){
@@ -2786,10 +2797,13 @@ window.scanGetCluster=function(ticket,accession){
    }
   }
   for(const [key,cluster] of index)if(invalid.has(cluster))index.delete(key);
-  memberIndexes.set(context,index);
+  memberIndexes.set(view,index);
  }
- const cluster=memberIndexes.get(context).get(accession);
- return cluster?{representative:cluster.representative,members:cluster.members.slice()}:null;
+ const cluster=memberIndexes.get(view).get(accession);
+ if(!cluster)return null;
+ const result={representative:cluster.representative,members:cluster.members.slice()};
+ if(cluster.projected)result.projected=true;
+ return result;
 };
 function comparisonTable(){
  return view?.molecule==='aa'?protein.comparison:changes[current];
