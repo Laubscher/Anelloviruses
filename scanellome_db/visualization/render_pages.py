@@ -212,6 +212,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
     if source_href not in {"viewer-source.zip", "../viewer-source.zip", "../../viewer-source.zip"}:
         raise ValueError("Invalid viewer source path")
     annotation = curation = None
+    target_iq = False
     if preview and public:
         record = allsets[slug]
         context = record.get("annotation_context")
@@ -229,6 +230,14 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
                 and review_context.get("state_sha256") == publication.get("state_sha256")
                 and record["preview"]["input_kind"] == "candidate_sequences"):
             curation = review_context
+            target_iq = (
+                record.get("iqtree", {}).get("engine") == "FastTree"
+                and not record["preview"].get("targeted")
+                and publication.get("target_version") == record["version"]
+                and type(publication.get("generation")) is int and publication["generation"] >= 0
+                and isinstance(publication.get("state_sha256"), str)
+                and bool(re.fullmatch(r"[0-9a-f]{64}", publication["state_sha256"]))
+            )
     page = (HERE / "shell.html").read_text(encoding="utf-8")
     page = re.sub(r"@@ALIGNEDSTART@@(.*?)@@ALIGNEDEND@@", lambda m: "" if whole else m[1], page, flags=re.S)
     page = re.sub(
@@ -274,7 +283,10 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         scope = ("All retained sequences" + (" in group " + group if group else "")
                  if all_sequences else "Candidate representatives only")
         held = len(review.get("no_hit_accessions", [])) + len(review.get("multiple_species_accessions", []))
-        if held:
+        if review.get("targeted"):
+            title = active[slug] + " - Targeted IQ-TREE review - SCANellome Database"
+            scope = "Selected tips only, including pending reviews where indicated. This tree does not alter assignments"
+        elif held:
             scope = f'{review["candidates"]} retained sequences + {held} awaiting review'
         button = ""
         notice = (
@@ -315,6 +327,8 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
                 if curation.get("start_alerts"):
                     button = ('<select id="startAlertPicker" aria-label="Review unusual ORF1 starts" '
                               'title="Choose a candidate to inspect its ORF1 start" hidden></select>' + button)
+            if target_iq:
+                button += '<button id="targetIQOpen" type="button">Request IQ-TREE</button>'
             if annotation:
                 notice = notice.replace("</section>", '<p>Click a tip to <strong>Edit host</strong> for that accession. Click a representative star to <strong>Edit genotype</strong> for the cluster.</p></section>', 1)
                 conflicts = annotation.get("conflicts", {})
@@ -352,6 +366,8 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
                              + "".join(group_links) + '</nav>')
                 notice = notice.replace("</section>", group_nav + "</section>", 1)
         label = "Candidate " + str(allsets[slug]["version"]) + (" - Group " + group if group else "")
+        if review.get("targeted"):
+            label = "Targeted IQ-TREE review - " + str(allsets[slug]["version"])
         if whole:
             label += " - Full tree"
         if public and published["status"] != "current":
@@ -423,6 +439,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
         ) if preview and public else "",
         "GITHUBAUTHCLIENT": (HERE / "github_auth.js").read_text(encoding="utf-8") if preview and public else "",
         "CURATIONDIALOG": (HERE / "curation.html").read_text(encoding="utf-8") if curation else "",
+        "TARGETIQCLIENT": (HERE / "target_iq.js").read_text(encoding="utf-8") if target_iq else "",
         "CURATIONCLIENT": (HERE / "curation_client.js").read_text(encoding="utf-8") if curation else "",
         "ANNOTATIONCLIENT": (HERE / "annotation_client.js").read_text(encoding="utf-8") if annotation or curation else "",
         "ANNOTATIONDIALOG": (

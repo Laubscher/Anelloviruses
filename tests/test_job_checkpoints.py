@@ -127,7 +127,9 @@ def test_update_on_fresh_checkouts_with_retry(jobs, repo, tmp_path, monkeypatch,
     info = actions.finalize_candidates(persist, payload, restore=True)
     assert info["genera"] == ["Betatorquevirus"] and info["source_sha"] != repo.revision()
     db = persist / "candidates/Betatorquevirus"
-    assert json.loads((db / "state.json").read_bytes())["generation"] == (1 if kind == "empty" else 2)
+    state = json.loads((db / "state.json").read_bytes())
+    assert state["generation"] == 1
+    assert state["parent_state_sha256"] is None
     if kind == "records":
         assert len(list((persist / "src").glob("db_Betatorquevirus*/*/NZ123456*.fasta"))) == 1
         assert "NZ123458" in (db / "review.tsv").read_text()

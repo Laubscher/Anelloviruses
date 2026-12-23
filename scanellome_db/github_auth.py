@@ -252,6 +252,8 @@ def publish_pages(repo, *, token):
             files = refresh_pages(pages, current_states=states, history=read_table(repo), web=True, repo=repo,
                                   host_rows=list(csv.reader(hosts.splitlines())), review_registry=registry,
                                   references=references)
+            from . import taxonomic_review
+            taxonomic_review.attach(pages, files, repo, service=service, current_states=states)
             return pending.plan(pages, files)
 
         def before_push(_pages):

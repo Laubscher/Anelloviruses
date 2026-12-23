@@ -45,6 +45,10 @@ def queued_request_path(name):
     if name in (".github/requests/beta-gamma.txt", ".github/requests/identity-pairs.json") or annotation_request_path(name):
         return True
     match = isinstance(name, str) and re.fullmatch(
+        r"\.github/requests/(?:target-iq|taxonomy)/([A-Za-z]+)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json", name)
+    if match:
+        return match[1] in GENERA.values()
+    match = isinstance(name, str) and re.fullmatch(
         r"\.github/requests/review-ignored/([A-Za-z]+)/20[0-9]{2}\.[1-9][0-9]*(?:\.rc[1-9][0-9]*)?\.json", name)
     return bool(match and match[1] in GENERA.values())
 

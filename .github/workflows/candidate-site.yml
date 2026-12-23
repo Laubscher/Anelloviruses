@@ -5,6 +5,12 @@ on:
     branches: [dev]
     paths:
       - 'config/sample_metadata.tsv'
+      - 'scanellome_db/taxonomic_review.py'
+      - 'scanellome_db/link_audit.py'
+      - 'scanellome_db/visualization/taxonomy.html'
+      - 'scanellome_db/visualization/taxonomy.js'
+      - 'scanellome_db/visualization/target_iq.js'
+      - '.github/requests/taxonomy/*/*.json'
       - 'config/unclassified_sources.tsv'
       - 'config/alternative_starts.tsv'
       - 'scanellome_db/start_alerts.py'

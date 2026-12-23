@@ -62,7 +62,9 @@ def test_published_baseline_changes_only_after_actual_publication(registered, tm
     updated = json.loads(published["files"]["tree_snapshot.json"])
     assert "XY123456" in updated["published_representatives"]
     assert updated["published_fasta_sha256"] != snapshot["published_fasta_sha256"]
-    assert published["state"]["generation"] == first["state"]["generation"] + 1
+    assert published["state"]["target_version"] != first["state"]["target_version"]
+    assert published["state"]["generation"] == 0
+    assert published["state"]["parent_state_sha256"] == first["state_sha256"]
 
 
 def test_bad_new_sequence_is_reviewed_without_entering_tree(registered, tmp_path):

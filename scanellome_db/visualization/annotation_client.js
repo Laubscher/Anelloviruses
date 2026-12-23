@@ -98,6 +98,20 @@ function createCandidateAnnotationClient(context, options={}){
   const receipt=context.receipts[file.value?.request_id];
   return receipt&&['applied','rejected'].includes(receipt.status)&&receipt.request_sha256===file.digest;
  }
+ async function saveRequest(item,action,epoch){
+   const {id,file,digest:expected,content}=item;
+   const found=await readFile(file,true);
+   if(found){
+    if(found.digest!==expected)throw new Error('GitHub returned a conflicting request. Reload the candidate.');
+    return {request_id:id,recovered:true,url:'https://github.com/Laubscher/Anelloviruses/blob/dev/'+file};
+   }
+   await currentState();
+   if(epoch!==session||!token)throw new Error('GitHub was disconnected.');
+   const body={message:'Request '+action+' for '+context.genus+' candidate',branch:'dev',content};
+   const saved=await call(api+'/contents/'+file,{method:'PUT',body:JSON.stringify(body)});
+   if(!/^[a-f0-9]{40}$/.test(saved?.commit?.sha))throw new Error('GitHub did not confirm the commit. Retry to check your request.');
+   return {request_id:id,url:'https://github.com/Laubscher/Anelloviruses/commit/'+saved.commit.sha};
+ }
  return {
   normalize:normalized,
   account:()=>{syncAuth();return login},
@@ -116,6 +130,29 @@ function createCandidateAnnotationClient(context, options={}){
     login=user.login;return login;
    }catch(error){if(epoch===session)token='';throw error}
   },
+  async submitTaxonomy(value){
+   syncAuth();
+   if(!genotype||!token||!login)throw new Error('Connect to GitHub before saving.');
+   const id=value?.request_id,epoch=session;
+   if(value?.schema!=='scanellome-taxonomy-proposal-v1'||value.genus!==context.genus||
+      value.state_sha256!==context.state_sha256||typeof id!=='string'||
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id)||
+      !Array.isArray(value.edits)||!value.edits.length||value.edits.length>5000)throw new Error('Invalid proposal for this candidate.');
+   const raw=JSON.stringify(value)+'\n';
+   if(bytes(raw).length>1024*1024)throw new Error('Save a smaller proposal.');
+   const file='.github/requests/taxonomy/'+context.genus+'/'+id+'.json';
+   return saveRequest({id,file,content:base64(raw),digest:await digest(bytes(raw))},'taxonomy review',epoch);
+  },
+  async submitTargetIQ(ids,reason,id){
+   syncAuth();
+   if(!curation||!token||!login)throw new Error('Connect to GitHub before saving.');
+   const record=options.targetRecord,epoch=session;
+   if(record?.curation_context!==curation)throw new Error('Reload the current candidate tree.');
+   const value=targetIQRequest(record,ids,reason,id);
+   const file='.github/requests/target-iq/'+context.genus+'/'+value.request_id+'.json';
+   const raw=JSON.stringify(value,null,2)+'\n';
+   return saveRequest({id,file,content:base64(raw),digest:await digest(bytes(raw))},'targeted IQ-TREE',epoch);
+  },
   async submitCuration(selection){
    syncAuth();
    if(!curation||!token||!login)throw new Error('Connect to GitHub before saving.');
@@ -129,18 +166,7 @@ function createCandidateAnnotationClient(context, options={}){
     const raw=JSON.stringify(value,null,2)+'\n';
     curating={signature,id,file,content:base64(raw),digest:await digest(bytes(raw))};
    }
-   const {id,file,digest:expected,content}=curating;
-   const found=await readFile(file,true);
-   if(found){
-    if(found.digest!==expected)throw new Error('GitHub returned a conflicting request. Reload the candidate.');
-    return {request_id:id,recovered:true,url:'https://github.com/Laubscher/Anelloviruses/blob/dev/'+file};
-   }
-   await currentState();
-   if(epoch!==session||!token)throw new Error('GitHub was disconnected.');
-   const body={message:'Request '+change.action+' for '+context.genus+' candidate',branch:'dev',content};
-   const saved=await call(api+'/contents/'+file,{method:'PUT',body:JSON.stringify(body)});
-   if(!/^[a-f0-9]{40}$/.test(saved?.commit?.sha))throw new Error('GitHub did not confirm the commit. Retry to check your request.');
-   return {request_id:id,url:'https://github.com/Laubscher/Anelloviruses/commit/'+saved.commit.sha};
+   return saveRequest(curating,change.action,epoch);
   },
   async submit(edits){
    syncAuth();

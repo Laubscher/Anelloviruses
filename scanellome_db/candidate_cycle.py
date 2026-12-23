@@ -12,7 +12,7 @@ from .acquisition import collect
 from .application import apply_run
 from .candidate_annotations import apply_rules, finalize_export_metadata, ledger_for, published_compatible, source_metadata
 from .candidate_state import (
-    candidate_lease, empty_review, filtered_tree_files, install_candidate, json_bytes, load_candidate,
+    GenerationBase, candidate_lease, empty_review, filtered_tree_files, install_candidate, json_bytes, load_candidate,
     observe_review, open_holds, recover_candidates, repository, review_table, sample_file, sha, snapshot_files,
     supersede_no_hits, tree_groups,
 )
@@ -160,7 +160,7 @@ def _observe(ledger, sequences, observation):
     return key
 
 
-def _close_transfers(repo, routes, accepted):
+def _close_transfers(repo, routes, accepted, generation_bases):
     """Close the originating observations only after a confirmed integration."""
     moved = {a: accepted[a] for a in routes if a in accepted}
     if not moved:
@@ -183,11 +183,12 @@ def _close_transfers(repo, routes, accepted):
                            target_genus=moved[key], via=routes[key]))
                 changed = True
         if changed:
+            generation_bases.setdefault(genus, GenerationBase.capture(bundle))
             state, files = bundle["state"], bundle["files"]
             counts = dict(state["counts"], open_review=sum(r["status"] == "open" for r in review["records"].values()))
             updated, _ = snapshot_files(repo, genus, files["representatives.fasta"],
                 json.loads(files["members.json"]), review, sequences, version=state["target_version"],
-                counts=counts, previous=bundle)
+                counts=counts, previous=bundle, generation_base=generation_bases[genus])
             install_candidate(repo, genus, updated, expected_state_hash=bundle["state_sha256"])
 
 
@@ -318,8 +319,10 @@ def _correct_representative(repo, genus, change, protected, ledger):
 
 
 def _build_genus(repo, genus, output, *, requested_version, threads, observations, review_edit=None,
-                 samples=None, retries=(), automatic_review=None, automatic_start_update=False):
+                 samples=None, retries=(), automatic_review=None, automatic_start_update=False,
+                 generation_base=None, update=False):
     bundle = load_candidate(repo, genus)
+    generation_base = generation_base or GenerationBase.capture(bundle)
     initial_hash = bundle["state_sha256"] if bundle else None
     published_path = previous(repo, genus)
     published = published_path.stem[len(genus) + 1:]
@@ -457,7 +460,8 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
             counts["tree_sequences"] = len(records(tree_files["all_sequences.fasta"].decode()))
         held_keys = {row["accession"] for row in observations}
         held_samples = {key: row for key, row in (samples or {}).items() if accession(key) in held_keys}
-        files, changed = snapshot_files(repo, genus, fasta_bytes(keep), prior_members, review, sequences, version=existing_target or target, counts=counts, previous=bundle, tree_files=tree_files, samples=held_samples)
+        files, changed = snapshot_files(repo, genus, fasta_bytes(keep), prior_members, review, sequences, version=existing_target or target, counts=counts, previous=bundle, tree_files=tree_files, samples=held_samples,
+                                        generation_base=generation_base)
         if changed:
             bundle = install_candidate(repo, genus, files, expected_state_hash=bundle["state_sha256"] if bundle else None)
     held = {a for a, digest in open_holds(review) if a in current and sha(current[a][1].encode()) == digest and a not in protected}
@@ -601,7 +605,7 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
                                         version=target, counts=counts, previous=bundle, tree_files=tree_files,
                                         annotations=ledger if ledger["rules"] or "inherited" in ledger or
                                         (bundle and "annotations.json" in bundle["files"]) else None,
-                                        samples=samples)
+                                        samples=samples, generation_base=generation_base, update=update)
         if inherit:
             table = catalogue(genus, files)
             archive.project(table)
@@ -721,10 +725,12 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             _save(plan_path, plan)
             return dict(status="screened")
         bootstrap_errors = {}
+        generation_bases = {}
         for genus in selected:
             target = version or _default_version(repo, genus)
             if load_candidate(repo, genus) is None and (repo.root / "config/representatives" / genus / target / "review.json").exists():
                 try:
+                    generation_bases[genus] = GenerationBase()
                     _build_genus(repo, genus, output / "representatives" / genus, requested_version=target, threads=threads, observations=[])
                 except (ValueError, RuntimeError, OSError) as exc:
                     bootstrap_errors[genus] = str(exc)
@@ -794,7 +800,7 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             accepted = {p.name.split(".")[0]: p.parents[1].name.removeprefix("db_").split("-")[0]
                         for p in (run / "staging/src").glob("db_*/*/*.fasta")}
             selected = list(dict.fromkeys([*selected, *sorted(set(accepted.values()) & set(GENERA.values()))]))
-            _close_transfers(repo, effective.get("genus_queue", {}), accepted)
+            _close_transfers(repo, effective.get("genus_queue", {}), accepted, generation_bases)
         observations = _observations(snapshot, run)
         batches = _sample_batches(samples, accepted, observations)
         if observations.get(UNCLASSIFIED) or retries.get(UNCLASSIFIED):
@@ -835,7 +841,8 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                                         observations=observations.get(genus, []), samples=batches.get(genus),
                                         review_edit=review_args.get(genus), retries=retries.get(genus, ()),
                                         automatic_review=automatic.get(genus),
-                                        automatic_start_update=resolution is None and genus in review_args)
+                                        automatic_start_update=resolution is None and genus in review_args,
+                                        generation_base=generation_bases.get(genus), update=not refresh_only)
             except (ValueError, RuntimeError, OSError) as exc:
                 if genus in automatic:
                     raise ValueError("Automatic reference recheck could not be finalized: " + str(exc)) from exc

@@ -13,6 +13,7 @@ const editorOptions={auth:githubSession,el,reader,getRecord:()=>view,getTicket:(
 const annotationEditor=typeof mountCandidateAnnotations==='function'?mountCandidateAnnotations(editorOptions):null;
 const curator=typeof mountCandidateCuration==='function'?mountCandidateCuration(editorOptions,annotationEditor):null;
 const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const targetIQ=typeof mountTargetIQ==='function'?mountTargetIQ({...editorOptions,record:sets[initial]}):null;
 // Keep the source record and its curation contexts intact across tree changes.
 function topologyRecord(record){
  if(!protein)return record;
@@ -73,7 +74,7 @@ function branchSupport(win){
 function displayDataset(record){
  const dataset=JSON.parse(JSON.stringify(record.json));
  // Auspice treats the literal "Unassigned" as missing and drops it from filters.
- const showNoHits=record.preview?.whole_tree&&record.preview.no_hit_accessions?.length;
+ const showNoHits=(record.preview?.whole_tree||record.preview?.targeted)&&record.preview.no_hit_accessions?.length;
  const displayLabel=value=>showNoHits&&value==='Unassigned'?'Unclassified (no hit)':value;
  const short=value=>{
   const prefix=record.name;
@@ -216,11 +217,11 @@ function followTreeScroll(doc){
 }
 function noHitAccessions(v){
  const p=v?.preview;
- return preview&&p?.whole_tree&&Array.isArray(p.no_hit_accessions)?p.no_hit_accessions:[];
+ return preview&&(p?.whole_tree||p?.targeted)&&Array.isArray(p.no_hit_accessions)?p.no_hit_accessions:[];
 }
 function multipleAccessions(v){
  const p=v?.preview;
- return preview&&p?.whole_tree&&Array.isArray(p.multiple_species_accessions)?p.multiple_species_accessions:[];
+ return preview&&(p?.whole_tree||p?.targeted)&&Array.isArray(p.multiple_species_accessions)?p.multiple_species_accessions:[];
 }
 function pairMethods(v){
  const iq=v.iqtree,unit=v.molecule==='aa'?'amino acid':'nucleotide';
@@ -253,6 +254,14 @@ function setPreviewInfo(v){
  const allSequences=p.input_kind==='candidate_sequences',group=p.group?' - group '+escapeHTML(p.group):'';
  el('mt').textContent=v.name+(p.group?' - group '+p.group:'')+' - Provisional tree'+(snapshot?' - generation '+snapshot.generation:'');
  el('summary').innerHTML='<b>'+Number(v.r)+' candidate representatives</b><span class="speciesCount">'+Number(v.n)+' sequences - '+species+' species labels</span><span class="revision">'+title+group+' - '+escapeHTML(v.version)+'</span>';
+ if(p.targeted){
+  el('mt').textContent=v.name+' - Targeted IQ-TREE review - generation '+p.generation;
+  el('genusMethods').innerHTML='<h3>Selected tips only</h3><p>This review covers '+Number(v.n)+' selected tips, including '+pending+' awaiting review. It does not alter assignments or publish a release.</p>'+
+   '<h3>Reason for review</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHTML(p.reason)+'</p>'+
+   (pending?'<p>Pink diamonds mark tips with no hit. Orange triangles mark matches to multiple species. Use the review selector to locate these tips.</p>':'')+
+   '<h3>Tree construction</h3>'+pairMethods(v);
+  return;
+ }
  if(p.whole_tree){
   el('mt').textContent=v.name+' - Full candidate tree '+v.version;
   el('genusMethods').innerHTML='<h3>Full candidate tree</h3><p>This view uses the whole-genus tree from the candidate report. The midpoint root is for display. Filters keep the original branches and group labels.</p><p>Stars identify the '+Number(v.r)+' representatives in this tree. Group review highlights tips reported by the whole-genus check. The check covers whole species nested in a different group. The placement alone does not establish misclassification or recombination.</p>'+
@@ -443,7 +452,7 @@ async function display(id,navigation={}){
  el('home').setAttribute('aria-pressed','false');el('picker').value=id;
  el('picker').hidden=el('reset').hidden=el('about').hidden=false;controls(true);
  if(preview)el('picker').hidden=true;
- document.title=view.json.meta.title+(preview?' - Provisional tree':'')+' - SCANellome Database';reader.title=view.json.meta.title+' in Auspice';
+ document.title=view.json.meta.title+(preview&&!view.preview.targeted?' - Provisional tree':'')+' - SCANellome Database';reader.title=view.json.meta.title+' in Auspice';
  setInfo(view);
  el('alignmentStatus').hidden=true;
  try{
@@ -475,6 +484,7 @@ reader.addEventListener('load',()=>{
  if(protein){
   if(JSON.parse(doc.getElementById('scan-navigation').textContent).ticket!==serial)return;
   branchSupport(reader.contentWindow);
+  targetIQ?.attach(reader.contentWindow);
  }
  followTreeScroll(doc);
  el('terms').textContent=doc.getElementById('auspice-licenses').textContent;
@@ -496,7 +506,7 @@ addEventListener('message',event=>{
  const query=new URLSearchParams(event.data.query);
  setGroupControls(query.get('f_group')||'',query.get('f_species')||'');
 });
-const filename=()=>'SCANellome-'+view.name+(preview&&view.preview.group?'-group-'+view.preview.group:'')+'-'+view.version+(view.preview?.whole_tree?'-full-tree':preview?'-preview':'');
+const filename=()=>'SCANellome-'+view.name+(preview&&view.preview.group?'-group-'+view.preview.group:'')+'-'+view.version+(view.preview?.whole_tree?'-full-tree':view.preview?.targeted?'-targeted':preview?'-preview':'');
 const treeFilename=()=>filename()+(view.molecule?'-'+treeEngine+'-'+view.molecule.toUpperCase():'');
 el('json').onclick=()=>save(treeFilename()+'.json',JSON.stringify(view.json),'application/json');
 el('nwk').onclick=()=>save(treeFilename()+'.nwk',view.newick);

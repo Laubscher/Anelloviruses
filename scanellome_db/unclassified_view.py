@@ -1,10 +1,13 @@
-"""Read-only candidate listing for records awaiting a taxonomic assignment."""
+"""Unclassified candidate listing with local, exportable review drafts."""
 
+from base64 import b64encode
+from hashlib import sha256
 from html import escape
 import re
 from urllib.parse import quote
 
 
+_SHORT_NT = 1800
 _DOWNLOAD = '<a download href="Unclassified.fasta">Download FASTA</a>'
 _LISTING = re.compile(r'<aside id="unclassified-candidates"[^>]*>.*?</aside>', re.S)
 
@@ -40,12 +43,27 @@ _STYLES = """
 .pending{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;padding:1rem;background:#e7f3f2}
 .pending strong{flex:1 1 auto}
 .pending a{background:#066764;color:white;font-weight:600;padding:.55rem 1rem;border-radius:5px}
+.review{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;margin-top:1rem}
+.review button,.review select,.records input,.records textarea{font:inherit;border:1px solid #8ca8b7;border-radius:4px;padding:.35rem .5rem;background:white;color:inherit}
+.review button{color:#066764;font-weight:650;margin-left:auto;cursor:pointer;border-color:currentColor}
+.draft-help{font-size:.9rem;color:#415f76;margin:.4rem 0 .9rem}
 .records{font-size:.93rem}
+.review[hidden],.records tr[hidden]{display:none}
+.records summary{color:#075ca4;font-weight:600;cursor:pointer}
+.records label{display:block;margin-top:.4rem}
+.records input,.records textarea{box-sizing:border-box;display:block;width:100%;min-width:0}
+.records textarea{resize:vertical}
+.records details{min-width:0}
 .records td,.records th{overflow-wrap:anywhere;vertical-align:top}
+@media(min-width:961px) and (max-width:1100px){.records{font-size:.875rem}}
 @media(min-width:961px){
- .records th:first-child,.records td:nth-child(3),.records td:nth-child(6),.records td:last-child{white-space:nowrap}
- .records td:nth-child(2){width:22%}
- .records td:nth-child(4){width:19%}
+ .records th,.records td{padding:.65rem .45rem}
+ .records th,.records td:nth-child(6){overflow-wrap:normal}
+ .records th:first-child,.records td:nth-child(3){white-space:nowrap}
+ .records td:nth-child(2){width:18%}
+ .records td:nth-child(4){width:15%}
+ .records td:nth-child(5){width:14%}
+ .records td:last-child{width:19%}
 }
 .records tbody tr:hover{background:#f3f8fa}
 .records td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
@@ -59,34 +77,112 @@ _STYLES = """
  .records td:nth-child(3){text-align:left}
  .records td::before{content:attr(data-label);color:#415f76}
  .records tr{margin-bottom:1rem}
+ .review button{margin-left:0}
 }
 """
 
 
+_DRAFT = r"""
+(() => {
+  const rows = [...document.querySelectorAll('.records tbody tr')];
+  const filter = document.getElementById('show-records');
+  const status = document.getElementById('shown');
+  function refresh() {
+    let showing = 0;
+    for (const row of rows) {
+      row.hidden = (filter.value === 'short' && row.dataset.short !== 'yes') ||
+                   (filter.value === 'partial' && row.dataset.partial !== 'yes');
+      if (!row.hidden) showing++;
+    }
+    status.textContent = showing + ' of ' + rows.length + ' shown';
+  }
+  function fields(row) {
+    return [...row.querySelectorAll('input, textarea')].map(field => field.value.trim());
+  }
+  for (const row of rows) {
+    row.addEventListener('input', () => {
+      row.querySelector('summary').textContent = fields(row).some(Boolean) ? 'Edit draft' : 'Add draft';
+    });
+  }
+  function cell(value) {
+    const text = value.replace(/[\t\r\n]+/g, ' ').trim();
+    const safe = /^[=+@-]/.test(text) ? "'" + text : text;
+    return safe.includes('"') ? '"' + safe.replace(/"/g, '""') + '"' : safe;
+  }
+  document.getElementById('export-review').addEventListener('click', () => {
+    const table = [['accession', 'accession_version', 'length_nt', 'below_1800_nt',
+                    'reported_partial', 'suggested_genus', 'suggested_species', 'note']];
+    for (const row of rows) {
+      const data = row.dataset;
+      table.push([data.accession, data.version, data.length, data.short, data.partial, ...fields(row)]);
+    }
+    const text = table.map(values => values.map(cell).join('\t')).join('\n') + '\n';
+    const url = URL.createObjectURL(new Blob([text], {type: 'text/tab-separated-values;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.download = 'Unclassified-review.tsv';
+    link.href = url;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  filter.addEventListener('change', refresh);
+  refresh();
+  document.getElementById('review-controls').hidden = false;
+})();
+"""
+
+
+def _draft_cell(version):
+    return (
+        '<td data-label="Suggestion"><details><summary>Add draft</summary>'
+        f'<label>Genus<input aria-label="Genus for {version}" maxlength="96" autocomplete="off"></label>'
+        f'<label>Species<input aria-label="Species for {version}" maxlength="128" autocomplete="off"></label>'
+        f'<label>Note<textarea aria-label="Note for {version}" rows="3" maxlength="1000" autocomplete="off"></textarea></label>'
+        '</details></td>'
+    )
+
+
 def render(rows) -> str:
-    """Render a static page next to the Candidates index and the FASTA."""
+    """Keep draft fields separate from the committed listing and FASTA."""
     from .candidate_pages import _page
 
     if not rows:
         return _page("Unclassified", '<p class="notice">No ORF1 sequences await classification.</p>')
     columns = (("length", "Length (nt)"), ("isolate", "Isolate"), ("host", "Host"),
                ("country", "Country"), ("date", "Collection date"))
+    short = sum(row["length"] < _SHORT_NT for row in rows)
+    partial = sum((row.get("study") or {}).get("partial") == "1" for row in rows)
     body = [
         '<div class="pending"><strong>' + _count(len(rows)) + '</strong>' + _DOWNLOAD + '</div>',
         '<p>These ORF1 candidates await manual validation and are excluded from species counts. '
         'Names and genera reported by the authors are shown for context. '
         'Select an accession for GenBank or a study label for the paper.</p>',
+        f'<p><strong>{short} below {_SHORT_NT:,} nt</strong> and <strong>{partial} reported as partial</strong>. '
+        'Short sequences stay in the FASTA. Length alone does not establish completeness.</p>',
+        '<div id="review-controls" class="review" hidden>'
+        '<label>Show <select id="show-records"><option value="all">All records</option>'
+        f'<option value="short">Below {_SHORT_NT:,} nt</option>'
+        '<option value="partial">Reported partial</option></select></label>'
+        '<span id="shown" role="status"></span><button type="button" id="export-review">Export all rows as TSV</button></div>',
+        '<p class="draft-help">Suggestions stay in this tab and do not change assignments. '
+        'Export before leaving. The TSV includes hidden rows.</p>',
+        '<noscript>Enable JavaScript to filter records and export drafts.</noscript>',
         '<table class="records" aria-label="Unclassified ORF1 sequences"><thead><tr>'
         '<th scope="col">Accession</th><th scope="col">Study label</th>',
         *(f'<th scope="col">{label}</th>' for _, label in columns),
-        '</tr></thead><tbody>',
+        '<th scope="col">Suggestion</th></tr></thead><tbody>',
     ]
     for row in rows:
         version = row.get("version") or row["accession"]
         url = "https://www.ncbi.nlm.nih.gov/nuccore/" + quote(version, safe="")
-        body.append(f'<tr><th scope="row"><a href="{url}" target="_blank" rel="noopener noreferrer">'
-                    f'{escape(version)}</a></th>')
         info = row.get("study")
+        short_flag = "yes" if row["length"] < _SHORT_NT else "no"
+        partial_flag = {"1": "yes", "0": "no"}.get((info or {}).get("partial"), "unknown")
+        body.append(f'<tr data-accession="{escape(row["accession"])}" data-version="{escape(version)}" '
+                    f'data-length="{row["length"]}" data-short="{short_flag}" data-partial="{partial_flag}">'
+                    f'<th scope="row"><a href="{url}" target="_blank" rel="noopener noreferrer">'
+                    f'{escape(version)}</a></th>')
         if info:
             doi = quote(info["doi"], safe="/")
             details = (f'<a href="https://doi.org/{doi}" target="_blank" rel="noopener noreferrer">'
@@ -103,7 +199,11 @@ def render(rows) -> str:
         for field, label in columns:
             value = row.get(field)
             text = f"{value:,}" if field == "length" else escape(str(value or "—"))
+            if field == "length" and short_flag == "yes":
+                text = f'<span>{text}<small class="caution">Short</small></span>'
             body.append(f'<td data-label="{label}">{text}</td>')
-        body.append('</tr>')
-    body.append('</tbody></table>')
-    return _page("Unclassified", "".join(body)).replace("</style>", _STYLES + "</style>", 1)
+        body.append(_draft_cell(escape(version)) + '</tr>')
+    body.append('</tbody></table><script>' + _DRAFT + '</script>')
+    page = _page("Unclassified", "".join(body)).replace("</style>", _STYLES + "</style>", 1)
+    digest = b64encode(sha256(_DRAFT.encode()).digest()).decode()
+    return page.replace("default-src 'none';", f"default-src 'none'; script-src 'sha256-{digest}';", 1)

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-@@HASH@@'; img-src @@IMAGES@@; connect-src @@CONNECT@@; base-uri 'none'; form-action 'none'">
+<title>Taxonomic curation - SCANellome Database</title>
+<link rel="icon" type="image/png" href="@@LOGO@@">
+<style>
+:root{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#132f40;background:#f5f8fa;--blue:#116497;--border:#dce5e9;--muted:#536b7a;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}[hidden]{display:none!important}button,input,select,textarea{color:inherit;font:inherit;background:white;border:1px solid #bdcfd9;border-radius:7px;padding:8px 12px;min-width:0}button{font-weight:600;cursor:pointer;font-size:14px}button:hover:enabled{border-color:var(--blue);color:var(--blue);background:#e8f2fb}button:disabled{opacity:.52;cursor:default}button.primary,button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+a{color:var(--blue)}.row,.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between,.top{justify-content:space-between}#githubStatus:empty{display:none}
+#githubStatus{margin-bottom:12px}
+main{width:min(1450px,94%);margin:24px auto}
+.over{font-size:11px;letter-spacing:1.4px;color:var(--blue);text-transform:uppercase;font-weight:750}
+h1{font-size:clamp(24px,2.25vw,33px);line-height:1.2;letter-spacing:-1px}
+h2{font-size:18px}h3{font-size:15px}p,.hint,small{font-size:13px;color:var(--muted)}
+#source{margin-top:7px}
+#genus{font-size:15px;font-weight:600;min-width:205px}
+.tag{border-radius:5px;padding:4px 9px;font-size:12px;font-weight:600;background:#e4edf1;color:#405d6c}
+#offline{background:#fff3d4;color:#674613}
+.tabs{border-bottom:1px solid #cbdadd;margin:19px 0 16px;display:flex;gap:28px;overflow:auto}
+.tabs button{display:flex;align-items:center;gap:8px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);padding:6px 3px 12px;border-radius:0;font-size:15px;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:none;color:var(--blue);border-bottom-color:var(--blue)}
+.tabs span:not(:empty){border-radius:5px;background:#e2ebef;padding:1px 6px;font-size:12px}
+.tabs [aria-pressed=true] span:not(:empty){background:var(--blue);color:white}
+:focus-visible{outline:3px solid #3183bd;outline-offset:2px}
+#notice{margin:12px 0;color:#7c4613;background:#fff3d8;border-left:4px solid #d69635;padding:11px 14px;font-size:14px}#notice:empty{display:none}#treePanel{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.card,dialog{border:1px solid var(--border);border-radius:12px;background:white;overflow:hidden;box-shadow:0 2px 5px #0c485107}.pad,aside,dialog{padding:18px}.bar{padding:13px 16px;border-bottom:1px solid var(--border)}.bar button{padding:6px 12px}.bar input{width:200px;font-size:14px;padding:6px 10px}.toggle{display:flex;gap:3px}.legend{padding:9px 16px;background:#f8fbfc;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}.dot{display:inline-block;border-radius:50%;width:9px;height:9px;margin-right:4px;background:#066764}.dot.amber{background:#cd7317}.dot.grey{background:#acbbc3}
+#viewport{overflow:auto;height:clamp(390px,58vh,900px);position:relative;scrollbar-gutter:stable}#sheet{position:relative;min-width:280px}canvas{display:block;position:sticky;top:0;cursor:pointer}aside>*+*,form>*+*{margin-top:12px}label{display:block;font-size:13px;font-weight:600}label input,textarea{display:block;width:100%;font-weight:400;margin-top:5px}textarea{resize:vertical}#selection{font-weight:650;font-size:17px;overflow-wrap:anywhere}#detail{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.rule{border-top:1px solid var(--border);padding-top:14px}.foot{padding:11px 16px;border-top:1px solid var(--border)}#support{background:#e8f2fb;border-radius:8px;padding:10px;font-size:13px;white-space:pre-line}.scroll{overflow:auto;max-height:60vh}table{font-size:13px;text-align:left;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #e4ecf0;padding:10px 14px;vertical-align:top;overflow-wrap:anywhere}th{position:sticky;top:0;background:#edf4f7;color:#445e6c;white-space:nowrap}td button{padding:2px 5px;color:var(--blue);font-size:13px}tr:hover td{background:#f6fbfc}.warning{color:#995107;font-weight:650}.compact{font-size:13px;padding:5px 8px}.actions{margin:12px 0}dialog{max-width:min(90%,510px);max-height:90vh;overflow:auto}dialog::backdrop{background:#09243485}dialog p{margin:12px 0}#githubToken{width:100%}#feedback{font-weight:600;color:var(--blue);margin:10px 0;overflow-wrap:anywhere}#feedback:empty{display:none}
+@media(max-width:1050px){#treePanel{grid-template-columns:1fr}main{width:96%}.bar{padding:10px}#viewport{height:47vh}aside{padding:14px}}@media(max-width:600px){main{width:94%;margin-top:12px}.tabs{gap:10px}.tabs button{font-size:13px;gap:4px;flex-wrap:wrap;justify-content:center;white-space:normal}.tabs span:not(:empty){font-size:11px}.tabs button{padding-inline:0}.bar input{max-width:55vw}#genus{font-size:15px}}
+@@SITESTYLE@@
+#github{gap:4px;font-size:13px}
+#githubSignIn{color:#065d61;background:#e4f1ee}
+@media(max-width:1170px){#github{flex-direction:column;align-items:stretch}}
+</style>
+@@SITEHEADER@@
+<main>
+<p id="githubStatus" role="status"></p>
+<div class="row between"><div class="row"><h1>Taxonomic curation</h1><span id="offline" class="tag" hidden>Offline preview</span></div>
+<div class="row"><span id="version" class="tag"></span><select id="genus" aria-label="Genus"></select></div></div>
+<p id="source" role="status">Loading candidate records...</p>
+<div class="tabs" role="group" aria-label="Curation views"><button id="treeTab">IQ-TREE copy</button><button id="linksTab">Representative links <span id="linkCount"></span></button><button id="draftTab">Decisions <span id="count"></span></button></div>
+<div id="notice" role="status"></div><p id="feedback" role="status"></p>
+<section id="treePanel" hidden>
+<div class="card">
+<div class="row between bar"><div class="toggle"><button id="nt">NT</button><button id="aa">AA</button></div>
+<div class="row"><input type="search" placeholder="Accession or species" id="query" aria-label="Find a tip"><button id="find">Find next</button></div>
+<button id="reset">Clear selection</button></div>
+<div class="legend row between"><span>Click a branch to select a clade. Shift-click to combine.</span><div class="row"><span><i class="dot"></i>Matched</span><span><i class="dot amber"></i>Draft</span><span><i class="dot grey"></i>Read only</span></div></div>
+<div id="viewport" tabindex="0" aria-label="Phylogenetic tree"><div id="sheet"><canvas id="tree"></canvas></div></div>
+<p class="foot" id="model"></p>
+</div>
+<aside class="card">
+<div class="row between"><div class="over">Selection</div><button class="compact" id="cluster">Select cluster</button></div>
+<div id="selection">Choose a tip or branch</div>
+<div id="detail">Review the same accessions on the NT and AA trees.</div>
+<div id="support"></div>
+<form id="edit" class="rule">
+<h3>Propose a change</h3>
+<label>Species<input id="species" list="speciesList" maxlength="128" placeholder="Keep current species" autocomplete="off"></label><datalist id="speciesList"></datalist>
+<label>Genotype<input id="genotype" maxlength="64" placeholder="Keep current genotype"></label>
+<label>Reason<textarea id="note" maxlength="500" required rows="2" placeholder="Evidence for this decision"></textarea></label>
+<button class="primary" id="stage" disabled>Add to decisions</button>
+<p>Blank fields keep their current values. Use n/a to clear a genotype. Species changes require manual review.</p>
+</form>
+</aside></section>
+<section id="linksPanel" class="card" hidden>
+<div class="pad"><h2>Representative links</h2><p>Stored nucleotide identity between each member and its assigned representative. Below 90% is a review flag only. Incomplete panels may lack comparisons to other representatives.</p></div>
+<div class="bar row between"><div class="row"><select id="filter" aria-label="Link filter"></select><input id="search" type="search" placeholder="Accession or species" aria-label="Filter links"></div><button id="downloadLinks">Export filtered TSV</button></div>
+<div class="scroll"><table><thead><tr><th>Member</th><th>Representative</th><th>Identity</th><th>Species</th><th>Genotype</th><th>Inherited</th><th>Panel</th></tr></thead><tbody id="links"></tbody></table></div>
+<div class="row between foot"><p id="result"></p><div class="row"><button id="prev">Previous</button><button id="next">Next</button></div></div>
+</section>
+<section id="draftPanel" class="card pad" hidden>
+<h2>Decisions for review</h2><p id="storage"></p>
+<div class="actions row"><button id="exportJSON">Export JSON</button><button id="exportTSV">Export TSV</button><button id="save" class="primary" hidden>Save proposal to dev</button><button id="apply" hidden>Request genotype update</button><button id="clear">Clear draft</button></div>
+<p id="eligibility"></p>
+<div class="scroll"><table><thead><tr><th>Accession</th><th>Species</th><th>Genotype</th><th>Tree</th><th>Reason</th><th>Draft</th></tr></thead><tbody id="draft"></tbody></table></div>
+<h3 class="rule">Saved proposals</h3><p>Compared with current candidates by accession and sequence. Matching labels alone do not establish that a proposal was accepted.</p>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Accession</th><th>Species</th><th>Genotype</th><th>Reason</th><th>Current candidate</th></tr></thead><tbody id="history"></tbody></table></div>
+</section>
+</main>
+<script type="application/json" id="config">@@DATA@@</script>
+<script>@@SCRIPT@@</script>
+</html>

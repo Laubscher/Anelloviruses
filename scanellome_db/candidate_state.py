@@ -1,6 +1,7 @@
 """Persistent candidate snapshots and a deduplicated sequence review ledger."""
 
 from contextlib import contextmanager
+from dataclasses import dataclass
 import csv
 import fcntl
 import hashlib
@@ -89,12 +90,12 @@ def _bundle(folder):
         raise ValueError("Unsupported candidate state")
     version(state.get("target_version", ""))
     generation = state.get("generation")
-    if type(generation) is not int or generation < 1:
+    if type(generation) is not int or generation < 0:
         raise ValueError("Invalid candidate generation")
     parent = state.get("parent_state_sha256")
-    if (generation == 1 and parent is not None) or (generation > 1 and not isinstance(parent, str)):
+    if generation > 1 and parent is None:
         raise ValueError("Invalid candidate parent hash")
-    if parent is not None and not re.fullmatch(r"[0-9a-f]{64}", parent):
+    if parent is not None and (not isinstance(parent, str) or not re.fullmatch(r"[0-9a-f]{64}", parent)):
         raise ValueError("Invalid candidate parent hash")
     tree_keys = [key in state for key in TREE_FILES.values()]
     if any(tree_keys) and not all(tree_keys):
@@ -301,7 +302,29 @@ def sample_file(previous, samples):
     return json_bytes(source)
 
 
-def snapshot_files(repo, genus, representatives, members, review, sequences, *, version, counts, previous=None, tree_files=None, annotations=None, samples=None):
+@dataclass(frozen=True)
+class GenerationBase:
+    """The last visible state before a cycle, excluding internal recovery checkpoints."""
+
+    target: str | None = None
+    number: int = 0
+    digest: str | None = None
+
+    @classmethod
+    def capture(cls, bundle):
+        if not bundle:
+            return cls()
+        state = bundle["state"]
+        return cls(state["target_version"], state["generation"], bundle["state_sha256"])
+
+    def advance(self, target, *, update):
+        if self.target != target:
+            return 1 if update else 0
+        return self.number + 1
+
+
+def snapshot_files(repo, genus, representatives, members, review, sequences, *, version, counts, previous=None, tree_files=None, annotations=None, samples=None,
+                   generation_base=None, update=False):
     previous = load_candidate(repo, genus) if previous is None else previous
     files = dict(sequences)
     files.update({"representatives.fasta": representatives, "members.json": json_bytes(members), "review.json": json_bytes(review), "review.tsv": review_table(review)})
@@ -320,12 +343,16 @@ def snapshot_files(repo, genus, representatives, members, review, sequences, *, 
         files["samples.json"] = sample_file(old.get("samples.json", b"{}"), samples)
     elif "samples.json" in old:
         files["samples.json"] = old["samples.json"]
-    if old and {key: value for key, value in old.items() if key != "state.json"} == files and previous["state"]["target_version"] == version and previous["state"]["counts"] == counts:
+    base = generation_base or GenerationBase.capture(previous)
+    same_release = bool(previous) and previous["state"]["target_version"] == version
+    first_update = update and same_release and previous["state"]["generation"] == 0
+    if (same_release and not first_update and previous["state"]["counts"] == counts
+            and {key: value for key, value in old.items() if key != "state.json"} == files):
         return previous["files"], False
     state = dict(
         schema=SCHEMA, genus=genus, target_version=version,
-        generation=previous["state"]["generation"] + 1 if previous else 1,
-        parent_state_sha256=previous["state_sha256"] if previous else None,
+        generation=base.advance(version, update=update),
+        parent_state_sha256=base.digest,
         base_commit=repository(repo).revision(),
         representatives_sha256=sha(representatives), review_sha256=sha(files["review.json"]),
         review_tsv_sha256=sha(files["review.tsv"]), members_sha256=sha(files["members.json"]), counts=counts,
