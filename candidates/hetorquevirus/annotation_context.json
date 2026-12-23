@@ -1,7 +1,7 @@
 {
   "clusters": {
     "MK212032": {
-      "cluster_sha256": "a5731644da31c15567cfa9ed50f1668fe4f060cc5d9034221e971b532c19426d",
+      "cluster_sha256": "8ba860aad1531ec0393b2f16aa709346636b2cf946f546522ea52a050371a7bf",
       "count": 7,
       "genotype": "n/a",
       "genotypes": [
@@ -31,7 +31,7 @@
       }
     },
     "MN768724": {
-      "cluster_sha256": "f25f0dd1f9a596b45a14082142a3b540f5fc1826f65152cfdace28b240ce83c6",
+      "cluster_sha256": "cff579681deb3e20e02acc85a3d86c48cfe47bd8f5d2d5917e09b735c579041f",
       "count": 6,
       "genotype": "n/a",
       "genotypes": [
@@ -225,7 +225,7 @@
       }
     },
     "MN771204": {
-      "cluster_sha256": "b3299eb5c8c488540d929cb1a4ed302590dfc34c10c87e01eb07c3b987a03479",
+      "cluster_sha256": "e4444ff05c116da94a59a2ab19d2f4b4810af141c2b8167c43cbb202043fdfea",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -243,7 +243,7 @@
       }
     },
     "MN771277": {
-      "cluster_sha256": "014b4a404903586ef0f99ad5764d6cc71fb5685624e92418abc01981d9b99961",
+      "cluster_sha256": "5104ffabbe52142bd09752690b3f8f60488b134e34f296cff467bb5085ed311b",
       "count": 10,
       "genotype": "n/a",
       "genotypes": [
@@ -279,7 +279,7 @@
       }
     },
     "MN771617": {
-      "cluster_sha256": "e3d803bc0104e19638ce88ba213d8c052ca1a6442be767cbea1a5f3df2498351",
+      "cluster_sha256": "6162bfe16e2ee87fe5f8f0871f01c68af15bd2572ff988b971a7239609ab6b72",
       "count": 4,
       "genotype": "n/a",
       "genotypes": [
@@ -303,7 +303,7 @@
       }
     },
     "MN773512": {
-      "cluster_sha256": "8e27ea09e05182b91930eed442d2c99456ef325f79e2a72b1047105e98bda15d",
+      "cluster_sha256": "0b000d3957eef076e6201bbfb8fd373a01658ab11fb87e39cb7df4ef35af4bf2",
       "count": 1,
       "genotype": "n/a",
       "genotypes": [
@@ -321,7 +321,7 @@
       }
     },
     "PP857194": {
-      "cluster_sha256": "cc3f37bfa1c7bd614389f4cf37dcf52595822676c89bc3a5b08f948a31d71a51",
+      "cluster_sha256": "99bb01c2511be8e8b4ebb408be57394b83d2b7ef532063c80cc1a2afbc3bd5ea",
       "count": 3,
       "genotype": "n/a",
       "genotypes": [
@@ -344,7 +344,7 @@
     }
   },
   "conflicts": {},
-  "generation": 6,
+  "generation": 7,
   "genus": "Hetorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -443,6 +443,6 @@
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Hetorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "6604632481fb4b93f727c2191f8c5671e9420dc967c4e554427f0d2e3b60bd0d",
+  "state_sha256": "6d63825f8f47d11f57c55076bc7851c1d10c043c213f734dad06305935524314",
   "target_version": "2026.2"
 }

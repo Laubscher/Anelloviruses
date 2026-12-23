@@ -309,27 +309,27 @@
       "tree_status": "current"
     },
     "Hetorquevirus": {
-      "all_sequences_sha256": "deb55ec6c2709638d8aaf2fe86e250412d5d21e0ea8b99d12ebdad4f9f5822d8",
-      "generation": 6,
+      "all_sequences_sha256": "924f2934f1efd07148b360dbf5b549ddb5f9ae079f3d2f2a6a40320586314dd6",
+      "generation": 7,
       "open_review": 0,
-      "producer_commit": "da15a832ec7cfd51d9811f4c6936e5233a33c12b",
+      "producer_commit": "b46fa51b78002597d9e9fcc0b0fca39225cad25d",
       "representative_alignments": {
         "count": 11,
         "omitted": [],
-        "representatives_sha256": "8fb614dd08b2ff3bcb24fe8af41ff697da7a053dc64d525e9ff02306956ca740",
+        "representatives_sha256": "f46a9ba3d7c0262fca73ae345d7ad48c84e48bc01640494f26cf107401bcfd4e",
         "sha256": {
-          "aa": "c743307ed67e735bc15e64aeff376c0792bae7a64058fccf20f70d6a412b870f",
-          "nt": "23bfba7af2c7ab27292ab794cc73a497f70ba9f0c00959160671b21d9a9dc757"
+          "aa": "3731798a85e39cede40cbd246540b4782190e0b9afcc5549f111db409d288ce0",
+          "nt": "c29c57d8ab57a310795e36a7092388c6b6eca3949e2c38009e4eee7d71e50108"
         },
-        "state_sha256": "6604632481fb4b93f727c2191f8c5671e9420dc967c4e554427f0d2e3b60bd0d"
+        "state_sha256": "6d63825f8f47d11f57c55076bc7851c1d10c043c213f734dad06305935524314"
       },
       "representatives": 11,
-      "representatives_sha256": "8fb614dd08b2ff3bcb24fe8af41ff697da7a053dc64d525e9ff02306956ca740",
+      "representatives_sha256": "f46a9ba3d7c0262fca73ae345d7ad48c84e48bc01640494f26cf107401bcfd4e",
       "sequences": 93,
-      "state_sha256": "6604632481fb4b93f727c2191f8c5671e9420dc967c4e554427f0d2e3b60bd0d",
+      "state_sha256": "6d63825f8f47d11f57c55076bc7851c1d10c043c213f734dad06305935524314",
       "target_version": "2026.2",
-      "tree_generation": 6,
-      "tree_snapshot_sha256": "220163b37db3ee2c4a1fed73229e5f395f044b73e5211f143f6edb2ad96e24c9",
+      "tree_generation": 7,
+      "tree_snapshot_sha256": "9cd5f8596b22e750ff40c3892088a5a2e86712fa7d024caa5e15467e3b786378",
       "tree_status": "current"
     },
     "Lamedtorquevirus": {
