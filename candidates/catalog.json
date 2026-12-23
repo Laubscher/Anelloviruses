@@ -366,17 +366,27 @@
       "tree_status": "current"
     },
     "Yodtorquevirus": {
-      "all_sequences_sha256": "0880630baa0cbd5be2cfa9dbed5c16faff1ba85fa8062afc36ddf465fd832a73",
-      "generation": 2,
+      "all_sequences_sha256": "b43a78124c93cf5d5d5d0b7a7de9288d6a0f89a0512eda94021e3ba29ee95f1d",
+      "generation": 3,
       "open_review": 0,
-      "producer_commit": "c25061610a09cb48687349863b4fb12adcd617f9",
+      "producer_commit": "ea348766e74d1daed5e5d5b4a83fb4047f97c778",
+      "representative_alignments": {
+        "count": 3,
+        "omitted": [],
+        "representatives_sha256": "73e6b1deebabd93292da7c6ca7d94472e03c38645105652b9d83870e29d9e964",
+        "sha256": {
+          "aa": "c5d9690f0cfa2474cf9e3ced0e9d90716b3683fc02711ce5573901e639b54fb2",
+          "nt": "e1d41cece314ed3b0b3d7bc06c3935831977ce061320d7222e27a96e2151adb6"
+        },
+        "state_sha256": "c2ba0057102edceb937edb109661d0432026892001d747f06c4134419052b581"
+      },
       "representatives": 3,
       "representatives_sha256": "73e6b1deebabd93292da7c6ca7d94472e03c38645105652b9d83870e29d9e964",
-      "sequences": 21,
-      "state_sha256": "f956ec60f8368009b36097ba2da775c59f64f35a968bf6ea1c239f544ffc26af",
+      "sequences": 24,
+      "state_sha256": "c2ba0057102edceb937edb109661d0432026892001d747f06c4134419052b581",
       "target_version": "2026.2",
-      "tree_generation": 2,
-      "tree_snapshot_sha256": "8aaaa1a3ebcd0dd2e502647c20849660b4e77cb8770554a0d6cd7af1ba984a72",
+      "tree_generation": 3,
+      "tree_snapshot_sha256": "86ca5122dddcf4b1f748cf69b126fc6cbe8728ed2effd2e6c68b20fbbb4e0e96",
       "tree_status": "current"
     }
   },

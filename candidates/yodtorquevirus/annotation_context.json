@@ -1,8 +1,8 @@
 {
   "clusters": {
     "MN770091": {
-      "cluster_sha256": "233c4be1f55e502d01a14ee9880a676caf87613eaedfc7c2af3f74356eb4ada4",
-      "count": 11,
+      "cluster_sha256": "2d8b5141e903ceb707472b3037eb5783945c879d2e2de7021b4083689be8cfa8",
+      "count": 12,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
@@ -19,7 +19,8 @@
         "MN772342",
         "MN773892",
         "MN773893",
-        "MN774580"
+        "MN774580",
+        "PZ726490"
       ],
       "representative": "MN770091",
       "sequence_sha256": "74d8894d810b6653d6657999a4037f2aab25082b33e9d2f299bac141242b05e3",
@@ -35,12 +36,13 @@
         "MN772342": "n/a",
         "MN773892": "n/a",
         "MN773893": "n/a",
-        "MN774580": "n/a"
+        "MN774580": "n/a",
+        "PZ726490": "n/a"
       }
     },
     "MN773812": {
-      "cluster_sha256": "de3a7aefe47fa6a4849276ed637afa4600adc0afc744f46152a66c5bf450c878",
-      "count": 8,
+      "cluster_sha256": "e562dbb98815952be2c9a35533d706a6f02390425c57b812b9af4b6fa4f5065e",
+      "count": 11,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
@@ -49,12 +51,15 @@
       "members": [
         "MN772183",
         "MN772585",
+        "MN772775",
         "MN772837",
         "MN773812",
         "MN774203",
         "PV013365",
         "PV013366",
-        "PV861237"
+        "PV861237",
+        "PZ726454",
+        "PZ726458"
       ],
       "representative": "MN773812",
       "sequence_sha256": "362088354d777e27d2bdd80a0d496a295d1a88a8defd23bb6f72add807e2098e",
@@ -62,37 +67,38 @@
       "values": {
         "MN772183": "n/a",
         "MN772585": "n/a",
+        "MN772775": "n/a",
         "MN772837": "n/a",
         "MN773812": "n/a",
         "MN774203": "n/a",
         "PV013365": "n/a",
         "PV013366": "n/a",
-        "PV861237": "n/a"
+        "PV861237": "n/a",
+        "PZ726454": "n/a",
+        "PZ726458": "n/a"
       }
     },
     "PV860003": {
-      "cluster_sha256": "014d01dd6dd4f9bab432126a34414ceccb50b4691da1976af16697ccc9988951",
-      "count": 2,
+      "cluster_sha256": "c55bd367611ffeee54eb4cd29d9e08b834b74de3b432e65165e353bad32bcf76",
+      "count": 1,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
       ],
       "group": "n/a",
       "members": [
-        "MN772775",
         "PV860003"
       ],
       "representative": "PV860003",
       "sequence_sha256": "75f84a30df66b7fa9998d32cd6b5b1125b95ed0d0517d512e310555ff47fb7e8",
       "species": "Yodtorquevirus_hominid9",
       "values": {
-        "MN772775": "n/a",
         "PV860003": "n/a"
       }
     }
   },
   "conflicts": {},
-  "generation": 2,
+  "generation": 3,
   "genus": "Yodtorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -116,11 +122,14 @@
     "PV013365": "Homo_sapiens",
     "PV013366": "Homo_sapiens",
     "PV860003": "Homo_sapiens",
-    "PV861237": "Homo_sapiens"
+    "PV861237": "Homo_sapiens",
+    "PZ726454": "Homo_sapiens",
+    "PZ726458": "Homo_sapiens",
+    "PZ726490": "Homo_sapiens"
   },
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Yodtorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "f956ec60f8368009b36097ba2da775c59f64f35a968bf6ea1c239f544ffc26af",
+  "state_sha256": "c2ba0057102edceb937edb109661d0432026892001d747f06c4134419052b581",
   "target_version": "2026.2"
 }
