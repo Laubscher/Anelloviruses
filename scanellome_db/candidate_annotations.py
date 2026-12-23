@@ -444,6 +444,18 @@ def _validate_request(value, genus):
     seen = set()
     seen_hosts = set()
     for row in value["edits"]:
+        if isinstance(row, dict) and row.get("field") == "REPRESENTATIVE":
+            require(len(value["edits"]) == 1 and set(row) == {
+                "representative", "field", "value", "cluster_sha256", "reason"
+            }, "Submit one representative change separately")
+            require(all(isinstance(row[k], str) and KEY.fullmatch(row[k])
+                        for k in ("representative", "value")) and row["representative"] != row["value"],
+                    "Choose a different cluster member")
+            require(isinstance(row["reason"], str) and 0 < len(row["reason"].strip()) <= 500
+                    and row["reason"].isprintable(), "Enter a short single-line reason")
+            require(isinstance(row["cluster_sha256"], str) and HASH.fullmatch(row["cluster_sha256"]),
+                    "Invalid cluster checksum")
+            continue
         if isinstance(row, dict) and row.get("field") == "HOST":
             require(set(row) == {"accession", "field", "value"}, "HOST applies to a single accession")
             key = row["accession"]
@@ -489,7 +501,7 @@ def _store(repo, genus, bundle, ledger, *, apply, reviewed=()):
     return install_candidate(repo, genus, saved, expected_state_hash=bundle["state_sha256"]) if changed else bundle
 
 
-def export_snapshot(repo, genus, bundle, output):
+def export_snapshot(repo, genus, bundle, output, *, prior=None):
     """Export the committed candidate without running sequence comparisons."""
     output = Path(output)
     output.mkdir(parents=True)
@@ -499,8 +511,10 @@ def export_snapshot(repo, genus, bundle, output):
         return None
     require_publishable(representatives)
     check_fasta_scope(files["all_sequences.fasta"])
+    previous = set(_records(prior["files"]["representatives.fasta"])) if prior else set(representatives)
     summary = dict(genus=genus, all_sequences=state["counts"]["tree_sequences"], final_representatives=len(representatives),
-                   previous_representatives=len(representatives), added_representatives=0, removed_representatives=0)
+                   previous_representatives=len(previous), added_representatives=len(representatives.keys() - previous),
+                   removed_representatives=len(previous - representatives.keys()))
     manifest = dict(schema="scanellome-representatives-v1", genus=genus, version=state["target_version"],
                     preview=False, candidate_mode=True, status="complete", source_sha256=source_fingerprint(repo.src),
                     metadata_sha256=repo.metadata_fingerprint(), summary=summary,
@@ -574,6 +588,9 @@ def apply_requests(repo, output, genera=None):
                     status, reason = receipt["status"], receipt["reason"]
                 else:
                     status, reason = "applied", ""
+                    replacement = None
+                    receipt = dict(request_sha256=checksum, status=status, reason=reason,
+                                   base_state_sha256=request["base_state_sha256"])
                     try:
                         require(request["base_state_sha256"] == bundle["state_sha256"], "Candidate changed after the tree was displayed; reload before saving")
                         context = annotation_context(genus, bundle)
@@ -593,27 +610,34 @@ def apply_requests(repo, output, genera=None):
                                 continue
                             cluster = context["clusters"].get(edit["representative"])
                             require(cluster is not None and cluster["cluster_sha256"] == edit["cluster_sha256"], "Representative cluster changed; reload before saving")
+                            if edit["field"] == "REPRESENTATIVE":
+                                from .representative_swap import swap
+                                require(edit["value"] in cluster["members"], "Choose a member of this cluster")
+                                replacement = swap(repo, genus, bundle, edit["representative"], edit["value"],
+                                                   edit["reason"].strip(), receipt=(request["request_id"], receipt))
                         if hosts:
                             ledger.setdefault("host_conflicts", {})
                             ledger.setdefault("hosts", {}).update(hosts)
                         for edit in request["edits"]:
-                            if edit["field"] == "HOST":
+                            if edit["field"] != "GENOTYPE":
                                 continue
                             cluster = context["clusters"][edit["representative"]]
                             ledger["rules"][edit["representative"]] = dict(field="GENOTYPE", value=genotype(edit["value"]),
                                 **{key: cluster[key] for key in ("sequence_sha256", "group", "species")})
                     except ValueError as exc:
                         status, reason = "rejected", str(exc)
-                    ledger["requests"][request["request_id"]] = dict(request_sha256=checksum, status=status, reason=reason,
-                                                                   base_state_sha256=request["base_state_sha256"])
                     require(path.read_bytes() == raw, "Annotation request changed during processing")
-                    reviewed = {e["representative"] for e in request["edits"] if e["field"] == "GENOTYPE"}
-                    bundle = _store(repo, genus, bundle, ledger, apply=status == "applied", reviewed=reviewed)
+                    if replacement is not None and status == "applied":
+                        bundle = install_candidate(repo, genus, replacement, expected_state_hash=bundle["state_sha256"])
+                    else:
+                        ledger["requests"][request["request_id"]] = dict(receipt, status=status, reason=reason)
+                        reviewed = {e["representative"] for e in request["edits"] if e["field"] == "GENOTYPE"}
+                        bundle = _store(repo, genus, bundle, ledger, apply=status == "applied", reviewed=reviewed)
                 for name, data in bundle["files"].items():
                     if before["files"].get(name) != data:
                         result["changed_files"].append("candidates/" + genus + "/" + name)
                 destination = output / "representatives" / genus
-                export = export_snapshot(repo, genus, bundle, destination)
+                export = export_snapshot(repo, genus, bundle, destination, prior=before)
                 result["exports"].append(dict(genus=genus, version=bundle["state"]["target_version"], status="ready",
                     annotation_status=status, generation=bundle["state"]["generation"], state_sha256=bundle["state_sha256"], export=export))
                 result["requests"].append(dict(genus=genus, request_id=request["request_id"], status=status, reason=reason))

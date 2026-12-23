@@ -389,6 +389,9 @@ window.scanChanges=function(React,node){
   window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&node.node_attrs?.candidate_status?.value?
    h('div',{className:'scope'},node.node_attrs.representative?.value!=='Representative'&&scanNewAccessions.has(node.name)?'New accession':node.node_attrs.candidate_status.value):null,
   scanSample(React,node,cluster),scanEditGenotype(React,node),scanCurate(React,node),
+  !node.children?.length&&window.parent!==window&&window.parent.scanHasORF1?.(scanNavigation.ticket,node.name)?
+   h('button',{type:'button',className:'scan-edit-genotype scan-orf1',onClick:()=>window.parent.scanOpenORF1(scanNavigation.ticket,node.name)},
+    cluster?.members.length>1?'ORF1 - Compare cluster':'Download ORF1'):null,
   cluster?scanClusterPanel(React,node,cluster):null,
   counts?h(scanMutations,{key:node.name,React,node,counts}):
    h('div',{className:'scope'},node.name===scanDiffs.root?'This is the root of the displayed tree.':'Mutation data unavailable.'));

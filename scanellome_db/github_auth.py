@@ -131,6 +131,8 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
     if references is None:
         references = review_references(repo)
     known_starts = start_alerts.known_starts(repo)
+    from . import cluster_view
+    orfs = {}
     alerts = {name: _current_start_alerts(pages / "candidates" / slug, name, entries.get(name, {}),
                                           current_states.get(name), known_starts)
               for slug, name in known.items()}
@@ -236,6 +238,9 @@ def refresh_pages(pages, *, current_states, history=None, web=False, host_rows=(
         enrich_specimens(record, specimens, samples.get(slug), history)
         start_alerts.attach(record, alerts[genus])
         mark_exemplars(record, repo)
+        if current and genus not in orfs:
+            orfs[genus] = cluster_view.from_pages(pages / "candidates" / slug, genus, json.loads(raw), repo)
+        cluster_view.attach(record, orfs.get(genus) if current else None)
         cached = cached_comparison(path, document, slug, web=web)
         cached_aa = (cached_protein_comparison(path, document, record["aa_newick"], web=web)
                      if "iqtree" in record and not review.get("whole_tree") else None)

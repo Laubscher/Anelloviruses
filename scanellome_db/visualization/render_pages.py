@@ -430,7 +430,10 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
                     _, protein_table = prepare_assets(assets, section, stem, record, protein_table, prefix="changes-aa-")
                 protein["comparison"] = protein_table
     fast_pair = protein is not None and sets[slug]["iqtree"].get("engine") == "FastTree"
+    has_orfs = preview and sets[slug].get("cluster_orf1")
     values = {
+        "CLUSTERDIALOG": (HERE / "cluster.html").read_text(encoding="utf-8") if has_orfs else "",
+        "CLUSTERCLIENT": (HERE / "cluster.js").read_text(encoding="utf-8") if has_orfs else "",
         "TREEENGINE": "FastTree" if fast_pair or protein is None else "IQ-TREE",
         "IQPAIR": ('<script type="application/json" id="iq-aa">' + encode(protein) + '</script>'
                    if protein is not None else ""),

@@ -343,8 +343,9 @@ function inflate(blob){
  return new Response(blob.stream().pipeThrough(new DecompressionStream('gzip')));
 }
 const assetCache=new Map();
-async function treeAsset(ref,name){
- const page=location.pathname.split('/').pop().replace(/\.html$/,'');
+async function treeAsset(ref,name,group=''){
+ let page=location.pathname.split('/').pop().replace(/\.html$/,'');
+ if(group&&/^[A-Z]+$/.test(group)&&page.endsWith('-whole'))page=page.slice(0,-5)+group.toLowerCase();
  if(!/^https?:$/.test(location.protocol)||!/^[a-z]+(?:-[a-z]+)?$/.test(page)||
     !/^[0-9a-f]{64}$/.test(ref?.sha256)||ref.url!=='data/'+page+'/'+name+'.bin?v='+ref.sha256.slice(0,16)){
   throw new Error('Invalid tree data link. Open the current tree on the website.');
@@ -372,10 +373,10 @@ async function treeAsset(ref,name){
  try{return await pending}
  catch(error){if(assetCache.get(key)===pending)assetCache.delete(key);throw error}
 }
-async function readAlignment(record,label){
+async function readAlignment(record,label,group=''){
  const source=record.fasta[label];
  if(typeof source==='string')return new Response(await decompress(source));
- return inflate(await treeAsset(source,label));
+ return inflate(await treeAsset(source,label,group));
 }
 const memberIndexes=new WeakMap();
 window.scanGetCluster=function(ticket,accession){
@@ -405,6 +406,7 @@ window.scanGetCluster=function(ticket,accession){
 function comparisonTable(){
  return view?.molecule==='aa'?protein.comparison:changes[current];
 }
+if(typeof mountClusterView==='function')mountClusterView(editorOptions,annotationEditor);
 window.scanLoadChanges=async function(ticket,name){
  const data=comparisonTable(),part=data?.summary?.[name]?.[0];
  if(ticket!==serial||typeof name!=='string'||!Number.isInteger(part)||part<0||!data.parts?.[part]){

@@ -634,6 +634,8 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
     state = bundle["state"]
     records, descriptor = tree_inputs(genus, bundle)
     context, annotation_error = _annotation_context(genus, bundle)
+    from . import cluster_view
+    orfs = cluster_view.catalogue(genus, records, repo)
     curation = _curation_context(genus, bundle, records)
     projected = descriptor.get("curation_overlay", [])
     if projected:
@@ -752,6 +754,7 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
         start_alerts.attach(tree, alerts)
         mark_new_accessions(tree, baseline)
         mark_exemplars(tree, repo)
+        cluster_view.attach(tree, orfs)
         return render_preview(tree, public=True, cached_comparison=tables.get(group), assets=files if web else None)
 
     whole_available = False
