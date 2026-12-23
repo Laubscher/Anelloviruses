@@ -3,16 +3,16 @@
   "genus": "Alphatorquevirus",
   "groups": {
     "1": {
-      "compressed_sha256": "3c25aeec4b9f00d298e15f01630e485b9f13e20474bb360c0f115849c7a51ca2",
-      "data_sha256": "8b1402d21d0b1aceba5024059a35bf9aa9dc449af43bbcbe96587e7f5e1d0344",
-      "records_sha256": "2a80ac3fc7fedfcdddcadd8cce7ccb7be76bfbddb6e98ccb1e51bd50bf034d3b",
-      "size": 1240
+      "compressed_sha256": "3a5d300801110358f6f33081b42dec6fddda5b9655327ace4f8f701781a26f0f",
+      "data_sha256": "70c0343174c8eae04f0b09e20b1745fe167217f2b793ae879f143932676acfba",
+      "records_sha256": "75c265ca71a2d3c41fd8e8cce270d1f6a0e5cdc3681ad41ea737382be525701c",
+      "size": 1239
     },
     "2": {
-      "compressed_sha256": "50e188504be5f62e2a340c40ebb81f0d2614a027d1f015e75e42517ffefdfbfd",
-      "data_sha256": "c7bce356a89026b12a7f3033726ef10251e30eef80532ffb3017be326b360abd",
-      "records_sha256": "201850cef019fa57251ef8f35ce5a0fbdde4b723469e01489b2d4bed0d3b6718",
-      "size": 400
+      "compressed_sha256": "168cf8e2650f0b1b06cfaa61187973882fa37ea52374cae26d93e1d0e51e958a",
+      "data_sha256": "f1e50e3c26c9f770ae7c03a8c294e5bfc4c0adb4f503cda8e06845ea6af738ef",
+      "records_sha256": "fc109261d40f35d4eb108599c2137d8d198b59031ade03b320c4b9ade409644e",
+      "size": 399
     },
     "3": {
       "compressed_sha256": "ce40b92bacd6aae3440546724939020436e6498a6a7dc6a03154006da5a16666",
@@ -21,9 +21,9 @@
       "size": 412
     },
     "3a": {
-      "compressed_sha256": "4bc548e56551eeaa2b587c19d55b22ae6c90e58cbc0c11ee539fad47a8fc4517",
-      "data_sha256": "6e819952a81d8ac26e8cfca3519ac95b13a5125929799752ccf8cbd4f29390a1",
-      "records_sha256": "a9953940c7100c5f518097128d9901d28760fb4a300813cc20637a5d994d7d01",
+      "compressed_sha256": "f71c299bc09488b9504ef62dc9262c0108f0429af04d7ecab38b94d87e2528bb",
+      "data_sha256": "18da354e3740c878c8632f1f3a4f28183c0615dfccaabfbe7069e1863bd67076",
+      "records_sha256": "28d25ae8f45855ce673bd873c2cc8504f4761fb4ff6d4b31e297ab35bb1f345d",
       "size": 993
     },
     "3b": {
@@ -33,10 +33,10 @@
       "size": 1019
     },
     "3c": {
-      "compressed_sha256": "04dea5f1d2b90a6e312b5ab11c8472464794e6b655efc85264552a2494ac95c3",
-      "data_sha256": "c2dfcace784286fe34fd3bd43eef9cebc18f4fb9d00b4070a31db9d3b9078e27",
-      "records_sha256": "834ac246ca25a9c540660ab918348b88639cf33b0d261758bbe4fc2ee5f97a54",
-      "size": 1156
+      "compressed_sha256": "932829fad5552e25d06ac7238bf024b33b8f10ad4bee098bbfbf0dca35d205c4",
+      "data_sha256": "3267932f04f632c49a30f06180b4fa629acdc67e045f20e8efe7681e254e9c48",
+      "records_sha256": "239b6b6c049952f8a5c7ee2a20c824254e1b3e0b2316cec00e0ab47bb858cdc1",
+      "size": 1155
     },
     "4": {
       "compressed_sha256": "62d95c885bd23b7b33d5fb89e5e4691d93c769474f885cfc794b8e4886dca63f",
@@ -45,10 +45,10 @@
       "size": 712
     },
     "5": {
-      "compressed_sha256": "30366b8d4419b5434ab2a3c95530acb681b72b918e1a879aa01f0ab178dd6fe7",
-      "data_sha256": "ea3d0e2d1060192b1429c233a81e38fc2411a60abe4a8cbdc68abf918fe2772e",
-      "records_sha256": "ec327f0c0b1744743c3565f5c73efb2dd820c5d413a97111e72a45e92f9febce",
-      "size": 719
+      "compressed_sha256": "3efb228bd7b43165ad413de55c51e2ee9728cf788edb6f63a84908137e664b77",
+      "data_sha256": "e8829fbb6a6828e52ef4737e0101bb35d8bb9f59bba17c385168d6b46a1403ca",
+      "records_sha256": "9707bd762cc72f1cf405b1b9fb129cbf200e4454dc08190eefa6152e4bf99163",
+      "size": 718
     },
     "6": {
       "compressed_sha256": "924e8569920dfd83ab2560f546b82f9f610fbd04292681ca8e11abab8cc6c61f",

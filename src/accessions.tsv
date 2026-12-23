@@ -22431,7 +22431,7 @@ PP255617	excluded	ambiguous_bases|invalid_orf	0	0	AC_badORF.txt|curation.tsv
 PP255618	history_only	unknown	0	1	acc.csv
 PP255619	integrated	record_present	1	1	acc.csv|database
 PP255620	integrated	record_present	1	1	acc.csv|database
-PP255621	integrated	record_present	1	1	acc.csv|database
+PP255621	excluded	manual_withdrawal	1	1	acc.csv|database|candidate_review
 PP255622	integrated	record_present	1	1	acc.csv|database
 PP255623	integrated	record_present	1	1	acc.csv|database
 PP255624	integrated	record_present	1	1	acc.csv|database
@@ -22569,7 +22569,7 @@ PP255755	deferred	manual_review|suspected_recombinant	0	0	AC_recombinant_suspect
 PP255756	excluded	probable_incomplete_orf|no_complete_orf1	0	1	apply
 PP255757	integrated	record_present	1	1	acc.csv|database
 PP255758	integrated	record_present	1	1	acc.csv|database
-PP255759	integrated	record_present	1	1	acc.csv|database
+PP255759	excluded	manual_withdrawal	1	1	acc.csv|database|candidate_review
 PP255760	excluded	ambiguous_bases|invalid_orf	0	0	AC_badORF.txt|curation.tsv
 PP255761	integrated	record_present	1	1	acc.csv|database
 PP255762	integrated	record_present	1	1	acc.csv|database
@@ -24378,7 +24378,7 @@ PV857819	integrated	record_present	1	1	apply
 PV857820	integrated	record_present	1	1	acc.csv|database
 PV857821	integrated	record_present	1	1	apply
 PV857822	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
-PV857823	integrated	record_present	1	1	acc.csv|database
+PV857823	excluded	manual_withdrawal	1	1	acc.csv|database|candidate_review
 PV857824	integrated	record_present	1	1	acc.csv|database
 PV857825	integrated	record_present	1	1	apply
 PV857826	excluded	partial_orf1_3prime|no_complete_orf1	0	0	apply|ENA=PV857826.1
@@ -25108,7 +25108,7 @@ PV858549	excluded	partial_orf1_3prime|no_complete_orf1	0	0	apply|ENA=PV858549.1
 PV858550	excluded	partial_orf1_5prime|start_no_complete_atg	0	0	apply|NCBI=PV858550.1
 PV858551	history_only	unknown	0	1	acc.csv
 PV858552	integrated	record_present	1	1	apply
-PV858553	integrated	record_present	1	1	acc.csv|database
+PV858553	excluded	manual_withdrawal	1	1	acc.csv|database|candidate_review
 PV858554	integrated	record_present	1	1	acc.csv|database
 PV858555	excluded	partial_orf1_3prime|no_complete_orf1	0	0	apply|ENA=PV858555.1
 PV858556	excluded	invalid_orf	0	1	acc.csv|config/alpha_2026_1/retraits.tsv
@@ -28595,7 +28595,7 @@ PX206757	integrated	record_present	1	1	apply
 PX206758	integrated	record_present	1	1	apply
 PX206759	integrated	record_present	1	1	apply
 PX206760	integrated	record_present	1	1	acc.csv|database
-PX206761	integrated	record_present	1	1	acc.csv|database
+PX206761	integrated	start_revision	1	1	acc.csv|database|start_revision
 PX206762	integrated	record_present	1	1	acc.csv|database
 PX206763	integrated	record_present	1	1	apply
 PX206764	integrated	record_present	1	1	apply

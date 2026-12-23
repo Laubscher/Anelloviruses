@@ -19,14 +19,14 @@
   ],
   "fasta": "candidate_sequences.fasta",
   "groups": {
-    "A": 1240,
-    "B": 400,
+    "A": 1239,
+    "B": 399,
     "C": 412,
     "D": 993,
     "E": 1018,
-    "F": 1156,
+    "F": 1155,
     "G": 712,
-    "H": 719,
+    "H": 718,
     "J": 35,
     "K": 113,
     "NA": 14
@@ -1431,5 +1431,5 @@
     "PZ934791"
   ],
   "schema": "scanellome-candidate-tree-snapshot-v1",
-  "sha256": "32544921b85f04023427fc8a1b3fd30e277377bdb9da3b63a640194f744dcaa7"
+  "sha256": "63f797482b9a494afd029187c29ba352b10771b8c6f3f27745fb9620a76a374c"
 }
