@@ -16417,8 +16417,8 @@
       }
     },
     "MN769244": {
-      "cluster_sha256": "0c0da75caa659a374b9484e13e5e9b3f205b04cc918cb9018b1055888767827d",
-      "count": 3,
+      "cluster_sha256": "ad52415a324a30c27437b58a91a8b645ee2043e7b6f50c3c6a739f0d53bf8e58",
+      "count": 2,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
@@ -16426,16 +16426,14 @@
       "group": "K",
       "members": [
         "MN769244",
-        "MN769590",
-        "OQ971815"
+        "MN769590"
       ],
       "representative": "MN769244",
       "sequence_sha256": "f0e51974923a44ad704207f925bb0277799b3e3aaa5d8fc69f93078447c24af8",
       "species": "Betatorquevirus_homini15",
       "values": {
         "MN769244": "n/a",
-        "MN769590": "n/a",
-        "OQ971815": "n/a"
+        "MN769590": "n/a"
       }
     },
     "MN769245": {
@@ -48069,8 +48067,8 @@
       }
     },
     "OQ971818": {
-      "cluster_sha256": "b563748aa864dc49ca668fbe7e3e426b3b779fb0128d0bee7d35f71c8fa1050f",
-      "count": 3,
+      "cluster_sha256": "091a980fa6c99d51119d59ce972f90f685fbe11a60d28f028df2003fdd0e3f69",
+      "count": 2,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
@@ -48078,16 +48076,14 @@
       "group": "A",
       "members": [
         "BK069325",
-        "OQ971818",
-        "OQ971819"
+        "OQ971818"
       ],
       "representative": "OQ971818",
       "sequence_sha256": "98f89d3ae92319be7eddb3c8b111f74b45879c0eb00463fdfd79ef06570ebd29",
       "species": "Betatorquevirus_homini34",
       "values": {
         "BK069325": "n/a",
-        "OQ971818": "n/a",
-        "OQ971819": "n/a"
+        "OQ971818": "n/a"
       }
     },
     "OQ971820": {
@@ -58928,7 +58924,7 @@
     }
   },
   "conflicts": {},
-  "generation": 17,
+  "generation": 20,
   "genus": "Betatorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -65701,9 +65697,7 @@
     "OQ064571": "Homo_sapiens",
     "OQ064572": "Homo_sapiens",
     "OQ064573": "Homo_sapiens",
-    "OQ971815": "Homo_sapiens",
     "OQ971818": "Homo_sapiens",
-    "OQ971819": "Homo_sapiens",
     "OQ971820": "Homo_sapiens",
     "OQ971821": "Homo_sapiens",
     "OQ971822": "Homo_sapiens",
@@ -67558,6 +67552,6 @@
   },
   "request_path": ".github/requests/candidate-annotations/Betatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "4e91e7ed98667bfda39668841589c7264e9caca26e8729b85d5f72c195e7952b",
+  "state_sha256": "234478256ba1eae33bce1bfbd39f67f7aef50d3e0ef7533776538dd3fe9f25e6",
   "target_version": "2026.2"
 }

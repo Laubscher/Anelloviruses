@@ -1,80 +1,8 @@
 {
-  "OL672496.1": {
-    "collection_date": "28-Feb-2018",
-    "country": "Brazil",
-    "isolate": "CR",
-    "source_host": "Homo sapiens"
-  },
-  "OQ971825.1": {
-    "collection_date": "2019",
-    "country": "China",
-    "isolate": "ATU14",
-    "source_host": "NA"
-  },
-  "OQ971829.1": {
-    "collection_date": "2019",
-    "country": "China",
-    "isolate": "ATU19",
-    "source_host": "NA"
-  },
-  "OQ971831.1": {
-    "collection_date": "2019",
-    "country": "China",
-    "isolate": "ATU21",
-    "source_host": "NA"
-  },
-  "OQ971833.1": {
-    "collection_date": "2019",
-    "country": "China",
-    "isolate": "ATU26",
-    "source_host": "NA"
-  },
-  "OZ258760.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258805.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258806.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "PV421330.1": {
-    "collection_date": "2019",
-    "country": "Brazil",
-    "isolate": "H4-3",
-    "source_host": "Homo sapiens"
-  },
-  "PV857790.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1446_4",
-    "source_host": "Homo sapiens"
-  },
   "PV857791.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L8497_5",
-    "source_host": "Homo sapiens"
-  },
-  "PV857792.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4073_6",
-    "source_host": "Homo sapiens"
-  },
-  "PV857800.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4800_15",
     "source_host": "Homo sapiens"
   },
   "PV857817.1": {
@@ -89,34 +17,10 @@
     "isolate": "Beta_L8074_63",
     "source_host": "Homo sapiens"
   },
-  "PV857826.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8113_67",
-    "source_host": "Homo sapiens"
-  },
   "PV857827.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L7970_68",
-    "source_host": "Homo sapiens"
-  },
-  "PV857828.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3058_69",
-    "source_host": "Homo sapiens"
-  },
-  "PV857834.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1201_74",
-    "source_host": "Homo sapiens"
-  },
-  "PV857844.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1496_84",
     "source_host": "Homo sapiens"
   },
   "PV857845.1": {
@@ -125,22 +29,10 @@
     "isolate": "Beta_L4407_85",
     "source_host": "Homo sapiens"
   },
-  "PV857853.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1206_38",
-    "source_host": "Homo sapiens"
-  },
   "PV857872.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L3658_55",
-    "source_host": "Homo sapiens"
-  },
-  "PV857895.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3145_109",
     "source_host": "Homo sapiens"
   },
   "PV857920.1": {
@@ -149,64 +41,16 @@
     "isolate": "Beta_L8779_128",
     "source_host": "Homo sapiens"
   },
-  "PV857924.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8493_137",
-    "source_host": "Homo sapiens"
-  },
-  "PV857925.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L6625_138",
-    "source_host": "Homo sapiens"
-  },
   "PV857926.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L8778_129",
     "source_host": "Homo sapiens"
   },
-  "PV857932.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8112_144",
-    "source_host": "Homo sapiens"
-  },
-  "PV857935.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1236_147",
-    "source_host": "Homo sapiens"
-  },
   "PV857939.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L8599_151",
-    "source_host": "Homo sapiens"
-  },
-  "PV857941.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L5229_153",
-    "source_host": "Homo sapiens"
-  },
-  "PV857942.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4255_154",
-    "source_host": "Homo sapiens"
-  },
-  "PV857944.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8168_155",
-    "source_host": "Homo sapiens"
-  },
-  "PV857949.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3111_131",
     "source_host": "Homo sapiens"
   },
   "PV857952.1": {
@@ -233,12 +77,6 @@
     "isolate": "Beta_L8499_167",
     "source_host": "Homo sapiens"
   },
-  "PV857960.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8207_170",
-    "source_host": "Homo sapiens"
-  },
   "PV857961.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
@@ -249,30 +87,6 @@
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L3058_174",
-    "source_host": "Homo sapiens"
-  },
-  "PV857966.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L6960_175",
-    "source_host": "Homo sapiens"
-  },
-  "PV857973.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1068_187",
-    "source_host": "Homo sapiens"
-  },
-  "PV857983.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3877_197",
-    "source_host": "Homo sapiens"
-  },
-  "PV857986.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3114_200",
     "source_host": "Homo sapiens"
   },
   "PV857990.1": {
@@ -287,22 +101,10 @@
     "isolate": "Beta_L2932_205",
     "source_host": "Homo sapiens"
   },
-  "PV857992.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3459_206",
-    "source_host": "Homo sapiens"
-  },
   "PV857997.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L2776_213",
-    "source_host": "Homo sapiens"
-  },
-  "PV858002.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1072_209",
     "source_host": "Homo sapiens"
   },
   "PV858011.1": {
@@ -311,28 +113,10 @@
     "isolate": "Beta_L4896_226",
     "source_host": "Homo sapiens"
   },
-  "PV858014.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3465_229",
-    "source_host": "Homo sapiens"
-  },
-  "PV858027.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4982_241",
-    "source_host": "Homo sapiens"
-  },
   "PV858041.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L3699_257",
-    "source_host": "Homo sapiens"
-  },
-  "PV858042.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1410_258",
     "source_host": "Homo sapiens"
   },
   "PV858049.1": {
@@ -365,28 +149,10 @@
     "isolate": "Beta_L8734_289",
     "source_host": "Homo sapiens"
   },
-  "PV858092.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L2937_308",
-    "source_host": "Homo sapiens"
-  },
   "PV858093.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L8870_298",
-    "source_host": "Homo sapiens"
-  },
-  "PV858124.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L2555_343",
-    "source_host": "Homo sapiens"
-  },
-  "PV858142.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L7938_359",
     "source_host": "Homo sapiens"
   },
   "PV858146.1": {
@@ -399,18 +165,6 @@
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L2851_370",
-    "source_host": "Homo sapiens"
-  },
-  "PV858156.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L6634_367",
-    "source_host": "Homo sapiens"
-  },
-  "PV858162.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1449_376",
     "source_host": "Homo sapiens"
   },
   "PV858168.1": {
@@ -437,40 +191,10 @@
     "isolate": "Beta_L8372_428",
     "source_host": "Homo sapiens"
   },
-  "PV858225.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1448_440",
-    "source_host": "Homo sapiens"
-  },
-  "PV858227.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L6961_439",
-    "source_host": "Homo sapiens"
-  },
-  "PV858228.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3847_442",
-    "source_host": "Homo sapiens"
-  },
   "PV858231.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L7447_445",
-    "source_host": "Homo sapiens"
-  },
-  "PV858239.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3030_453",
-    "source_host": "Homo sapiens"
-  },
-  "PV858242.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8284_456",
     "source_host": "Homo sapiens"
   },
   "PV858244.1": {
@@ -491,12 +215,6 @@
     "isolate": "Beta_L3812_527",
     "source_host": "Homo sapiens"
   },
-  "PV858259.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3212_530",
-    "source_host": "Homo sapiens"
-  },
   "PV858261.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
@@ -515,40 +233,10 @@
     "isolate": "Beta_L2807_538",
     "source_host": "Homo sapiens"
   },
-  "PV858272.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1399_541",
-    "source_host": "Homo sapiens"
-  },
-  "PV858273.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4533_542",
-    "source_host": "Homo sapiens"
-  },
-  "PV858274.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3657_543",
-    "source_host": "Homo sapiens"
-  },
   "PV858277.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L8076_546",
-    "source_host": "Homo sapiens"
-  },
-  "PV858283.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L2616_472",
-    "source_host": "Homo sapiens"
-  },
-  "PV858288.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L9056_555",
     "source_host": "Homo sapiens"
   },
   "PV858298.1": {
@@ -575,12 +263,6 @@
     "isolate": "Beta_L2465_568",
     "source_host": "Homo sapiens"
   },
-  "PV858304.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L5619_569",
-    "source_host": "Homo sapiens"
-  },
   "PV858307.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
@@ -599,34 +281,10 @@
     "isolate": "Beta_L2620_478",
     "source_host": "Homo sapiens"
   },
-  "PV858316.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1134_483",
-    "source_host": "Homo sapiens"
-  },
-  "PV858319.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8776_486",
-    "source_host": "Homo sapiens"
-  },
-  "PV858327.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3464_493",
-    "source_host": "Homo sapiens"
-  },
   "PV858329.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L8792_495",
-    "source_host": "Homo sapiens"
-  },
-  "PV858339.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4902_505",
     "source_host": "Homo sapiens"
   },
   "PV858341.1": {
@@ -659,54 +317,6 @@
     "isolate": "Beta_L8075_598",
     "source_host": "Homo sapiens"
   },
-  "PV858390.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8810_605",
-    "source_host": "Homo sapiens"
-  },
-  "PV858401.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8491_620",
-    "source_host": "Homo sapiens"
-  },
-  "PV858415.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1234_633",
-    "source_host": "Homo sapiens"
-  },
-  "PV858419.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8633_637",
-    "source_host": "Homo sapiens"
-  },
-  "PV858424.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1530_642",
-    "source_host": "Homo sapiens"
-  },
-  "PV858425.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8062_643",
-    "source_host": "Homo sapiens"
-  },
-  "PV858432.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8492_614",
-    "source_host": "Homo sapiens"
-  },
-  "PV858463.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4019_674",
-    "source_host": "Homo sapiens"
-  },
   "PV858470.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
@@ -717,12 +327,6 @@
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L8498_685",
-    "source_host": "Homo sapiens"
-  },
-  "PV858474.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4136_688",
     "source_host": "Homo sapiens"
   },
   "PV858495.1": {
@@ -743,22 +347,10 @@
     "isolate": "Beta_L6266_722",
     "source_host": "Homo sapiens"
   },
-  "PV858507.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L6908_709",
-    "source_host": "Homo sapiens"
-  },
   "PV858510.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L2946_725",
-    "source_host": "Homo sapiens"
-  },
-  "PV858524.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1527_738",
     "source_host": "Homo sapiens"
   },
   "PV858528.1": {
@@ -785,40 +377,10 @@
     "isolate": "Beta_L8601_760",
     "source_host": "Homo sapiens"
   },
-  "PV858549.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3642_783",
-    "source_host": "Homo sapiens"
-  },
-  "PV858550.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1407_784",
-    "source_host": "Homo sapiens"
-  },
   "PV858565.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L7342_798",
-    "source_host": "Homo sapiens"
-  },
-  "PV858568.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8971_801",
-    "source_host": "Homo sapiens"
-  },
-  "PV858569.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1470_802",
-    "source_host": "Homo sapiens"
-  },
-  "PV858570.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L6936_803",
     "source_host": "Homo sapiens"
   },
   "PV858573.1": {
@@ -845,24 +407,6 @@
     "isolate": "Beta_L4058_778",
     "source_host": "Homo sapiens"
   },
-  "PV858605.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L7708_819",
-    "source_host": "Homo sapiens"
-  },
-  "PV858609.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1499_825",
-    "source_host": "Homo sapiens"
-  },
-  "PV858611.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L6624_827",
-    "source_host": "Homo sapiens"
-  },
   "PV858618.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
@@ -873,18 +417,6 @@
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L1587_837",
-    "source_host": "Homo sapiens"
-  },
-  "PV858636.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3120_842",
-    "source_host": "Homo sapiens"
-  },
-  "PV858656.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3110_868",
     "source_host": "Homo sapiens"
   },
   "PV858660.1": {
@@ -899,22 +431,10 @@
     "isolate": "Beta_L8210_877",
     "source_host": "Homo sapiens"
   },
-  "PV858665.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3131_879",
-    "source_host": "Homo sapiens"
-  },
   "PV858674.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L8531_1071",
-    "source_host": "Homo sapiens"
-  },
-  "PV858679.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L2872_1077",
     "source_host": "Homo sapiens"
   },
   "PV858685.1": {
@@ -923,28 +443,10 @@
     "isolate": "Beta_L8368_1082",
     "source_host": "Homo sapiens"
   },
-  "PV858690.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4137_1087",
-    "source_host": "Homo sapiens"
-  },
-  "PV858697.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8079_1095",
-    "source_host": "Homo sapiens"
-  },
   "PV858700.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L8495_1093",
-    "source_host": "Homo sapiens"
-  },
-  "PV858702.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8834_1098",
     "source_host": "Homo sapiens"
   },
   "PV858704.1": {
@@ -953,46 +455,10 @@
     "isolate": "Beta_L8128_1101",
     "source_host": "Homo sapiens"
   },
-  "PV858708.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L5158_1108",
-    "source_host": "Homo sapiens"
-  },
   "PV858709.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L8598_1109",
-    "source_host": "Homo sapiens"
-  },
-  "PV858721.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L2503_1118",
-    "source_host": "Homo sapiens"
-  },
-  "PV858726.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4746_1121",
-    "source_host": "Homo sapiens"
-  },
-  "PV858730.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L5316_1126",
-    "source_host": "Homo sapiens"
-  },
-  "PV858732.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8490_1128",
-    "source_host": "Homo sapiens"
-  },
-  "PV858736.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L7778_1131",
     "source_host": "Homo sapiens"
   },
   "PV858737.1": {
@@ -1031,12 +497,6 @@
     "isolate": "Beta_L6634_1142",
     "source_host": "Homo sapiens"
   },
-  "PV858750.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1614_1143",
-    "source_host": "Homo sapiens"
-  },
   "PV858759.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
@@ -1047,12 +507,6 @@
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L2437_1148",
-    "source_host": "Homo sapiens"
-  },
-  "PV858764.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L2871_901",
     "source_host": "Homo sapiens"
   },
   "PV858775.1": {
@@ -1067,46 +521,16 @@
     "isolate": "Beta_L8372_1174",
     "source_host": "Homo sapiens"
   },
-  "PV858786.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3696_1175",
-    "source_host": "Homo sapiens"
-  },
-  "PV858794.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3221_908",
-    "source_host": "Homo sapiens"
-  },
-  "PV858799.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8790_1180",
-    "source_host": "Homo sapiens"
-  },
   "PV858803.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L2590_1188",
     "source_host": "Homo sapiens"
   },
-  "PV858811.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1640_1195",
-    "source_host": "Homo sapiens"
-  },
   "PV858813.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L3466_910",
-    "source_host": "Homo sapiens"
-  },
-  "PV858816.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3951_1200",
     "source_host": "Homo sapiens"
   },
   "PV858818.1": {
@@ -1127,18 +551,6 @@
     "isolate": "Beta_L2463_912",
     "source_host": "Homo sapiens"
   },
-  "PV858838.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8313_1215",
-    "source_host": "Homo sapiens"
-  },
-  "PV858843.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8528_1224",
-    "source_host": "Homo sapiens"
-  },
   "PV858865.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
@@ -1151,52 +563,10 @@
     "isolate": "Beta_L2703_1244",
     "source_host": "Homo sapiens"
   },
-  "PV858872.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3217_1248",
-    "source_host": "Homo sapiens"
-  },
   "PV858882.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L5093_928",
-    "source_host": "Homo sapiens"
-  },
-  "PV858885.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1207_923",
-    "source_host": "Homo sapiens"
-  },
-  "PV858895.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8697_937",
-    "source_host": "Homo sapiens"
-  },
-  "PV858896.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L2771_938",
-    "source_host": "Homo sapiens"
-  },
-  "PV858901.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1210_943",
-    "source_host": "Homo sapiens"
-  },
-  "PV858904.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8529_946",
-    "source_host": "Homo sapiens"
-  },
-  "PV858905.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1495_883",
     "source_host": "Homo sapiens"
   },
   "PV858911.1": {
@@ -1215,12 +585,6 @@
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L3046_957",
-    "source_host": "Homo sapiens"
-  },
-  "PV858918.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L2708_958",
     "source_host": "Homo sapiens"
   },
   "PV858920.1": {
@@ -1265,40 +629,10 @@
     "isolate": "Beta_L2702_986",
     "source_host": "Homo sapiens"
   },
-  "PV858954.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8772_992",
-    "source_host": "Homo sapiens"
-  },
   "PV858959.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L6724_996",
-    "source_host": "Homo sapiens"
-  },
-  "PV858961.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3115_1000",
-    "source_host": "Homo sapiens"
-  },
-  "PV858962.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L7808_999",
-    "source_host": "Homo sapiens"
-  },
-  "PV858966.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L5132_1004",
-    "source_host": "Homo sapiens"
-  },
-  "PV858967.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L9055_1005",
     "source_host": "Homo sapiens"
   },
   "PV858976.1": {
@@ -1313,24 +647,6 @@
     "isolate": "Beta_L2876_1027",
     "source_host": "Homo sapiens"
   },
-  "PV858987.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L6118_1030",
-    "source_host": "Homo sapiens"
-  },
-  "PV859012.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1187_1048",
-    "source_host": "Homo sapiens"
-  },
-  "PV859019.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1498_888",
-    "source_host": "Homo sapiens"
-  },
   "PV859024.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
@@ -1343,12 +659,6 @@
     "isolate": "Beta_L8496_1056",
     "source_host": "Homo sapiens"
   },
-  "PV859026.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8070_1059",
-    "source_host": "Homo sapiens"
-  },
   "PV859029.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
@@ -1359,12 +669,6 @@
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L4411_894",
-    "source_host": "Homo sapiens"
-  },
-  "PV859048.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L6151_1261",
     "source_host": "Homo sapiens"
   },
   "PV859050.1": {
@@ -1415,12 +719,6 @@
     "isolate": "Beta_L8184_1292",
     "source_host": "Homo sapiens"
   },
-  "PV859079.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L7433_1293",
-    "source_host": "Homo sapiens"
-  },
   "PV859081.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
@@ -1431,18 +729,6 @@
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L4727_1299",
-    "source_host": "Homo sapiens"
-  },
-  "PV859102.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8772_1316",
-    "source_host": "Homo sapiens"
-  },
-  "PV859104.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4020_1317",
     "source_host": "Homo sapiens"
   },
   "PV859119.1": {
@@ -1457,12 +743,6 @@
     "isolate": "Beta_L4022_1336",
     "source_host": "Homo sapiens"
   },
-  "PV859124.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1303_1337",
-    "source_host": "Homo sapiens"
-  },
   "PV859127.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
@@ -1475,40 +755,10 @@
     "isolate": "Beta_L8634_1356",
     "source_host": "Homo sapiens"
   },
-  "PV859157.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L6052_1370",
-    "source_host": "Homo sapiens"
-  },
-  "PV859162.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1616_1375",
-    "source_host": "Homo sapiens"
-  },
-  "PV859163.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3860_1376",
-    "source_host": "Homo sapiens"
-  },
-  "PV859166.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8856_1381",
-    "source_host": "Homo sapiens"
-  },
   "PV859167.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L8762_1382",
-    "source_host": "Homo sapiens"
-  },
-  "PV859172.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L6150_1387",
     "source_host": "Homo sapiens"
   },
   "PV859174.1": {
@@ -1517,22 +767,10 @@
     "isolate": "Beta_L5910_1379",
     "source_host": "Homo sapiens"
   },
-  "PV859184.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4280_1397",
-    "source_host": "Homo sapiens"
-  },
   "PV859200.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L6151_1415",
-    "source_host": "Homo sapiens"
-  },
-  "PV859204.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3432_1413",
     "source_host": "Homo sapiens"
   },
   "PV859228.1": {
@@ -1541,22 +779,10 @@
     "isolate": "Beta_L6634_1441",
     "source_host": "Homo sapiens"
   },
-  "PV859230.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1067_1440",
-    "source_host": "Homo sapiens"
-  },
   "PV859233.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L4015_1451",
-    "source_host": "Homo sapiens"
-  },
-  "PV859237.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4269_1447",
     "source_host": "Homo sapiens"
   },
   "PV859241.1": {
@@ -1569,24 +795,6 @@
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L2808_1455",
-    "source_host": "Homo sapiens"
-  },
-  "PV859248.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4860_1461",
-    "source_host": "Homo sapiens"
-  },
-  "PV859254.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8263_1467",
-    "source_host": "Homo sapiens"
-  },
-  "PV859255.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8293_1471",
     "source_host": "Homo sapiens"
   },
   "PV859273.1": {
@@ -1625,24 +833,6 @@
     "isolate": "Beta_L7426_1508",
     "source_host": "Homo sapiens"
   },
-  "PV859297.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L2734_1510",
-    "source_host": "Homo sapiens"
-  },
-  "PV859312.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4981_1525",
-    "source_host": "Homo sapiens"
-  },
-  "PV859315.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L3049_1528",
-    "source_host": "Homo sapiens"
-  },
   "PV859317.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
@@ -1653,12 +843,6 @@
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L7981_1532",
-    "source_host": "Homo sapiens"
-  },
-  "PV859322.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8138_1534",
     "source_host": "Homo sapiens"
   },
   "PV859337.1": {
@@ -1679,28 +863,10 @@
     "isolate": "Beta_L5080_1567",
     "source_host": "Homo sapiens"
   },
-  "PV859359.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L4021_1572",
-    "source_host": "Homo sapiens"
-  },
-  "PV859361.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L7871_1574",
-    "source_host": "Homo sapiens"
-  },
   "PV859365.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L2809_1577",
-    "source_host": "Homo sapiens"
-  },
-  "PV859366.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8372_1578",
     "source_host": "Homo sapiens"
   },
   "PV859367.1": {
@@ -1709,28 +875,10 @@
     "isolate": "Beta_L1586_1580",
     "source_host": "Homo sapiens"
   },
-  "PV859369.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L5512_1582",
-    "source_host": "Homo sapiens"
-  },
-  "PV859370.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L5512_1583",
-    "source_host": "Homo sapiens"
-  },
   "PV859372.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L6753_1585",
-    "source_host": "Homo sapiens"
-  },
-  "PV859374.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L7001_1587",
     "source_host": "Homo sapiens"
   },
   "PV859378.1": {
@@ -1743,12 +891,6 @@
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L8372_1596",
-    "source_host": "Homo sapiens"
-  },
-  "PV859388.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8489_1602",
     "source_host": "Homo sapiens"
   },
   "PV859393.1": {
@@ -1769,12 +911,6 @@
     "isolate": "Beta_L2435_1629",
     "source_host": "Homo sapiens"
   },
-  "PV859417.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L5649_1631",
-    "source_host": "Homo sapiens"
-  },
   "PV859430.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
@@ -1793,40 +929,16 @@
     "isolate": "Beta_L3500_1648",
     "source_host": "Homo sapiens"
   },
-  "PV859443.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L5107_1656",
-    "source_host": "Homo sapiens"
-  },
   "PV859447.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L4303_1660",
     "source_host": "Homo sapiens"
   },
-  "PV859453.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L8063_1667",
-    "source_host": "Homo sapiens"
-  },
   "PV859456.1": {
     "collection_date": "01-Jan-2017",
     "country": "China",
     "isolate": "Beta_L5929_1670",
-    "source_host": "Homo sapiens"
-  },
-  "PV859457.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L5315_1671",
-    "source_host": "Homo sapiens"
-  },
-  "PV859462.1": {
-    "collection_date": "01-Jan-2017",
-    "country": "China",
-    "isolate": "Beta_L1528_1675",
     "source_host": "Homo sapiens"
   },
   "PV859532.1": {
@@ -1841,34 +953,16 @@
     "isolate": "Beta_L8600_1696",
     "source_host": "Homo sapiens"
   },
-  "PV859804.1": {
-    "collection_date": "01-Jan-2019",
-    "country": "China",
-    "isolate": "Beta_L1497_1827",
-    "source_host": "Homo sapiens"
-  },
   "PV859858.1": {
     "collection_date": "01-Jan-2019",
     "country": "China",
     "isolate": "Beta_L6152_1878",
     "source_host": "Homo sapiens"
   },
-  "PV859866.1": {
-    "collection_date": "01-Jan-2019",
-    "country": "China",
-    "isolate": "Beta_L8139_1885",
-    "source_host": "Homo sapiens"
-  },
   "PV859887.1": {
     "collection_date": "01-Jan-2021",
     "country": "China",
     "isolate": "Beta_L5155_2230",
-    "source_host": "Homo sapiens"
-  },
-  "PV859888.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L5866_2231",
     "source_host": "Homo sapiens"
   },
   "PV859892.1": {
@@ -1895,12 +989,6 @@
     "isolate": "Beta_L3053_2242",
     "source_host": "Homo sapiens"
   },
-  "PV859900.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L4422_2243",
-    "source_host": "Homo sapiens"
-  },
   "PV859902.1": {
     "collection_date": "01-Jan-2021",
     "country": "China",
@@ -1913,22 +1001,10 @@
     "isolate": "Beta_L3053_2250",
     "source_host": "Homo sapiens"
   },
-  "PV859912.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L7980_2256",
-    "source_host": "Homo sapiens"
-  },
   "PV859913.1": {
     "collection_date": "01-Jan-2021",
     "country": "China",
     "isolate": "Beta_L2851_2247",
-    "source_host": "Homo sapiens"
-  },
-  "PV859914.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L2708_2258",
     "source_host": "Homo sapiens"
   },
   "PV859915.1": {
@@ -1949,22 +1025,10 @@
     "isolate": "Beta_L7943_2265",
     "source_host": "Homo sapiens"
   },
-  "PV859926.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L1323_2269",
-    "source_host": "Homo sapiens"
-  },
   "PV859929.1": {
     "collection_date": "01-Jan-2021",
     "country": "China",
     "isolate": "Beta_L8831_2272",
-    "source_host": "Homo sapiens"
-  },
-  "PV859938.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L7831_2281",
     "source_host": "Homo sapiens"
   },
   "PV859939.1": {
@@ -1979,58 +1043,16 @@
     "isolate": "Beta_L4406_2283",
     "source_host": "Homo sapiens"
   },
-  "PV859942.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L8498_2285",
-    "source_host": "Homo sapiens"
-  },
-  "PV859943.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L4736_2286",
-    "source_host": "Homo sapiens"
-  },
-  "PV859944.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L4728_2287",
-    "source_host": "Homo sapiens"
-  },
-  "PV859947.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L3386_2291",
-    "source_host": "Homo sapiens"
-  },
-  "PV859951.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L2701_2294",
-    "source_host": "Homo sapiens"
-  },
   "PV859952.1": {
     "collection_date": "01-Jan-2021",
     "country": "China",
     "isolate": "Beta_L2617_2295",
     "source_host": "Homo sapiens"
   },
-  "PV859953.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L2840_2296",
-    "source_host": "Homo sapiens"
-  },
   "PV859957.1": {
     "collection_date": "01-Jan-2021",
     "country": "China",
     "isolate": "Beta_L8831_2301",
-    "source_host": "Homo sapiens"
-  },
-  "PV859966.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L7831_2310",
     "source_host": "Homo sapiens"
   },
   "PV859967.1": {
@@ -2045,28 +1067,10 @@
     "isolate": "Beta_L4406_2312",
     "source_host": "Homo sapiens"
   },
-  "PV859970.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L8498_2314",
-    "source_host": "Homo sapiens"
-  },
-  "PV859971.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L4736_2315",
-    "source_host": "Homo sapiens"
-  },
   "PV859972.1": {
     "collection_date": "01-Jan-2021",
     "country": "China",
     "isolate": "Beta_L4728_2316",
-    "source_host": "Homo sapiens"
-  },
-  "PV859975.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L3386_2320",
     "source_host": "Homo sapiens"
   },
   "PV859979.1": {
@@ -2081,46 +1085,10 @@
     "isolate": "Beta_L3452_2326",
     "source_host": "Homo sapiens"
   },
-  "PV859982.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L4706_2328",
-    "source_host": "Homo sapiens"
-  },
-  "PV859984.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L3308_2324",
-    "source_host": "Homo sapiens"
-  },
-  "PV859987.1": {
-    "collection_date": "01-Jan-2021",
-    "country": "China",
-    "isolate": "Beta_L2733_2325",
-    "source_host": "Homo sapiens"
-  },
   "PV859988.1": {
     "collection_date": "01-Sep-2021/30-Nov-2021",
     "country": "China",
     "isolate": "Beta_L6151_2332",
-    "source_host": "Homo sapiens"
-  },
-  "PV859989.1": {
-    "collection_date": "01-Sep-2021/30-Nov-2021",
-    "country": "China",
-    "isolate": "Beta_L3109_2333",
-    "source_host": "Homo sapiens"
-  },
-  "PV859998.1": {
-    "collection_date": "01-Sep-2021/30-Nov-2021",
-    "country": "China",
-    "isolate": "Beta_L3112_2341",
-    "source_host": "Homo sapiens"
-  },
-  "PV860010.1": {
-    "collection_date": "22-Apr-2014",
-    "country": "China",
-    "isolate": "Beta_L6246_2406",
     "source_host": "Homo sapiens"
   },
   "PV860015.1": {
@@ -2153,28 +1121,10 @@
     "isolate": "Beta_L2416_2444",
     "source_host": "Homo sapiens"
   },
-  "PV860063.1": {
-    "collection_date": "07-May-2014",
-    "country": "China",
-    "isolate": "Beta_L6176_2448",
-    "source_host": "Homo sapiens"
-  },
   "PV860067.1": {
     "collection_date": "28-Apr-2014",
     "country": "China",
     "isolate": "Beta_L3060_2463",
-    "source_host": "Homo sapiens"
-  },
-  "PV860071.1": {
-    "collection_date": "28-Apr-2014",
-    "country": "China",
-    "isolate": "Beta_L8367_2467",
-    "source_host": "Homo sapiens"
-  },
-  "PV860072.1": {
-    "collection_date": "28-Apr-2014",
-    "country": "China",
-    "isolate": "Beta_L1242_2468",
     "source_host": "Homo sapiens"
   },
   "PV860078.1": {
@@ -2187,36 +1137,6 @@
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L2931_2475",
-    "source_host": "Homo sapiens"
-  },
-  "PV860081.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4878_2477",
-    "source_host": "Homo sapiens"
-  },
-  "PV860083.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L8367_2479",
-    "source_host": "Homo sapiens"
-  },
-  "PV860084.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L7939_2480",
-    "source_host": "Homo sapiens"
-  },
-  "PV860095.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L7433_2349",
-    "source_host": "Homo sapiens"
-  },
-  "PV860096.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L7433_2350",
     "source_host": "Homo sapiens"
   },
   "PV860099.1": {
@@ -2261,12 +1181,6 @@
     "isolate": "Beta_L2619_2498",
     "source_host": "Homo sapiens"
   },
-  "PV860115.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3827_2499",
-    "source_host": "Homo sapiens"
-  },
   "PV860121.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
@@ -2279,40 +1193,16 @@
     "isolate": "Beta_L8978_2507",
     "source_host": "Homo sapiens"
   },
-  "PV860129.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1233_2522",
-    "source_host": "Homo sapiens"
-  },
   "PV860133.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L7981_2526",
     "source_host": "Homo sapiens"
   },
-  "PV860155.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3062_2548",
-    "source_host": "Homo sapiens"
-  },
   "PV860167.1": {
     "collection_date": "06-May-2014",
     "country": "China",
     "isolate": "Beta_L8657_2553",
-    "source_host": "Homo sapiens"
-  },
-  "PV860168.1": {
-    "collection_date": "06-May-2014",
-    "country": "China",
-    "isolate": "Beta_L1505_2554",
-    "source_host": "Homo sapiens"
-  },
-  "PV860173.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4728_2558",
     "source_host": "Homo sapiens"
   },
   "PV860175.1": {
@@ -2333,18 +1223,6 @@
     "isolate": "Beta_L4722_2589",
     "source_host": "Homo sapiens"
   },
-  "PV860181.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L7943_2591",
-    "source_host": "Homo sapiens"
-  },
-  "PV860183.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L8129_2593",
-    "source_host": "Homo sapiens"
-  },
   "PV860184.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
@@ -2357,12 +1235,6 @@
     "isolate": "Beta_L7988_2596",
     "source_host": "Homo sapiens"
   },
-  "PV860197.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L6269_2607",
-    "source_host": "Homo sapiens"
-  },
   "PV860210.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
@@ -2373,12 +1245,6 @@
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L3062_2570",
-    "source_host": "Homo sapiens"
-  },
-  "PV860214.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L6258_2572",
     "source_host": "Homo sapiens"
   },
   "PV860215.1": {
@@ -2411,12 +1277,6 @@
     "isolate": "Beta_L3057_2583",
     "source_host": "Homo sapiens"
   },
-  "PV860226.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2931_2618",
-    "source_host": "Homo sapiens"
-  },
   "PV860229.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
@@ -2427,30 +1287,6 @@
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L4878_2616",
-    "source_host": "Homo sapiens"
-  },
-  "PV860235.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L5280_2620",
-    "source_host": "Homo sapiens"
-  },
-  "PV860245.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L7261_2360",
-    "source_host": "Homo sapiens"
-  },
-  "PV860248.1": {
-    "collection_date": "19-May-2014",
-    "country": "China",
-    "isolate": "Beta_L4538_2631",
-    "source_host": "Homo sapiens"
-  },
-  "PV860254.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1628_2642",
     "source_host": "Homo sapiens"
   },
   "PV860261.1": {
@@ -2525,28 +1361,10 @@
     "isolate": "Beta_L1590_2679",
     "source_host": "Homo sapiens"
   },
-  "PV860294.1": {
-    "collection_date": "10-Jun-2014",
-    "country": "China",
-    "isolate": "Beta_L7939_2686",
-    "source_host": "Homo sapiens"
-  },
-  "PV860298.1": {
-    "collection_date": "10-Jun-2014",
-    "country": "China",
-    "isolate": "Beta_L2464_2690",
-    "source_host": "Homo sapiens"
-  },
   "PV860302.1": {
     "collection_date": "10-Jun-2014",
     "country": "China",
     "isolate": "Beta_L1586_2663",
-    "source_host": "Homo sapiens"
-  },
-  "PV860303.1": {
-    "collection_date": "10-Jun-2014",
-    "country": "China",
-    "isolate": "Beta_L3656_2664",
     "source_host": "Homo sapiens"
   },
   "PV860304.1": {
@@ -2559,30 +1377,6 @@
     "collection_date": "10-Jun-2014",
     "country": "China",
     "isolate": "Beta_L4422_2667",
-    "source_host": "Homo sapiens"
-  },
-  "PV860312.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2913_2693",
-    "source_host": "Homo sapiens"
-  },
-  "PV860313.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1587_2694",
-    "source_host": "Homo sapiens"
-  },
-  "PV860314.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L5877_2695",
-    "source_host": "Homo sapiens"
-  },
-  "PV860316.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L6906_2697",
     "source_host": "Homo sapiens"
   },
   "PV860318.1": {
@@ -2609,12 +1403,6 @@
     "isolate": "Beta_L4706_2711",
     "source_host": "Homo sapiens"
   },
-  "PV860331.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2931_2721",
-    "source_host": "Homo sapiens"
-  },
   "PV860332.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
@@ -2631,24 +1419,6 @@
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L4878_2718",
-    "source_host": "Homo sapiens"
-  },
-  "PV860339.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L8116_2730",
-    "source_host": "Homo sapiens"
-  },
-  "PV860341.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3813_2723",
-    "source_host": "Homo sapiens"
-  },
-  "PV860342.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4278_2724",
     "source_host": "Homo sapiens"
   },
   "PV860344.1": {
@@ -2717,12 +1487,6 @@
     "isolate": "Beta_L4014_2757",
     "source_host": "Homo sapiens"
   },
-  "PV860385.1": {
-    "collection_date": "01-Nov-2014",
-    "country": "China",
-    "isolate": "Beta_L1592_2766",
-    "source_host": "Homo sapiens"
-  },
   "PV860386.1": {
     "collection_date": "01-Nov-2014",
     "country": "China",
@@ -2783,30 +1547,6 @@
     "isolate": "Beta_L3673_2790",
     "source_host": "Homo sapiens"
   },
-  "PV860407.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3049_2791",
-    "source_host": "Homo sapiens"
-  },
-  "PV860408.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2715_2792",
-    "source_host": "Homo sapiens"
-  },
-  "PV860411.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L5487_2795",
-    "source_host": "Homo sapiens"
-  },
-  "PV860412.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L7472_2796",
-    "source_host": "Homo sapiens"
-  },
   "PV860413.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
@@ -2829,18 +1569,6 @@
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L1588_2810",
-    "source_host": "Homo sapiens"
-  },
-  "PV860431.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2581_2815",
-    "source_host": "Homo sapiens"
-  },
-  "PV860437.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L5159_2821",
     "source_host": "Homo sapiens"
   },
   "PV860443.1": {
@@ -2883,12 +1611,6 @@
     "collection_date": "03-Apr-2014",
     "country": "China",
     "isolate": "Beta_L8659_2378",
-    "source_host": "Homo sapiens"
-  },
-  "PV860465.1": {
-    "collection_date": "03-Apr-2014",
-    "country": "China",
-    "isolate": "Beta_L8657_2379",
     "source_host": "Homo sapiens"
   },
   "PV860466.1": {
@@ -2963,34 +1685,10 @@
     "isolate": "Beta_L5103_2846",
     "source_host": "Homo sapiens"
   },
-  "PV860499.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2577_2849",
-    "source_host": "Homo sapiens"
-  },
-  "PV860502.1": {
-    "collection_date": "07-Oct-2014",
-    "country": "China",
-    "isolate": "Beta_L7471_2854",
-    "source_host": "Homo sapiens"
-  },
   "PV860506.1": {
     "collection_date": "07-Oct-2014",
     "country": "China",
     "isolate": "Beta_L2574_2858",
-    "source_host": "Homo sapiens"
-  },
-  "PV860509.1": {
-    "collection_date": "07-Oct-2014",
-    "country": "China",
-    "isolate": "Beta_L2590_2861",
-    "source_host": "Homo sapiens"
-  },
-  "PV860529.1": {
-    "collection_date": "18-May-2015",
-    "country": "China",
-    "isolate": "Beta_L3377_2876",
     "source_host": "Homo sapiens"
   },
   "PV860531.1": {
@@ -3009,12 +1707,6 @@
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L2589_2397",
-    "source_host": "Homo sapiens"
-  },
-  "PV860552.1": {
-    "collection_date": "17-Jun-2015",
-    "country": "China",
-    "isolate": "Beta_L8656_2901",
     "source_host": "Homo sapiens"
   },
   "PV860555.1": {
@@ -3053,12 +1745,6 @@
     "isolate": "Beta_L8272_2916",
     "source_host": "Homo sapiens"
   },
-  "PV860571.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4014_2920",
-    "source_host": "Homo sapiens"
-  },
   "PV860574.1": {
     "collection_date": "02-Jul-2015",
     "country": "China",
@@ -3077,12 +1763,6 @@
     "isolate": "Beta_L2850_2929",
     "source_host": "Homo sapiens"
   },
-  "PV860581.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4878_2930",
-    "source_host": "Homo sapiens"
-  },
   "PV860585.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
@@ -3095,22 +1775,10 @@
     "isolate": "Beta_L3335_2935",
     "source_host": "Homo sapiens"
   },
-  "PV860601.1": {
-    "collection_date": "09-Jul-2015",
-    "country": "China",
-    "isolate": "Beta_L2719_2942",
-    "source_host": "Homo sapiens"
-  },
   "PV860608.1": {
     "collection_date": "09-Jul-2015",
     "country": "China",
     "isolate": "Beta_L6968_2949",
-    "source_host": "Homo sapiens"
-  },
-  "PV860625.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3950_2999",
     "source_host": "Homo sapiens"
   },
   "PV860638.1": {
@@ -3129,12 +1797,6 @@
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L4014_2982",
-    "source_host": "Homo sapiens"
-  },
-  "PV860648.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3674_2985",
     "source_host": "Homo sapiens"
   },
   "PV860650.1": {
@@ -3165,30 +1827,6 @@
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L5155_2401",
-    "source_host": "Homo sapiens"
-  },
-  "PV860660.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4303_3012",
-    "source_host": "Homo sapiens"
-  },
-  "PV860663.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1187_3015",
-    "source_host": "Homo sapiens"
-  },
-  "PV860664.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4878_3016",
-    "source_host": "Homo sapiens"
-  },
-  "PV860665.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L5872_3017",
     "source_host": "Homo sapiens"
   },
   "PV860670.1": {
@@ -3227,22 +1865,10 @@
     "isolate": "Beta_L2810_3063",
     "source_host": "Homo sapiens"
   },
-  "PV860702.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2715_3064",
-    "source_host": "Homo sapiens"
-  },
   "PV860703.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L5080_3065",
-    "source_host": "Homo sapiens"
-  },
-  "PV860725.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L8178_3084",
     "source_host": "Homo sapiens"
   },
   "PV860728.1": {
@@ -3251,88 +1877,16 @@
     "isolate": "Beta_L4881_3094",
     "source_host": "Homo sapiens"
   },
-  "PV860736.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3139_3100",
-    "source_host": "Homo sapiens"
-  },
   "PV860762.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L2775_3118",
     "source_host": "Homo sapiens"
   },
-  "PV860766.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3216_3122",
-    "source_host": "Homo sapiens"
-  },
-  "PV860776.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1447_3132",
-    "source_host": "Homo sapiens"
-  },
-  "PV860788.1": {
-    "collection_date": "24-Feb-2017",
-    "country": "China",
-    "isolate": "Beta_L3219_3030",
-    "source_host": "Homo sapiens"
-  },
-  "PV860804.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L8774_3152",
-    "source_host": "Homo sapiens"
-  },
-  "PV860807.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L5242_3155",
-    "source_host": "Homo sapiens"
-  },
-  "PV860821.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1069_3169",
-    "source_host": "Homo sapiens"
-  },
-  "PV860835.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2770_3184",
-    "source_host": "Homo sapiens"
-  },
-  "PV860839.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1471_3181",
-    "source_host": "Homo sapiens"
-  },
-  "PV860840.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1494_3188",
-    "source_host": "Homo sapiens"
-  },
   "PV860841.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L2778_3189",
-    "source_host": "Homo sapiens"
-  },
-  "PV860862.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L5866_3209",
-    "source_host": "Homo sapiens"
-  },
-  "PV860864.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1526_3211",
     "source_host": "Homo sapiens"
   },
   "PV860870.1": {
@@ -3359,18 +1913,6 @@
     "isolate": "Beta_L4014_3294",
     "source_host": "Homo sapiens"
   },
-  "PV860883.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L8830_3296",
-    "source_host": "Homo sapiens"
-  },
-  "PV860894.1": {
-    "collection_date": "08-Feb-2018",
-    "country": "China",
-    "isolate": "Beta_L1232_3771",
-    "source_host": "Homo sapiens"
-  },
   "PV860909.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
@@ -3393,24 +1935,6 @@
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L2779_3796",
-    "source_host": "Homo sapiens"
-  },
-  "PV860921.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2443_3798",
-    "source_host": "Homo sapiens"
-  },
-  "PV860925.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L8434_3802",
-    "source_host": "Homo sapiens"
-  },
-  "PV860929.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2772_3806",
     "source_host": "Homo sapiens"
   },
   "PV860935.1": {
@@ -3467,70 +1991,16 @@
     "isolate": "Beta_L8655_3830",
     "source_host": "Homo sapiens"
   },
-  "PV860957.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3054_3834",
-    "source_host": "Homo sapiens"
-  },
-  "PV860959.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3505_3836",
-    "source_host": "Homo sapiens"
-  },
-  "PV860962.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4432_3839",
-    "source_host": "Homo sapiens"
-  },
-  "PV860963.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L7969_3840",
-    "source_host": "Homo sapiens"
-  },
   "PV860964.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L7969_3841",
     "source_host": "Homo sapiens"
   },
-  "PV860967.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L8788_3844",
-    "source_host": "Homo sapiens"
-  },
-  "PV860978.1": {
-    "collection_date": "09-Feb-2018",
-    "country": "China",
-    "isolate": "Beta_L1187_3855",
-    "source_host": "Homo sapiens"
-  },
-  "PV860984.1": {
-    "collection_date": "09-Feb-2018",
-    "country": "China",
-    "isolate": "Beta_L5877_3860",
-    "source_host": "Homo sapiens"
-  },
   "PV860985.1": {
     "collection_date": "09-Feb-2018",
     "country": "China",
     "isolate": "Beta_L8698_3861",
-    "source_host": "Homo sapiens"
-  },
-  "PV861001.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4418_3869",
-    "source_host": "Homo sapiens"
-  },
-  "PV861007.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1587_3875",
     "source_host": "Homo sapiens"
   },
   "PV861008.1": {
@@ -3551,12 +2021,6 @@
     "isolate": "Beta_L4706_3881",
     "source_host": "Homo sapiens"
   },
-  "PV861020.1": {
-    "collection_date": "12-Feb-2018",
-    "country": "China",
-    "isolate": "Beta_L4537_3888",
-    "source_host": "Homo sapiens"
-  },
   "PV861025.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
@@ -3567,12 +2031,6 @@
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L4057_3896",
-    "source_host": "Homo sapiens"
-  },
-  "PV861033.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L5871_3901",
     "source_host": "Homo sapiens"
   },
   "PV861034.1": {
@@ -3591,24 +2049,6 @@
     "collection_date": "13-Feb-2018",
     "country": "China",
     "isolate": "Beta_L3812_3907",
-    "source_host": "Homo sapiens"
-  },
-  "PV861041.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3246_3909",
-    "source_host": "Homo sapiens"
-  },
-  "PV861044.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L8241_3912",
-    "source_host": "Homo sapiens"
-  },
-  "PV861046.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2850_3331",
     "source_host": "Homo sapiens"
   },
   "PV861054.1": {
@@ -3635,52 +2075,16 @@
     "isolate": "Beta_L8656_3327",
     "source_host": "Homo sapiens"
   },
-  "PV861072.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4432_3334",
-    "source_host": "Homo sapiens"
-  },
   "PV861073.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L3673_3337",
     "source_host": "Homo sapiens"
   },
-  "PV861075.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2850_3339",
-    "source_host": "Homo sapiens"
-  },
   "PV861076.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L4888_3340",
-    "source_host": "Homo sapiens"
-  },
-  "PV861079.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L8634_3343",
-    "source_host": "Homo sapiens"
-  },
-  "PV861081.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2805_3345",
-    "source_host": "Homo sapiens"
-  },
-  "PV861084.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4432_3346",
-    "source_host": "Homo sapiens"
-  },
-  "PV861100.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3139_3380",
     "source_host": "Homo sapiens"
   },
   "PV861112.1": {
@@ -3701,34 +2105,10 @@
     "isolate": "Beta_L7340_3360",
     "source_host": "Homo sapiens"
   },
-  "PV861127.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1235_3372",
-    "source_host": "Homo sapiens"
-  },
   "PV861131.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L2850_3383",
-    "source_host": "Homo sapiens"
-  },
-  "PV861135.1": {
-    "collection_date": "30-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1302_3455",
-    "source_host": "Homo sapiens"
-  },
-  "PV861142.1": {
-    "collection_date": "30-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L8055_3393",
-    "source_host": "Homo sapiens"
-  },
-  "PV861145.1": {
-    "collection_date": "30-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L6937_3396",
     "source_host": "Homo sapiens"
   },
   "PV861148.1": {
@@ -3749,28 +2129,10 @@
     "isolate": "Beta_L2742_3385",
     "source_host": "Homo sapiens"
   },
-  "PV861210.1": {
-    "collection_date": "30-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1187_3462",
-    "source_host": "Homo sapiens"
-  },
-  "PV861214.1": {
-    "collection_date": "30-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2850_3466",
-    "source_host": "Homo sapiens"
-  },
   "PV861215.1": {
     "collection_date": "30-Jan-2018",
     "country": "China",
     "isolate": "Beta_L4887_3467",
-    "source_host": "Homo sapiens"
-  },
-  "PV861216.1": {
-    "collection_date": "30-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1525_3468",
     "source_host": "Homo sapiens"
   },
   "PV861222.1": {
@@ -3779,28 +2141,10 @@
     "isolate": "Beta_L5155_3474",
     "source_host": "Homo sapiens"
   },
-  "PV861223.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L7476_3475",
-    "source_host": "Homo sapiens"
-  },
   "PV861226.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L4014_3228",
-    "source_host": "Homo sapiens"
-  },
-  "PV861230.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1077_3479",
-    "source_host": "Homo sapiens"
-  },
-  "PV861238.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4404_3487",
     "source_host": "Homo sapiens"
   },
   "PV861240.1": {
@@ -3809,52 +2153,10 @@
     "isolate": "Beta_L4723_3490",
     "source_host": "Homo sapiens"
   },
-  "PV861241.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1187_3491",
-    "source_host": "Homo sapiens"
-  },
-  "PV861277.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2434_3528",
-    "source_host": "Homo sapiens"
-  },
-  "PV861280.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1187_3530",
-    "source_host": "Homo sapiens"
-  },
-  "PV861293.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L5872_3542",
-    "source_host": "Homo sapiens"
-  },
   "PV861295.1": {
     "collection_date": "26-Dec-2017",
     "country": "China",
     "isolate": "Beta_L3505_3543",
-    "source_host": "Homo sapiens"
-  },
-  "PV861305.1": {
-    "collection_date": "26-Dec-2017",
-    "country": "China",
-    "isolate": "Beta_L7968_3553",
-    "source_host": "Homo sapiens"
-  },
-  "PV861306.1": {
-    "collection_date": "26-Dec-2017",
-    "country": "China",
-    "isolate": "Beta_L8525_3554",
-    "source_host": "Homo sapiens"
-  },
-  "PV861307.1": {
-    "collection_date": "26-Dec-2017",
-    "country": "China",
-    "isolate": "Beta_L2850_3555",
     "source_host": "Homo sapiens"
   },
   "PV861319.1": {
@@ -3869,52 +2171,16 @@
     "isolate": "Beta_L5471_3243",
     "source_host": "Homo sapiens"
   },
-  "PV861347.1": {
-    "collection_date": "02-Feb-2018",
-    "country": "China",
-    "isolate": "Beta_L3702_3559",
-    "source_host": "Homo sapiens"
-  },
   "PV861353.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L8436_3569",
     "source_host": "Homo sapiens"
   },
-  "PV861355.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4980_3571",
-    "source_host": "Homo sapiens"
-  },
-  "PV861376.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3139_3589",
-    "source_host": "Homo sapiens"
-  },
-  "PV861378.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L8069_3591",
-    "source_host": "Homo sapiens"
-  },
   "PV861381.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L2850_3594",
-    "source_host": "Homo sapiens"
-  },
-  "PV861412.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3113_3623",
-    "source_host": "Homo sapiens"
-  },
-  "PV861425.1": {
-    "collection_date": "28-Dec-2017",
-    "country": "China",
-    "isolate": "Beta_L2850_3637",
     "source_host": "Homo sapiens"
   },
   "PV861427.1": {
@@ -3929,18 +2195,6 @@
     "isolate": "Beta_L8221_3656",
     "source_host": "Homo sapiens"
   },
-  "PV861447.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4550_3657",
-    "source_host": "Homo sapiens"
-  },
-  "PV861448.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1587_3659",
-    "source_host": "Homo sapiens"
-  },
   "PV861451.1": {
     "collection_date": "06-Feb-2018",
     "country": "China",
@@ -3951,12 +2205,6 @@
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L1587_3664",
-    "source_host": "Homo sapiens"
-  },
-  "PV861456.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L5486_3666",
     "source_host": "Homo sapiens"
   },
   "PV861458.1": {
@@ -3977,40 +2225,16 @@
     "isolate": "Beta_L8658_3677",
     "source_host": "Homo sapiens"
   },
-  "PV861468.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4012_3678",
-    "source_host": "Homo sapiens"
-  },
   "PV861469.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L8498_3679",
     "source_host": "Homo sapiens"
   },
-  "PV861471.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3386_3681",
-    "source_host": "Homo sapiens"
-  },
-  "PV861473.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4548_3683",
-    "source_host": "Homo sapiens"
-  },
   "PV861475.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L4421_3687",
-    "source_host": "Homo sapiens"
-  },
-  "PV861477.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L2437_3689",
     "source_host": "Homo sapiens"
   },
   "PV861481.1": {
@@ -4029,12 +2253,6 @@
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L2945_3693",
-    "source_host": "Homo sapiens"
-  },
-  "PV861487.1": {
-    "collection_date": "06-Feb-2018",
-    "country": "China",
-    "isolate": "Beta_L8198_3696",
     "source_host": "Homo sapiens"
   },
   "PV861492.1": {
@@ -4061,12 +2279,6 @@
     "isolate": "Beta_L2578_3274",
     "source_host": "Homo sapiens"
   },
-  "PV861528.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L1587_3722",
-    "source_host": "Homo sapiens"
-  },
   "PV861540.1": {
     "collection_date": "01-Jan-2018",
     "country": "China",
@@ -4077,18 +2289,6 @@
     "collection_date": "01-Jan-2018",
     "country": "China",
     "isolate": "Beta_L2916_3730",
-    "source_host": "Homo sapiens"
-  },
-  "PV861561.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L3053_3755",
-    "source_host": "Homo sapiens"
-  },
-  "PV861567.1": {
-    "collection_date": "01-Jan-2018",
-    "country": "China",
-    "isolate": "Beta_L4432_3761",
     "source_host": "Homo sapiens"
   },
   "PX206626.1": {
@@ -4287,24 +2487,6 @@
     "collection_date": "2023",
     "country": "Brazil",
     "isolate": "FN13NODE_16_length_2608",
-    "source_host": "Homo sapiens"
-  },
-  "PZ533910.1": {
-    "collection_date": "2023",
-    "country": "Brazil",
-    "isolate": "FN13NODE_24_length_2320",
-    "source_host": "Homo sapiens"
-  },
-  "PZ533912.1": {
-    "collection_date": "2023",
-    "country": "Brazil",
-    "isolate": "FN13NODE_28_length_1824",
-    "source_host": "Homo sapiens"
-  },
-  "PZ533929.1": {
-    "collection_date": "2023",
-    "country": "Brazil",
-    "isolate": "FN1NODE_8_length_1799",
     "source_host": "Homo sapiens"
   },
   "PZ726289.1": {
@@ -4911,6 +3093,12 @@
     "collection_date": "2024-09",
     "country": "Madagascar",
     "isolate": "ANIV24_19S_DNA_1532",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726406.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_19S_DNA_1609",
     "source_host": "Homo sapiens"
   },
   "PZ726407.1": {

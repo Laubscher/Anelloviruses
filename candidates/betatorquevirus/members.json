@@ -40631,22 +40631,10 @@
     "sequence_sha256": "6fdf0cbf0b0f890205945f84f1b28feb6a92f227afe97b1949f65f519131a36b",
     "status": "eligible"
   },
-  "OQ971815": {
-    "record_sha256": "6e69ebd7e13c7119e9655cd1318459a2ecefbd85d70ba608f089aac0acb73c9f",
-    "representative": "MN769244",
-    "sequence_sha256": "14349e7db0e4feae90a98eb7cd97a80f7475ca3f1a4e6bcbb420e70b8d8887e7",
-    "status": "eligible"
-  },
   "OQ971818": {
     "record_sha256": "3db873d9c340565e27823f426caf386d983113303b728e8935d8ce2126a6275d",
     "representative": "OQ971818",
     "sequence_sha256": "98f89d3ae92319be7eddb3c8b111f74b45879c0eb00463fdfd79ef06570ebd29",
-    "status": "eligible"
-  },
-  "OQ971819": {
-    "record_sha256": "11299b6a6effac9362558c245e50313bcbaba804070f92c9100b1ef8ac0c3c87",
-    "representative": "OQ971818",
-    "sequence_sha256": "af174e3016abfff16eb538a19f8b69591d7b58106017d8e9e960a998a227a745",
     "status": "eligible"
   },
   "OQ971820": {
@@ -40911,18 +40899,6 @@
     "record_sha256": "4cc3c23f18af67c907adab3894ff9c0acfaf415aa41a4a55fefd6d9c3d7251a4",
     "representative": "MN768627",
     "sequence_sha256": "0c619bd09c760009780005d83f9a9f062c13389c50e6f4afaa5a722a3df439bd",
-    "status": "excluded"
-  },
-  "OZ258817": {
-    "record_sha256": "afa6c597195e7d5ab257a54e1ff02e2003183a495c1e1fe58e071b23b5fd7408",
-    "representative": "OZ258817",
-    "sequence_sha256": "bbd45fc1df5aaa37e97e17c12371f09d5a195505955bbcb7cf129b5347fe9876",
-    "status": "excluded"
-  },
-  "OZ258941": {
-    "record_sha256": "2d369a647d057db9706fa3fe119d6bee9da305686e748ef478e7dea68213cb54",
-    "representative": null,
-    "sequence_sha256": "c699331fd897393d3982d607ed0669c1a7561cd6a1de9b04afa0f486ccfe0b11",
     "status": "excluded"
   },
   "OZ258943": {

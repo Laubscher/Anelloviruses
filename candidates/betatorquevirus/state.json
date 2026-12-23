@@ -1,22 +1,22 @@
 {
-  "all_sequences_sha256": "1a6bce59557ef0dce969bc726d9c138963dcb13a8332b3550a2b2701f96ac79d",
+  "all_sequences_sha256": "9e607020159ff6bb8cc3827f3e761be781c3c59bf28a34f626fe8b5efb1b8edd",
   "annotations_sha256": "58053bc6b3ce88797da7078486e72bf20d3df437246468cfa2e696b070e33a51",
-  "base_commit": "0a298ccbb90176e4bfccd3ab04aceaaadadbd9f8",
+  "base_commit": "ce09f8aa21b5f2b5203a0afb7418c06791ebb118",
   "counts": {
-    "eligible_sequences": 8615,
-    "open_review": 349,
-    "representatives": 2606,
-    "tree_sequences": 8615
+    "eligible_sequences": 8613,
+    "open_review": 6,
+    "representatives": 2607,
+    "tree_sequences": 8614
   },
-  "generation": 17,
+  "generation": 20,
   "genus": "Betatorquevirus",
-  "members_sha256": "6f59b7c32ed0243a7d2d95e9059cd0c88c0a2b9e5f5a27492aef4973e0c81d9b",
-  "parent_state_sha256": "fc748aa987d0946f8a341063ca815705af3322f19dafeee101b953b176ee1836",
-  "representatives_sha256": "f243eefbe3ffa6146674bc9c745078657e38689ed17994f33d2f832580e3d477",
-  "review_sha256": "caa4fe05e44b0430e41e5145ac8f0f0bbc0471a68db724cf26c9faa2b0038f03",
-  "review_tsv_sha256": "5d882975bc02186d12a39cb03083858f4fc1c321eee2c8a1bd1f4d22e3fa279e",
-  "samples_sha256": "bce699b31bc93ab8abafa401dd1f4a5fcecd08ce0fd0c909592244eb21bc3d04",
+  "members_sha256": "11cdddb659f9813088e72c31af1f01fcdbeb21b86043a323145c6b6cbe409fc6",
+  "parent_state_sha256": "f52b99c5b522f6570306c25e694c9136c9e49e3dbddff311487be505fabb7b75",
+  "representatives_sha256": "a89445fa2a933795433956418a4ff8cdf62f092d5a135f006f7f854c7a96bdb8",
+  "review_sha256": "f0102870520ca51f60c2430ddf45ecf055041a0af8f059d75b94ca3cf319da07",
+  "review_tsv_sha256": "3f33c9de51221da7432a331784849189e01d175dcc5fa037644e79ee016a29df",
+  "samples_sha256": "a81006dcf152a655bed535a44062613fe68a036ee9701a4dc992c944406dfbe5",
   "schema": "scanellome-candidate-state-v1",
   "target_version": "2026.2",
-  "tree_snapshot_sha256": "c84741e3631d68733eb73aa26a43bb525d1aa2538053ffc367307b7f0381cb96"
+  "tree_snapshot_sha256": "b53d1cccf0c225ce5590a88f2e7cdbc8306762ef0260dbf30e7c1827565bb628"
 }

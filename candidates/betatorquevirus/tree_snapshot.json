@@ -1,7 +1,13 @@
 {
+  "curation_links": {
+    "PZ726406": "PZ726406"
+  },
+  "curation_overlay": [
+    "PZ726406"
+  ],
   "fasta": "candidate_sequences.fasta",
   "groups": {
-    "A": 1392,
+    "A": 1391,
     "B": 346,
     "C": 246,
     "D": 1236,
@@ -5025,6 +5031,7 @@
     "PZ726392",
     "PZ726398",
     "PZ726403",
+    "PZ726406",
     "PZ726407",
     "PZ726412",
     "PZ726416",
@@ -5112,5 +5119,5 @@
     "PZ934702"
   ],
   "schema": "scanellome-candidate-tree-snapshot-v1",
-  "sha256": "1a6bce59557ef0dce969bc726d9c138963dcb13a8332b3550a2b2701f96ac79d"
+  "sha256": "9e607020159ff6bb8cc3827f3e761be781c3c59bf28a34f626fe8b5efb1b8edd"
 }
