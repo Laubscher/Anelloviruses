@@ -1,21 +1,22 @@
 {
   "all_sequences_sha256": "efcb4a6747d53b46d1486b916b04bc4a781a05420c16cb5fde25f7a91316cf63",
-  "base_commit": "0a298ccbb90176e4bfccd3ab04aceaaadadbd9f8",
+  "annotations_sha256": "633e0248b3a89adecd6bb90f7a326a04e9ed9e42fde26cbe110dd5159bcc86b3",
+  "base_commit": "6b54883b40a8d3257a8e594bf2975a85fd0964e4",
   "counts": {
     "eligible_sequences": 85,
     "open_review": 0,
     "representatives": 28,
     "tree_sequences": 85
   },
-  "generation": 3,
+  "generation": 4,
   "genus": "Memtorquevirus",
-  "members_sha256": "81b098cf309c6afdfa7eda3737e23716bcc5e5aeaea0f8a8e11bb24751f17fbd",
-  "parent_state_sha256": "cf5669209b016c287735af0459f5080d6145f4308ef8c6faa027b69a062bfd96",
-  "representatives_sha256": "46503908e6299b88e8c391de7f9117b26ea4f6de7ae59dc0aaec198fe35fba2e",
-  "review_sha256": "979a4544bf51664d408ec1624d368fe05db6f978b7997fd738f9127c07fe6e95",
+  "members_sha256": "167acdb179c783148fb4ca7e035c44ae2ec54be8c4471d9187a19c53b3afbe5a",
+  "parent_state_sha256": "8a42d55310fba6ab531b0a5b703097eeb8546c6d3604aeb0ebed477bf7768100",
+  "representatives_sha256": "0cb344c6154351719ed8794131ca3e1b8bc9d3b37db3e084e1da1339ea266530",
+  "review_sha256": "a07cbc280cb23ce63a20b48a93028b1bd38e9f41cff5dc5d8f10ddef8c657e88",
   "review_tsv_sha256": "3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644",
   "samples_sha256": "cfed65dde8e3dcf854001b3a880e7ab55fcb98ae97ff7e05b7e763af0f005bc8",
   "schema": "scanellome-candidate-state-v1",
   "target_version": "2026.2",
-  "tree_snapshot_sha256": "6a0cae9dd37ce9799db2935cb33ef82748403426c3af82deb33755acf7197635"
+  "tree_snapshot_sha256": "9a414c82ce0e02935de05743b7d5edb8f1cb5e4890bcc4dd2e1e74e02693671a"
 }

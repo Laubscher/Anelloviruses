@@ -358,26 +358,26 @@
     },
     "Memtorquevirus": {
       "all_sequences_sha256": "efcb4a6747d53b46d1486b916b04bc4a781a05420c16cb5fde25f7a91316cf63",
-      "generation": 3,
+      "generation": 4,
       "open_review": 0,
-      "producer_commit": "ea348766e74d1daed5e5d5b4a83fb4047f97c778",
+      "producer_commit": "4f70ec70a4008e608ce96450fd27d23945bd7f63",
       "representative_alignments": {
         "count": 28,
         "omitted": [],
-        "representatives_sha256": "46503908e6299b88e8c391de7f9117b26ea4f6de7ae59dc0aaec198fe35fba2e",
+        "representatives_sha256": "0cb344c6154351719ed8794131ca3e1b8bc9d3b37db3e084e1da1339ea266530",
         "sha256": {
-          "aa": "da4c765ac74fc5bd336adcd4ffaa53510ca4bb759d62009d77b92b2b9d7a34ab",
-          "nt": "35c0cfc3089740b60cbe8777db65b46939d3591cc2c96689ebd801d4d00d0c9d"
+          "aa": "82379f9ee02612240c7ff3b8ccde1d60bf40a5198abf43985a94f15c4623cbf0",
+          "nt": "74a85b4589b93e72946ccf9955ed7c5fe89a1febe1e8dfb6b78c2c8c5f61866d"
         },
-        "state_sha256": "8a42d55310fba6ab531b0a5b703097eeb8546c6d3604aeb0ebed477bf7768100"
+        "state_sha256": "426f9e90e5e425c5c3272a36db81a738770d20d8854be6aea5dfa2b0f579c56a"
       },
       "representatives": 28,
-      "representatives_sha256": "46503908e6299b88e8c391de7f9117b26ea4f6de7ae59dc0aaec198fe35fba2e",
+      "representatives_sha256": "0cb344c6154351719ed8794131ca3e1b8bc9d3b37db3e084e1da1339ea266530",
       "sequences": 85,
-      "state_sha256": "8a42d55310fba6ab531b0a5b703097eeb8546c6d3604aeb0ebed477bf7768100",
+      "state_sha256": "426f9e90e5e425c5c3272a36db81a738770d20d8854be6aea5dfa2b0f579c56a",
       "target_version": "2026.2",
-      "tree_generation": 3,
-      "tree_snapshot_sha256": "6a0cae9dd37ce9799db2935cb33ef82748403426c3af82deb33755acf7197635",
+      "tree_generation": 4,
+      "tree_snapshot_sha256": "9a414c82ce0e02935de05743b7d5edb8f1cb5e4890bcc4dd2e1e74e02693671a",
       "tree_status": "current"
     },
     "Sadetorquevirus": {
