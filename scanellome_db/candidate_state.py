@@ -157,6 +157,8 @@ def _bundle(folder):
     require_publishable(row["accession"] for row in review["records"].values())
     if all(tree_keys):
         members = json.loads(files["members.json"])
+        from .genus_overlay import overlay_keys
+        overlay_keys(descriptor, all_records, members)
         totals = dict(representatives=len(rep_records),
                       eligible_sequences=sum(row.get("status") == "eligible" for row in members.values()),
                       open_review=sum(row.get("status") == "open" for row in review["records"].values()))

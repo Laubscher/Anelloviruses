@@ -8,6 +8,7 @@ import shutil
 import tempfile
 
 from . import ictv_representatives as exemplars
+from . import curation_clusters
 from .acquisition import collect
 from .application import apply_run
 from .candidate_annotations import apply_rules, finalize_export_metadata, ledger_for, published_compatible, source_metadata
@@ -397,6 +398,8 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         normalize_review(review, registry)
     protected_path = repo.root / "candidates" / genus / "representatives.fasta" if bundle else previous(repo, genus)
     protected = annotated_records(protected_path, ictv=read_ictv(repo.src))
+    previous_tree = curation_clusters.snapshot(bundle["files"]) if bundle else {}
+    provisional = {key: protected.pop(key) for key in sorted(curation_clusters.leaders(previous_tree))}
     for acc, row in restored.items():
         if row.get("header"):
             path, = [
@@ -471,6 +474,8 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
     old_review = bundle["files"]["review.json"] if bundle else json_bytes(empty_review(genus))
     if review_edit is None and not bootstrap and (bundle is not None or json_bytes(review) != old_review):
         keep = {a: row for a, row in protected.items() if not registry.get(a) or registry[a].status != "excluded"}
+        # A checkpoint must keep the last complete provisional clustering intact.
+        keep.update(provisional)
         prior_members = json.loads(bundle["files"]["members.json"]) if bundle else {}
         blocked = {a for a, entry in registry.items() if entry.status == "excluded" or (entry.status in BLOCKED and a not in keep)}
         blocked.update(a for a, digest in open_holds(review) if a not in keep and a in prior_members and prior_members[a].get("sequence_sha256") == digest)
@@ -536,7 +541,7 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
     with ExitStack() as resources:
         temporary = resources.enter_context(tempfile.TemporaryDirectory(prefix="candidate-select-", dir=output.parent))
         staged = Path(temporary) / "export"
-        if restored or corrected:
+        if restored or corrected or provisional:
             protected_path = Path(temporary) / "restored.fasta"
             protected_path.write_bytes(fasta_bytes(protected))
         result = build_representatives(
@@ -622,7 +627,12 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         exemplars.remember(review, promotions, published_records, final, next_members)
         tree_files, tree_count = _tree_snapshot(current, final, next_members, published_path, review, sequences, bundle)
         from .genus_overlay import apply_overlay, overlay_samples
-        tree_files, tree_count = apply_overlay(repo, genus, tree_files, tree_count)
+        tree_files, tree_count = apply_overlay(repo, genus, tree_files, tree_count, previous=previous_tree)
+        projected = curation_clusters.leaders(curation_clusters.snapshot(tree_files))
+        if projected:
+            raw = curation_clusters.representative_export(final_path.read_bytes(), {}, tree_files)
+            atomic_bytes(final_path, raw)
+            final = annotated_records(final_path)
         samples = overlay_samples(repo, tree_files, samples)
         if review.get("monitored"):
             from .review_validation import refresh_monitors
@@ -648,6 +658,12 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         atomic_bytes(staged / "candidate_sequences.fasta", tree_files["all_sequences.fasta"])
         manifest = _read(staged / "run.json")
         manifest["candidate_tree"] = json.loads(tree_files["tree_snapshot.json"])
+        if provisional or projected:
+            summary = manifest["summary"]
+            summary["previous_representatives"] += len(provisional)
+            summary["final_representatives"] = len(final)
+            summary["added_representatives"] += len(projected - provisional.keys())
+            summary["removed_representatives"] += len(provisional.keys() - projected)
         manifest["summary"]["all_sequences"] = tree_count
         manifest["summary"]["eligible_sequences"] = counts["eligible_sequences"]
         if link_summary:

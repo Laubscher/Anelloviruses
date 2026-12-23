@@ -1,4 +1,4 @@
-"""Project curated ORF1 records into candidate trees without changing clusters."""
+"""Project curated ORF1 records into candidate trees and cluster them without committing taxonomic changes."""
 
 import json
 import re
@@ -6,6 +6,7 @@ import re
 from .candidate_state import json_bytes, sha, tree_groups
 from .config import GENERA, GROUPS
 from .core import accession, records
+from .curation_clusters import assign, leaders
 from .metadata import ALPHA_GROUPS
 from .publication import read_fasta
 from .registry import parse
@@ -20,10 +21,17 @@ def species_totals(counts):
 
 def overlay_keys(descriptor, tips, members):
     keys = descriptor.get("curation_overlay", [])
+    links = descriptor.get("curation_links", {})
+    reps = set(descriptor.get("representatives", []))
+    if (not isinstance(links, dict) or not all(isinstance(v, str) for v in links.values())
+            or ("curation_links" in descriptor and set(links) != set(keys))
+            or not set(links.values()) <= reps):
+        raise ValueError("Invalid curation cluster links")
     if (not isinstance(keys, list) or not all(isinstance(k, str) for k in keys)
             or keys != sorted(set(keys)) or not set(keys).issubset(tips)
             or not set(keys).isdisjoint(members)
-            or not set(keys).isdisjoint(descriptor.get("representatives", []))
+            or set(keys) & reps != leaders(descriptor)
+            or not set(keys).isdisjoint(descriptor.get("published_representatives", []))
             or not set(keys).isdisjoint(row["accession"] for row in descriptor.get("omitted_records", []))):
         raise ValueError("Invalid candidate curation overlay")
     return set(keys)
@@ -64,7 +72,7 @@ def overlay_samples(repo, tree_files, samples):
     return validate_samples(result)
 
 
-def apply_overlay(repo, genus, tree_files, tree_count):
+def apply_overlay(repo, genus, tree_files, tree_count, *, previous=None):
     from .visualization.protein import translate_preview
 
     if genus not in GENERA.values():
@@ -82,6 +90,10 @@ def apply_overlay(repo, genus, tree_files, tree_count):
     for key in overlay_keys(descriptor, rows, {}):
         del rows[key]
     descriptor.pop("curation_overlay", None)
+    protected = leaders(descriptor if previous is None else previous)
+    regular = set(descriptor["representatives"]) - leaders(descriptor)
+    descriptor["representatives"] = sorted(regular)
+    descriptor.pop("curation_links", None)
     registry = parse(repo.history.read_bytes()) if raw.strip() else {}
     held = {r["accession"] for r in descriptor.get("omitted_records", [])}
     added = []
@@ -117,6 +129,9 @@ def apply_overlay(repo, genus, tree_files, tree_count):
                 if overlaps:
                     raise ValueError("Multiple curation destinations: " + ", ".join(sorted(overlaps)))
         descriptor["curation_overlay"] = added
+        descriptor["curation_links"] = assign(rows, added, regular, protected)
+        descriptor["representatives"] = sorted(regular | leaders(descriptor))
+        overlay_keys(descriptor, rows, {})
     data = "".join(f">{h}\n{s}\n" for h, s in rows.values()).encode("ascii")
     descriptor.update(sha256=sha(data), groups=tree_groups(rows.values()))
     return {"all_sequences.fasta": data, "tree_snapshot.json": json_bytes(descriptor)}, len(rows)

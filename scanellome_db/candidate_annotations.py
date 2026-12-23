@@ -380,7 +380,7 @@ def annotation_context(genus, bundle):
                 "Eligible candidate cluster membership is absent from the tree snapshot")
     from .start_revision import pending_links
     waiting = pending_links(json.loads(files.get("review.json", b"{}")))
-    clusters = {rep: {rep} for rep in representatives}
+    clusters = {rep: {rep} for rep in representatives if rep not in overlay}
     hosts = {}
     for key, record in sequence_records.items():
         tags = fields(record[0])

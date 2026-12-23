@@ -6,6 +6,8 @@ on:
       - '.github/requests/unclassified/*.json'
       - 'config/unclassified_placements.json'
       - 'scanellome_db/review_privacy.py'
+      - 'scanellome_db/curation_clusters.py'
+      - 'scanellome_db/genus_overlay.py'
       - '.github/workflows/unclassified.yml'
   workflow_dispatch:
 
@@ -35,8 +37,10 @@ jobs:
           persist-credentials: false
       - name: Install candidate dependencies
         run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cd-hit
           python3 -m venv "$RUNNER_TEMP/curation"
-          "$RUNNER_TEMP/curation/bin/python" -m pip install '.[trees]'
+          "$RUNNER_TEMP/curation/bin/python" -m pip install '.[trees]' edlib
       - name: Verify the request and prepare the candidate changes
         id: apply
         run: '"$RUNNER_TEMP/curation/bin/python" -m scanellome_db.unclassified_jobs'

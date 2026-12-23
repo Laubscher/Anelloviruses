@@ -17,7 +17,8 @@ from .unclassified import local_reader
 
 
 def refresh(repo, genus):
-    """Only tree inputs and sample metadata change. Keep cluster and pairwise data intact."""
+    """Refresh genus candidates without changing the integrated identity archive."""
+    from .curation_clusters import representative_export, snapshot
     from .candidate_pages import validate_state
     from .identity_store import catalogue, read_index
 
@@ -29,12 +30,14 @@ def refresh(repo, genus):
     tree = {k: old[k] for k in ("all_sequences.fasta", "tree_snapshot.json")}
     tree, n = apply_overlay(repo, genus, tree, state["counts"]["tree_sequences"])
     source = overlay_samples(repo, tree, {})
-    if tree["all_sequences.fasta"] == old["all_sequences.fasta"] and not source:
+    if all(tree[k] == old[k] for k in tree) and not source:
         return False
-    files, changed = snapshot_files(repo, genus, old["representatives.fasta"], json.loads(old["members.json"]),
+    reps = representative_export(old["representatives.fasta"], snapshot(old), tree)
+    counts = dict(state["counts"], tree_sequences=n, representatives=len(snapshot(tree)["representatives"]))
+    files, changed = snapshot_files(repo, genus, reps, json.loads(old["members.json"]),
                                     json.loads(old["review.json"]),
                                     {k: v for k, v in old.items() if k.startswith("sequences/")},
-                                    version=state["target_version"], counts=dict(state["counts"], tree_sequences=n),
+                                    version=state["target_version"], counts=counts,
                                     previous=bundle, samples=source, tree_files=tree)
     if not changed:
         return False

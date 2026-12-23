@@ -37,7 +37,7 @@ def example(repo, genus, *, species="Unclassified", group="n/a"):
 
 
 @pytest.mark.parametrize("genus", GENERA.values())
-def test_curated_tip_stays_out_of_clusters_and_species_counts(repo, genus, tmp_path, monkeypatch):
+def test_covered_curated_tip_links_without_creating_a_representative_or_species(repo, genus, tmp_path, monkeypatch):
     path, members, original, snapshot = example(repo, genus)
     monkeypatch.setattr(type(repo), "revision", lambda _: "a" * 40)
     sample = dict(country="Ethiopia", source_host="Example host", isolate="Isolate", collection_date="2017")
@@ -57,6 +57,7 @@ def test_curated_tip_stays_out_of_clusters_and_species_counts(repo, genus, tmp_p
     assert set(annotation_context(genus, bundle)["hosts"]) == members.keys()
     rows, descriptor = tree_inputs(genus, bundle)
     assert descriptor["curation_overlay"] == [ACC]
+    assert descriptor["curation_links"] == {ACC: next(iter(members))}
     assert descriptor["groups"] == ({"A": 1, "NA": 1} if genus in GROUPS else {})
     assert rows[ACC][1]["HOST"] == "Example_host"
     out = tmp_path / "export"
@@ -115,6 +116,8 @@ def test_genus_only_tip_is_on_full_tree_but_not_in_editable_clusters(repo, pages
     path, *_ = example(repo, genus)
     bundle, supplied = three_groups()
     state, files = bundle["state"], bundle["files"]
+    # Use the same duplicate as the three-group page fixture, whose tips are nine bases long.
+    path.write_text(path.read_text().splitlines()[0] + "\n" + files["representatives.fasta"].decode().splitlines()[1] + "\n")
     tree, count = apply_overlay(repo, genus, files, 4)
     files.update(tree)
     state.update(all_sequences_sha256=sha(tree["all_sequences.fasta"]),
@@ -213,3 +216,51 @@ def test_recovery_only_dispatches_outdated_projected_genera(tmp_path):
                                      "tree_status": "current"}
     assert stale_projections(tmp_path, targets, catalog) == set(targets[:2])
     assert stale_projections(tmp_path, [GENERA["he"]], catalog) == set()
+
+
+def test_genus_candidates_cluster_without_moving_the_source_or_publishing_species(repo, tmp_path):
+    import subprocess
+    from scanellome_db.candidate_cycle import candidate_cycle
+    from scanellome_db.candidate_state import load_candidate
+    from scanellome_db.unclassified_jobs import refresh
+    from scanellome_db.registry import migrate_bytes, parse
+    from test_candidate_cycle import have_tools
+    have_tools()
+    genus = GENERA["he"]
+    published = (repo.fasta / (genus + "_2025.3.fasta")).read_bytes()
+    rows = parse(migrate_bytes(repo.root))
+    second = "XY555556"
+    (repo.src / "accessions.tsv").write_bytes(encode({**rows, ACC: HOLD, second: HOLD}))
+    before = repo.history.read_bytes()
+    path = repo.root / "curation/unclassified/by_genus" / (genus + ".fasta")
+    path.parent.mkdir(parents=True)
+    def block(key):
+        return (f">{key},GENUS={genus},GROUP=n/a,SPECIES=Unclassified,GENOTYPE=n/a,HOST=Example_host,ICTV=False\n"
+                + "ATG" + "GAT" * 598 + "TAA\n")
+    path.write_text(block(second) + block(ACC))
+    for args in (["init", "-q"], ["add", "."], ["-c", "user.name=Test", "-c",
+                  "user.email=test@example.invalid", "commit", "-qm", "Candidate baseline"]):
+        subprocess.run(["git", *args], cwd=repo.root, check=True)
+    first = candidate_cycle(repo, ["he"], tmp_path / "first", version="2026.2", refresh_only=True)
+    assert first["status"] == "ready", first
+    b = load_candidate(repo, genus)
+    assert b["state"]["counts"]["representatives"] == 2
+    f = b["files"]
+    assert f["representatives.fasta"].startswith(published)
+    assert json.loads(f["tree_snapshot.json"])["curation_links"] == {ACC: ACC, second: ACC}
+    assert f["representatives.fasta"].endswith(block(ACC).encode())
+    assert (repo.root / "candidates" / (genus + "_2026.2.fasta")).read_bytes() == f["representatives.fasta"]
+    assert not refresh(repo, genus)
+    result = candidate_cycle(repo, ["he"], tmp_path / "again", refresh_only=True)
+    assert result["status"] == "ready" and load_candidate(repo, genus)["state_sha256"] == b["state_sha256"]
+    path.write_text(block(second))
+    assert refresh(repo, genus)
+    assert load_candidate(repo, genus)["files"]["representatives.fasta"].endswith(block(second).encode())
+    path.write_text(block(ACC) + block(second))
+    assert refresh(repo, genus)
+    assert json.loads(load_candidate(repo, genus)["files"]["tree_snapshot.json"])["curation_links"] == {
+        ACC: second, second: second}
+    path.unlink()
+    assert refresh(repo, genus)
+    assert load_candidate(repo, genus)["files"]["representatives.fasta"] == published
+    assert repo.history.read_bytes() == before
