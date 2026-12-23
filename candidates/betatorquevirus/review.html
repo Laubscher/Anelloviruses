@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8qvO92VZE9uFXjBgNkKL5EXKnbmiybrp6Xk5JUQQqVI='; img-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZMNCuw1t0IfVgxHVDloWxyblpLvbiF7oH5qLYO5Ry8A='; img-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Betatorquevirus review - SCANellome Database</title>
 <link rel="icon" type="image/png" href="../../blue.png">
 <style>
@@ -876,6 +876,13 @@ function createCandidateAnnotationClient(context, options={}){
   if(!Array.isArray(edits)||!edits.length||edits.length>5000)throw new Error('Save 1-5000 annotation changes at a time.');
   const seen=new Set();
   return edits.map(edit=>{
+   if(edit.field==='REPRESENTATIVE'){
+    const key=edit.representative,cluster=context.clusters[key],next=edit.value;
+    if(edits.length!==1||!cluster||cluster.representative!==key||!hash.test(cluster.cluster_sha256)||
+       !Array.isArray(cluster.members)||!cluster.members.includes(next)||key===next)throw new Error('Choose another member of this cluster.');
+    if(typeof edit.reason!=='string'||!edit.reason.trim()||edit.reason.length>500||/[\x00-\x1f\x7f]/.test(edit.reason))throw new Error('Enter a short single-line reason.');
+    return {field:edit.field,representative:key,value:next,reason:edit.reason.trim(),cluster_sha256:cluster.cluster_sha256};
+   }
    if(edit.field==='HOST'){
     const key=edit.accession;
     if(typeof key!=='string'||seen.has('HOST:'+key)||!Object.hasOwn(context.hosts||{},key)||typeof context.hosts[key]!=='string')throw new Error('Choose an accession in this candidate.');
@@ -982,7 +989,10 @@ function createCandidateAnnotationClient(context, options={}){
     attempt={value,signature,content:base64(raw),digest:await digest(bytes(raw))};
    }
    const fields=[...new Set(selected.map(edit=>edit.field==='HOST'?'hosts':'genotypes'))].join(' and ');
-   const body={message:'Annotate '+context.genus+' '+fields,branch:'dev',content:attempt.content};
+   const message=selected[0].field==='REPRESENTATIVE'?
+    'Request '+context.genus+' representative change '+selected[0].representative+' to '+selected[0].value:
+    'Annotate '+context.genus+' '+fields;
+   const body={message,branch:'dev',content:attempt.content};
    if(old)body.sha=old.sha;
    await currentState();
    if(epoch!==session||!token)throw new Error('GitHub was disconnected. Your changes are kept.');
@@ -1117,7 +1127,8 @@ function mountCandidateAnnotations(options){
  addEventListener('pagehide',()=>{if(options.auth)options.auth.suspend();else disconnect()});
  addEventListener('beforeunload',event=>{if(pending.size){event.preventDefault();event.returnValue=''}});
  if(!online)status('Open the current Candidates page on the SCANellome website to save annotations.');
- return {sharedClient,disconnect,available:()=>online&&getRecord()?.candidate_publication?.status==='current'&&!!getRecord()?.annotation_context&&getRecord().candidate_publication.state_sha256===getRecord().annotation_context.state_sha256};
+ return {sharedClient,disconnect,canReplace:()=>!busy&&!locked&&!pending.size,
+  available:()=>online&&getRecord()?.candidate_publication?.status==='current'&&!!getRecord()?.annotation_context&&getRecord().candidate_publication.state_sha256===getRecord().annotation_context.state_sha256};
 }
 
 'use strict';
