@@ -78,6 +78,21 @@ def _request(repo, env):
     return payload
 
 
+def stale_projections(root, targets, catalog):
+    """Only restart candidate trees where the published projection is behind dev."""
+    stale = set()
+    for genus in targets:
+        folder = root / "candidates" / genus
+        path = folder / "tree_snapshot.json"
+        if not path.is_file() or not json.loads(path.read_bytes()).get("curation_overlay"):
+            continue
+        state = (folder / "state.json").read_bytes()
+        shown = catalog.get("genera", {}).get(genus, {})
+        if shown.get("state_sha256") != sha(state) or shown.get("tree_status") != "current":
+            stale.add(genus)
+    return stale
+
+
 def process(root, env):
     repo = repository(root)
     if (env.get("GITHUB_REF") != "refs/heads/dev" or env.get("GITHUB_REPOSITORY") != "Laubscher/Anelloviruses"
@@ -114,7 +129,12 @@ def process(root, env):
     if payload is None:
         from .review_privacy import migrate
         print("Removed separate raw downloads", migrate(repo, apply=True), flush=True)
-    if int(env.get("GITHUB_RUN_ATTEMPT", 1)) > 1:
+        ref = "refs/remotes/origin/gh-pages"
+        if git(repo.root, "for-each-ref", "--format=%(refname)", ref).strip() and git(
+                repo.root, "ls-tree", ref, "--", "candidates/catalog.json"):
+            catalog = json.loads(git(repo.root, "show", ref + ":candidates/catalog.json"))
+            changed = set(changed) | stale_projections(repo.root, targets, catalog)
+    if int(env.get("GITHUB_RUN_ATTEMPT", 1)) > 1 and payload is not None:
         changed = targets
     return [alias for alias, g in GENERA.items() if g in changed], failed
 
@@ -123,6 +143,15 @@ def main():
     aliases, failed = process(Path.cwd(), os.environ)
     with open(os.environ["GITHUB_OUTPUT"], "a") as output:
         print("genera=" + " ".join(aliases), file=output)
+        # The same code push already triggers the site workflow. A record request
+        # still needs its own refresh, including a failure receipt.
+        site = True
+        if os.environ["GITHUB_EVENT_NAME"] == "push":
+            head, before, names = _pushed_paths(Path.cwd(), os.environ)
+            if not names and git(Path.cwd(), "diff", "--name-only", before, head, "--",
+                                 "scanellome_db/candidate_pages.py", "scanellome_db/unclassified_client.js"):
+                site = False
+        print("refresh_site=" + str(site).lower(), file=output)
         print("failed=" + str(failed).lower(), file=output)
 
 

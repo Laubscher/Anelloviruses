@@ -128,7 +128,11 @@ def test_genus_only_tip_is_on_full_tree_but_not_in_editable_clusters(repo, pages
     fasta = group_check.canonical_fasta({k: row[0] for k, row in data.items()})
     raw.update(newick=newick, tree_sha256=sha(newick.encode()), input_sha256=group_check.fingerprint(genus, fasta))
     result = make_plan(pages, bundle, {"group_review": raw})
+    assert f'unclassified.html?accession={ACC}&amp;embedded=1'.encode() in result["candidates/alphatorquevirus.html"]
+    whole = result["candidates/alphatorquevirus-whole.html"]
+    assert b'id="unclassifiedPicker"' in whole and f'<option value="{ACC}">{ACC}</option>'.encode() in whole
     record = payload(result["candidates/alphatorquevirus-whole.html"])["sets"][genus.lower()]
+    assert record["curation_context"]["curation_overlay"] == [ACC]
     assert record["n"] == 5 and record["r"] == 3 and len(record["species"]) == 1
     assert ACC not in record["curation_context"]["eligible"]
     assert ACC not in record["annotation_context"]["hosts"]
@@ -193,3 +197,19 @@ def test_manual_sample_without_an_original_preserves_unknown_source_host(repo):
     record = dict(version=ACC, current=dict(metadata=dict(date="2026", country="India")))
     (repo.root / STATE).write_text(json.dumps(dict(schema=SCHEMA, records={ACC: record}, receipts={})))
     assert overlay_samples(repo, tree, {}) == {ACC: dict(source_host="NA", country="India", collection_date="2026")}
+
+
+def test_recovery_only_dispatches_outdated_projected_genera(tmp_path):
+    from scanellome_db.unclassified_jobs import stale_projections
+    targets = [GENERA[k] for k in ("alpha", "beta", "he", "gamma")]
+    catalog = {"genera": {}}
+    for genus in targets:
+        folder = tmp_path / "candidates" / genus
+        folder.mkdir(parents=True)
+        overlays = [] if genus == GENERA["gamma"] else [ACC]
+        (folder / "tree_snapshot.json").write_text(json.dumps({"curation_overlay": overlays}))
+        (folder / "state.json").write_bytes(b"new")
+        catalog["genera"][genus] = {"state_sha256": sha(b"new" if genus == GENERA["he"] else b"old"),
+                                     "tree_status": "current"}
+    assert stale_projections(tmp_path, targets, catalog) == set(targets[:2])
+    assert stale_projections(tmp_path, [GENERA["he"]], catalog) == set()

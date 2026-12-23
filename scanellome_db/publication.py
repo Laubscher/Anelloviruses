@@ -640,7 +640,7 @@ class Publisher:
                     from .visualization.tree_assets import obsolete_assets
                     from .review_privacy import obsolete_downloads
 
-                    removed = obsolete_assets(checkout, files) | obsolete_downloads(checkout, files)
+                    removed = obsolete_assets(checkout, files) | obsolete_downloads(checkout, files, service=self)
                     for relative in removed:
                         (checkout / relative).unlink()
                     for relative, content in files.items():

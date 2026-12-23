@@ -634,6 +634,9 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
     records, descriptor = tree_inputs(genus, bundle)
     context, annotation_error = _annotation_context(genus, bundle)
     curation = _curation_context(genus, bundle, records)
+    projected = descriptor.get("curation_overlay", [])
+    if projected:
+        curation["curation_overlay"] = projected
     alerts = start_alerts.collect(records, curation["eligible"], start_alerts.known_starts(repo),
                                   json.loads(bundle["files"]["members.json"]))
     grouped = genus in GROUPS
@@ -813,6 +816,12 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
         body = ('<p class="notice"><strong>Provisional - review required.</strong> Candidate generation ' + str(state["generation"]) +
                 '. Each group tree includes all retained candidate sequences. New representatives and new accessions have outlined symbols.</p>')
         body += group_check.notice(check, whole_tree=whole_available)
+        if projected:
+            links_to_cases = ", ".join(
+                f'<a href="unclassified.html?accession={escape(acc, quote=True)}&amp;embedded=1">{escape(acc)}</a>'
+                for acc in projected
+            )
+            body += f'<p><strong>Curate Unclassified ({len(projected)})</strong> &nbsp; {links_to_cases}</p>'
         view = _frame_diagnostic(genus, bundle, representatives, records, descriptor)
         if view:
             entry["frame_view_state"] = bundle["state_sha256"]
@@ -860,7 +869,7 @@ def _generation_change(previous, current, previous_sha256):
     return change
 
 
-def plan(pages, states, trees, *, latest_states, producer_commit, history=None, baselines=None, web=False, repo=None):
+def plan(pages, states, trees, *, latest_states, producer_commit, history=None, baselines=None, web=False, repo=None, service=None):
     """Prepare one atomic Pages update from verified, current candidate states."""
     pages = Path(pages)
     if not COMMIT.fullmatch(producer_commit):
@@ -902,7 +911,9 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
         state = bundle["state"]
         old = catalog["genera"].get(genus)
         if old:
-            change = _generation_change(old, state, old["state_sha256"])
+            from .review_privacy import published_parent
+            parent = published_parent(pages, genus, old, state, service)
+            change = _generation_change(old, state, parent)
             if change < 0 or (change == 0 and bundle["state_sha256"] != old["state_sha256"]):
                 raise ValueError("An older or conflicting candidate cannot replace the published state")
         if "all_sequences_sha256" in state:
@@ -1160,7 +1171,7 @@ def publish_candidates(repo, bundle, producer_commit, api=None, *, genera=None, 
                     service.git("merge-base", "--is-ancestor", prior["producer_commit"], producer_commit)
         from .backfill_samples import read_table
         files = plan(pages, states, trees, latest_states=authoritative(), producer_commit=producer_commit,
-                     history=read_table(repo), baselines=baselines, web=True, repo=repo)
+                     history=read_table(repo), baselines=baselines, web=True, repo=repo, service=service)
         from . import taxonomic_review
         taxonomic_review.attach(pages, files, repo, service=service, states=states)
         return pending.plan(pages, files)

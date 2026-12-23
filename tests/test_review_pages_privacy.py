@@ -75,3 +75,57 @@ def test_replaced_ledger_removes_superseded_download_but_leaves_the_orf1(pages):
     _, _, raw = publish_old(pages)
     next_page = {"candidates/alphatorquevirus/review.json": json_bytes(empty_review(GENUS))}
     assert obsolete_downloads(pages, next_page) == {raw}
+
+
+def test_publish_after_metadata_only_projection_keeps_git_parent_check(pages, tmp_path):
+    import subprocess
+    from scanellome_db.candidate_pages import plan, state_files
+    from scanellome_db.publication import Publisher
+
+    old, fresh, raw = publish_old(pages)
+    prefix = "candidates/alphatorquevirus/"
+    repo = tmp_path / "dev"
+    repo.mkdir()
+    apply_plan(repo, {k.replace(prefix, "candidates/" + GENUS + "/"): v for k, v in old.items()
+                      if k.startswith(prefix)})
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    service = Publisher(repo)
+    service.git("add", "candidates")
+    service.git("-c", "user.name=test", "-c", "user.email=test@example.org", "commit", "-qm", "fixture")
+    commit = service.git("rev-parse", "HEAD").decode().strip()
+    cat = pages / "candidates/catalog.json"
+    catalog = json.loads(cat.read_bytes())
+    catalog["genera"][GENUS]["producer_commit"] = commit
+    cat.write_bytes(json_bytes(catalog))
+
+    fresh["samples_sha256"] = sha(b"{}\n")
+    changes = refresh_pages(pages, current_states={GENUS: json_bytes(fresh)})
+    apply_plan(pages, changes)
+    (pages / raw).unlink()
+    state = dict(fresh)
+    files = {k[len(prefix):]: data for k, data in old.items() if k.startswith(prefix) and k != raw and (k[len(prefix):] in state_files(state) or "/sequences/" in k)}
+    for name in ("review.json", "review.tsv"):
+        files[name] = changes[prefix + name]
+    files["samples.json"] = b"{}\n"
+    def publish(*, trusted=True):
+        files["state.json"] = json_bytes(state)
+        bundle = dict(state=state, files=files, state_sha256=sha(files["state.json"]))
+        return plan(pages, {GENUS: bundle}, {}, latest_states={GENUS: bundle},
+                    producer_commit=commit, service=service if trusted else None)
+
+    with pytest.raises(ValueError, match="parent state"):
+        publish(trusted=False)
+    new = publish()
+    assert new[prefix + "state.json"] == json_bytes(fresh)
+    assert raw not in new and not (pages / raw).exists()
+    state["parent_state_sha256"] = "1" * 64
+    with pytest.raises(ValueError, match="parent state"):
+        publish()
+    state.update(fresh)
+    for name in ("state.json", "review.json", "review.tsv"):
+        path = pages / prefix / name
+        data = path.read_bytes()
+        path.write_bytes(data + b" ")
+        with pytest.raises(ValueError, match="parent state"):
+            publish()
+        path.write_bytes(data)

@@ -243,6 +243,9 @@ def _change(edit, row, context):
     action = edit.get("action")
     _require(action in ("save", "exclude", "restore", "defer", "undo"), "Unknown review action")
     keys = {"action", "accession", "token", "reason"}
+    if "keep_projection" in edit:
+        _require(action == "save" and edit["keep_projection"] is True, "Invalid projection request")
+        keys.add("keep_projection")
     _require(set(edit) == (keys | {"value"} if action == "save" else keys), "Invalid decision fields")
     _require(_text(edit["reason"], 1000) and edit["reason"].strip(), "A reason is required")
     current = row["current"]
@@ -257,6 +260,11 @@ def _change(edit, row, context):
         return dict(current, status="deferred" if action == "defer" else "excluded")
     value = edit["value"]
     _validate(value, context, row)
+    if edit.get("keep_projection"):
+        _require(current.get("auto_projection") and destination(row)
+                 and not any(value[k] for k in ("genus", "group", "species")),
+                 "Only metadata and notes can keep an automatic genus placement")
+        return dict(value, status="open", auto_projection=True)
     return dict(value, status="resolved" if value["genus"] and value["species"] else "open")
 
 

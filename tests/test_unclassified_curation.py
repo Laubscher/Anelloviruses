@@ -264,3 +264,26 @@ def test_manual_projection_mismatch_prevents_overwriting_local_edits(pair):
     target = pair / review.BASE / "by_genus" / (BETA + ".fasta")
     target.write_bytes(target.read_bytes() + b"\n")
     reject(pair, request(pair, "exclude"), "outside the registry")
+
+
+def test_metadata_only_edits_keep_the_predicted_tree_without_assigning_a_genus(pair):
+    body = request(pair, note="inspect on tree", metadata={"host": "Corrected host"})
+    for edit in body["edits"]:
+        edit["keep_projection"] = True
+    assert apply(pair, body) == [ALPHA]
+    rows, _ = inventory(pair)
+    assert all(r["current"]["auto_projection"] and not r["current"]["genus"] for r in rows.values())
+    assert all(review.destination(r) == ALPHA for r in rows.values())
+    assert not review.automatic_fasta(pair, ALPHA)
+    assert set(fasta(projected(pair, ALPHA))) == set(IDS)
+    assert not review.unassigned_fasta(rows.values())
+    forced = request(pair, genus=BETA)
+    forced["edits"][0]["keep_projection"] = True
+    reject(pair, forced, "automatic genus")
+    apply(pair, request(pair, genus=ALPHA))
+    rows, _ = inventory(pair)
+    assert all(r["current"]["genus"] == ALPHA and r["current"]["status"] == "open" for r in rows.values())
+    assert set(fasta(projected(pair, ALPHA))) == set(IDS)
+    apply(pair, request(pair))
+    assert not projected(pair, ALPHA)
+    assert set(fasta(review.unassigned_fasta(inventory(pair)[0].values()))) == set(IDS)

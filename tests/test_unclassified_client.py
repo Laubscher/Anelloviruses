@@ -145,3 +145,20 @@ console.log(JSON.stringify({
 }));
 """)
     assert result == dict(unknown=2, shared=2, split=False, collision=False)
+
+
+def test_notes_from_tree_can_keep_the_original_candidate_without_accepting_the_prediction():
+    result = simulate(r"""
+row.current.auto_projection=true;
+const genus=row.genus_hint.candidate=row.genus_hint.genus;
+context.catalogue=[genus];
+const v={...api.value(row),note:'Checked'};
+const edit={action:'save',reason:'Review',accession:row.accession,token:row.token,value:v,keep_projection:true};
+api.validEdit(edit,row,context);
+const where=api.destination(context,row,edit);
+const bad={...edit,value:{...v,genus}};
+let rejected=false;
+try{api.validEdit(bad,row,context)}catch{rejected=true}
+console.log(JSON.stringify([api.predicted(row),where,api.retain(row,v),rejected]));
+""")
+    assert result == ["Alphatorquevirus", "Alphatorquevirus candidate tree (provisional)", True, True]

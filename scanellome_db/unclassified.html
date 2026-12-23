@@ -80,6 +80,10 @@ dialog .strip{background:#edf5fa;border-radius:8px;padding:12px}
  #results tbody td[data-field=study]{grid-column:1/-1}#results tbody td small{display:inline;margin-left:6px}
  #results tbody td[data-field=status]{text-align:right}
 }
+#placementActions label{font-weight:400;color:var(--soft);font-size:13px}
+#placementActions{gap:8px}
+#record .foot{flex-wrap:wrap}
+@media(max-width:580px){#record .foot button{font-size:12px;padding:7px}#record .foot,#record .foot .row{gap:6px}}
 @@SITESTYLE@@
 </style>
 @@SITEHEADER@@
@@ -123,7 +127,7 @@ dialog .strip{background:#edf5fa;border-radius:8px;padding:12px}
   </div>
   <div class="tabs" id="recordTabs" role="group" aria-label="Record details"></div>
   <div class="body" id="recordBody"></div>
-  <div class="row between foot"><button id="recordDownload">Download</button><button id="recordEdit" class="primary">Edit decision</button></div>
+  <div class="row between foot"><button id="recordDownload">Download</button><div class="row"><button id="recordReview" hidden>Review drafts</button><button id="recordEdit" class="primary">Edit decision</button></div></div>
 </dialog>
 <dialog id="downloadBox" aria-labelledby="downloadTitle">
   <div class="row between bar"><h2 id="downloadTitle">Download</h2><button class="compact" data-close>Close</button></div>
@@ -142,6 +146,11 @@ dialog .strip{background:#edf5fa;border-radius:8px;padding:12px}
     <label>Decision<select id="action"></select></label>
     <div id="treeImpact" aria-live="polite"></div>
     <div class="stack" id="saveFields">
+    <div id="placementActions" class="row" hidden>
+      <button type="button" class="compact" id="usePrediction" hidden></button>
+      <button type="button" class="compact" id="useGroup" hidden></button>
+      <label class="row" id="retainLabel" hidden><input type="checkbox" id="retainPlacement"> Keep provisional placement for notes and metadata</label>
+    </div>
     <div class="formgrid" id="classification">
       <label>Genus <button type="button" class="link" id="makeGenus">New ID</button><input id="newGenus" list="knownGenera" maxlength="96" placeholder="Select or enter a genus"></label>
       <label>Group<input id="group" maxlength="32" list="knownGroups" placeholder="Unassigned"></label>

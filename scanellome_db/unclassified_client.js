@@ -57,7 +57,15 @@ const unclassified = (() => {
   if(edit.action==='undo')return row.history.at(-1).before;
   if(edit.action==='exclude'||edit.action==='defer')return {...c,status:edit.action==='defer'?'deferred':'excluded'};
   const v=edit.action==='restore'?c:edit.value;
+  if(edit.keep_projection)return {...v,auto_projection:true,status:'open'};
   return {...v,status:v.genus&&v.species?'resolved':'open'};
+ }
+ function predicted(row){
+  const h=row.genus_hint||{};
+  return row.current?.auto_projection&&h.candidate&&h.candidate===h.genus&&['clade','clade_and_study'].includes(h.method)?h.genus:'';
+ }
+ function retain(row,v){
+  return !!(predicted(row)&&!v.genus&&!v.group&&!v.species);
  }
  function destination(context,row,edit){
   const v=decision(row,edit),hint=row.genus_hint||{};
@@ -109,6 +117,8 @@ const unclassified = (() => {
   else check(row.current.status!=='excluded','Restore the excluded record before changing it.');
   check(typeof edit.reason==='string'&&edit.reason.trim()&&edit.reason.length<=1000,'Enter a reason of up to 1,000 characters.');
   const v=edit.value;
+  if('keep_projection' in edit)check(edit.action==='save'&&edit.keep_projection===true&&retain(row,v),
+   'A provisional placement can only be kept when editing metadata or notes.');
   if(edit.action!=='save'){check(!v,'Only an update can include fields.');return}
   for(const key of ['genus','group','species'])check(typeof v[key]==='string'&&(!v[key]||id.test(v[key])),
     'The '+key+' must start with a letter and use up to 96 letters, numbers, underscores or hyphens.');
@@ -179,11 +189,11 @@ const unclassified = (() => {
       'A different request already has this ID. Check its history before continuing.');
    return 'https://github.com/'+repository+'/blob/dev/'+file;
   }
-  const saved=await call({message:'Review '+payload.edits.length+' Unclassified record(s)',branch:'dev',content});
+  const saved=await call({message:'~ review '+payload.edits.length+' Unclassified record(s)',branch:'dev',content});
   check(/^[a-f0-9]{40}$/.test(saved?.commit?.sha),'GitHub did not confirm the commit. Retry to check this request.');
   return 'https://github.com/'+repository+'/commit/'+saved.commit.sha;
  }
- return {actions,metadata,workflow,clean,unique,label,info,original,value,flags,describe,decision,destination,impact,prepare,filter,download,check,validEdit,proposal,submit,uuid};
+ return {actions,metadata,workflow,predicted,retain,clean,unique,label,info,original,value,flags,describe,decision,destination,impact,prepare,filter,download,check,validEdit,proposal,submit,uuid};
 })();
 
 if(typeof document!=='undefined') (()=>{
@@ -220,7 +230,9 @@ if(typeof document!=='undefined') (()=>{
  const store='scanellome:unclassified:'+(context.preview?'demo:':'dev:')+context.release;
  function read(key,fallback){try{return JSON.parse(localStorage.getItem(store+key))??fallback}catch{return fallback}}
  function persist(key,data){try{localStorage.setItem(store+key,JSON.stringify(data))}catch{warnStorage()}}
- const scope=read(':view',{}),selection=new Set((Array.isArray(scope.selected)?scope.selected:[]).filter(k=>byAcc.has(k)));
+ const search=new URLSearchParams(location.search),target=search.get('accession')||location.hash.slice(1);
+ const embedded=search.get('embedded')==='1'&&byAcc.has(target);
+ const scope=embedded?{tab:'all',filters:{genus:byAcc.get(target).current.genus||api.predicted(byAcc.get(target))||''}}:read(':view',{}),selection=new Set((Array.isArray(scope.selected)?scope.selected:[]).filter(k=>byAcc.has(k)));
  const drafts=new Map(),pending=new Map(),sent=read(':submitted',[]);
  const receipt=id=>context.receipts?.[id];
  let stale=[],requestId=read(':request',null),busy=false;
@@ -262,6 +274,7 @@ if(typeof document!=='undefined') (()=>{
  let tab=tabNames.includes(scope.tab)?scope.tab:'open',sort=Object.hasOwn(columns,scope.sort)?scope.sort:'accession',
      reverse=!!scope.reverse,page=Number.isInteger(scope.page)?scope.page:0,filtered=[],record=null,recordTab='Overview';
  function saveView(){
+  if(embedded)return;
   persist(':view',{tab,sort,reverse,page,filters:Object.fromEntries(filters.map(k=>[k,$(k).value])),
    selected:[...selection],x:$('results').scrollLeft,y:$('results').scrollTop,scroll:window.scrollY});
  }
@@ -419,6 +432,8 @@ if(typeof document!=='undefined') (()=>{
   $('prev').disabled=index<=0;$('next').disabled=index<0||index+1>=filtered.length;
   $('prev').onclick=()=>details(filtered[index-1],true);$('next').onclick=()=>details(filtered[index+1],true);
   $('recordDownload').onclick=()=>downloadBox([r]);$('recordEdit').onclick=()=>editor([r]);
+  $('recordReview').hidden=!drafts.size&&!stale.length;
+  $('recordReview').onclick=()=>{$('record').close();preview()};
   $('recordEdit').disabled=pending.has(r.accession)||!r.token||r.flags?.includes('Protected accession');
   write('recordEdit',pending.has(r.accession)?'Submitted':drafts.has(r.accession)?'Edit draft':'Edit decision');
   body.replaceChildren();body.scrollTop=0;
@@ -532,10 +547,14 @@ if(typeof document!=='undefined') (()=>{
  const effective=r=>drafts.get(r.accession)?.value||value(r);
  function updateImpact(){
   const summary=new Map();
+  const changes=row=>Object.fromEntries([['newGenus','genus'],['group','group'],['species','species']].map(([id,k])=>
+    [k,touched.has(id)?clean($(id).value):effective(row)[k]]));
+  $('retainLabel').hidden=!editing.some(r=>api.retain(r,changes(r)));
+  $('placementActions').hidden=$('retainLabel').hidden&&$('usePrediction').hidden&&$('useGroup').hidden;
   let removal=false;
   for(const row of editing){
-   const genus=touched.has('newGenus')?clean($('newGenus').value):effective(row).genus;
-   const impact=api.impact(context,row,{action:$('action').value,value:{genus}});
+   const v=changes(row),action=$('action').value;
+   const impact=api.impact(context,row,{action,value:v,keep_projection:action==='save'&&$('retainPlacement').checked&&api.retain(row,v)});
    removal||=impact.removal;
    summary.set(impact.text,(summary.get(impact.text)||0)+1);
   }
@@ -568,17 +587,31 @@ if(typeof document!=='undefined') (()=>{
   if(edits[0]&&edits.every(v=>v?.action===edits[0].action))$('action').value=edits[0].action;
   $('removeDraft').hidden=!edits.some(Boolean);
   for(const [id,key] of Object.entries(controls))prefill(id,values.map(v=>v[key]));
+  const prediction=api.predicted(items[0]);
+  const same=prediction&&items.every(r=>api.predicted(r)===prediction);
+  $('usePrediction').hidden=!same;
+  $('usePrediction').textContent='Use '+prediction;
+  $('usePrediction').onclick=()=>{$('newGenus').value=prediction;$('newGenus').dispatchEvent(new Event('input'))};
+  const group=items[0].genus_hint?.group;
+  $('useGroup').hidden=!(same&&group&&group!=='NA'&&items.every(r=>r.genus_hint?.group===group));
+  $('useGroup').textContent='Use group '+(group||'');
+  $('useGroup').onclick=()=>{$('group').value=group;$('group').dispatchEvent(new Event('input'))};
+  $('retainPlacement').checked=items.every((r,i)=>!edits[i]||!!edits[i].keep_projection||!api.retain(r,values[i]));
+  $('retainPlacement').onchange=updateImpact;
+  $('group').oninput=()=>{touched.add('group');updateImpact()};
   dataList('knownGenera',[...context.genera,...supplied().map(v=>v.genus)]);
   refreshNames();
   $('newGenus').oninput=()=>{
    touched.add('newGenus');touched.add('provisionalGenus');
    const genus=clean($('newGenus').value);
    $('provisionalGenus').indeterminate=false;$('provisionalGenus').checked=!!genus&&!context.genera.includes(genus);
+   $('useGroup').disabled=!!genus&&genus!==prediction;
    refreshNames();updateImpact();
   };
   $('species').oninput=()=>{
    touched.add('species');touched.add('provisionalSpecies');
    const v=clean($('species').value);
+   updateImpact();
    $('provisionalSpecies').indeterminate=false;$('provisionalSpecies').checked=!!v&&!Object.values(context.species||{}).some(names=>names.includes(v));
   };
   $('metadata').open=false;$('metadataFields').replaceChildren();
@@ -614,7 +647,8 @@ if(typeof document!=='undefined') (()=>{
       const text=clean($('meta_'+k).value);
       if(!text||text===original(r,k))delete v.metadata[k];else v.metadata[k]=text;
      }
-     check(JSON.stringify(v)!==JSON.stringify(value(r)),r.accession+' has no changes. Edit a field or choose another decision.');
+     if($('retainPlacement').checked&&api.retain(r,v))edit.keep_projection=true;
+     check((api.retain(r,v)&&!edit.keep_projection)||JSON.stringify(v)!==JSON.stringify(value(r)),r.accession+' has no changes. Edit a field or choose another decision.');
      edit.value=v;
     }
     api.validEdit(edit,r);next.set(r.accession,edit);
@@ -690,7 +724,6 @@ if(typeof document!=='undefined') (()=>{
  else if(requests.some(s=>receipt(s.request_id)?.status==='applied'))notice('Your saved decisions are reflected in History.');
  render();$('results').scrollTop=scope.y||0;$('results').scrollLeft=scope.x||0;
  if(scope.scroll)window.scrollTo(0,scope.scroll);
- const search=new URLSearchParams(location.search);
- const target=search.get('accession')||location.hash.slice(1);
  if(byAcc.has(target))details(byAcc.get(target));
+ else if(search.has('accession'))notice('This accession is no longer available here. Refresh the candidate tree.',true);
 })();

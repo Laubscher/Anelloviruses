@@ -113,7 +113,66 @@ def refresh_published(pages, files, catalog, current_states):
     return rebound
 
 
-def _replaced_review(checkout, files, prefix, genus, old_raw, new):
+def published_parent(pages, genus, prior, current, service):
+    """Recover a direct Git parent only for a byte-exact metadata-only Pages projection."""
+    digest = prior["state_sha256"]
+    if (service is None or current.get("parent_state_sha256") == digest
+            or current["target_version"] != prior.get("target_version")
+            or current["generation"] != prior["generation"] + 1):
+        return digest
+    commit = prior.get("producer_commit", "")
+    if not re.fullmatch(r"[a-f0-9]{40}", commit) or genus not in GENERA.values():
+        return digest
+    prefix = "candidates/" + genus + "/"
+    raw = service.blob(commit, prefix + "state.json")
+    if not raw or sha(raw) != current.get("parent_state_sha256"):
+        return digest
+    state = json.loads(raw)
+    if (state.get("genus") != genus or state.get("generation") != prior["generation"]
+            or state.get("target_version") != prior["target_version"]):
+        return digest
+    source = service.blob(commit, prefix + "review.json")
+    if not source or sha(source) != state.get("review_sha256"):
+        return digest
+    review = json.loads(source)
+    if review.get("genus") != genus or sha(review_table(review)) != state.get("review_tsv_sha256"):
+        return digest
+    # The original writer used >digest, newline, sequence and newline. Read only Git
+    # blob lengths so recovery cannot restore discarded GenBank downloads to Pages.
+    sizes = {}
+    for row in service.git("ls-tree", "-rlz", commit, "--", prefix + "sequences").split(b"\0"):
+        if row:
+            header, path = row.split(b"\t", 1)
+            mode, kind, _, size = header.split()
+            if mode == b"100644" and kind == b"blob":
+                sizes[path.decode("ascii")] = int(size)
+    changed = False
+    for key, row in review["records"].items():
+        if not download_only(row) or metadata_only(key, row):
+            continue
+        name = "sequences/" + row["sequence_sha256"] + ".fasta"
+        if row.get("sequence_file") != name or prefix + name not in sizes:
+            return digest
+        length = sizes[prefix + name] - len(row["sequence_sha256"]) - 3
+        row.update(metadata_only=True, sequence_length=length, sequence_file="")
+        del row["file_sha256"]
+        metadata_only(key, row)
+        changed = True
+    if not changed:
+        return digest
+    ledger, table = json_bytes(review), review_table(review)
+    state.update(review_sha256=sha(ledger), review_tsv_sha256=sha(table))
+    projected = json_bytes(state)
+    if sha(projected) != digest:
+        return digest
+    for name, expected in (("state.json", projected), ("review.json", ledger), ("review.tsv", table)):
+        path = Path(pages) / prefix.lower() / name
+        if path.resolve() != path.absolute() or not path.is_file() or path.read_bytes() != expected:
+            return digest
+    return sha(raw)
+
+
+def _replaced_review(checkout, files, prefix, genus, old_raw, new, service):
     """A ledger-only refresh cannot retire ORF1 files from a published snapshot."""
     from .candidate_pages import STATE_SCHEMA, _generation_change
 
@@ -131,10 +190,17 @@ def _replaced_review(checkout, files, prefix, genus, old_raw, new):
             or before.get("review_sha256") != sha(old_raw)
             or after.get("review_sha256") != sha(files[prefix + "review.json"])):
         raise ValueError("Unverified replacement of published review")
-    return _generation_change(before, after, sha(raw)) > 0
+    parent = sha(raw)
+    catalog = checkout / "candidates/catalog.json"
+    if (after.get("parent_state_sha256") != parent and service is not None
+            and catalog.resolve() == catalog.absolute() and catalog.is_file()):
+        entry = json.loads(catalog.read_bytes()).get("genera", {}).get(genus, {})
+        if entry.get("state_sha256") == parent:
+            parent = published_parent(checkout, genus, entry, after, service)
+    return _generation_change(before, after, parent) > 0
 
 
-def obsolete_downloads(checkout, files):
+def obsolete_downloads(checkout, files, *, service=None):
     """Retire raw downloads and ORF1 files orphaned by a verified replacement."""
     obsolete = set()
     for genus in GENERA.values():
@@ -155,7 +221,7 @@ def obsolete_downloads(checkout, files):
             old = json.loads(old_raw)
             if old.get("schema") == "scanellome-candidate-review-v1" and old.get("genus") == genus:
                 removed = old["records"].keys() - current.keys()
-                if removed and not _replaced_review(checkout, files, prefix, genus, old_raw, replacement):
+                if removed and not _replaced_review(checkout, files, prefix, genus, old_raw, replacement, service):
                     removed.clear()
                 for key, row in old["records"].items():
                     digest = row.get("sequence_sha256", "")

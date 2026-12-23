@@ -218,3 +218,61 @@ def test_disconnect_reports_storage_erasure_failure_without_retaining_memory():
  console.log(JSON.stringify({passed:true}));
 })().catch(e=>{console.error(e);process.exitCode=1});
 """)["passed"]
+
+
+def test_same_tab_editor_login_logout_and_unmount_are_scoped_to_the_shared_session():
+    assert run_node(PRELUDE + r"""
+(async()=>{
+ const listeners={},nodes={},el=id=>nodes[id]??={value:'',textContent:''};
+ Object.assign(globalThis,{
+  sessionStorage:storage, location:win.location, fetch:request, addEventListener(k,fn){listeners[k]=fn},
+  document:{createElement:()=>({setAttribute(){},addEventListener(){}}),body:{append(){}}}
+ });
+ const tick=()=>new Promise(resolve=>setImmediate(resolve));
+ const outer=mountGitHubAuth({el,publicPage:true}),editor=createGitHubSession(options);
+ await tick();
+ await editor.connect(token);
+ const event={storageArea:storage,key,newValue:entries.get(key)};
+ for(const other of [{...event,key:'other'}, {...event,storageArea:{}}, {...event,newValue:null}]){
+  listeners.storage(other);
+ }
+ await tick();
+ assert.equal(calls.length,2);assert.equal(outer.account(),'');
+ listeners.storage(event);await tick();
+ assert.equal(calls.length,4);assert.equal(outer.account(),'curator');
+ editor.suspend();
+ assert.ok(entries.has(key));assert.equal(outer.account(),'curator');
+ await editor.restore();editor.disconnect();
+ listeners.storage({...event,newValue:null});
+ assert.equal(outer.credential(),'');assert.equal(outer.account(),'');
+ await tick();
+ assert.equal(calls.length,6);assert.equal(entries.size,0);
+ listeners.pagehide();
+ await editor.connect(token);
+ listeners.storage(event);await tick();
+ assert.equal(outer.credential(),'');assert.equal(calls.length,8);
+ listeners.pageshow({persisted:true});await tick();
+ assert.equal(outer.account(),'curator');assert.equal(calls.length,10);
+ storage.removeItem(key);listeners.storage({storageArea:storage,key:null,newValue:null});
+ assert.equal(outer.credential(),'');
+ console.log(JSON.stringify({passed:true}));
+})().catch(e=>{console.error(e);process.exitCode=1});
+""")["passed"]
+
+
+def test_slow_restore_never_recreates_or_deletes_another_frames_login():
+    assert run_node(PRELUDE + r"""
+(async()=>{
+ for(const value of [null,JSON.stringify({token:'ghp_'+'y'.repeat(42)})]){
+  let finish;const wait=new Promise(resolve=>finish=resolve);
+  entries.set(key,JSON.stringify({token}));
+  const session=createGitHubSession({...options,fetch:async(...args)=>{await wait;return request(...args)}});
+  const pending=session.restore();
+  if(value===null)storage.removeItem(key);else storage.setItem(key,value);
+  finish();
+  await assert.rejects(pending,/changed/);
+  assert.equal(storage.getItem(key),value);assert.equal(session.account(),'');assert.equal(session.credential(),'');
+ }
+ console.log(JSON.stringify({passed:true}));
+})().catch(e=>{console.error(e);process.exitCode=1});
+""")["passed"]

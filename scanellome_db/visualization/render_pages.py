@@ -119,6 +119,20 @@ def cards(sets, local, *, pending=False):
     return "".join(result)
 
 
+def _unclassified_picker(record, context):
+    # Existing single-genus and group pages already carry their verified snapshot.
+    snapshot = record.get("provenance", {}).get("candidate_tree", {})
+    keys = context.get("curation_overlay", snapshot.get("curation_overlay", []))
+    selected = [k for k in keys if k in record.get("proposed_metadata", {})
+                and k not in context.get("eligible", {}) and re.fullmatch(r"[A-Z][A-Z0-9_]*[0-9]", k)]
+    if not selected:
+        return ""
+    return ('<select id="unclassifiedPicker" aria-label="Curate Unclassified accessions in this tree" '
+            'title="Review genus, group and species" hidden>'
+            f'<option value="">Unclassified ({len(selected)})</option>'
+            + "".join(f'<option value="{key}">{key}</option>' for key in selected) + '</select>')
+
+
 def candidate_fasta_link(genus, filename, count, *, version=None):
     label = {"all_sequences.fasta": "All retained sequences",
              "representatives.fasta": "Cluster representatives only"}[filename]
@@ -324,6 +338,7 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
             key = active[slug].lower()
             if curation:
                 button = '<button id="curationOpen" type="button" hidden>Curate accessions</button>'
+                button = _unclassified_picker(record, curation) + button
                 if curation.get("start_alerts"):
                     button = ('<select id="startAlertPicker" aria-label="Review unusual ORF1 starts" '
                               'title="Choose a candidate to inspect its ORF1 start" hidden></select>' + button)

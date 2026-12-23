@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/requests/unclassified/*.json'
       - 'config/unclassified_placements.json'
+      - 'scanellome_db/review_privacy.py'
       - '.github/workflows/unclassified.yml'
   workflow_dispatch:
 
@@ -49,7 +50,7 @@ jobs:
           git add -A -- candidates identities src/accessions.tsv src/accessions.json
           if [[ -d curation/unclassified ]]; then git add -A -- curation/unclassified; fi
           if ! git diff --cached --quiet; then
-            git commit -m 'Apply Unclassified review and refresh candidate projections'
+            git commit -m '~ apply Unclassified review and refresh candidate projections'
             gh auth setup-git
             for attempt in 1 2 3; do
               if git push origin HEAD:refs/heads/dev; then break; fi
@@ -63,10 +64,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GENERA: ${{ steps.apply.outputs.genera }}
+          REFRESH_SITE: ${{ steps.apply.outputs.refresh_site }}
           FAILED: ${{ steps.apply.outputs.failed }}
         run: |
           set -euo pipefail
-          gh workflow run candidate-site.yml --ref dev
+          if [[ "$REFRESH_SITE" == true ]]; then gh workflow run candidate-site.yml --ref dev; fi
           for genus in $GENERA; do
             gh workflow run candidate-trees.yml --ref dev -f run_id=current -f genus="$genus"
           done
