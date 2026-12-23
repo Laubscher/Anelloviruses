@@ -525,6 +525,18 @@ function mountCandidateCuration(options,annotations){
  const confirm=el('curationConfirm'),save=el('curationSave');
  const multipleAction=el('multipleAction'),validation=el('curationRecord'),monitor=el('curationMonitor');
  const byAccession=new Map();
+ const picker=el('unclassifiedPicker'),review=el('unclassifiedDialog');
+ const projected=new Set(online?Array.from(picker?.options||[],item=>item.value).filter(Boolean):[]);
+ if(projected.size){
+  const frame=el('unclassifiedFrame');
+  picker.onchange=()=>{
+   const key=picker.value;
+   picker.value='';
+   if(projected.has(key))open(key);
+  };
+  el('unclassifiedClose').onclick=()=>review.close();
+  review.onclose=()=>frame.removeAttribute('src');
+ }
  let noHit=null,multiple=null;
  let client,context,busy=false,locked=false,selection=null;
  const starts=mountStartEditor(options,()=>{if(action.value==='revise_start')showSelection()});
@@ -718,7 +730,13 @@ function mountCandidateCuration(options,annotations){
   if(keys.includes(requested))open(requested,true);
  }
  function open(key,reviewStart=false){
-  if(!available()||busy)return;
+  if(!available()||busy||review?.open)return;
+  if(projected.has(key)){
+   if(dialog.open)return;
+   el('unclassifiedFrame').src='unclassified.html?accession='+encodeURIComponent(key)+'&embedded=1';
+   review.showModal();
+   return;
+  }
   if(locked){dialog.showModal();return}
   const record=getRecord(),next=record.curation_context;
   if(context&&context.state_sha256!==next.state_sha256)return;
@@ -798,6 +816,7 @@ function mountCandidateCuration(options,annotations){
   const current=!!record?.curation_context&&record.candidate_publication?.status==='current'&&
    record.curation_context.state_sha256===record.candidate_publication.state_sha256&&
    (online||Object.keys(record.curation_context.starts||{}).length>0);
+  if(picker)picker.hidden=!current||!projected.size;
   launch.hidden=!current;return current;
  }
  launch.onclick=()=>open();
@@ -840,7 +859,8 @@ function mountCandidateCuration(options,annotations){
   addEventListener('pagehide',()=>{if(options.auth)options.auth.suspend();else disconnect()});
  }
  addEventListener('message',event=>{
-  if(!reader||event.source!==reader.contentWindow||event.data?.type!=='scanellome-curate'||event.data.name!==getName()||
+  const editProjectedHost=event.data?.type==='scanellome-edit-host'&&projected.has(event.data.accession);
+  if(!reader||event.source!==reader.contentWindow||(!editProjectedHost&&event.data?.type!=='scanellome-curate')||event.data.name!==getName()||
      event.data.ticket!==getTicket()||typeof event.data.accession!=='string'||dialog.open)return;
   const key=event.data.accession,record=getRecord();
   if(!available())return;

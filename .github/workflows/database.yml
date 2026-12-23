@@ -147,7 +147,10 @@ jobs:
         with:
           archive: true
           name: scanellome-diagnostics-database-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/scanellome/
+          path: |
+            ${{ runner.temp }}/scanellome/
+            !${{ runner.temp }}/scanellome/input/*.fasta
+            !${{ runner.temp }}/scanellome/**/orf_work/**
           if-no-files-found: ignore
           retention-days: 7
 
@@ -215,7 +218,10 @@ jobs:
         with:
           archive: true
           name: scanellome-diagnostics-classification-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/scanellome/
+          path: |
+            ${{ runner.temp }}/scanellome/
+            !${{ runner.temp }}/scanellome/input/*.fasta
+            !${{ runner.temp }}/scanellome/**/orf_work/**
           if-no-files-found: ignore
           retention-days: 7
 
@@ -276,7 +282,10 @@ jobs:
         with:
           archive: true
           name: scanellome-diagnostics-representatives-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/scanellome/
+          path: |
+            ${{ runner.temp }}/scanellome/
+            !${{ runner.temp }}/scanellome/input/*.fasta
+            !${{ runner.temp }}/scanellome/**/orf_work/**
           if-no-files-found: ignore
           retention-days: 7
 

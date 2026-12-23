@@ -2,7 +2,7 @@ name: SCANellome - candidate trees
 run-name: >-
   ${{ github.event_name == 'workflow_run' &&
       format('Trees / {0} (run {1})', github.event.workflow_run.display_title, github.event.workflow_run.run_number) ||
-      format('IQ-TREE / {0} / {1}', inputs.run_id, inputs.genus) }}
+      format('FastTree / {0} / {1}', inputs.run_id, inputs.genus) }}
 
 on:
   workflow_run:
@@ -21,7 +21,7 @@ on:
         type: choice
         required: true
         default: all
-        options: [all, alpha, beta, gamma, he, sade, yod, lamed, mem, samek]
+        options: [all, alpha, beta, gamma, he, sade, yod, lamed, mem, samek, omega, epsilon, zeta]
       source_attempt:
         description: Producer attempt for a numeric run ID (0 uses its latest attempt)
         type: string

@@ -1,0 +1,33 @@
+{
+  "files": {
+    "Aleptorquevirus.fasta": "07c56635a6f7b37682a53202440f6b7ab82db86f8d8166d5e62082d6230a0e94",
+    "Ayintorquevirus.fasta": "602e6d5866e6f3dc8908f2a4bb1580a4b8402b16719a2261555e47f49e9b6116",
+    "Chitorquevirus.fasta": "4cf3607d57643af2511cd6314fc55cf870f3fc8101816eb6b39216785a0c49a4",
+    "Deltatorquevirus.fasta": "5245578f2fdf3df45c2764fd22a9b8e084f31c493aec8f880134ea14b5e45e23",
+    "Etatorquevirus.fasta": "203d759ef873a5324cc10e28367ce3db1162cee0ad2bc202fce504b9743a0d27",
+    "Gimeltorquevirus.fasta": "b8a2aab366e9cf66458356ca37aea4dcbb2ee064a4af77d151c0754b515727e8",
+    "Gyrovirus.fasta": "a75f34cd5f2c2ae6002eb070c5d1ae436c096294f8506defce3a846f5022d22c",
+    "Iotatorquevirus.fasta": "f302f59cd17a4e40641161389304e6a341135f4ebd8c5240cf324ec2941d04f5",
+    "Kappatorquevirus.fasta": "c09cd9ae1d6e01ae5907220564c9a38ffd94357408087bead254d34989fd9fba",
+    "Lambdatorquevirus.fasta": "9e083072f122f11a02a966fab28850cf72716290f98c2bed7274a3f37c195646",
+    "Mutorquevirus.fasta": "9e9dd43c62f4ea843ac76f6785ac013c1151d8b026e4e88bde323c0ee6eab204",
+    "Nutorquevirus.fasta": "8051639c4917f9f0d4937814604c46ef8bedfbdbcacd84d90c6c17ff17322e4a",
+    "Omicrontorquevirus.fasta": "948754c1c3932e4af0ee85c00585826e1bd59e63a30f10bb64188ee75287b809",
+    "Petorquevirus.fasta": "f37d21b2a8079f8a73abdc167ca367a0687cb8ef6a353a6c5e7078dda3aad644",
+    "Pitorquevirus.fasta": "c2d669c011b2fe19350a84db5f63b6729d197ce30663ecbccc6a8271506f37db",
+    "Psitorquevirus.fasta": "7a4a1487831865c9e0159d4386d0a33f556a51e6e20f8409360c5bc3396ee1c5",
+    "Qoptorquevirus.fasta": "466a96249dea0301f9d44cc2da766a184fbbe4c02e9e1a0806859583094df1e1",
+    "Rhotorquevirus.fasta": "73f22883455bb60313a0209c2a3f892568edf46c3ed9139a2bbbb6aac3356d41",
+    "Sigmatorquevirus.fasta": "83caca5e7ef099f4f9c76bb4f3f96796c632ff19b4f9d7adf82be75fac636f22",
+    "Tettorquevirus.fasta": "49c5df14358f9f1d4951808e04e90778b3e6be4ba0bc18a71481fbdd179de3f0",
+    "Thetatorquevirus.fasta": "b0a4258396ddba8adf2cf302852026bb7dcd6b18de42138366849be70e4fabfe",
+    "Upsilontorquevirus.fasta": "339b4f9179961d31c4ce9858002170b42e13856f3d0d16b298bcfd150ec9e68e",
+    "Wawtorquevirus.fasta": "50689525745b0c917fa8ec8309b5307a602dde0f1612264b6bf1ed566aaf092a",
+    "Xitorquevirus.fasta": "698111b26cc95d77994b776a3a3b14b0f17a9527feb9d3566d1c9e5c8fe77973",
+    "Zayintorquevirus.fasta": "f7c2529261d374b48691a055597b895d4d304dd4116c3c72f799aeecd83ebb87",
+    "manifest.tsv": "7e38a323cb1ddb78012c3be209e335714bce5a61f513e02450a2ed0bf13c0cb2"
+  },
+  "schema": "scanellome-external-orf1-v1",
+  "vmr": "VMR_MSL41.v1.20260729",
+  "vmr_sha256": "d40dffead926448585d40449aaac77dea67260544e331559408642956a1e8813"
+}

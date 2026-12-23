@@ -1,4 +1,4 @@
-"""Group diagnostics and IQ-TREE branch supports independent of display rooting."""
+"""Group diagnostics and branch supports independent of display rooting."""
 
 from io import StringIO
 from math import isfinite
@@ -11,9 +11,13 @@ from Bio.Phylo.NewickIO import NewickError
 _PAIR = re.compile(r"(\d+(?:\.\d+)?)/(\d+(?:\.\d+)?)")
 
 
-def _support(node):
+def _support(node, fasttree):
     if node.name is None and node.confidence is None:
         return None
+    if fasttree:
+        if node.name is not None or node.confidence is None or not 0 <= node.confidence <= 1:
+            raise ValueError("Expected FastTree SH-like support from 0 to 1")
+        return (float(node.confidence),)
     match = _PAIR.fullmatch(node.name or "")
     if not match:
         raise ValueError("Expected SH-aLRT/UFBoot support percentages")
@@ -74,7 +78,7 @@ def _walk(root, bits, universe, *, display):
         raise ValueError("Missing tips in tree")
 
 
-def _branches(newick, bits, universe):
+def _branches(newick, bits, universe, fasttree):
     if not isinstance(newick, str) or not newick.rstrip().endswith(";"):
         raise ValueError("Expected a complete Newick tree")
     try:
@@ -83,13 +87,13 @@ def _branches(newick, bits, universe):
         raise ValueError("Invalid Newick tree") from error
     branches = {}
     for node, edge in _walk(root, bits, universe, display=False):
-        pair = _support(node) if node.clades else None
+        values = _support(node, fasttree) if node.clades else None
         if edge is None:
             continue
         previous = branches.get(edge)
-        if previous is not None and pair is not None and previous != pair:
+        if previous is not None and values is not None and previous != values:
             raise ValueError("Conflicting support for one unrooted split")
-        branches[edge] = previous or pair
+        branches[edge] = previous or values
     return branches
 
 
@@ -112,11 +116,12 @@ def _decision(group, universe, branches):
     return outcome, None, strongest
 
 
-def annotate(newick: str, labels: dict[str, str], display: dict | None = None) -> list[dict]:
+def annotate(newick: str, labels: dict[str, str], display: dict | None = None,
+             *, fasttree=False) -> list[dict]:
     """Check named groups and copy support to the same edges of an Auspice tree.
 
     None denotes an uninformative or unresolved split. A conflicting split can
-    be observed even if IQ-TREE did not attach a support value to that edge.
+    be observed even if the edge has no support value.
     """
     if not isinstance(labels, dict) or not labels or any(
         not isinstance(x, str) or not x.strip() for item in labels.items() for x in item
@@ -124,20 +129,22 @@ def annotate(newick: str, labels: dict[str, str], display: dict | None = None) -
         raise ValueError("Expected nonempty tip and group names")
     bits = {name: 1 << i for i, name in enumerate(labels)}
     universe = (1 << len(bits)) - 1
-    branches = _branches(newick, bits, universe)
+    fields = ("sh_like",) if fasttree else ("sh_alrt", "ufboot")
+    branches = _branches(newick, bits, universe, fasttree)
     if display is not None:
         nodes = list(_walk(display, bits, universe, display=True))
         if {edge for _, edge in nodes if edge is not None} != branches.keys():
-            raise ValueError("Display and IQ-TREE topologies differ")
+            raise ValueError("Display and Newick topologies differ")
         for node, edge in nodes:
             attrs = node.get("node_attrs", {})
+            attrs.pop("sh_like", None)
             attrs.pop("sh_alrt", None)
             attrs.pop("ufboot", None)
             support = branches.get(edge)
             if support:
                 attrs = node.setdefault("node_attrs", {})
-                attrs["sh_alrt"] = {"value": support[0]}
-                attrs["ufboot"] = {"value": support[1]}
+                for field, value in zip(fields, support):
+                    attrs[field] = {"value": value}
 
     groups = {}
     for name, group in labels.items():
@@ -146,9 +153,9 @@ def annotate(newick: str, labels: dict[str, str], display: dict | None = None) -
     rows = []
     for name, mask in sorted(groups.items()):
         outcome, direct, conflict = _decision(mask, universe, branches)
-        sh, uf = direct or (None, None)
-        other_sh, other_uf = conflict or (None, None)
-        rows.append(dict(group=name, tips=mask.bit_count(), monophyletic=outcome,
-                         sh_alrt=sh, ufboot=uf, conflicting_sh_alrt=other_sh,
-                         conflicting_ufboot=other_uf))
+        row = dict(group=name, tips=mask.bit_count(), monophyletic=outcome)
+        for i, field in enumerate(fields):
+            row[field] = direct[i] if direct else None
+            row["conflicting_" + field] = conflict[i] if conflict else None
+        rows.append(row)
     return rows

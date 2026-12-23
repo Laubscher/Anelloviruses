@@ -1,0 +1,38 @@
+{
+  "PZ726330.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_1S_DNA_877",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726460.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_19S_DNA_612",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726485.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_501",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726633.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_13S_DNA_828",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726634.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_13S_DNA_865",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726664.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_686",
+    "source_host": "Homo sapiens"
+  }
+}

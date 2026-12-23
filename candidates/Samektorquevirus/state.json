@@ -1,20 +1,21 @@
 {
-  "all_sequences_sha256": "cc072cb609eb0e74da6f421bed7b0885311e2dd56d84882f9ecb1bbefa0ead01",
-  "base_commit": "a5fe65c901444fd4f1d6fe31a4d837863e3f3470",
+  "all_sequences_sha256": "8770616f3c9f622cd2ee08df5323dd92531e755bc46c0adb7f0450fb89e77814",
+  "base_commit": "0a298ccbb90176e4bfccd3ab04aceaaadadbd9f8",
   "counts": {
-    "eligible_sequences": 156,
+    "eligible_sequences": 172,
     "open_review": 0,
     "representatives": 42,
-    "tree_sequences": 156
+    "tree_sequences": 172
   },
-  "generation": 2,
+  "generation": 3,
   "genus": "Samektorquevirus",
-  "members_sha256": "fe1c491ea870252effc6712f2e151e86e12ce9835bd27753bbd69f6e61d1d06f",
-  "parent_state_sha256": "2d32bdae30e0cd924589794a3651aefd6dadba2b5f2f1ba2b432b110f543eaee",
+  "members_sha256": "d11f1ab813ac06d658abe6f96f072f17d01775562405c60889dc5653be604e72",
+  "parent_state_sha256": "3e71b6545aea4bf3852c17a41e0dabc855c405698da45289fcdd031cace5b587",
   "representatives_sha256": "f8644c84f8106b765e166e8f879d31400c779bb1e677c86329b486cdcb78fa0c",
   "review_sha256": "9a6204dfe3b3778947aa47f0dcc6212285c88bd45819a1372e8d6890aa73f25c",
   "review_tsv_sha256": "3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644",
+  "samples_sha256": "12900899d071dd385cdeb120ba872f4cca90128ab1bc1b837e37dc9f225bb094",
   "schema": "scanellome-candidate-state-v1",
   "target_version": "2026.2",
-  "tree_snapshot_sha256": "7b3a9f3cb065c6b3ac49b4765306db876b9e1ebdea53ee056c45558c6ee6a0ed"
+  "tree_snapshot_sha256": "e46e5c4de40cbd1c85b91a3db653a1d0e8155913b1c333cfe3964eaa71d24558"
 }

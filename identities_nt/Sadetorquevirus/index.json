@@ -1,0 +1,31 @@
+{
+  "format": "zlib; strict upper triangle by row; uint16 LE matches, uint16 LE aligned columns",
+  "genus": "Sadetorquevirus",
+  "groups": {
+    "genus": {
+      "compressed_sha256": "620bb005fdc1c1fc08725d4df5cac394e5c44141541227e735e84bea5d93779c",
+      "data_sha256": "a0b5bbd5f8b9199a5d03e10c64ad75e55eefeb84779561673748a2b3132852d5",
+      "records_sha256": "e69d582d6f852fcb08bb47da505ee13116a7f3119c91b3b4414ff209b7faafdd",
+      "size": 44
+    }
+  },
+  "method": {
+    "algorithm": "Global nucleotide alignment, Needleman-Wunsch, first optimal traceback",
+    "ambiguity": "Exact IUPAC symbol matches",
+    "engine": "biopython",
+    "gap_cost": "2.5 per base, including terminal gaps",
+    "gap_extend": -2.5,
+    "gap_open": -2.5,
+    "genetic_code": 1,
+    "group_threshold": ">=64",
+    "identity": "100 * identical_nucleotide_columns / aligned_columns_including_gaps",
+    "matrix": "SCANellome representative nucleotide scores (match +1, mismatch -2, IUPAC table)",
+    "pair_order": "Lexicographic on nucleotide strings",
+    "python_package": "1.85",
+    "revision": "2026-12-23-nt-direct1",
+    "species_threshold": ">69",
+    "terminal_stop": "Included in the global nucleotide alignment",
+    "translation": "ORF1 validation only"
+  },
+  "schema": "scanellome-nt-blocks-v1"
+}

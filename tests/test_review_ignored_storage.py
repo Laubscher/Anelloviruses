@@ -118,4 +118,8 @@ def test_ignored_and_unfinished_cases_survive_publication(quality_repo, tmp_path
         assert rows and all(r["status"] == "open" for r in rows)
         for row in rows:
             path = row["sequence_file"]
+            if not path:
+                assert row["metadata_only"] and row["kinds"] == ["download"]
+                assert row in json.loads(previous["files"]["review.json"])["records"].values()
+                continue
             assert new["files"][path] == previous["files"][path]

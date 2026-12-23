@@ -1,0 +1,14 @@
+{
+  "fasta": "candidate_sequences.fasta",
+  "groups": {},
+  "omitted_records": [],
+  "published_fasta_sha256": "2e57ce030be97747ce53e783002b97e587398d45544c7bb4455389917dea0a40",
+  "published_representatives": [
+    "AB041961"
+  ],
+  "representatives": [
+    "AB041961"
+  ],
+  "schema": "scanellome-candidate-tree-snapshot-v1",
+  "sha256": "2e57ce030be97747ce53e783002b97e587398d45544c7bb4455389917dea0a40"
+}

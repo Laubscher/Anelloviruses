@@ -42,8 +42,15 @@ def annotation_request_path(name):
 def queued_request_path(name):
     from .config import GENERA
 
-    if name == ".github/requests/beta-gamma.txt" or annotation_request_path(name):
+    if isinstance(name, str) and re.fullmatch(
+            r"\.github/requests/unclassified/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json", name):
         return True
+    if name in (".github/requests/beta-gamma.txt", ".github/requests/identity-pairs.json") or annotation_request_path(name):
+        return True
+    match = isinstance(name, str) and re.fullmatch(
+        r"\.github/requests/(?:target-iq|taxonomy)/([A-Za-z]+)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json", name)
+    if match:
+        return match[1] in GENERA.values()
     match = isinstance(name, str) and re.fullmatch(
         r"\.github/requests/review-ignored/([A-Za-z]+)/20[0-9]{2}\.[1-9][0-9]*(?:\.rc[1-9][0-9]*)?\.json", name)
     return bool(match and match[1] in GENERA.values())
@@ -452,6 +459,11 @@ def main(argv=None):
             stream.write(f"source_sha={info['source_sha']}\nready={str(info['ready']).lower()}\n")
             stream.write("publish_ready=" + str(bool(info.get("producer")
                          and (info["ready"] or info["producer"].get("genera")))).lower() + "\n")
+            changes = (info.get("producer") or {}).get("changes", [])
+            if any(isinstance(row, dict) and row.get("path") in (
+                    "candidates/Unclassified/review.json", "candidates/Unclassified/samples.json")
+                   for row in changes):
+                stream.write("unclassified_changed=true\n")
     if not info["ready"]:
         print(info["skip_reason"])
         if os.environ.get("GITHUB_STEP_SUMMARY"):

@@ -1,0 +1,15 @@
+{
+  "schema": "scanellome-candidate-annotation-request-v1",
+  "genus": "Memtorquevirus",
+  "request_id": "f679592e-fe34-481d-9ca4-dfe5d51ac390",
+  "base_state_sha256": "8a42d55310fba6ab531b0a5b703097eeb8546c6d3604aeb0ebed477bf7768100",
+  "edits": [
+    {
+      "field": "REPRESENTATIVE",
+      "representative": "PP816719",
+      "value": "PZ934704",
+      "reason": "PP816719 Δ",
+      "cluster_sha256": "ab76f0a454cebfa05785a94800f17dbfd814254c7bb47d7540a3f18d73634575"
+    }
+  ]
+}

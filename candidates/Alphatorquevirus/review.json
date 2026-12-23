@@ -70,6 +70,70 @@
       "request_id": "8c07723a-74b6-4cb5-9743-376a5fe26c83",
       "run_id": "50628698323",
       "schema": "scanellome-candidate-curation-request-v1"
+    },
+    {
+      "action": "revise_start",
+      "actor": "SCANellome-auto-start",
+      "expected_state_sha256": "28570cf3a645466e9fc68727179b7f446e7de74b68cb484d61138fddbc40fdf6",
+      "genus": "Alphatorquevirus",
+      "request_id": "08fa8bd0-2cf8-5c91-a139-7129c7354bb2",
+      "revisions": [
+        {
+          "accession": "PV858270",
+          "sequence_sha256": "7615e3f3b9bb759c053ec74eb03b230de6aff5583894fe9d936de7edd396ecbf",
+          "start_nt": 13
+        },
+        {
+          "accession": "PV859180",
+          "sequence_sha256": "ba78228c2e388fa7ed2972a53ed9a3a81d8bd63d03bf5f4ea1228f1918391485",
+          "start_nt": 7
+        }
+      ]
+    },
+    {
+      "accession": "AF122918",
+      "action": "correct_orf1",
+      "expected_state_sha256": "3ee6f03810664e2411a3a7249672be0d472aec7d57fa0756b74f04571175d8e5",
+      "genus": "Alphatorquevirus",
+      "note": "Restore the SCANellome source ambiguity codes R at ORF1 position 1355 and S at 1542, matching AF122918.1. Preserve the 2026.1 FASTA unchanged.",
+      "path": "src/db_Alphatorquevirus-A/Alphatorquevirus-homin1/AF122918.fasta",
+      "request_id": "67cd95c8-f192-5680-a783-73d7e9163197",
+      "review_id": "14d22202141bb94a66bda97aca62a5d27d8c6e031a03883dbc0a8498a490351c",
+      "revised_sha256": "4339eaadbca2f10b66daec2045600ddaa44896464b35af1b863ef7a227d8386f",
+      "sequence_sha256": "35b902d4d7b587da77774c7ba98ac2bd044afeb202fe94d4d3a6f6538d298bcd",
+      "was_representative": true
+    },
+    {
+      "accessions": [
+        "PV857823",
+        "PV858553",
+        "PP255621",
+        "PP255759"
+      ],
+      "action": "withdraw",
+      "actor": "SCANellome-curation",
+      "expected_state_sha256": "6d8efe38670f8b210eca41c0726383d56ed75ce0634387635ca17e7c0303178d",
+      "genus": "Alphatorquevirus",
+      "note": "PV857823 and PV858553 were withdrawn for ORF1 frameshifts. PP255621 and PP255759 were withdrawn for atypical ORF1 termini. Assembly errors are suspected but unconfirmed.",
+      "origin": "04dc6b522e7e3773ea165e8f1f5839d75e28eb0d",
+      "reason": "manual_withdrawal",
+      "request_id": "307043d9-b97f-5f42-8f4e-915c1a911b87",
+      "schema": "scanellome-candidate-curation-request-v1"
+    },
+    {
+      "accessions": [
+        "PX206761"
+      ],
+      "action": "revise_start",
+      "actor": "SCANellome-curation",
+      "expected_state_sha256": "6d8efe38670f8b210eca41c0726383d56ed75ce0634387635ca17e7c0303178d",
+      "genus": "Alphatorquevirus",
+      "note": "Manual decision after start revision. Retain Alphatorquevirus homin20 (95.15% identity) and record the secondary hit to Alphatorquevirus homin19 (69.65%).",
+      "origin": "04dc6b522e7e3773ea165e8f1f5839d75e28eb0d",
+      "request_id": "5dca0062-71ec-5608-8a3c-ff7f8bf5bbbe",
+      "schema": "scanellome-candidate-curation-request-v1",
+      "sequence_sha256": "f903bbb1e327799162aea423d1a6e60c0e95842fa15e80971a77b4979a82e5ac",
+      "start_nt": 316
     }
   ],
   "genus": "Alphatorquevirus",
@@ -83,6 +147,38 @@
     }
   },
   "records": {
+    "14d22202141bb94a66bda97aca62a5d27d8c6e031a03883dbc0a8498a490351c": {
+      "accession": "AF122918",
+      "file_sha256": "b659062a2c65b1434e861cf84f8f61dab93cbc5f48856ce2edbb4e7f713f35f1",
+      "headers": [
+        "AF122918,GENUS=Alphatorquevirus,GROUP=1,SPECIES=Alphatorquevirus_homin1,GENOTYPE=A4,HOST=Homo_sapiens,ICTV=True"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "c5db1207e53f581941eab1acbcd71f93b55d156419fd42881532da52f0730713"
+      ],
+      "reasons": [
+        "historical_ambiguity_codes"
+      ],
+      "resolution": {
+        "accession": "AF122918",
+        "action": "correct_orf1",
+        "expected_state_sha256": "3ee6f03810664e2411a3a7249672be0d472aec7d57fa0756b74f04571175d8e5",
+        "genus": "Alphatorquevirus",
+        "note": "Restore the SCANellome source ambiguity codes R at ORF1 position 1355 and S at 1542, matching AF122918.1. Preserve the 2026.1 FASTA unchanged.",
+        "path": "src/db_Alphatorquevirus-A/Alphatorquevirus-homin1/AF122918.fasta",
+        "request_id": "67cd95c8-f192-5680-a783-73d7e9163197",
+        "review_id": "14d22202141bb94a66bda97aca62a5d27d8c6e031a03883dbc0a8498a490351c",
+        "revised_sha256": "4339eaadbca2f10b66daec2045600ddaa44896464b35af1b863ef7a227d8386f",
+        "sequence_sha256": "35b902d4d7b587da77774c7ba98ac2bd044afeb202fe94d4d3a6f6538d298bcd",
+        "was_representative": true
+      },
+      "sequence_file": "sequences/35b902d4d7b587da77774c7ba98ac2bd044afeb202fe94d4d3a6f6538d298bcd.fasta",
+      "sequence_sha256": "35b902d4d7b587da77774c7ba98ac2bd044afeb202fe94d4d3a6f6538d298bcd",
+      "status": "superseded"
+    },
     "1f3f5a3154227d94c6bd1559f3cbdb7abae425cdc71a47c27b482d2a82bae047": {
       "accession": "MK820644",
       "file_sha256": "596ec3db4b77bcc9499687286fb28e432ef4cf2f044b8fd72fe98f5aa61e30e9",
@@ -211,6 +307,29 @@
       "sequence_sha256": "438460ec4345876964f3366b9cbfce56d2fabbe9831e1c63a108d899c1becf78",
       "status": "rejected"
     },
+    "b5de48fc7981bb345e5dc2cc2b96e0246563d2240e2823957b412927f7675918": {
+      "accession": "PV858270",
+      "file_sha256": "0cc1bcc36a6759922db7204d48842474faa73671afe12f9d9be692d4e454ee9a",
+      "headers": [
+        "PV858270,GENUS=Alphatorquevirus,GROUP=5,SPECIES=Alphatorquevirus_homin9/10,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "08fa8bd0-2cf8-5c91-a139-7129c7354bb2"
+      ],
+      "reasons": [
+        "start_revision_original"
+      ],
+      "resolution": {
+        "action": "revise_start",
+        "request_id": "08fa8bd0-2cf8-5c91-a139-7129c7354bb2"
+      },
+      "sequence_file": "sequences/7615e3f3b9bb759c053ec74eb03b230de6aff5583894fe9d936de7edd396ecbf.fasta",
+      "sequence_sha256": "7615e3f3b9bb759c053ec74eb03b230de6aff5583894fe9d936de7edd396ecbf",
+      "status": "superseded"
+    },
     "bb72ccfdc8f458dd73535f3198de63a1a337f2c92f22172d280d2884c3fcac99": {
       "accession": "AF122921",
       "file_sha256": "77a6f8b0416175da0e689882e568ec0cbcca32c07d8fd7c920f545e176f7c8ea",
@@ -243,6 +362,29 @@
       "sequence_sha256": "d26589b8a933f6142e04a067483a8e68eaf72f2c05bae39a5e5cc206b91777e9",
       "status": "rejected"
     },
+    "bd63f7ca21544379c1de9bd27434403a156e0a97f4615415a136c30de488ddf3": {
+      "accession": "PV859180",
+      "file_sha256": "ef18b159638ab55bc4288a6fc9dfae12f89baf00aff52ec993a44d7d291e8128",
+      "headers": [
+        "PV859180,GENUS=Alphatorquevirus,GROUP=2,SPECIES=Alphatorquevirus_homin7,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "08fa8bd0-2cf8-5c91-a139-7129c7354bb2"
+      ],
+      "reasons": [
+        "start_revision_original"
+      ],
+      "resolution": {
+        "action": "revise_start",
+        "request_id": "08fa8bd0-2cf8-5c91-a139-7129c7354bb2"
+      },
+      "sequence_file": "sequences/ba78228c2e388fa7ed2972a53ed9a3a81d8bd63d03bf5f4ea1228f1918391485.fasta",
+      "sequence_sha256": "ba78228c2e388fa7ed2972a53ed9a3a81d8bd63d03bf5f4ea1228f1918391485",
+      "status": "superseded"
+    },
     "d8d623f2a0a368d60a9b4934808f1f3acfa271d240d2b1e861af2ea70c26b799": {
       "accession": "AB049607",
       "file_sha256": "4c6866fa9c42de39fc5560a9b7aa356c0da951fe4ed9292e90e84514c49c7c26",
@@ -273,6 +415,29 @@
       "sequence_file": "sequences/c8116d4595e75b1620fd8b08e0074dcf31f3a0e706a87ea1dad7db3dbe6a2340.fasta",
       "sequence_sha256": "c8116d4595e75b1620fd8b08e0074dcf31f3a0e706a87ea1dad7db3dbe6a2340",
       "status": "validated"
+    },
+    "f23daef4ecbadc1c3673f3a4a90d9f276b4b50ca0ab613d34ab4a861008bd17d": {
+      "accession": "PX206761",
+      "file_sha256": "a525ef5f8583902396e33a594fbd28102fe69be778da0f5845ebc65c0194ae5e",
+      "headers": [
+        "PX206761,GENUS=Alphatorquevirus,GROUP=3a,SPECIES=Alphatorquevirus_homin20,GENOTYPE=D11,HOST=Homo_sapiens,ICTV=True"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "5dca0062-71ec-5608-8a3c-ff7f8bf5bbbe"
+      ],
+      "reasons": [
+        "start_revision_original"
+      ],
+      "resolution": {
+        "action": "revise_start",
+        "request_id": "5dca0062-71ec-5608-8a3c-ff7f8bf5bbbe"
+      },
+      "sequence_file": "sequences/f903bbb1e327799162aea423d1a6e60c0e95842fa15e80971a77b4979a82e5ac.fasta",
+      "sequence_sha256": "f903bbb1e327799162aea423d1a6e60c0e95842fa15e80971a77b4979a82e5ac",
+      "status": "superseded"
     },
     "f6909606f025feec32f49cdae6f262f833c6196314c5bf1abfa07c6fce1390fe": {
       "accession": "FR751489",
@@ -307,8 +472,150 @@
       "status": "rejected"
     }
   },
+  "representative_replacements": {
+    "HM449773": {
+      "exemplar": "AB028668",
+      "published_sha256": "06e2d9f3a936f0c46443aac42f5744ae84b2a7784b8f9def6d71cff9f8f1ad20",
+      "sequence_sha256": "b2c26a850ef15fbbd4ecc5da92cba172b01f32bb5a443edc0c1efd99ebe3e78a"
+    },
+    "MN765320": {
+      "exemplar": "AY666122",
+      "published_sha256": "19a276827ba85676210e02d51b63c065d65a82b799ff891176e604aaf065d68c",
+      "sequence_sha256": "5a927061dcbe273f088923162795dc8a027d2a51ac2a16219bafc5895d4bf96b"
+    },
+    "MN766764": {
+      "exemplar": "AX025830",
+      "published_sha256": "88a89e886480621de2a54a97c79ad6bc0f2cd5ab2b47762c80d62ff3d981f0e7",
+      "sequence_sha256": "a6e22627009aab7a1dc5d5dc7c44757f6ba75470ad699d4fdf02873c7fc17f51"
+    },
+    "MN768318": {
+      "exemplar": "AB038621",
+      "published_sha256": "28b794863a0666f45ed1be5c9748c8838c4e6a68001e54059cec4e56580d4015",
+      "sequence_sha256": "4eab7d6a4f411c2a2fefbfbf030627c4fe67cd370d1c0aea6788b8ab8787ed1b"
+    },
+    "MZ285973": {
+      "exemplar": "AF435014",
+      "published_sha256": "4937ca1d3cab75b38ba1e56551683aaea545cc06ca63b45c187cde48ca0e6733",
+      "sequence_sha256": "cdb422b7821c026b9a275b74347c38e5148ed36926cd5270cb2bd41218a726e9"
+    },
+    "PP856854": {
+      "exemplar": "AX025718",
+      "published_sha256": "25cf602b7a46291bc45a50e01431992ac46290ec99d4eda1603be17190c2ac55",
+      "sequence_sha256": "707d25aebc2b82ecbb64274208e6278e3e6552fe2f3593b0cd81e82bc6ab0ad8"
+    },
+    "PQ580931": {
+      "exemplar": "KJ082064",
+      "published_sha256": "936d0c01bb5b75b36434831bfa88353b6191174ae975d5ccdef04b8e1abf8b5e",
+      "sequence_sha256": "ffd21e17abb4999c828f9bf9a7d7e9491363301753fdc6b696869f9af429904c"
+    },
+    "PV013060": {
+      "exemplar": "AB060594",
+      "published_sha256": "1a0d06e21adc8bf9c93aaadbd2239f118e8d51e33251c57bedd3a4b448059697",
+      "sequence_sha256": "4bcf41674aa4e04515db691a82219bfb826e3431422335514ab6dee38d87c653"
+    }
+  },
   "schema": "scanellome-candidate-review-v1",
+  "start_revisions": {
+    "PV858270": [
+      {
+        "actor": "SCANellome-auto-start",
+        "cluster_members": {},
+        "header": "PV858270,GENUS=Alphatorquevirus,GROUP=5,SPECIES=Alphatorquevirus_homin9/10,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True",
+        "original_sha256": "7615e3f3b9bb759c053ec74eb03b230de6aff5583894fe9d936de7edd396ecbf",
+        "path": "src/db_Alphatorquevirus-H/Alphatorquevirus-homin9%10/PV858270.fasta",
+        "previous": {
+          "in_database": true,
+          "in_history": true,
+          "reason": "record_present",
+          "source": "acc.csv|database",
+          "status": "integrated"
+        },
+        "request_id": "08fa8bd0-2cf8-5c91-a139-7129c7354bb2",
+        "revised_sha256": "e8e0d3cf4955a6f5c95716e9cca775fcc090c95493e49a24220b6316ab882d3d",
+        "start_nt": 13,
+        "status": "pending",
+        "was_representative": false
+      }
+    ],
+    "PV859180": [
+      {
+        "actor": "SCANellome-auto-start",
+        "cluster_members": {},
+        "header": "PV859180,GENUS=Alphatorquevirus,GROUP=2,SPECIES=Alphatorquevirus_homin7,GENOTYPE=n/a,HOST=Homo_sapiens,ICTV=True",
+        "original_sha256": "ba78228c2e388fa7ed2972a53ed9a3a81d8bd63d03bf5f4ea1228f1918391485",
+        "path": "src/db_Alphatorquevirus-B/Alphatorquevirus-homin7/PV859180.fasta",
+        "previous": {
+          "in_database": true,
+          "in_history": true,
+          "reason": "record_present",
+          "source": "acc.csv|database",
+          "status": "integrated"
+        },
+        "request_id": "08fa8bd0-2cf8-5c91-a139-7129c7354bb2",
+        "revised_sha256": "1d34265d5cb1bce5e456337b62fd12ffe738719fac586897d72248f78a1e5d44",
+        "start_nt": 7,
+        "status": "pending",
+        "was_representative": false
+      }
+    ],
+    "PX206761": [
+      {
+        "actor": "SCANellome-curation",
+        "alert": {
+          "identity_pct": {
+            "Alphatorquevirus_homin19": 69.65,
+            "Alphatorquevirus_homin20": 95.15
+          },
+          "reason": "multiple_species",
+          "retained_species": "Alphatorquevirus_homin20"
+        },
+        "cluster_members": {},
+        "header": "PX206761,GENUS=Alphatorquevirus,GROUP=3a,SPECIES=Alphatorquevirus_homin20,GENOTYPE=D11,HOST=Homo_sapiens,ICTV=True",
+        "original_sha256": "f903bbb1e327799162aea423d1a6e60c0e95842fa15e80971a77b4979a82e5ac",
+        "path": "src/db_Alphatorquevirus-D/Alphatorquevirus-homin20/PX206761.fasta",
+        "previous": {
+          "in_database": true,
+          "in_history": true,
+          "reason": "record_present",
+          "source": "acc.csv|database",
+          "status": "integrated"
+        },
+        "reason": "manual_multiple_species",
+        "request_id": "5dca0062-71ec-5608-8a3c-ff7f8bf5bbbe",
+        "revised_sha256": "7b0f08d6a98f7f7b8649f89d51243538c24fa24e7e07d43e3fdfc8f766c6f6c2",
+        "start_nt": 316,
+        "status": "accepted",
+        "was_representative": false
+      }
+    ]
+  },
   "withdrawn": {
+    "PP255621": {
+      "actor": "SCANellome-curation",
+      "header": null,
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "acb73f48c8dca68dc94404b85b07fb014a93ecab80e65d0ca61f9b6626538ed2"
+    },
+    "PP255759": {
+      "actor": "SCANellome-curation",
+      "header": null,
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "06c4c5f66cb4fc08acbc60be2e109bc2893f6c699c490eb1c0ba49ad32d75b5b"
+    },
     "PV113281": {
       "actor": "Laubscher",
       "header": null,
@@ -321,6 +628,32 @@
       },
       "reason": "manual_withdrawal",
       "sequence_sha256": "4cf1f6783687db150a055880ee0cf49c90e2ca1992acdf24748050c1abec05e4"
+    },
+    "PV857823": {
+      "actor": "SCANellome-curation",
+      "header": null,
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "1a237d7ea0bad805698e6627221fa3b30d0f58a3a25fa7167b2a45b65a2e297a"
+    },
+    "PV858553": {
+      "actor": "SCANellome-curation",
+      "header": null,
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "360c52e40506e43e83b9a248fc3fefc2719210ba7993042b71f3c8e107f69d93"
     }
   }
 }

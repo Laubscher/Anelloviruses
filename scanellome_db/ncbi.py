@@ -11,8 +11,8 @@ from .core import BASE_URL
 from .config import GENERA, UNCLASSIFIED
 
 
-def query_for(genus):
-    length = "1800:5000[SLEN]"
+def query_for(genus, *, family_survey=False):
+    length = "1500:5000[SLEN]" if family_survey else "1800:5000[SLEN]"
     if genus != UNCLASSIFIED:
         return '"' + genus + '"[Organism] AND ' + length
     # These search terms cannot identify every host.
@@ -50,6 +50,9 @@ def query_for(genus):
         "Propithecus",
     )
     known = " OR ".join('"' + g + '"[Organism]' for g in GENERA.values())
+    if family_survey:
+        # Include taxa outside the current catalogue and records without a host label.
+        return f'("Anelloviridae"[Organism] NOT ({known}))'
     host_query = " OR ".join('"' + h + '"[All Fields]' for h in hosts)
     return (
         '("Anelloviridae"[Organism] NOT ('

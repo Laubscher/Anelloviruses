@@ -1,0 +1,37 @@
+{
+  "genus": "Alphatorquevirus",
+  "method": {
+    "algorithm": "Global nucleotide alignment, Needleman-Wunsch, first optimal traceback",
+    "ambiguity": "Exact IUPAC symbol matches",
+    "engine": "biopython",
+    "gap_cost": "2.5 per base, including terminal gaps",
+    "gap_extend": -2.5,
+    "gap_open": -2.5,
+    "genetic_code": 1,
+    "group_threshold": ">=64",
+    "identity": "100 * identical_nucleotide_columns / aligned_columns_including_gaps",
+    "matrix": "SCANellome representative nucleotide scores (match +1, mismatch -2, IUPAC table)",
+    "pair_order": "Lexicographic on nucleotide strings",
+    "python_package": "1.85",
+    "revision": "2026-12-23-nt-direct1",
+    "species_threshold": ">69",
+    "terminal_stop": "Included in the global nucleotide alignment",
+    "translation": "ORF1 validation only"
+  },
+  "method_sha256": "0a5dd335aaf61f5ebfa1663d2c4da8c133b94d08d89680fca4806797188ff3f4",
+  "pages": {
+    "pairs-00000.tsv": "eace787d3ab3ec35e5614c2d3fe9f301fc061916407a7eadde0f8dce3cca216d",
+    "pairs-00001.tsv": "b52d07bed23fee4afa5f5fc63ed7a6d109625a803dc02f5c80f9046abc41b65b",
+    "pairs-00002.tsv": "16fd384142d4dead69f1125128103a002cd17a9396001b7839fcf463b053bf2b",
+    "pairs-00003.tsv": "3f1492d1f606c2e22c3305bd9c37388e892b6125106c8a3dca8cbbd395abe7e4",
+    "pairs-00004.tsv": "ee84c7c47b169ebb1f6b1bbfac43b5bdcea8b2c589b0a3d6e4961d7a8d9e34fa",
+    "pairs-00005.tsv": "3d5a54dfe7dd3e9cd0988b536bab9b5d1d2b5aca56cd30beeac7ed3d10f0cf63",
+    "pairs-00006.tsv": "c0fb3cd8c3c6470fc77b7d8fb237ac516adc4f9b57f756f4bd42016541bfaad3"
+  },
+  "pair_count": 324811,
+  "record_count": 6801,
+  "records_sha256": "4c72c0708aaf9dce7a09fc4eca17ff4fcd793ff01c178a341db50b226fe9c726",
+  "schema": "scanellome-pairwise-v1",
+  "state_sha256": "cf99bf3c38dda2f068b665cf3f225cec46b582ca242390fe710c29359782155e",
+  "target_version": "2026.2"
+}

@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -40,6 +41,9 @@ def jobs(repo, tmp_path, monkeypatch):
     actions.git(repo.root, "-c", "user.name=Local", "-c", "user.email=test@example.invalid", "commit", "-qm", "initial")
     base = repo.revision()
     for key, value in dict(GITHUB_SHA=base, GITHUB_RUN_ID="128", GITHUB_ACTOR="qa",
+                           GITHUB_ACTIONS="true", GITHUB_EVENT_NAME="workflow_dispatch",
+                           GITHUB_REPOSITORY=actions.REPOSITORY, GITHUB_REF="refs/heads/dev",
+                           GITHUB_WORKFLOW_REF=f"{actions.REPOSITORY}/{actions.WORKFLOW}@refs/heads/dev",
                            REQUEST_GENERA="beta", REQUEST_MODE="update", REQUEST_VERSION="2026.1",
                            REQUEST_THREADS="2", REQUEST_RECORDS="", REQUEST_SPECIES="").items():
         monkeypatch.setenv(key, value)
@@ -59,6 +63,11 @@ def jobs(repo, tmp_path, monkeypatch):
         monkeypatch.setenv("GITHUB_OUTPUT", str(job / "output"))
         monkeypatch.setenv("GITHUB_RUN_ATTEMPT", str(attempt))
         monkeypatch.setenv("UPDATE_STAGE", stage)
+        # Use the simulated database request even when pytest itself runs in tests.yml.
+        event = job / "event.json"
+        inputs = {k: os.environ["REQUEST_" + k.upper()] for k in ("mode", "version", "genera")}
+        event.write_text(json.dumps({"inputs": inputs}))
+        monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
         if mutate:
             mutate(output, work)
         runner.run()
@@ -118,7 +127,9 @@ def test_update_on_fresh_checkouts_with_retry(jobs, repo, tmp_path, monkeypatch,
     info = actions.finalize_candidates(persist, payload, restore=True)
     assert info["genera"] == ["Betatorquevirus"] and info["source_sha"] != repo.revision()
     db = persist / "candidates/Betatorquevirus"
-    assert json.loads((db / "state.json").read_bytes())["generation"] == (1 if kind == "empty" else 2)
+    state = json.loads((db / "state.json").read_bytes())
+    assert state["generation"] == 1
+    assert state["parent_state_sha256"] is None
     if kind == "records":
         assert len(list((persist / "src").glob("db_Betatorquevirus*/*/NZ123456*.fasta"))) == 1
         assert "NZ123458" in (db / "review.tsv").read_text()
@@ -277,3 +288,19 @@ def test_queued_update_uses_the_new_base_and_preserves_dispatch_identity(jobs, r
     subprocess.run(["git", "clone", "-q", "--local", str(repo.root), str(work)], check=True)
     info = actions.finalize_candidates(work, last, restore=True)
     assert info["base_sha"] == base and info["origin_sha"] == origin
+
+
+def test_update_checkpoints_only_contain_the_source_inventory(jobs, monkeypatch):
+    def offline(source, genera, output, **kwargs):
+        return acquisition.collect(source, genera, output, client=Client(BLOCKED))
+
+    monkeypatch.setattr(candidate_cycle, "collect", offline)
+    first = jobs("prepare")
+    second = jobs("classify", first)
+    for folder in (first[0], second[0]):
+        compact = json.loads((folder / "input/download_inventory.json").read_bytes())
+        assert compact["Betatorquevirus.quarantine.fasta"]["records"]
+        assert not list((folder / "input").glob("*.fasta"))
+    with pytest.raises(ValueError, match="incomplete or have changed"):
+        jobs("assemble", second, tag="-changed", mutate=lambda out, _: (
+            out / "input/download_inventory.json").write_text("{}"))

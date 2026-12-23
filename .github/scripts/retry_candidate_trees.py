@@ -7,20 +7,24 @@ import subprocess
 import time
 
 REPO = "Laubscher/Anelloviruses"
+MOLECULE = ".github/workflows/public-molecule.yml"
 WORKFLOWS = {
     ".github/workflows/candidate-trees.yml": ("dev", {"workflow_dispatch", "workflow_run"}),
     ".github/workflows/candidate-iq-genera.yml": ("dev", {"workflow_dispatch"}),
     ".github/workflows/candidate-iq-ignored.yml": ("dev", {"push"}),
     ".github/workflows/public-iq.yml": ("main", {"workflow_dispatch"}),
     ".github/workflows/prerelease-genus.yml": ("main", {"push"}),
+    MOLECULE: ("main", {"workflow_dispatch"}),
 }
-MAX_RETRIES = 5
+MAX_RETRIES = {"main": 20, "dev": 5}
 READ_DELAYS = (2, 4, 8)
 JOB_PAGE_SIZE = 25
 PAUSE_STEP = "Stop publication and make a paused job retryable"
 JOB = re.compile(r"(?:.* / )?([a-z0-9-]+) / IQ-TREE 2 (nucleotides / nt|proteins / aa)")
 PUBLIC_GENERA = {"alpha", "beta", "gamma", "he", "sade", "yod", "lamed", "mem", "samek"}
 PUBLIC_TITLE = re.compile(r"Public IQ-TREE / ([a-z]+)")
+MOLECULE_TITLE = re.compile(r"Public IQ-TREE / ([a-z]+) / (nt|aa) / ([1-9][0-9]{0,18}) / ([1-9][0-9]{0,18})")
+MOLECULE_JOB = re.compile(r"IQ-TREE 2 (nucleotides / nt|proteins / aa)")
 PUBLIC_JOB = re.compile(r"(?:Public IQ-TREE / ([a-z]+) / )?Public trees / IQ-TREE 2 (nucleotides / nt|proteins / aa)")
 PUBLIC_COPY = re.compile(r"candidate-paused-(public-([a-z]+)torquevirus(?:_20\d{2}\.\d+)?)-(nt|aa)-([1-9]\d*)")
 CACHE = re.compile(r"scanellome-dual-v1-(nt|aa)-[0-9a-f]{64}-[0-9a-f]{64}-partial-([0-9]+)-([0-9]+)")
@@ -82,15 +86,23 @@ def eligible(run, run_id, attempt):
         and run["head_branch"] == branch
         and (run.get("head_repository") or {}).get("full_name") == REPO
         and run["event"] in events
-        and 1 <= attempt <= MAX_RETRIES
+        and 1 <= attempt <= MAX_RETRIES[branch]
     )
 
 
 def paused(job, attempt, run):
+    if (job["conclusion"] != "failure" or job.get("run_attempt") != attempt
+            or [s["name"] for s in job.get("steps", ()) if s["conclusion"] == "failure"] != [PAUSE_STEP]):
+        return None
+    if run["path"] == MOLECULE:
+        title = MOLECULE_TITLE.fullmatch(run.get("display_title", ""))
+        job_name = MOLECULE_JOB.fullmatch(job["name"])
+        if title and title[1] in PUBLIC_GENERA and job_name and job_name[1][-2:] == title[2]:
+            return title[1], title[2]
+        return None
     public = run["head_branch"] == "main"
     match = (PUBLIC_JOB if public else JOB).fullmatch(job["name"])
-    if (not match or job["run_attempt"] != attempt or job["conclusion"] != "failure"
-            or [s["name"] for s in job["steps"] if s["conclusion"] == "failure"] != [PAUSE_STEP]):
+    if not match:
         return None
     unit = match[1]
     if public:
@@ -105,9 +117,29 @@ def paused(job, attempt, run):
     return unit, match[2][-2:]
 
 
-def public_copies_match(copies, units, attempt):
-    # A tag can be unversioned. Bind each pause to the actual alignment from this run,
-    # which may have succeeded before the current attempt.
+def parent_alignment(run, tag):
+    """The two child runs share a specific artifact, independent of either retry counter."""
+    alias, _, parent_id, artifact_id = MOLECULE_TITLE.fullmatch(run["display_title"]).groups()
+    base = f"runs/{parent_id}"
+    parent = api(base)
+    if (parent["id"] != int(parent_id) or parent["head_branch"] != "main"
+            or (parent.get("head_repository") or {}).get("full_name") != REPO):
+        return False
+    if parent["path"] == ".github/workflows/public-iq.yml":
+        if parent["event"] != "workflow_dispatch" or parent["display_title"] != "Public IQ-TREE / " + alias:
+            return False
+    elif parent["path"] != ".github/workflows/prerelease-genus.yml" or parent["event"] != "push":
+        return False
+    for artifact in pages(f"{base}/artifacts", "artifacts"):
+        if artifact["id"] == int(artifact_id):
+            match = re.fullmatch(r"candidate-align-" + re.escape(tag) + r"-([1-9][0-9]*)", artifact["name"])
+            return (not artifact["expired"] and artifact["size_in_bytes"] > 0
+                    and bool(match) and int(match[1]) <= parent["run_attempt"])
+    return False
+
+
+def public_copies_match(copies, units, attempt, run):
+    # Original runs carry their own shared alignment, sometimes from an earlier attempt.
     found, tags = set(), {}
     for name in copies:
         match = PUBLIC_COPY.fullmatch(name)
@@ -116,11 +148,13 @@ def public_copies_match(copies, units, attempt):
         tag, alias, stage, _ = match.groups()
         if tags.setdefault(alias, tag) != tag or (alias, stage) in found:
             return False
-        if not any(
+        if run["path"] != MOLECULE and not any(
                 f"candidate-align-{tag}-{n}" in copies for n in range(1, attempt + 1)):
             return False
         found.add((alias, stage))
-    return found == set(units)
+    if found != set(units):
+        return False
+    return run["path"] != MOLECULE or parent_alignment(run, tags[units[0][0]])
 
 
 def resume(run_id, expected_attempt=None, dry_run=True):
@@ -130,7 +164,7 @@ def resume(run_id, expected_attempt=None, dry_run=True):
     if expected_attempt is not None and expected_attempt != attempt:
         return "Skipped a stale completion event."
     if not eligible(run, run_id, attempt):
-        return "No retry. The run is ineligible or the limit of five retries was reached."
+        return "No retry. The run is ineligible or the retry limit was reached."
 
     # The failed-jobs API retries every failure. Never mix a pause with a real error.
     units = []
@@ -147,8 +181,9 @@ def resume(run_id, expected_attempt=None, dry_run=True):
     copies = {a["name"] for a in pages(f"{base}/artifacts", "artifacts")
               if not a["expired"] and a["size_in_bytes"] > 0}
     branch = run["head_branch"]
+    limit = MAX_RETRIES[branch]
     if branch == "main":
-        if not public_copies_match(copies, units, attempt):
+        if not public_copies_match(copies, units, attempt, run):
             return "Manual review required. Public recovery artifacts or alignments do not match."
     elif any(f"candidate-paused-{unit}-{stage}-{attempt}" not in copies for unit, stage in units):
         return "Manual review required. A recovery artifact is missing."
@@ -162,17 +197,19 @@ def resume(run_id, expected_attempt=None, dry_run=True):
         return "Manual review required. Partial caches do not match this attempt."
 
     if dry_run:
-        return f"Dry run. {len(units)} paused IQ-TREE jobs eligible for retry {attempt}/{MAX_RETRIES}."
+        return f"Dry run. {len(units)} paused IQ-TREE jobs eligible for retry {attempt}/{limit}."
     # A user may have started a manual retry while we inspected the artifacts.
     current = api(base)
     if not eligible(current, run_id, attempt) or any(
-            current[key] != run[key] for key in ("head_sha", "head_branch", "path", "event")):
+            current.get(key) != run.get(key) for key in ("head_sha", "head_branch", "path", "event", "display_title")):
         return "Skipped. The run changed during verification."
     api(f"{base}/rerun-failed-jobs", "POST")
-    return f"Requested retry {attempt}/{MAX_RETRIES} for {len(units)} paused jobs and their dependents."
+    return f"Requested retry {attempt}/{limit} for {len(units)} paused jobs and their dependents."
 
 
 if __name__ == "__main__":
+    if os.environ.get("GITHUB_REF") != "refs/heads/main":
+        raise SystemExit("Run this controller on main only.")
     raw = os.environ["TREE_RUN_ID"]
     if not re.fullmatch(r"[1-9][0-9]{0,18}", raw) or os.environ["GITHUB_REPOSITORY"] != REPO:
         raise SystemExit("Expected a numeric run ID in the SCANellome repository.")

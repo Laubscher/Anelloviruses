@@ -1,0 +1,16 @@
+{
+  "fasta": "candidate_sequences.fasta",
+  "groups": {},
+  "omitted_records": [],
+  "published_fasta_sha256": "2e4613b89e0509b1ed457cb00fc999cb983edcdcb406f6cbc1163a1c8ee44ea2",
+  "published_representatives": [
+    "KT027939",
+    "KT027940"
+  ],
+  "representatives": [
+    "KT027939",
+    "KT027940"
+  ],
+  "schema": "scanellome-candidate-tree-snapshot-v1",
+  "sha256": "2e4613b89e0509b1ed457cb00fc999cb983edcdcb406f6cbc1163a1c8ee44ea2"
+}

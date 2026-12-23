@@ -8,6 +8,7 @@ on:
       - SCANellome - rebuild candidate trees by genus
       - SCANellome - update candidate trees after review changes
       - SCANellome - public IQ-TREE
+      - SCANellome - public molecule
       - SCANellome - genus releases and phylogenies
     types: [completed]
     branches: [dev, main]
@@ -32,6 +33,7 @@ jobs:
   resume:
     if: >-
       github.repository == 'Laubscher/Anelloviruses' &&
+      github.ref == 'refs/heads/main' &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event.workflow_run.conclusion == 'failure' &&
@@ -49,7 +51,7 @@ jobs:
           ref: ${{ github.sha }}
           sparse-checkout: .github/scripts
           persist-credentials: false
-      - name: Check the failed jobs and request at most five retries
+      - name: Verify pauses and enforce the retry limit for each run
         env:
           GH_TOKEN: ${{ github.token }}
           TREE_RUN_ID: ${{ github.event.workflow_run.id || inputs.tree_run_id }}

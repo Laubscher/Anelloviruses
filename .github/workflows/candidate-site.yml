@@ -5,6 +5,16 @@ on:
     branches: [dev]
     paths:
       - 'config/sample_metadata.tsv'
+      - 'config/specimen_metadata.jsonl'
+      - 'scanellome_db/specimen_view.py'
+      - 'scanellome_db/specimen_report.py'
+      - 'scanellome_db/taxonomic_review.py'
+      - 'scanellome_db/link_audit.py'
+      - 'scanellome_db/visualization/taxonomy.html'
+      - 'scanellome_db/visualization/taxonomy.js'
+      - 'scanellome_db/visualization/target_iq.js'
+      - '.github/requests/taxonomy/*/*.json'
+      - 'config/unclassified_sources.tsv'
       - 'config/alternative_starts.tsv'
       - 'scanellome_db/start_alerts.py'
       - 'config/ictv_exemplars.tsv'
@@ -14,6 +24,13 @@ on:
       - 'scanellome_db/visualization/reader.js'
       - 'scanellome_db/github_auth.py'
       - 'scanellome_db/candidate_pages.py'
+      - 'scanellome_db/unclassified.py'
+      - 'scanellome_db/unclassified_view.py'
+      - 'scanellome_db/unclassified.html'
+      - 'scanellome_db/unclassified_client.js'
+      - 'scanellome_db/unclassified_curation.py'
+      - 'candidates/Unclassified/review.json'
+      - 'candidates/Unclassified/samples.json'
       - 'scanellome_db/review_board.py'
       - 'scanellome_db/review_alignment.py'
       - 'scanellome_db/review_profile.py'
@@ -27,6 +44,9 @@ on:
       - 'scanellome_db/visualization/review_ignored.js'
       - 'scanellome_db/visualization/github_auth.js'
       - 'scanellome_db/visualization/annotation_client.js'
+      - 'scanellome_db/visualization/cluster.js'
+      - 'scanellome_db/visualization/cluster.html'
+      - 'scanellome_db/cluster_view.py'
       - 'scanellome_db/visualization/curation_client.js'
       - 'scanellome_db/visualization/curation.html'
       - 'scanellome_db/visualization/client.js'
@@ -36,6 +56,12 @@ on:
       - 'scanellome_db/visualization/dual_trees.py'
       - 'scanellome_db/visualization/viewer-source.zip'
   workflow_dispatch:
+    inputs:
+      specimens:
+        description: "Sample and citation metadata on dev"
+        type: choice
+        options: [display, missing, missing-biosample, refresh, refresh-biosample]
+        default: display
 
 permissions:
   contents: write
@@ -65,7 +91,7 @@ jobs:
       cancel-in-progress: false
     if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 180
     steps:
       - name: Check out trusted interface code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -76,7 +102,58 @@ jobs:
       - name: Install the shared package
         run: |
           python3 -m venv .venv
-          .venv/bin/python -m pip install '.[trees]'
+          .venv/bin/python -m pip install '.[trees,classification]'
+      - name: Collect versioned sample metadata on request
+        if: github.event_name == 'workflow_dispatch' && inputs.specimens && inputs.specimens != 'display'
+        env:
+          MODE: ${{ inputs.specimens }}
+          NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$MODE" in
+            missing) flags=() ;;
+            missing-biosample) flags=(--biosample) ;;
+            refresh) flags=(--refresh) ;;
+            refresh-biosample) flags=(--refresh --biosample) ;;
+            *) exit 2 ;;
+          esac
+          code=0
+          .venv/bin/python -m scanellome_db.specimen_store "${flags[@]}" || code=$?
+          if [[ "$code" == 3 ]]; then
+            echo "::warning::Some records were unavailable. Only verified records are retained."
+          elif [[ "$code" != 0 ]]; then
+            exit "$code"
+          fi
+      - name: Save the updated metadata on dev
+        if: github.event_name == 'workflow_dispatch' && inputs.specimens && inputs.specimens != 'display'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          .venv/bin/python - <<'PYTHON'
+          import os, subprocess
+          from scanellome_db.candidate_actions import git_credentials
+          from scanellome_db.specimen_store import TABLE, read_specimens
+          if not TABLE.exists() or not read_specimens("."):
+              raise SystemExit("No specimen records available")
+          def git(*args):
+              return subprocess.check_output(["git", *args]).strip()
+          if git("status", "--porcelain", "--", str(TABLE)):
+              git("add", "--", str(TABLE))
+              git("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+                  "commit", "-m", "Refresh GenBank specimen metadata and credits", "--", str(TABLE))
+              with git_credentials(os.environ["GH_TOKEN"]):
+                  git("push", "origin", "HEAD:refs/heads/dev")
+          PYTHON
+      - name: Preserve verified metadata if a collection or push fails
+        if: failure() && github.event_name == 'workflow_dispatch' && inputs.specimens && inputs.specimens != 'display'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-specimen-metadata
+          path: config/specimen_metadata.jsonl
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Refresh candidate pages without rebuilding trees
         env:
           GH_TOKEN: ${{ github.token }}

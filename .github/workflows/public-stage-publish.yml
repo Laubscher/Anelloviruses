@@ -1,0 +1,89 @@
+name: SCANellome - publish a verified public tree
+on:
+  workflow_call:
+    inputs:
+      genus:
+        type: string
+        required: true
+      molecule:
+        type: string
+        required: true
+      parent:
+        type: string
+        required: true
+      alignment:
+        type: string
+        required: true
+      result_run:
+        type: string
+        required: true
+      result:
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    concurrency:
+      group: publication-db-anellovirus
+      queue: max
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pages: write
+      actions: read
+    env:
+      PARENT: ${{ inputs.parent }}
+      ALIGNMENT: ${{ inputs.alignment }}
+      GENUS: ${{ inputs.genus }}
+      MOLECULE: ${{ inputs.molecule }}
+      RESULT_RUN: ${{ inputs.result_run }}
+      RESULT: ${{ inputs.result }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Check both artifact IDs and their producer runs before downloading
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[trees]'
+          .venv/bin/python -m scanellome_db.public_stages check
+      - name: Restore the exact shared alignment
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.parent }}
+          artifact-ids: ${{ inputs.alignment }}
+          path: ${{ runner.temp }}/public-stage
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Restore only the completed tree
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.result_run }}
+          artifact-ids: ${{ inputs.result }}
+          path: ${{ runner.temp }}/public-stage/${{ inputs.molecule }}
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Validate the tree and publish against the current Pages revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCANELLOME_TREE_REPORTS: ${{ runner.temp }}/tree-reports
+        run: .venv/bin/python -m scanellome_db.public_stages publish
+      - name: Keep validation reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: true
+          name: public-validation-${{ inputs.genus }}-${{ inputs.molecule }}-${{ inputs.result }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tree-reports
+          if-no-files-found: ignore
+          retention-days: 14

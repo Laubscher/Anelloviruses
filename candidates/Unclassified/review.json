@@ -1,0 +1,1179 @@
+{
+  "genus": "Unclassified",
+  "records": {
+    "05386ee872a59b14b4b575bbbaaf61a3ca5d1ae36cdb9401e1f92d8506b05206": {
+      "accession": "OZ285363",
+      "headers": [
+        "OZ285363.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "ambiguity_over_0.5pct+unresolved_NNN+possible_internal_stop"
+      ],
+      "sequence_file": "",
+      "sequence_length": 2959,
+      "sequence_sha256": "f76a09cf64d4a7cb591080daad3c160f752833e08d22b6fee6988a3d496e6b2b",
+      "status": "open"
+    },
+    "077a6832d76d0f7e3bad18a49d5028818c3d1d81c2f859d416e129652634c7ed": {
+      "accession": "PZ726716",
+      "headers": [
+        "PZ726716.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "missing_or_conflicting_species_metadata"
+      ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
+      "sequence_file": "",
+      "sequence_length": 2783,
+      "sequence_sha256": "72aa2a0f0d19ca544dfbd7adeee531792c043f26d01952c8ba97be31cd51e35b",
+      "status": "superseded"
+    },
+    "0ae1628106f56961a0cba59f8897dfa72c48f0831aed9035b31a947dcd8a2096": {
+      "accession": "PZ016451",
+      "headers": [
+        "PZ016451.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 3778,
+      "sequence_sha256": "e5bc6f8fd2f7cee814990f5040096b7fecfbeae955cb3370cb2cf90264b25814",
+      "status": "open"
+    },
+    "0d9354fcbd2bd45c078145882e6c3d69bacb67250fbb13471a1450cfc064c064": {
+      "accession": "PZ726611",
+      "file_sha256": "d2f9c8fb9ae964ee49e5c6b083b069b786701d4ca0bdd2be4baf18f69bf78d43",
+      "headers": [
+        "PZ726611"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "missing_or_conflicting_species_metadata"
+      ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
+      "sequence_file": "sequences/d789428ba18d55b329b679c17dafa0db021a12324cf578fe03f05af121994575.fasta",
+      "sequence_sha256": "d789428ba18d55b329b679c17dafa0db021a12324cf578fe03f05af121994575",
+      "status": "superseded"
+    },
+    "14029b9611dc7add44462a95520883076dcbec859a982d5d326aa9dd9033c788": {
+      "accession": "PZ726383",
+      "headers": [
+        "PZ726383.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 2919,
+      "sequence_sha256": "490ede7a5401ea9643bb3c952c9c26052ebfbc01216f908fffff4789996339e4",
+      "status": "open"
+    },
+    "1ce0e96ced90327f8e5d62850e0f9c1ffd50cfa1a90cf45b9d6edbe88d9c94c6": {
+      "accession": "PZ726567",
+      "headers": [
+        "PZ726567.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "missing_or_conflicting_species_metadata"
+      ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
+      "sequence_file": "",
+      "sequence_length": 2923,
+      "sequence_sha256": "598b12987fc5761437131d47d8c5361583436dcf031befed9ad1eb787d193cbd",
+      "status": "superseded"
+    },
+    "239ac68b3a7f9e9396fe0ac1676df223ac3309156663fe55b76d880c34515f9c": {
+      "accession": "PZ726730",
+      "headers": [
+        "PZ726730.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 2946,
+      "sequence_sha256": "0c4824f8b2c5a8dbacd034b6d25bd3bda8e22c742e4afe9ee1f2e5e6937751ec",
+      "status": "open"
+    },
+    "27588e8ed4148c2157f38bae263561e49c116aaf197b70a4b50eac355c0974f3": {
+      "accession": "PX374568",
+      "headers": [
+        "PX374568.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 2911,
+      "sequence_sha256": "e883a6ce83a8176f7322f02de5a26ebf6369cc986d0c0b37d6ab2757f7085e57",
+      "status": "open"
+    },
+    "2de9aab0f9ce589e5524414ce0512556ce29a016c40e63d13d12e1e5ee2e37a5": {
+      "accession": "PZ016450",
+      "headers": [
+        "PZ016450.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 3685,
+      "sequence_sha256": "f692d495c2ecabdcd36bd9d098cbe273fb1c05b64274b431cf5410845fcd2f60",
+      "status": "open"
+    },
+    "2df8b51f85e25316d34dba85f406d512abe180668dd049a81b8a6c8dbbce8e1f": {
+      "accession": "PP255606",
+      "headers": [
+        "PP255606.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "candidate_qc:possible_frameshift"
+      ],
+      "sequence_file": "",
+      "sequence_length": 3682,
+      "sequence_sha256": "649af31a5cc4e7aa514d7cbefd041e2f3c69ac328306da69d77f420a06b1794c",
+      "status": "open"
+    },
+    "3134970dbc84a19f8249ec5d827a7a5f014897a447fbed03b6cd4bced9f8246d": {
+      "accession": "PX374566",
+      "file_sha256": "bd6d4ba1d5d7812b6a09fdfb4b5ceac94ea744caac5b9f21990c6b0ad770d356",
+      "headers": [
+        "PX374566"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/334b64344c621104d045e6590321a44ec8c065962b2fc0a69dcf7d9bd8fe57f7.fasta",
+      "sequence_sha256": "334b64344c621104d045e6590321a44ec8c065962b2fc0a69dcf7d9bd8fe57f7",
+      "status": "open"
+    },
+    "3210b8375d7497f7962b99542d2823c4ffdea1014fa17f9c0d77ef3bd816a039": {
+      "accession": "PZ726337",
+      "file_sha256": "14b3bb0788bef47cdc498836159b67cc63a591c9d54031ef68acf3302cfc775c",
+      "headers": [
+        "PZ726337"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/c5ee76f27bbbd1ff9536bca0f4c0bd3e36e9ce785fb857c7274499305bcc7cf8.fasta",
+      "sequence_sha256": "c5ee76f27bbbd1ff9536bca0f4c0bd3e36e9ce785fb857c7274499305bcc7cf8",
+      "status": "open"
+    },
+    "34562822d8477f9713cc105848fd3d0ae5f96433f2b387cc7f999862e238143a": {
+      "accession": "PX374565",
+      "headers": [
+        "PX374565.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 2800,
+      "sequence_sha256": "3ff2fd66bcd7cc1c23066de49acae1c03564b2c52cd2943e08079d49927ba580",
+      "status": "open"
+    },
+    "37678c6f73ebd787366a8223736fc437de17f1aee3221e16f5e2fb5ad858b0ae": {
+      "accession": "JQ308210",
+      "headers": [
+        "JQ308210.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_complete_ORF"
+      ],
+      "sequence_file": "",
+      "sequence_length": 2359,
+      "sequence_sha256": "af61d3702eb6d61289fe88a55ccdd26eda76ed670934261bd8e74bfac30fc871",
+      "status": "open"
+    },
+    "38741defb7bb0398574d0208ea27fb6e3e7285ae3284ce712021f7c4c507226a": {
+      "accession": "PZ016448",
+      "headers": [
+        "PZ016448.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 3620,
+      "sequence_sha256": "d42ba35ef1e6d7d031b60df8465283eb30a9dae1f628cf0da4ad2abee9b6d511",
+      "status": "open"
+    },
+    "3aaf61a167eeab8f913e3237e6e9c6d4f3216d0867e2f9b77d7178d934651068": {
+      "accession": "PZ726716",
+      "file_sha256": "16ef4cf10b538f8c7ce145418f84e89e19e9923a045bcf6945c190e6aeb6f960",
+      "headers": [
+        "PZ726716"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "missing_or_conflicting_species_metadata"
+      ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
+      "sequence_file": "sequences/e36ddd659ebd127984ab526703934a94aa0afea5d7542cb23c24e78f669f3854.fasta",
+      "sequence_sha256": "e36ddd659ebd127984ab526703934a94aa0afea5d7542cb23c24e78f669f3854",
+      "status": "superseded"
+    },
+    "41ae3ac3ecec57fd9e1e8b3fa28896939998efdb3d4b8cc5d973dc10f65eddd4": {
+      "accession": "MZ969213",
+      "file_sha256": "ffa31a156a0f9f30072b508c608671efb93e5cac64eab69bfb6d23c4d2940efc",
+      "headers": [
+        "MZ969213_candidate1"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "multiple_ORFs"
+      ],
+      "sequence_file": "sequences/fc769d09484cb336b7794e5de4caa7a02d87ae2297d956c5ee37e51b11a3b3af.fasta",
+      "sequence_sha256": "fc769d09484cb336b7794e5de4caa7a02d87ae2297d956c5ee37e51b11a3b3af",
+      "status": "open"
+    },
+    "47a539b519343ff77173bb60f7e57176efd59b67ffc3b4bb2d54bf101c386e88": {
+      "accession": "PZ016448",
+      "file_sha256": "ac823b21b06341848d61720f62e65b27a9c95091dd7344c3d6f0d0457978ee3a",
+      "headers": [
+        "PZ016448"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/6928e5f5abc7ea45983bdecc3bc0507e30356252fc411600cde35e942ff48ef9.fasta",
+      "sequence_sha256": "6928e5f5abc7ea45983bdecc3bc0507e30356252fc411600cde35e942ff48ef9",
+      "status": "open"
+    },
+    "4d11259f14725551d33710f48d43db2ae41f43668a5180688a158623ded4a334": {
+      "accession": "PX620727",
+      "file_sha256": "ce6cb1fd8ee715ef32d4b2dd5a03daf8a940c6d2ea184ae3fe0764e307907d34",
+      "headers": [
+        "PX620727"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/b587812e2b6310e0d1e6db5deb7405de00e9f22ccbecd0abe21fac5956092f7b.fasta",
+      "sequence_sha256": "b587812e2b6310e0d1e6db5deb7405de00e9f22ccbecd0abe21fac5956092f7b",
+      "status": "open"
+    },
+    "4dee555dabb9ae9c0873f859be5211aa32ec5edfdb0369402e03ffd1923c6399": {
+      "accession": "PZ016451",
+      "file_sha256": "6bfde313f88d6dadea9632781fa4e12f3cb900a9fedc2f4e45d046edc18c37db",
+      "headers": [
+        "PZ016451"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/6ca7c12f3524ffe161d4f7338819ce6050f6b89167a9bb56ed6dbeb71f3b5773.fasta",
+      "sequence_sha256": "6ca7c12f3524ffe161d4f7338819ce6050f6b89167a9bb56ed6dbeb71f3b5773",
+      "status": "open"
+    },
+    "56bcc85b590531c49abf2d8b07776bee38e6a314fc0055b85cb72236e7bf9c1b": {
+      "accession": "PZ016453",
+      "file_sha256": "0c5edae0762c67984791c22af41acabd2540f6b62bd6341900c1eb6a39d7fd77",
+      "headers": [
+        "PZ016453"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/91389ea9f3f9e2aa3a263384a46e08b6bdc0abe24c9434383d2beabecd899bbb.fasta",
+      "sequence_sha256": "91389ea9f3f9e2aa3a263384a46e08b6bdc0abe24c9434383d2beabecd899bbb",
+      "status": "open"
+    },
+    "5aadfd0e30c429f541f2fb1104f35067afa698f38a2242b14763c9010c94602c": {
+      "accession": "PZ016452",
+      "headers": [
+        "PZ016452.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 3816,
+      "sequence_sha256": "b37e3d254fbb79f3ad385b68d0eff3c63290acae503c5c0a1e2b5d35c32752a3",
+      "status": "open"
+    },
+    "5eb0427f7ae89abfa057bb722755e711eb61e80d671fe649ef81c314290de408": {
+      "accession": "PZ016449",
+      "file_sha256": "359a32e3b40bce3f24dd33ada3b4c11a7ecf71ecd8570b4d69eb164e0fda6751",
+      "headers": [
+        "PZ016449"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/3b6f4ad4133e2233c7489cdc6ac60e092621050ca4a2ef610a8aaf3a975a428d.fasta",
+      "sequence_sha256": "3b6f4ad4133e2233c7489cdc6ac60e092621050ca4a2ef610a8aaf3a975a428d",
+      "status": "open"
+    },
+    "63f98b0e940f57dace53d94647ec77f6f8b380fab72376199f68a99bad2ea996": {
+      "accession": "MZ969213",
+      "headers": [
+        "MZ969213.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "multiple_ORFs"
+      ],
+      "sequence_file": "",
+      "sequence_length": 5944,
+      "sequence_sha256": "d0a06e51c1cd15cb645f3adf90a08876f9170719afe824fe018981ff8cab8cf4",
+      "status": "open"
+    },
+    "6cc0e926d3febed93a73f303a359efc52f34a474d00d2df1cd852011d8558d77": {
+      "accession": "PX374567",
+      "headers": [
+        "PX374567.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 2804,
+      "sequence_sha256": "c565eaf1e35d4737736adf4e0d62f400ada6931a9246258b7fafcc24f1704c34",
+      "status": "open"
+    },
+    "72a1886baab08021539cd5fce38373975a33b0fa8d1bf498e27308f30a8495ad": {
+      "accession": "PZ726493",
+      "headers": [
+        "PZ726493.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "missing_or_conflicting_species_metadata"
+      ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
+      "sequence_file": "",
+      "sequence_length": 2923,
+      "sequence_sha256": "f7bdc1ef543b13e93671dbfde93b9bd751b38bec69874d7ddbebbbd71d86564e",
+      "status": "superseded"
+    },
+    "7434807c7dff48245151f5dcf7cc83ba66944d46ae682e0742b57da068de66c4": {
+      "accession": "PX374566",
+      "headers": [
+        "PX374566.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 2802,
+      "sequence_sha256": "4c67c35935e6c0092a4af84a3fa2218ca4c759934aba9ee42b162406e874f8d2",
+      "status": "open"
+    },
+    "773440230c4b94008b8183bc972f1c3178a06e529aaba1a6207bb2ffd84864a1": {
+      "accession": "PZ016452",
+      "file_sha256": "d439c25422068eaeb539d8b7aa86dbf0b062694a4d002eaf993cdc07443d2e56",
+      "headers": [
+        "PZ016452"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/9d2eee1628b14875997137d283c0a8ff70653094b1d5fdddfd484b9f0b25afe1.fasta",
+      "sequence_sha256": "9d2eee1628b14875997137d283c0a8ff70653094b1d5fdddfd484b9f0b25afe1",
+      "status": "open"
+    },
+    "780ad590f53c2f4e221f73676c17836c3c8d4732d9a3c235e40a1c2bf8a958ef": {
+      "accession": "PX620727",
+      "headers": [
+        "PX620727.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 3021,
+      "sequence_sha256": "a344b8a565c6a419ff1dab1f6aa0e813c7a3888725f0e3607ff9351fa9ae7b68",
+      "status": "open"
+    },
+    "7ca4191b97d5da2d9868bcde1fd808a7e65e17837798c04820df7e27f5afd491": {
+      "accession": "PZ726462",
+      "file_sha256": "9addb2f51b0fec5dcdbec354d98605677f56414f00ef2899d56e07fc2330c740",
+      "headers": [
+        "PZ726462"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "missing_or_conflicting_species_metadata"
+      ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
+      "sequence_file": "sequences/ee7909a81b4e951b1bbc7ea3e2c864f80d5838a7f6456bbe218143e0e5271379.fasta",
+      "sequence_sha256": "ee7909a81b4e951b1bbc7ea3e2c864f80d5838a7f6456bbe218143e0e5271379",
+      "status": "superseded"
+    },
+    "7f905bd355a0e74f4d58bdc02561ae26d594c1daa58d7e931dc8824c08156e66": {
+      "accession": "PZ726493",
+      "file_sha256": "2217ba84fa812579ee1bc5b2e427a00c0f2f893325f16ec82237eae5cc8e3056",
+      "headers": [
+        "PZ726493"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "missing_or_conflicting_species_metadata"
+      ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
+      "sequence_file": "sequences/5622bc5e4775535ba84434d30903347cab31d87edfd892f92d919e62e6d8ecbf.fasta",
+      "sequence_sha256": "5622bc5e4775535ba84434d30903347cab31d87edfd892f92d919e62e6d8ecbf",
+      "status": "superseded"
+    },
+    "7f954a2ee8392e37a4fe4b8a67b39d57c9cb21e174afab8567983e0245426c1a": {
+      "accession": "PP255606",
+      "file_sha256": "10fbdf5f1492fa9c4dfeb32d1285d0533e09b20238dd80a19c498a53681aec92",
+      "headers": [
+        "PP255606"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "candidate_qc:possible_frameshift"
+      ],
+      "sequence_file": "sequences/0c61c0d76abd6e08c531134e4715e61f4d6b87502613d99dee2915799806a57a.fasta",
+      "sequence_sha256": "0c61c0d76abd6e08c531134e4715e61f4d6b87502613d99dee2915799806a57a",
+      "status": "open"
+    },
+    "81d256a896021e73a54eccc29ff3670bd147d937178a818b8c5f0aa83cf1cabd": {
+      "accession": "PZ726567",
+      "file_sha256": "2217ba84fa812579ee1bc5b2e427a00c0f2f893325f16ec82237eae5cc8e3056",
+      "headers": [
+        "PZ726567"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "missing_or_conflicting_species_metadata"
+      ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
+      "sequence_file": "sequences/5622bc5e4775535ba84434d30903347cab31d87edfd892f92d919e62e6d8ecbf.fasta",
+      "sequence_sha256": "5622bc5e4775535ba84434d30903347cab31d87edfd892f92d919e62e6d8ecbf",
+      "status": "superseded"
+    },
+    "82aa7695db37aa1649b814d3c8606eaa337b377d23eab91d23ab471908fb0416": {
+      "accession": "PZ016453",
+      "headers": [
+        "PZ016453.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 3820,
+      "sequence_sha256": "6db62d9437c9c424df76fcd42b5659c61f7a890010fc337adaa3bf5a56c6ca48",
+      "status": "open"
+    },
+    "834b367902e298f7d8aa5bc8065aa44250660a38e5830a24773aff0ddb6626bb": {
+      "accession": "PZ726406",
+      "headers": [
+        "PZ726406.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 2844,
+      "sequence_sha256": "95cf468027b03d3ab1619a3dce196f538e385af0b4a67691773d6aef47887d7b",
+      "status": "open"
+    },
+    "85a9d6873077bebadaecc8036b04a829217a647da2af79a1805d80878cf2e606": {
+      "accession": "KF294861",
+      "headers": [
+        "KF294861.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_complete_ORF"
+      ],
+      "sequence_file": "",
+      "sequence_length": 2020,
+      "sequence_sha256": "79a98c3b013d161d23d0e49a9ff3a614d3c6c9091edd0bdb9c46bb612ce5a151",
+      "status": "open"
+    },
+    "866d3391548804f28c8eeccc1af283d1eb35552b98edfdb6c907148abcc96792": {
+      "accession": "JX310702",
+      "headers": [
+        "JX310702.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_complete_ORF"
+      ],
+      "sequence_file": "",
+      "sequence_length": 2034,
+      "sequence_sha256": "7988b7ecec809ead88edd115f7248cfec9a8ea28cfece694b7cfb4ac297cbbb4",
+      "status": "open"
+    },
+    "8e090958b38ceb8ba92e7df27eec9ae0db3e18eae0bb8c171eb287bc5610b8e7": {
+      "accession": "PX374568",
+      "file_sha256": "61d1d617b1577d917a6814fd1984780e3576e2cb7d7fad1c18d2f3182b50975c",
+      "headers": [
+        "PX374568"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/d1f6c79fb68e838ad774a86dd5a4ba99e9c9a8d7862d26316ae93c5d480d7dc5.fasta",
+      "sequence_sha256": "d1f6c79fb68e838ad774a86dd5a4ba99e9c9a8d7862d26316ae93c5d480d7dc5",
+      "status": "open"
+    },
+    "8eff77515a2d789e41ee3f980b7f90f76c074784c41de7b6ca08eeb921f477ec": {
+      "accession": "PZ726611",
+      "headers": [
+        "PZ726611.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "missing_or_conflicting_species_metadata"
+      ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
+      "sequence_file": "",
+      "sequence_length": 2937,
+      "sequence_sha256": "ac535342730ceefd55d52bd7cb8f67005c91b56a4279d3787e52935fec120d0d",
+      "status": "superseded"
+    },
+    "a700e99e3bc91b9787f6b39a7b58c871c1507232ad68621ddd10f92f21b596ea": {
+      "accession": "PZ726383",
+      "file_sha256": "985299e85d2ea8186906a85b326789e742214b1c5b4311ba215cbe01aa52cb18",
+      "headers": [
+        "PZ726383"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/2f2a5cbb8c9754c3ddd0a6a92922cd8c79e4fdd5be20271689f6804902f15d19.fasta",
+      "sequence_sha256": "2f2a5cbb8c9754c3ddd0a6a92922cd8c79e4fdd5be20271689f6804902f15d19",
+      "status": "open"
+    },
+    "a89e35b62419d7c1824cac2462d1095fa451f36f9ddc76ecaf75452c2b566bb1": {
+      "accession": "PZ016449",
+      "headers": [
+        "PZ016449.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 3622,
+      "sequence_sha256": "19086fa1c91b2f2d5c34cc043fe236e6052034c872b29761fadbad75127b05fd",
+      "status": "open"
+    },
+    "ac8f886efc1b65c987424311f6f4024a79130eb67af50b26f94f6ef88f8b1576": {
+      "accession": "PZ726462",
+      "headers": [
+        "PZ726462.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "missing_or_conflicting_species_metadata"
+      ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
+      "sequence_file": "",
+      "sequence_length": 2897,
+      "sequence_sha256": "a8bfaa515f6636eb49be9d7bc0d2829cd1728fa18b5d99aefc079f5448814094",
+      "status": "superseded"
+    },
+    "b69e7153c96aeec972f032ba90e646c96d9195e10dd2ba0bb9226d16623d974c": {
+      "accession": "PZ726730",
+      "file_sha256": "d21bb89504493bcbb97f88ae237e485cea60fafa7cee750ef7f1423125f96c60",
+      "headers": [
+        "PZ726730"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/3598169f0c7811e7bef44465c824439a7c0d5f335be2dbaeacdc2fc6a8675397.fasta",
+      "sequence_sha256": "3598169f0c7811e7bef44465c824439a7c0d5f335be2dbaeacdc2fc6a8675397",
+      "status": "open"
+    },
+    "b88f56388c2ea5620a902538f5fb3049fb41fdc0ae49fad4f2456d6927dd8b58": {
+      "accession": "PX374565",
+      "file_sha256": "4958472f9efbd48e2c6e4877b223fd6d6aa5933e345d21e516d0f2cc4eefb467",
+      "headers": [
+        "PX374565"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/230b189437fe05c025578aff7177df56dc92c0359343baec0edd0a09349e5eed.fasta",
+      "sequence_sha256": "230b189437fe05c025578aff7177df56dc92c0359343baec0edd0a09349e5eed",
+      "status": "open"
+    },
+    "c6f166e8585a03947c8b41cf42ee7d112c0352626ec8c81bc3c91a688470e987": {
+      "accession": "OZ285363",
+      "file_sha256": "b1ba01fc39fdabebb0d65393f0569102fba7ee44cbdbdf32048394dee8f897d4",
+      "headers": [
+        "OZ285363"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "ambiguity_over_0.5pct+unresolved_NNN+possible_internal_stop"
+      ],
+      "sequence_file": "sequences/1b18049ffabc3ecc5e37a616b457a57933d92dbfb209c8b1ed4b6f57e6e0b377.fasta",
+      "sequence_sha256": "1b18049ffabc3ecc5e37a616b457a57933d92dbfb209c8b1ed4b6f57e6e0b377",
+      "status": "open"
+    },
+    "c7fcdf3ab0dc72a6ce864fe5b52ea18015b3f1287f18a0fbeaa07909f7fa561f": {
+      "accession": "PZ726337",
+      "headers": [
+        "PZ726337.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 3742,
+      "sequence_sha256": "51bca46624bc29bf3c5b4f1158c5f6a9fae67931cac78a59704121562b34f4b2",
+      "status": "open"
+    },
+    "d4b91b13c60ce1b97f02674a6dfe0795903ab4ce543f15786ab2ae57ef2ce218": {
+      "accession": "PX620728",
+      "file_sha256": "242be9edf0fef0ee0221bdd48f53b8f3de5c8b50cadd6ec39998e64fc0d21075",
+      "headers": [
+        "PX620728"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/82778389cd93862badce47f42de680eda15ee5971f61f2b92520de125de30fd8.fasta",
+      "sequence_sha256": "82778389cd93862badce47f42de680eda15ee5971f61f2b92520de125de30fd8",
+      "status": "open"
+    },
+    "e008944a646082911946c9e37773c3af5fe7cc306fe879ee9a84c7c222d8c9bd": {
+      "accession": "PX374564",
+      "headers": [
+        "PX374564.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 2739,
+      "sequence_sha256": "4556c6ebf1cfb4775d4526c58252dc96ed5d2112d479705cc037a7f2bd7f054e",
+      "status": "open"
+    },
+    "e31cdc9641cc4567a59d38b1324746272f1e1f05c21739080e6a15716eb3ab95": {
+      "accession": "PX374564",
+      "file_sha256": "71e325269b87bb79ddc2bbd6379e9ebea7aadb11a277487cafffc0de58659bb2",
+      "headers": [
+        "PX374564"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/a3cb458bde7ef8bd38742e25d889087195893c96043b0d13425d284c29202776.fasta",
+      "sequence_sha256": "a3cb458bde7ef8bd38742e25d889087195893c96043b0d13425d284c29202776",
+      "status": "open"
+    },
+    "e55efcceab5b4b7b42ed14903852ede9f6cf53e8a3b2d1ca774db440fb6b592a": {
+      "accession": "PX620728",
+      "headers": [
+        "PX620728.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "",
+      "sequence_length": 2956,
+      "sequence_sha256": "b96837c884e793a4ebf8655a39e69a671713223e71282fba6bb6979c94406cb6",
+      "status": "open"
+    },
+    "e7842b0ce84c6b183639bb027f9f8055cb5c98ccb9029ccfe560a372d8a1be90": {
+      "accession": "KF294862",
+      "headers": [
+        "KF294862.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_complete_ORF"
+      ],
+      "sequence_file": "",
+      "sequence_length": 2282,
+      "sequence_sha256": "bd3bf94b3cca717fdab979a66c0b5893136a0b2a72411967b1551c49b013dbd7",
+      "status": "open"
+    },
+    "f1bb608cafb827457b5ba914a1932a1ca458e267184ddb8f335aad0388f750f6": {
+      "accession": "PZ726406",
+      "file_sha256": "51316ca6c8dd2388b61f7a6ddbbf39814f476b1a1a2ab8d0b1ee3cb19363a28a",
+      "headers": [
+        "PZ726406"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/fcd04f54d70353bff7b655bc0d0c6d6307f3dd0faa5f45b95b90d1e44a8e977d.fasta",
+      "sequence_sha256": "fcd04f54d70353bff7b655bc0d0c6d6307f3dd0faa5f45b95b90d1e44a8e977d",
+      "status": "open"
+    },
+    "f27044f0dfc964f09fd06c245f22fe899ac28bf3acb947e29572c782b280d713": {
+      "accession": "PZ016450",
+      "file_sha256": "12ac90c679552945637d0129631400ed06c0fc60754d40711d8d935ba6c98345",
+      "headers": [
+        "PZ016450"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/bd2ec8b849bea2c3af15c1fa7aeba8298525ecf7189ebebb6aa2defe0d363068.fasta",
+      "sequence_sha256": "bd2ec8b849bea2c3af15c1fa7aeba8298525ecf7189ebebb6aa2defe0d363068",
+      "status": "open"
+    },
+    "f6e9d7dfc7bd4a9038b2a1daaf99d8ecbbce8c55809633719b7a1448b3854165": {
+      "accession": "PZ726648",
+      "headers": [
+        "PZ726648.1"
+      ],
+      "kinds": [
+        "download"
+      ],
+      "metadata_only": true,
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "missing_or_conflicting_species_metadata"
+      ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
+      "sequence_file": "",
+      "sequence_length": 2937,
+      "sequence_sha256": "a9538b628714ccbb3647fb71c1548c7f3b21d5832cecc5ef148cb426490d3426",
+      "status": "superseded"
+    },
+    "f965dd1d28cdc7ffcb5f6ab23cd51e3b991140f0cb68aeb72462970a696faf05": {
+      "accession": "MZ969213",
+      "file_sha256": "a5c4844bc244aa926aa4ee53acd811997294832c11f6965ca374b85211c76657",
+      "headers": [
+        "MZ969213_candidate2"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "multiple_ORFs"
+      ],
+      "sequence_file": "sequences/56b473975adec290e2a147b15bfe3aea3766104e6992823b7db544fb8dcb4b5c.fasta",
+      "sequence_sha256": "56b473975adec290e2a147b15bfe3aea3766104e6992823b7db544fb8dcb4b5c",
+      "status": "open"
+    },
+    "fb0fb7fae1fb7a17a8de05a7949957b5c27aa7a07785b7e88f87903d9aff6347": {
+      "accession": "PX374567",
+      "file_sha256": "f790939dd5428ec0dbaba64982162f125296a1d9e06d788430c3af568556b640",
+      "headers": [
+        "PX374567"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "no_hit"
+      ],
+      "sequence_file": "sequences/351f1229d217c440f80fee13d87d73a6bb1851b76e1957406da1fb43121e9e2d.fasta",
+      "sequence_sha256": "351f1229d217c440f80fee13d87d73a6bb1851b76e1957406da1fb43121e9e2d",
+      "status": "open"
+    },
+    "fe3ea274249ab01474c41e2098f74774fb76e9d4458f83651864d7f1c8b8cde1": {
+      "accession": "PZ726648",
+      "file_sha256": "350bead565d3b14bf6c17a67ebce7011cc82714f97209916f0eefee8b2853f35",
+      "headers": [
+        "PZ726648"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
+      ],
+      "reasons": [
+        "missing_or_conflicting_species_metadata"
+      ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
+      "sequence_file": "sequences/3d9ce518709c73d8307b42fc128e0cba1fcccebb20c8ec6f36f3c49e3b588872.fasta",
+      "sequence_sha256": "3d9ce518709c73d8307b42fc128e0cba1fcccebb20c8ec6f36f3c49e3b588872",
+      "status": "superseded"
+    }
+  },
+  "schema": "scanellome-candidate-review-v1"
+}

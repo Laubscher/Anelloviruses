@@ -10,7 +10,7 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
-classification = ["numpy>=1.24,<3", "parasail==1.3.4"]
+classification = ["biopython==1.85", "numpy>=1.24,<3", "parasail==1.3.4"]
 representatives = ["biopython==1.85", "numpy>=1.24,<3", "parasail==1.3.4"]
 trees = ["biopython==1.85"]
 all = ["numpy>=1.24,<3", "parasail==1.3.4", "biopython==1.85"]
@@ -23,7 +23,7 @@ scanellome-db = "scanellome_db.cli:main"
 include = ["scanellome_db*"]
 
 [tool.setuptools.package-data]
-"scanellome_db" = ["*.html"]
+"scanellome_db" = ["*.html", "unclassified_client.js", "ictv_anelloviridae.tsv", "ictv_anelloviridae.json"]
 "scanellome_db.visualization" = ["*.js", "*.html", "*.json", "*.txt", "*.zip", "blue.png"]
 
 [tool.pytest.ini_options]

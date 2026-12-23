@@ -30,7 +30,10 @@ def test_plan_one_pair_per_unit_and_collect_successful_siblings():
     assert matrix["if"] == "needs.prepare.outputs.planned == 'true'"
     assert matrix["strategy"]["fail-fast"] == "false"
     assert "fromJSON(needs.prepare.outputs.matrix)" in matrix["strategy"]["matrix"]
-    assert matrix["uses"].endswith("/candidate-iq-unit.yml")
+    assert "uses" not in matrix and matrix["strategy"]["max-parallel"] == "4"
+    assert "FastTree" in matrix["name"] and "FastTree" in workflow("trees")["run-name"]
+    assert "dual_jobs collect --require-fasttree" in next(
+        step["run"] for step in collect["steps"] if step.get("name") == "Build candidate tree previews")
     assert collect["needs"] == ["prepare", "calculate"]
     assert "needs.calculate.result == 'success'" in collect["if"]
     assert "needs.prepare.outputs.planned != 'true' && needs.calculate.result == 'skipped'" in collect["if"]
@@ -40,7 +43,36 @@ def test_plan_one_pair_per_unit_and_collect_successful_siblings():
     assert "needs.preview.outputs.publish_ready == 'true'" in jobs["publish"]["if"]
 
 
-def test_two_independent_jobs_with_a_single_immutable_alignment():
+def test_fasttree_calculates_and_uploads_one_verified_pair_per_unit(tmp_path):
+    job = MAIN["jobs"]["calculate"]
+    steps = job["steps"]
+    assert job["env"] == {"UNIT": "${{ matrix.unit }}", "DIGEST": "${{ matrix.digest }}"}
+    assert job["concurrency"]["group"] == "candidate-fasttree-${{ matrix.digest }}"
+    assert job["concurrency"]["cancel-in-progress"] == "false"
+    guard, checkout, plan, identity, cache, run, upload = steps
+    assert guard["env"]["PLAN_ID"] == plan["with"]["artifact-ids"] == "${{ needs.prepare.outputs.plan_id }}"
+    assert checkout["with"]["ref"] == "${{ github.sha }}"
+    assert "sha256sum --check" in identity["run"]
+    assert "mafft fasttree" in identity["run"] and "iqtree" not in identity["run"]
+    assert "scanellome-fasttree-v1-t4-$DIGEST-$key" in identity["run"]
+    assert cache["with"]["path"] == run["env"]["SCANELLOME_IQ_CACHE"] == "${{ runner.temp }}/fasttree-cache"
+    fake = tmp_path / ".venv/bin/python"
+    fake.parent.mkdir(parents=True)
+    fake.write_text('#!/bin/sh\necho "$@"\nexit "$RESULT"\n')
+    fake.chmod(0o755)
+    for status in (0, 2, 75):
+        env = dict(RUNNER_TEMP=str(tmp_path), UNIT="alpha-whole", RESULT=str(status))
+        result = subprocess.run(["bash", "-e"], input=run["run"], text=True, env=env,
+                                cwd=tmp_path, capture_output=True)
+        assert result.returncode == status
+        assert result.stdout.strip() == (f"-m scanellome_db.dual_jobs fasttree --work {tmp_path}/task "
+                                         f"--out {tmp_path}/pairs/alpha-whole --threads 4")
+    assert "if" not in upload
+    assert upload["with"]["overwrite"] == "true"
+    assert upload["with"]["name"] == "candidate-pair-${{ needs.prepare.outputs.plan_id }}-${{ matrix.unit }}"
+
+
+def test_public_iq_tree_still_has_two_independent_jobs_with_a_single_immutable_alignment():
     jobs = UNIT["jobs"]
     assert jobs["align"]["with"]["stage"] == "align"
     assert jobs["align"]["with"]["artifact_id"] == "${{ inputs.plan_id }}"
@@ -60,11 +92,31 @@ def test_two_independent_jobs_with_a_single_immutable_alignment():
     assert upload["overwrite"] == "true"
 
 
+@pytest.mark.parametrize("name", ["publish", "publish_unclassified"])
+def test_current_dev_publisher_is_selected_inside_the_pages_lock(name):
+    job = MAIN["jobs"][name]
+    assert job["concurrency"]["group"] == "publication-db-anellovirus"
+    checkout = job["steps"][0]
+    assert checkout["uses"].startswith("actions/checkout@")
+    assert checkout["with"]["ref"] == "refs/heads/dev"
+    assert checkout["with"]["fetch-depth"] == "0"
+    assert "bash .github/scripts/publish_candidate_pages.sh" in job["steps"][-1]["run"]
+    if name == "publish":
+        download = job["steps"][1]["with"]
+        assert download["artifact-ids"] == "${{ needs.preview.outputs.artifact_id }}"
+        assert download["path"] == "${{ runner.temp }}/candidate-publish"
+
+
 def test_read_only_calculations_with_pinned_actions_and_checked_downloads():
     for workflow_data in (MAIN, UNIT, STAGE):
         assert workflow_data["permissions"] == {"actions": "read", "contents": "read"}
         for name, job in workflow_data["jobs"].items():
-            if name != "publish":
+            if workflow_data is MAIN and name == "publish_unclassified":
+                assert job["permissions"] == {"contents": "write", "pages": "write"}
+                assert "github.ref == 'refs/heads/dev'" in job["if"]
+                assert "github.repository == 'Laubscher/Anelloviruses'" in job["if"]
+                assert not any("download-artifact" in step.get("uses", "") for step in job["steps"])
+            elif name != "publish":
                 assert "write" not in job.get("permissions", {}).values()
             for step in job.get("steps", []):
                 if "run" in step:
@@ -127,7 +179,8 @@ def test_independent_genus_publications_do_not_share_artifact_names():
     major, small, all_genera = map(json.loads, re.findall(r"'(\[.*?\])'", job["strategy"]["matrix"]["genus"]))
     assert major + small == all_genera
     assert tuple(GENERA[g] for g in all_genera) == PRERELEASE_GENERA
-    for data in MAIN["jobs"].values():
+    for name, data in MAIN["jobs"].items():
+        selector = "needs.prepare.outputs.plan_id" if name == "calculate" else "inputs.genus"
         for step in data.get("steps", []):
             if step.get("uses", "").startswith("actions/upload-artifact@"):
-                assert "inputs.genus" in step["with"]["name"]
+                assert selector in step["with"]["name"]

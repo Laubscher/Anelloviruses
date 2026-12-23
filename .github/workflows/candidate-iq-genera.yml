@@ -1,13 +1,14 @@
 name: SCANellome - rebuild candidate trees by genus
+run-name: FastTree / current / ${{ inputs.scope }} / by genus
 
-# Each selected genus owns a complete pipeline. A slow or paused whole tree
+# Each selected genus owns a complete pipeline. A slow whole tree
 # delays that genus only. The existing shared Pages lock serializes writes.
 on:
   workflow_dispatch:
     inputs:
       scope:
         type: choice
-        description: Rebuild current candidates with independent publication per genus
+        description: Rebuild current candidates with FastTree and publish each genus independently
         required: true
         default: all
         options: [all, major, small]

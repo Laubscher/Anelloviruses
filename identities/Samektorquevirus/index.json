@@ -1,0 +1,31 @@
+{
+  "genus": "Samektorquevirus",
+  "method": {
+    "algorithm": "Global nucleotide alignment, Needleman-Wunsch, first optimal traceback",
+    "ambiguity": "Exact IUPAC symbol matches",
+    "engine": "biopython",
+    "gap_cost": "2.5 per base, including terminal gaps",
+    "gap_extend": -2.5,
+    "gap_open": -2.5,
+    "genetic_code": 1,
+    "group_threshold": ">=64",
+    "identity": "100 * identical_nucleotide_columns / aligned_columns_including_gaps",
+    "matrix": "SCANellome representative nucleotide scores (match +1, mismatch -2, IUPAC table)",
+    "pair_order": "Lexicographic on nucleotide strings",
+    "python_package": "1.85",
+    "revision": "2026-12-23-nt-direct1",
+    "species_threshold": ">69",
+    "terminal_stop": "Included in the global nucleotide alignment",
+    "translation": "ORF1 validation only"
+  },
+  "method_sha256": "0a5dd335aaf61f5ebfa1663d2c4da8c133b94d08d89680fca4806797188ff3f4",
+  "pages": {
+    "pairs-00000.tsv": "c69ccb60cd3aab698b1fd493f1e3ca19de7b37a81bbc3ff224f1601548abd858"
+  },
+  "pair_count": 1707,
+  "record_count": 172,
+  "records_sha256": "a8998b0ab0c3a91b74c96d692617385237d6e5a656f3c5655b0a1b3bca2103e0",
+  "schema": "scanellome-pairwise-v1",
+  "state_sha256": "5f48f3f63a1bd5c599fafc6e7a7612627d8cd2266a881baa4e28dfde91c3543e",
+  "target_version": "2026.2"
+}

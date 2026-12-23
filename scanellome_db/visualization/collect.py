@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 from ..config import GENERA as GENUS_NAMES, GROUPS, genus_directories
+from ..mirror_catalog import require_publishable
 
 GENERA = tuple(GENUS_NAMES.values())
 
@@ -199,6 +200,11 @@ def _inspect(repo, genus, release):
                 continue
             if tags.get("GROUP") != expected:
                 add("representative_group", rep_path, f"Expected GROUP={expected} for directory group {groups[key]}", key)
+    # Public trees also read individual files that are absent from the release FASTA.
+    try:
+        require_publishable(seqs.keys() | reps.keys())
+    except ValueError as exc:
+        add("publication_scope", repo / "src", exc, severity="error")
     kept = {key: seq for key, seq in seqs.items() if key not in omitted}
     stars = reps.keys() & kept.keys()
     taxa = {species[key] for key in kept}

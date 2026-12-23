@@ -44,15 +44,19 @@ def git(repo, *args, data=None, token="", index=None):
     return result.stdout
 
 
-def pushed_input(env):
-    """Read the request from the push range, even when dev has moved on."""
+def _pushed_paths(repo, env):
     event = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_bytes())
     head, before = env.get("GITHUB_SHA", ""), event.get("before", "")
     require(SHA.fullmatch(head) and SHA.fullmatch(before) and event.get("after") == head,
             "Unexpected request revision")
-    git(".", "merge-base", "--is-ancestor", head, "HEAD")
-    changed = git(".", "diff", "--no-renames", "--name-only", "-z", before, head, "--", ".github/requests")
-    names = [p.decode() for p in changed.split(b"\0") if p]
+    git(repo, "merge-base", "--is-ancestor", head, "HEAD")
+    changed = git(repo, "diff", "--no-renames", "--name-only", "-z", before, head, "--", ".github/requests")
+    return head, before, [p.decode() for p in changed.split(b"\0") if p]
+
+
+def pushed_input(env):
+    """Read the request from the push range, even when dev has moved on."""
+    head, before, names = _pushed_paths(".", env)
     paths = [p for p in names if p.startswith(".github/requests/curation/")]
     legacy = ".github/requests/beta-gamma.txt"
     if not paths:
@@ -130,9 +134,16 @@ def allowed_path(name, *, adding_species=False):
     path = PurePosixPath(name)
     if path.is_absolute() or str(path) != name or ".." in path.parts:
         return False
+    if name.startswith("mirror/"):
+        from .screening.survey_registry import PATH, fasta_paths
+        return not adding_species and name in fasta_paths() | {PATH}
     if name in {"src/accessions.tsv", "src/accessions.json"}:
         return True
     parts = path.parts
+    if len(parts) == 3 and parts[0] == "identities":
+        return (not adding_species and parts[1] in GENERA.values()
+                and (parts[2] in {"index.json", "records.tsv"}
+                     or bool(re.fullmatch(r"pairs-[0-9]{5}\.tsv", parts[2]))))
     if len(parts) == 4 and parts[0] == "src" and parts[1].startswith("db_"):
         genera = [g for g in GENERA.values() if parts[1] == "db_" + g or parts[1].startswith("db_" + g + "-")]
         if len(genera) != 1 or not re.fullmatch(r"[A-Za-z0-9_.-]+\.fasta", parts[3]):
@@ -152,13 +163,18 @@ def allowed_path(name, *, adding_species=False):
             or len(parts) == 4 and parts[2] == "sequences" and bool(re.fullmatch(r"[0-9a-f]{64}\.fasta", parts[3])))
 
 
-def file_digest(repo, name):
+def _candidate_file(repo, name):
     path = Path(repo) / name
     require(not any(p.is_symlink() for p in (path, *path.parents)), "Candidate paths cannot contain symlinks")
     if not path.exists():
         return None
     require(path.is_file(), "Candidate path is not a regular file")
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return path
+
+
+def file_digest(repo, name):
+    path = _candidate_file(repo, name)
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path else None
 
 
 def write_json(path, value):
@@ -178,33 +194,144 @@ def require_finalized(repo):
     require(not any(os.path.lexists(path) for path in pending), "An application, merge or candidate journal is unfinished")
 
 
-def check_delta(repo, base, names, payload, run_context=None):
+def _identity_request(repo, mode, env, push):
+    """Recheck the original GitHub event in the writer, independently of the artifact."""
+    error = "Identity exports require an update or representatives request"
+    require(mode in ("update", "representatives"), error)
+    if env is None:
+        require(not push, error)
+        return
+    require(env.get("GITHUB_EVENT_PATH") and env.get("GITHUB_WORKFLOW_REF")
+            == f"{REPOSITORY}/{WORKFLOW}@refs/heads/dev", error)
+    if env.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        inputs = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_bytes()).get("inputs", {})
+        require(isinstance(inputs, dict) and inputs.get("mode") == mode, error)
+        if inputs.get("version"):
+            from .metadata import version
+            require(version(inputs["version"])[:2] >= (2026, 2), error)
+    else:
+        require(env.get("GITHUB_EVENT_NAME") == "push", error)
+        head, _, paths = _pushed_paths(repo, env)
+        legacy = ".github/requests/beta-gamma.txt"
+        require(legacy in paths and not any(p.startswith(".github/requests/curation/") for p in paths), error)
+        words = git(repo, "show", head + ":" + legacy).decode().split()
+        require(len(words) >= 2 and ("update" if words[0] == "review" else words[0]) == mode, error)
+
+
+def _identity_payload(payload, changes):
+    """Bind the sparse artifact to the declared writes. A deleted page has no payload."""
+    root = payload / "identities"
+    expected = {row["path"] for row in changes
+                if row["path"].startswith("identities/") and row.get("sha256") is not None}
+    require(not any(p.is_symlink() for p in (root, *root.parents)), "Unexpected identity symlink")
+    found = set()
+    if root.exists():
+        require(root.is_dir(), "Invalid identity directory")
+        for directory in root.iterdir():
+            require(not directory.is_symlink() and directory.is_dir() and directory.name in GENERA.values(),
+                    "Unexpected identity directory")
+            for item in directory.iterdir():
+                require(not item.is_symlink() and item.is_file(), "Unexpected identity file")
+                found.add(item.relative_to(payload).as_posix())
+    require(found == expected, "Identity payload does not match the declared writes and deletions")
+
+
+def _check_downloads(repo, base, payload, names):
+    """Link newly written digest-only FASTAs to an in-scope review in the same delta."""
+    from .candidate_fasta import check_fasta_scope
+    from .mirror_catalog import require_publishable
+
+    downloads, referenced = set(), set()
+    changed = set(names)
+    for name in names:
+        if not name.endswith((".fasta", "/review.json")):
+            continue
+        path = _candidate_file(payload, name)
+        if path is None:
+            continue
+        if path.suffix == ".fasta":
+            check_fasta_scope(path.read_bytes())
+            if path.parent.name == "sequences":
+                downloads.add((path.parent.parent, "sequences/" + path.name))
+            continue
+        review = json.loads(path.read_bytes())
+        if "records" in review:
+            entries = review["records"].values()
+            # The internal Unclassified ledger predates isolation. Only a row and
+            # its download left untouched since the trusted base can be retained.
+            if name == "candidates/Unclassified/review.json" and git(
+                    repo, "ls-tree", base, "--", name).startswith(b"100644 blob "):
+                old = json.loads(git(repo, "show", base + ":" + name)).get("records", {})
+                entries = [row for key, row in review["records"].items()
+                           if old.get(key) != row or "candidates/Unclassified/" + row["sequence_file"] in changed]
+            require_publishable(row["accession"] for row in entries)
+            from .candidate_state import metadata_only
+            for key, row in review["records"].items():
+                if row.get("metadata_only") or not row.get("sequence_file"):
+                    require(metadata_only(key, row), "Invalid metadata-only download")
+            referenced.update((path.parent, row["sequence_file"]) for row in entries if row["sequence_file"])
+        else:
+            # Older records were keyed by accession and stored the digest directly.
+            require_publishable(review)
+            referenced.update((path.parent, "sequences/" + row["sequence"] + ".fasta") for row in review.values())
+    require(downloads <= referenced, "Unreferenced candidate review download")
+
+
+def check_delta(repo, base, names, payload, run_context=None, *, identity_mode=None, push=False):
     adding_species = isinstance(names, list) and ICTV_TABLE in names
     require(isinstance(names, list) and len(names) == len(set(names))
             and all(allowed_path(p, adding_species=adding_species) or p == ICTV_TABLE for p in names),
             "Unauthorized candidate commit path")
+    mirror = [name for name in names if name.startswith("mirror/")]
+    if mirror:
+        from .screening.survey_registry import verify_delta
+        require(identity_mode == "update" and not adding_species, "Unexpected survey registry write")
+        _identity_request(repo, identity_mode, run_context, push)
+        verify_delta(repo, base, mirror, payload)
+    _check_downloads(repo, base, payload, [name for name in names if not name.startswith("mirror/")])
     if adding_species:
         from .candidate_assignment import verify_addition
         verify_addition(Path(repo), base, names, Path(payload), run_context)
+    identities = [name for name in names if name.startswith("identities/")]
+    if identities:
+        _identity_request(repo, identity_mode, run_context, push)
+        for name in identities:
+            path = Path(payload) / name
+            require(not any(p.is_symlink() for p in (path, *path.parents)), "Unexpected identity symlink")
+            if path.exists():
+                require(path.is_file() and not path.stat().st_mode & 0o111, "Invalid identity data file")
+            else:
+                require(path.name.startswith("pairs-"), "Only obsolete identity pages may be deleted")
+        from .identity_store import verify_delta
+        verify_delta(Path(repo), base, names, Path(payload))
 
 
-def prepare_producer(repo, output, summary, *, base_sha, origin_sha, run_id, run_attempt):
+def prepare_producer(repo, output, summary, *, base_sha, origin_sha, run_id, run_attempt,
+                     identity_mode=None, run_context=None):
     require_finalized(repo)
     # A per-genus failure can leave other exports usable. The final fingerprint
     # check covers the entire batch, including exports already marked ready.
     require("metadata_error" not in summary, METADATA_ERROR)
     require(SHA.fullmatch(base_sha) and SHA.fullmatch(origin_sha), "Invalid producer revision")
     names = summary.get("changed_files", [])
-    check_delta(repo, base_sha, names, repo)
+    check_delta(repo, base_sha, names, repo, run_context if identity_mode in ("update", "representatives") else None,
+                identity_mode=identity_mode)
     info = dict(schema=SCHEMA, status="prepared", cycle_status=summary["status"],
                 run_id=run_id, run_attempt=run_attempt, origin_sha=origin_sha, base_sha=base_sha,
                 source_sha=None, changes=[dict(path=name, sha256=file_digest(repo, name)) for name in names])
     selected = {row.get("genus") for row in summary.get("exports", [])}
+    identities = {PurePosixPath(name).parts[1] for name in names if name.startswith("identities/")}
+    if identities or any(name.startswith("mirror/") for name in names):
+        info["identity_mode"] = identity_mode
+        selected.update(identities)
     selected.update(PurePosixPath(name).parts[1] for name in names
                     if name.startswith("candidates/") and name.endswith("/state.json"))
     info["genera"] = sorted(genus for genus in selected if genus in GENERA.values()
                             and file_digest(repo, "candidates/" + genus + "/state.json") is not None)
     for row in info["changes"]:
+        if row["path"].startswith("identities/"):
+            require(file_digest(Path(output) / "commit-files", row["path"]) is None,
+                    "Unexpected identity export in the processing artifact")
         if row["sha256"] is not None:
             target = Path(output) / "commit-files" / row["path"]
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -221,7 +348,11 @@ def restore_changes(repo, output, info, *, run_context=None, push=False):
     if ICTV_TABLE in names:
         require(all(row["sha256"] is not None for row in info["changes"]),
                 "A new species cannot delete any candidate data")
-    check_delta(repo, info["base_sha"], names, Path(output) / "commit-files", run_context)
+    payload = Path(output) / "commit-files"
+    require(all("sha256" in row for row in info["changes"]), "Missing candidate file digest")
+    _identity_payload(payload, info["changes"])
+    check_delta(repo, info["base_sha"], names, payload, run_context,
+                identity_mode=info.get("identity_mode"), push=push)
     from .review_edit_authority import verify_database_edits
     request = verify_database_edits(repo, info, Path(output) / "commit-files", run_context, push)
     planned = []
@@ -231,9 +362,9 @@ def restore_changes(repo, output, info, *, run_context=None, push=False):
         before = hashlib.sha256(git(repo, "show", info["base_sha"] + ":" + name)).hexdigest() if entry else None
         require(file_digest(repo, name) == before, "Candidate destination differs from its baseline")
         raw = None
+        require(file_digest(payload, name) == row["sha256"], "Candidate commit payload checksum mismatch")
         if row["sha256"] is not None:
-            require(file_digest(Path(output) / "commit-files", name) == row["sha256"], "Candidate commit payload checksum mismatch")
-            raw = (Path(output) / "commit-files" / name).read_bytes()
+            raw = (payload / name).read_bytes()
         planned.append((Path(repo) / name, raw))
     from .core import atomic_bytes
     for target, raw in planned:
@@ -418,7 +549,7 @@ def finalize_candidates(repo, output, *, push=False, token="", restore=False, ru
     require(isinstance(changes, list), "Invalid changed-file manifest")
     names = [row["path"] for row in changes]
     if not restore:
-        check_delta(repo, base, names, repo, run_context)
+        check_delta(repo, base, names, repo, run_context, identity_mode=info.get("identity_mode"), push=push)
         from .review_edit_authority import verify_database_edits
         request = verify_database_edits(repo, info, repo, run_context, push)
     recovered = None

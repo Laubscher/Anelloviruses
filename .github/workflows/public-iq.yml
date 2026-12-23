@@ -52,56 +52,43 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  calculate:
-    name: Public trees
+  align:
+    name: Shared MAFFT
     needs: prepare
-    uses: ./.github/workflows/candidate-iq-unit.yml
+    uses: ./.github/workflows/candidate-iq-stage.yml
     with:
       unit: ${{ needs.prepare.outputs.unit }}
       digest: ${{ needs.prepare.outputs.digest }}
-      plan_id: ${{ needs.prepare.outputs.plan_id }}
+      artifact_id: ${{ needs.prepare.outputs.plan_id }}
+      stage: align
 
-  publish:
-    name: Verify and publish both public trees
-    needs: [prepare, calculate]
+  launch:
+    name: Start public ${{ matrix.molecule }} on main
+    needs: align
+    if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        molecule: [nt, aa]
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
-    concurrency:
-      group: publication-db-anellovirus
-      queue: max
-      cancel-in-progress: false
+    timeout-minutes: 5
     permissions:
-      contents: write
-      pages: write
-      actions: read
+      actions: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-      - name: Restore exactly this release pair
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: candidate-pair-${{ needs.prepare.outputs.plan_id }}-${{ needs.prepare.outputs.unit }}
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/public-pair
-          digest-mismatch: error
-      - name: Install the trusted publisher
-        run: |
-          python3 -m venv .venv
-          .venv/bin/python -m pip install '.[trees]'
-      - name: Recheck tag, inputs, alignments and topologies, then update Pages only
+      - name: Dispatch one independent calculation using the shared alignment
         env:
           GH_TOKEN: ${{ github.token }}
           GENUS: ${{ inputs.genus }}
-          SCANELLOME_TREE_REPORTS: ${{ runner.temp }}/tree-reports
-        run: .venv/bin/python -m scanellome_db.public_jobs publish --genus "$GENUS" --folder "$RUNNER_TEMP/public-pair"
-      - name: Keep validation reports
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          archive: true
-          name: public-validation-${{ inputs.genus }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/tree-reports
-          if-no-files-found: ignore
-          retention-days: 14
+          MOLECULE: ${{ matrix.molecule }}
+          ALIGNMENT: ${{ needs.align.outputs.artifact_id }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main && "$ALIGNMENT" =~ ^[1-9][0-9]*$ ]]
+          payload=$(jq -cn '{ref:"main", inputs:{genus:env.GENUS,molecule:env.MOLECULE,parent:env.GITHUB_RUN_ID,alignment:env.ALIGNMENT}}')
+          response=$(gh api --method POST -H 'X-GitHub-Api-Version: 2026-03-10' \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/public-molecule.yml/dispatches" --input - <<< "$payload")
+          id=$(jq -r '.workflow_run_id // empty' <<< "$response")
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/public-molecule.yml"
+          if [[ "$id" =~ ^[0-9]+$ ]]; then
+            url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$id"
+          fi
+          echo "Started [$GENUS $MOLECULE]($url). Check inference and publication there." >> "$GITHUB_STEP_SUMMARY"

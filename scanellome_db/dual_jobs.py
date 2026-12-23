@@ -1,4 +1,4 @@
-"""Read-only producers and independent stages for candidate IQ-TREE pages."""
+"""Read-only producers and independent stages for paired candidate tree pages."""
 
 import argparse
 import hashlib
@@ -87,13 +87,13 @@ def _catalog(args, repo, origin):
         for suffix, group, fasta, whole in _units(repo, folder, genus):
             unit = genus.lower() + "-" + suffix
             if unit in jobs:
-                raise ValueError("Duplicate IQ-TREE unit")
+                raise ValueError("Duplicate tree unit")
             count = fasta.count(b">")
             item = dict(unit=unit, genus=genus, version=version, group=group, whole=whole is not None,
                         sequences=count, digest=hashlib.sha256(fasta).hexdigest(),
                         source_sha=revision, export_sha256=digest(folder / "run.json"))
             if count < 4:
-                item.update(error="IQ-TREE branch support requires at least four accessions.")
+                item.update(error="Paired tree display requires at least four accessions.")
             jobs[unit] = (item, folder, fasta, whole)
     return jobs
 
@@ -117,9 +117,11 @@ def plan(args):
         atomic_bytes(work / "input.fa", fasta)
         save_json(work / "unit.json", item)
         matrix.append(dict(unit=unit, digest=item["digest"]))
+    # Queue the longest calculations early so the whole tree can run alongside groups.
+    matrix.sort(key=lambda entry: jobs[entry["unit"]][0]["sequences"], reverse=True)
     save_json(output / "plan.json", _manifest(jobs))
     _outputs(matrix=json.dumps({"include": matrix}, separators=(",", ":")), planned=str(bool(matrix)).lower())
-    print(f"Planned {len(matrix)} paired trees ({2 * len(matrix)} independent IQ-TREE jobs).")
+    print(f"Planned {len(matrix)} paired trees (NT and AA).")
 
 
 def stage(args):
@@ -135,7 +137,11 @@ def stage(args):
     elif args.action == "infer":
         inference.molecule_job(work, args.threads, molecule=args.molecule)
     else:
-        inference.pair_job(work, args.threads)
+        if args.action == "fasttree":
+            from .visualization.fast_pair import infer_pair
+            infer_pair(work, args.threads, translation=unit.get("translation", "protein-x"))
+        else:
+            inference.pair_job(work, args.threads)
         args.out.mkdir(parents=True)
         for name in ("unit.json", "align.log", "aligned-aa.fasta", "aligned-codons.fasta",
                      "tree.nwk", "tree-aa.nwk", "iq.json"):
@@ -151,12 +157,14 @@ def collect(args):
         raise ValueError("Tree plan no longer matches its source")
     expected = {k for k, v in jobs.items() if "error" not in v[0]}
     if {p.name for p in args.results.iterdir()} != expected:
-        raise ValueError("Missing or unexpected IQ-TREE pairs")
+        raise ValueError("Missing or unexpected tree pairs")
     for unit in expected:
         folder = args.results / unit
         if (folder.is_symlink() or any(p.is_symlink() for p in folder.iterdir())
                 or json.loads((folder / "unit.json").read_bytes()) != jobs[unit][0]):
             raise ValueError("Incorrect or stale paired tree for " + unit)
+        if args.require_fasttree and json.loads((folder / "iq.json").read_bytes()).get("engine") != "FastTree":
+            raise ValueError("Expected a candidate FastTree pair for " + unit)
     output = repo.output(args.out)
     output.mkdir(parents=True)
     summary = dict(schema="scanellome-candidate-trees-v1", scope="candidate_snapshots", alignment="protein-x",
@@ -194,7 +202,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     for name, func in (("current", current), ("plan", plan), ("collect", collect),
-                       ("align", stage), ("infer", stage), ("pair", stage)):
+                       ("align", stage), ("infer", stage), ("pair", stage), ("fasttree", stage)):
         cmd = commands.add_parser(name)
         cmd.set_defaults(func=func)
         if name in {"current", "plan", "collect"}:
@@ -207,6 +215,7 @@ def main(argv=None):
             if name == "collect":
                 cmd.add_argument("--plan", type=Path, required=True)
                 cmd.add_argument("--results", type=Path, required=True)
+                cmd.add_argument("--require-fasttree", action="store_true")
         else:
             cmd.add_argument("--work", type=Path, required=True)
             cmd.add_argument("--threads", type=int, default=4)

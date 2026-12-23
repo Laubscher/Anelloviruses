@@ -18,6 +18,9 @@ on:
       - 'FASTA/Memtorquevirus_20*.fasta'
       - 'FASTA/Samektorquevirus_20*.fasta'
       - 'config/sample_metadata.tsv'
+      - 'config/specimen_metadata.jsonl'
+      - 'scanellome_db/specimen_view.py'
+      - 'scanellome_db/specimen_report.py'
       - 'config/ictv_exemplars.tsv'
       - 'scanellome_db/visualization/sample_info.py'
       - 'scanellome_db/visualization/release_hosts.py'
@@ -88,9 +91,8 @@ jobs:
       matrix:
         genus: ${{ fromJSON(needs.publish.outputs.genera) }}
     permissions:
-      contents: write
-      actions: read
-      pages: write
+      contents: read
+      actions: write
     uses: ./.github/workflows/public-iq.yml
     with:
       genus: ${{ matrix.genus }}

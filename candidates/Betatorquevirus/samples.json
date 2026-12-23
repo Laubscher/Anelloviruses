@@ -2489,10 +2489,2746 @@
     "isolate": "FN13NODE_16_length_2608",
     "source_host": "Homo sapiens"
   },
-  "PZ533910.1": {
-    "collection_date": "2023",
-    "country": "Brazil",
-    "isolate": "FN13NODE_24_length_2320",
+  "PZ726289.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_1S_DNA_368",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726290.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_6S_DNA_1447",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726291.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_6S_DNA_1568",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726292.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_6S_DNA_1622",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726294.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_7S_DNA_1430",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726295.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_7S_DNA_1516",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726296.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_8S_DNA_752",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726297.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_8S_DNA_765",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726298.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_9S_DNA_1336",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726299.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_10S_DNA_914",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726300.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_10S_DNA_954",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726301.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_10S_DNA_993",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726302.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_10S_DNA_997",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726303.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_10S_DNA_1005",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726304.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_10S_DNA_1018",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726305.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_10S_DNA_1019",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726306.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_10S_DNA_1029",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726307.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_10S_DNA_1032",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726308.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_10S_DNA_1041",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726309.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_10S_DNA_1076",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726310.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_10S_DNA_1097",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726311.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_13S_DNA_2678",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726312.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_15S_DNA_662",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726315.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_19S_DNA_627",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726316.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_19S_DNA_655",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726317.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_19S_DNA_659",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726318.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_19S_DNA_671",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726319.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_19S_DNA_674",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726320.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_19S_DNA_676",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726321.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_19S_DNA_677",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726322.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_19S_DNA_679",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726323.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_19S_DNA_680",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726324.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_19S_DNA_685",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726325.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_19S_DNA_696",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726326.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_19S_DNA_722",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726327.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_19S_DNA_737",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726328.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_19S_DNA_744",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726329.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_19S_DNA_779",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726333.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_1S_DNA_1083",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726334.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_1S_DNA_1149",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726335.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_1S_DNA_1154",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726336.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_1S_DNA_1178",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726341.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_837",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726342.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_839",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726343.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_856",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726344.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_865",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726345.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_869",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726346.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_876",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726347.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_881",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726348.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_883",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726349.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_886",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726350.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_888",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726351.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_890",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726352.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_892",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726353.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_894",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726354.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_898",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726355.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_907",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726356.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_917",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726357.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_929",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726358.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_934",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726359.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_941",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726360.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_950",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726361.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_960",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726362.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_965",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726363.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_973",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726364.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_975",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726365.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_976",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726366.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_980",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726367.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_985",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726368.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_991",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726369.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_1009",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726370.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_1022",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726371.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_1035",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726372.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_1092",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726375.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_5S_DNA_770",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726376.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_5S_DNA_829",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726377.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_5S_DNA_833",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726378.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_5S_DNA_839",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726379.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_5S_DNA_911",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726380.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_6S_DNA_286",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726381.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_7S_DNA_494",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726382.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_9S_DNA_719",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726384.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_10S_DNA_1064",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726385.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_10S_DNA_1091",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726386.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_10S_DNA_1107",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726387.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_10S_DNA_1144",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726388.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_12S_DNA_612",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726389.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_14S_DNA_1186",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726390.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_14S_DNA_1218",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726391.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_15S_DNA_494",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726392.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_15S_DNA_514",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726394.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_16S_DNA_1014",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726395.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_16S_DNA_1031",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726396.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_16S_DNA_1087",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726397.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_16S_DNA_1103",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726398.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_16S_DNA_1126",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726399.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_16S_DNA_1135",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726400.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_16S_DNA_1148",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726401.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_16S_DNA_1170",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726403.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_18S_DNA_1630",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726405.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_19S_DNA_1532",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726406.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_19S_DNA_1609",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726407.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_19S_DNA_1613",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726408.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_19S_DNA_1654",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726410.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_20S_DNA_1490",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726411.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_1S_DNA_611",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726412.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_1S_DNA_615",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726413.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_5S_DNA_1022",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726414.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_7S_DNA_357",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726415.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_7S_DNA_361",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726416.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_7S_DNA_379",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726417.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_7S_DNA_388",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726418.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_7S_DNA_391",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726419.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_7S_DNA_394",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726420.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_7S_DNA_397",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726421.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_8S_DNA_449",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726422.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_13S_DNA_494",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726423.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_14S_DNA_614",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726424.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_17S_DNA_717",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726425.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_17S_DNA_782",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726426.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_18S_DNA_508",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726427.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_18S_DNA_540",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726428.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANTA24_20S_DNA_518",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726429.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "KARI24_5S_DNA_529",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726430.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "KARI24_5S_DNA_552",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726431.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "KARI24_5S_DNA_556",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726432.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "KARI24_5S_DNA_560",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726433.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "KARI24_5S_DNA_625",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726434.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "KARI24_11S_DNA_1002",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726436.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "KARI24_16S_DNA_332",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726437.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "KARI24_16S_DNA_336",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726438.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "KARI24_16S_DNA_339",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726439.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "KARI24_16S_DNA_340",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726440.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_2S_DNA_1523",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726441.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_2S_DNA_1586",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726442.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_4S_DNA_524",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726443.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_4S_DNA_615",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726444.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_5S_DNA_483",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726445.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_8S_DNA_1060",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726446.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_8S_DNA_1090",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726447.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_11S_DNA_637",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726448.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_11S_DNA_703",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726449.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_13S_DNA_569",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726450.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_13S_DNA_589",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726451.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_13S_DNA_615",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726452.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_14S_DNA_678",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726453.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_14S_DNA_679",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726455.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_15S_DNA_743",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726456.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_16S_DNA_1148",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726457.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_17S_DNA_1045",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726459.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_17S_DNA_1142",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726461.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_19S_DNA_737",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726463.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_19S_DNA_786",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726464.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_19S_DNA_819",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726465.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_20S_DNA_374",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726466.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_20S_DNA_428",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726469.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_9S_DNA_616",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726470.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_9S_DNA_629",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726471.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_9S_DNA_639",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726472.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_9S_DNA_668",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726473.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_9S_DNA_684",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726475.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_10S_DNA_1352",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726477.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_12S_DNA_1222",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726478.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_12S_DNA_1236",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726479.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_14S_DNA_1991",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726480.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_14S_DNA_2091",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726481.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_20S_DNA_788",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726482.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_1S_DNA_842",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726483.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_1S_DNA_849",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726484.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_1S_DNA_865",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726486.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_594",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726487.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_605",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726488.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_611",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726489.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_625",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726491.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_644",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726492.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_645",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726494.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_651",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726495.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_652",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726496.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_654",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726497.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_664",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726498.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_667",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726499.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_669",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726500.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_671",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726501.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_674",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726502.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_679",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726503.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_680",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726504.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_681",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726505.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_683",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726506.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_685",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726507.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_687",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726508.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_693",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726509.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_694",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726510.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_696",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726511.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_700",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726512.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_703",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726513.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_709",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726514.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_710",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726515.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_725",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726516.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_726",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726517.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_730",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726518.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_732",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726519.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_738",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726520.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_739",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726521.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_781",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726522.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_788",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726523.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_855",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726525.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_3S_DNA_1146",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726526.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_3S_DNA_1170",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726527.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_3S_DNA_1222",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726532.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_884",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726533.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_910",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726534.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_932",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726535.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_948",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726536.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_953",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726537.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_963",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726538.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_972",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726539.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_981",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726540.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_985",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726541.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_988",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726542.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_990",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726543.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_991",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726544.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_992",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726545.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_998",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726546.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_1009",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726547.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_1019",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726548.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_1021",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726549.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_1025",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726550.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_1030",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726551.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_1031",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726552.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_1050",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726553.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_1056",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726554.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_1064",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726555.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_1072",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726556.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_1079",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726557.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_1151",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726559.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_748",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726561.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_762",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726562.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_771",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726563.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_774",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726564.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_775",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726565.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_777",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726566.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_779",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726568.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_784",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726569.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_790",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726570.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_791",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726571.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_792",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726572.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_795",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726573.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_800",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726574.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_802",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726575.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_803",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726576.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_804",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726577.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_806",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726578.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_812",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726579.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_814",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726580.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_816",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726581.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_832",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726582.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_833",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726583.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_838",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726584.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_840",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726585.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_842",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726586.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_847",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726587.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_848",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726588.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_852",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726589.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_857",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726590.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_858",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726591.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_862",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726592.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_878",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726593.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_879",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726594.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_881",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726595.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_909",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726596.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_8S_DNA_1445",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726597.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_9S_DNA_1243",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726598.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_9S_DNA_1268",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726599.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_10S_DNA_1641",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726600.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_11S_DNA_887",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726601.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_11S_DNA_905",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726602.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_11S_DNA_914",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726603.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_11S_DNA_936",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726604.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_13S_DNA_1062",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726605.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_14S_DNA_877",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726608.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_19S_DNA_2073",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726609.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_19S_DNA_2241",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726610.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_19S_DNA_2392",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726612.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_1S_DNA_464",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726613.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_1S_DNA_473",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726614.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_1S_DNA_477",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726615.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_1S_DNA_484",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726616.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_1S_DNA_488",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726617.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_1S_DNA_500",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726618.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_1S_DNA_506",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726619.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_2S_DNA_287",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726620.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_2S_DNA_288",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726621.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_2S_DNA_295",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726622.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_3S_DNA_532",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726623.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_3S_DNA_611",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726624.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_3S_DNA_624",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726625.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_4S_DNA_945",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726626.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_4S_DNA_999",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726627.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_4S_DNA_1024",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726628.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_10S_DNA_1049",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726629.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_12S_DNA_988",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726630.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_12S_DNA_994",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726631.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_12S_DNA_1115",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726632.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_12S_DNA_1187",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726635.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_13S_DNA_1029",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726636.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_13S_DNA_1036",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726637.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_13S_DNA_1070",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726638.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_13S_DNA_1072",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726639.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_13S_DNA_1087",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726640.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_13S_DNA_1088",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726641.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_13S_DNA_1111",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726642.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_13S_DNA_1114",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726643.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_13S_DNA_1154",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726644.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_13S_DNA_1260",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726645.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_14S_DNA_611",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726646.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_14S_DNA_648",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726647.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_14S_DNA_678",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726649.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_16S_DNA_465",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726650.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_18S_DNA_1145",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726651.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_18S_DNA_1208",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726652.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_18S_DNA_1247",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726653.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MROV24_4S_DNA_2154",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726654.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MROV24_4S_DNA_2302",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726656.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MROV24_6S_DNA_4725",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726658.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MROV24_12S_DNA_443",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726659.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MROV24_12S_DNA_452",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726660.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MROV24_12S_DNA_463",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726661.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MROV24_12S_DNA_467",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726662.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MROV24_12S_DNA_469",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726663.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MROV24_12S_DNA_483",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726665.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_853",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726666.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_867",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726667.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_868",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726668.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_871",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726669.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_876",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726670.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_878",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726671.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_882",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726672.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_892",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726673.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_915",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726674.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_916",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726675.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_922",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726676.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_935",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726677.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_940",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726678.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_945",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726679.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_950",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726680.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_5S_DNA_974",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726681.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_8S_DNA_1181",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726683.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_12S_DNA_638",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726684.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_12S_DNA_641",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726685.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_12S_DNA_783",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726686.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_13S_DNA_1192",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726687.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_13S_DNA_1199",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726688.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_13S_DNA_1226",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726689.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_13S_DNA_1259",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726690.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_13S_DNA_1265",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726691.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_13S_DNA_1268",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726692.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_13S_DNA_1339",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726693.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_14S_DNA_2350",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726694.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_14S_DNA_2399",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726695.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_14S_DNA_2552",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726696.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_14S_DNA_2594",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726697.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_15S_DNA_1287",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726698.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_15S_DNA_1317",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726699.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_15S_DNA_1427",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726700.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_16S_DNA_2930",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726701.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_16S_DNA_2974",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726702.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_16S_DNA_3310",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726703.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_16S_DNA_3318",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726704.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_16S_DNA_3357",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726705.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_17S_DNA_1078",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726706.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_18S_DNA_1064",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726707.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_18S_DNA_1208",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726708.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_19S_DNA_1248",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726709.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_20S_DNA_1986",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726710.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MVAN24_20S_DNA_2030",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726712.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_3S_DNA_1143",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726718.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_10S_DNA_1826",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726720.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_11S_DNA_632",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726721.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_11S_DNA_652",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726722.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_11S_DNA_671",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726725.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_13S_DNA_1252",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726726.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_13S_DNA_1262",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726727.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_15S_DNA_799",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726728.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_15S_DNA_809",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726729.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_15S_DNA_812",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726731.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_15S_DNA_873",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726732.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_15S_DNA_901",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726733.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_15S_DNA_944",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726734.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_15S_DNA_983",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726737.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_1S_DNA_1037",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726738.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_1S_DNA_1110",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726739.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_1S_DNA_1142",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726740.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_1S_DNA_1154",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726741.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_7S_DNA_447",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726742.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_10S_DNA_750",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726743.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_10S_DNA_758",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726744.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_10S_DNA_766",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726745.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_10S_DNA_770",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726746.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_10S_DNA_785",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726747.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_10S_DNA_792",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726748.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_10S_DNA_834",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726751.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_11S_DNA_706",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726754.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_12S_DNA_698",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726755.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_12S_DNA_717",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726756.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_12S_DNA_720",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726757.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_12S_DNA_742",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726758.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_12S_DNA_798",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726759.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_13S_DNA_406",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726761.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_14S_DNA_634",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726762.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_14S_DNA_643",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726763.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_14S_DNA_666",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726764.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_14S_DNA_672",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726765.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_14S_DNA_684",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726766.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_14S_DNA_703",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726767.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_14S_DNA_717",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726768.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_14S_DNA_729",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726769.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_14S_DNA_733",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726770.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_14S_DNA_740",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726771.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_14S_DNA_742",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726772.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_14S_DNA_804",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726774.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_15S_DNA_534",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726776.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_16S_DNA_335",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726777.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_16S_DNA_338",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726778.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_16S_DNA_343",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726779.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_16S_DNA_345",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726780.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_16S_DNA_350",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726781.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_16S_DNA_370",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726784.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_17S_DNA_451",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726785.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_17S_DNA_467",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726786.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_17S_DNA_469",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726787.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_17S_DNA_471",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726788.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_17S_DNA_480",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726789.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_17S_DNA_484",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726790.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_17S_DNA_491",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726791.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_17S_DNA_497",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726792.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_17S_DNA_533",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726794.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_18S_DNA_300",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726795.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_18S_DNA_308",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726796.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_18S_DNA_312",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726797.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_18S_DNA_322",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726798.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_18S_DNA_323",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726799.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_18S_DNA_325",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726800.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_18S_DNA_327",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726801.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_18S_DNA_328",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726802.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_18S_DNA_330",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726803.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_18S_DNA_333",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726804.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_18S_DNA_351",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726807.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_19S_DNA_1146",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726808.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_19S_DNA_1164",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726809.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_19S_DNA_1169",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726810.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_19S_DNA_1344",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726812.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_20S_DNA_491",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726813.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_20S_DNA_509",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726814.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_20S_DNA_517",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726815.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_20S_DNA_536",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726816.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_20S_DNA_549",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726817.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_20S_DNA_550",
     "source_host": "Homo sapiens"
   },
   "PZ934665.1": {

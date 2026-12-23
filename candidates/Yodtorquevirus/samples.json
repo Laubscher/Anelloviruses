@@ -1,0 +1,20 @@
+{
+  "PZ726454.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_14S_DNA_690",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726458.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_17S_DNA_1097",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726490.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_627",
+    "source_host": "Homo sapiens"
+  }
+}

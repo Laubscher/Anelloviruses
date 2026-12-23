@@ -23,6 +23,7 @@ body:has(.panel a[href^="https://www.ncbi.nlm.nih.gov/nuccore/"]) .tooltip{displ
 .scan-tip .scan-acc,.scan-title{font-weight:700}
 .scan-tip .scan-gt{color:#a8f1da;font-weight:650}
 .scan-tip .scan-badge{color:#d8e6ea;margin:6px 0 0}
+.scan-tip[data-tight] .scan-specimen{display:none}
 .panel:has(.scan-diff)>p:first-child{overflow-wrap:anywhere}
 @media(max-width:550px){
 #undefinedCard div[width][style*="letter-spacing"]{font-size:18px!important;padding-right:58px;min-height:24px;line-height:1.15!important}
@@ -45,6 +46,10 @@ body:has(.panel .scan-diff) .tooltip{display:none!important}
 .scan-sample{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:14px;margin:8px 0 4px;color:#fff;border-top:1px solid #516572;padding-top:9px}
 .scan-sample span{color:#c0d6dc}
 .scan-sample b{font-weight:500;overflow-wrap:anywhere}
+.scan-diff .scan-sources{margin:10px 0;overflow-wrap:anywhere}
+.scan-sources .subbody{font-size:13px}
+.scan-sources .subbody a{color:#9adffd;display:inline-block;margin-right:12px}
+.scan-sources .subbody a:focus-visible{outline:2px solid #87e4d5}
 .scan-diff .scope{font-size:12px;color:#c0d6dc;margin:0 0 8px}
 .scan-diff .no-hit{color:#ffa2d6;font-weight:650;margin-bottom:8px}
 .scan-diff details{border:1px solid #50616c;border-radius:8px;background:#2b3e49}
@@ -153,7 +158,9 @@ function scanRead(n){
   scanLabelCounts.set(isolate,(scanLabelCounts.get(isolate)||0)+1);
  }
  if(typeof attrs.accession==='string'&&/^[A-Z][A-Z0-9_]*\d(?:\.\d+)?$/i.test(attrs.accession)){
-  attrs.url='https://www.ncbi.nlm.nih.gov/nuccore/'+encodeURIComponent(attrs.accession);
+  const version=scanValue(attrs.specimen_version?.value);
+  const matching=version.startsWith(attrs.accession+'.')&&/^[A-Z][A-Z0-9_]*\d\.[1-9]\d*$/i.test(version);
+  attrs.url='https://www.ncbi.nlm.nih.gov/nuccore/'+encodeURIComponent(matching?version:attrs.accession);
  }
 }
 scanRead(window.SCAN_DATA.tree);
@@ -219,6 +226,20 @@ function scanOrigin(attrs){
  const displayed=month?full[3]+'-'+String(month).padStart(2,'0')+'-'+full[1].padStart(2,'0'):date;
  return [country,displayed].filter(Boolean).join(', ');
 }
+function fitSpecimenRow(tip){
+ if(!tip)return;
+ const popup=tip.closest('.tooltip');
+ if(!popup)return;
+ tip.removeAttribute('data-tight');
+ popup.style.translate='';
+ const rect=popup.getBoundingClientRect();
+ if(rect.top<0||rect.left<0||rect.bottom>window.innerHeight||rect.right>window.innerWidth){
+  tip.setAttribute('data-tight','');
+  const {left,right}=popup.getBoundingClientRect();
+  const shift=left<4?4-left:Math.min(0,window.innerWidth-right-4);
+  if(shift)popup.style.translate=shift+'px 0';
+ }
+}
 window.scanTipInfo=function(React,node,labelKey,heading,style){
  const h=React.createElement,a=node.node_attrs||{},key=node.name;
  const isolate=scanIsolates.get(key),title=labelKey==='name'?key:isolate||key;
@@ -231,24 +252,67 @@ window.scanTipInfo=function(React,node,labelKey,heading,style){
  if(title!==key)fields.push(['Accession',key]);
  if(isolate&&title!==isolate)fields.push(['Isolate',isolate]);
  fields.push(['Species',(a.species?.value||'NA')+' (ICTV='+flag+')'],['Genotype',scanGenotype(a)],['Host',scanHost(a.host?.value)]);
+ const specimen=!node.children?.length&&scanValue(a.sample_type?.value);
+ const showSpecimen=specimen&&window.innerWidth>=480&&window.innerHeight>=480;
+ if(showSpecimen)fields.push(['Sample type',specimen,'scan-specimen']);
  if(origin)fields.push(['Origin',origin]);
  if(a.group?.value)fields.push(['Group',a.group.value]);
  return h(React.Fragment,null,
   h('div',{style},h('b',{className:'scan-title'},title),star?(window.scanExemplars?.has(key)?' ★ E':' ★'):null),
-  h('div',{className:'scan-tip'},
-   h('div',{className:'scan-fields'},...fields.flatMap(([name,value])=>[
-    h('span',{key:name},name),h('b',{key:name+'Value',className:name==='Genotype'?'scan-gt':name==='Accession'?'scan-acc':undefined},value)])),
+  h('div',{className:'scan-tip',ref:tip=>fitSpecimenRow(tip)},
+   h('div',{className:'scan-fields'},...fields.flatMap(([name,value,extra])=>[
+    h('span',{key:name,className:extra},name),h('b',{key:name+'Value',className:name==='Genotype'?'scan-gt':name==='Accession'?'scan-acc':extra},value)])),
    badge?h('div',{className:'scan-badge'},badge):null));
 };
+function scanSources(h,attrs){
+ const sources=window.SCAN_DATA.specimen_references||{};
+ const link=(href,text)=>h('a',{href,key:href,target:'_blank',rel:'noopener noreferrer'},text);
+ const ids=new Set(scanValue(attrs.specimen_ref_ids?.value).split(/\s+/));
+ const rows=[];
+ for(const [field,label,pattern] of [['biosample','BioSample',/^SAM(?:N|D|EA)\d+$/],['bioproject','BioProject',/^PRJ(?:NA|EB|DB)\d+$/]]){
+  const codes=[...new Set(scanValue(attrs[field]?.value).split(/\s+/))].filter(code=>pattern.test(code));
+  if(codes.length)rows.push(h('div',{className:'subbody',key:field},h('strong',null,label),
+   h('div',null,...codes.map(code=>link('https://www.ncbi.nlm.nih.gov/'+field+'/'+code,code)))));
+ }
+ for(const id of ids){
+  if(!id||!Object.hasOwn(sources,id))continue;
+  const ref=sources[id];
+  const label={submission:'GenBank deposit',publication:'Publication',unpublished:'Unpublished work',patent:'Patent',study:'Study linked by SCANellome'}[ref.kind];
+  if(typeof label!=='string')continue;
+  const credit=ref.kind==='submission'?'Submitted by':'Authors';
+  const names=[...(ref.authors||[]),ref.consortium].filter(Boolean).join(' / ');
+  const doi=/^10\.\d{4,9}\/[^\s<>"?#]+$/i.test(ref.doi||'')&&ref.doi;
+  const pmid=/^[1-9]\d*$/.test(ref.pubmed||'')&&ref.pubmed;
+  rows.push(h('div',{className:'subbody',key:'reference-'+id},
+   h('strong',null,[label,ref.submission_date].filter(Boolean).join(' — ')),
+   ref.kind!=='submission'&&ref.title?h('div',null,ref.title):null,
+   names?h('div',{className:'subnote'},credit+' — '+names):null,
+   ref.kind!=='submission'&&ref.journal?h('div',{className:'subnote'},ref.journal):null,
+   doi?link('https://doi.org/'+doi,'DOI '+doi):null,
+   pmid?link('https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/','PubMed '+pmid):null));
+ }
+ return rows.length?h('details',{className:'scan-sources'},
+  h('summary',null,h('strong',null,'Sources and credits')),...rows):null;
+}
 function scanSample(React,node,cluster){
  if(node.children?.length)return null;
  const h=React.createElement,a=node.node_attrs||{},host=scanHost(a.host?.value),source=scanHost(a.source_host?.value);
- const fields=[['Isolate',scanIsolates.get(node.name)||'NA'],['Genotype',scanGenotype(a)],['ICTV status',a.ictv?.value||'Unknown'],['Host',host],['Collection date',a.collection_date?.value||'NA'],['Country',a.country?.value||'NA']];
+ const fields=[['Isolate',scanIsolates.get(node.name)||'NA'],['Genotype',scanGenotype(a)],['ICTV status',a.ictv?.value||'Unknown'],['Host',host]];
+ const shown=new Set();
+ for(const [key,label] of [['sample_type','Sample type'],['isolation_source','Isolation source'],['tissue_type','Tissue type'],['biosample_source','BioSample source'],['biosample_tissue','BioSample tissue']]){
+  const value=scanValue(a[key]?.value);
+  if(value&&!shown.has(value.toLowerCase())){
+   fields.push([label,value]);
+   shown.add(value.toLowerCase());
+  }
+ }
+ fields.push(['Collection date',a.collection_date?.value||'NA'],['Country',a.country?.value||'NA']);
  if(cluster)fields.push(['Representative',cluster.representative]);
  if(source!=='NA'&&source!==host)fields.push(['GenBank host',source]);
  const editable=scanNavigation.editHost===true&&window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&!scanIsHeld(node);
  return h(React.Fragment,null,
   h('div',{className:'scan-sample'},...fields.flatMap(([name,value])=>[h('span',{key:name},name),h('b',{key:name+'Value'},value)])),
+  scanSources(h,a),
   editable?h('button',{className:'scan-edit-genotype scan-edit-host',type:'button',onClick:()=>window.parent.postMessage({type:'scanellome-edit-host',name:window.SCAN_NAME,ticket:scanNavigation.ticket,accession:node.name},'*')},'Edit host'):null);
 }
 let scanFocus=null;
@@ -325,6 +389,9 @@ window.scanChanges=function(React,node){
   window.SCAN_DATA.meta?.scanellome?.lifecycle==='candidate'&&node.node_attrs?.candidate_status?.value?
    h('div',{className:'scope'},node.node_attrs.representative?.value!=='Representative'&&scanNewAccessions.has(node.name)?'New accession':node.node_attrs.candidate_status.value):null,
   scanSample(React,node,cluster),scanEditGenotype(React,node),scanCurate(React,node),
+  !node.children?.length&&window.parent!==window&&window.parent.scanHasORF1?.(scanNavigation.ticket,node.name)?
+   h('button',{type:'button',className:'scan-edit-genotype scan-orf1',onClick:()=>window.parent.scanOpenORF1(scanNavigation.ticket,node.name)},
+    cluster?.members.length>1?'ORF1 - Compare cluster':'Download ORF1'):null,
   cluster?scanClusterPanel(React,node,cluster):null,
   counts?h(scanMutations,{key:node.name,React,node,counts}):
    h('div',{className:'scope'},node.name===scanDiffs.root?'This is the root of the displayed tree.':'Mutation data unavailable.'));

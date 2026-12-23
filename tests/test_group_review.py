@@ -54,6 +54,16 @@ def test_no_sister_polytomy_or_split_species_alerts():
         assert review_groups(branch(b, c, d, side)) == []
 
 
+@pytest.mark.parametrize("label", ["Unclassified", "Unclassified-TTMV-007B"])
+def test_unclassified_tips_never_trigger_a_species_alert(label):
+    x, y, f, g, b, c, d = tips()
+    tree = branch(branch(branch(branch(x, y), f), g), b, c, d)
+    assert review_groups(tree)[0]["species"] == "species_x"
+    for tip in (x, y):
+        tip["node_attrs"]["species"]["value"] = label
+    assert review_groups(tree) == []
+
+
 def test_require_exact_group_boundaries():
     x, y, f, g, b, c, d = tips()
     inside = branch(branch(branch(x, y), f), g)

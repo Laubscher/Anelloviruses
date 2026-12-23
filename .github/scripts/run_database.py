@@ -1,5 +1,7 @@
 """Pass GitHub Actions inputs to the shared CLI."""
 
+from collections import Counter
+import csv
 import os
 import json
 from datetime import datetime
@@ -72,6 +74,49 @@ def pushed_request(env):
     return action, genus, request
 
 
+def survey_summary(root):
+    path = root / "input/snapshot.json"
+    if not path.is_file():
+        return ""
+    snapshot = json.loads(path.read_bytes())
+    if not snapshot.get("family_survey"):
+        return ""
+    lines = []
+    if "family_counts" in snapshot:
+        pending = int(snapshot["family_counts"].get("PENDING", 0))
+        lines.append(f"Family survey - {pending} pending. See `input/family_survey.tsv`.")
+    if "external_genera" in snapshot:
+        external = snapshot["external_genera"]
+        lines.append(f"Outside the catalogue - {external['exported']} CDS in {external['genera']} genus FASTAs, "
+                     f"{external['held']} held. See `input/external_genera/`.")
+    if "mirror" in snapshot:
+        data = snapshot["mirror"]["pending_scopes"]
+        lines.append(f"Taxonomy audit of pending records - {int(data.get('catalogue', 0))} catalogue, "
+                     f"{int(data.get('external', 0))} external, {int(data.get('unresolved', 0))} unresolved. "
+                     f"See input/mirror/index.html and review.tsv in the screened archive. "
+                     f"{int(snapshot['mirror']['review'])} flagged across the full audit.")
+    if "history_only_counts" in snapshot:
+        counts = snapshot["history_only_counts"]
+        lines.append(f"History only - {int(counts['total'])} recorded, {int(counts['matched'])} found in searches, "
+                     f"{int(counts['in_reference_files'])} in reference files. See `input/history_only.tsv`.")
+    return "".join("\n\n" + line for line in lines)
+
+
+def guide_summary(review):
+    path = review / "reports/group_preclassification.tsv"
+    if not path.is_file():
+        return ""
+    with path.open(newline="") as stream:
+        counts = Counter(row["method"] for row in csv.DictReader(stream, delimiter="\t"))
+    guided = counts.pop("patristic_distance", 0)
+    fallback = sum(counts.values())
+    text = f"\n\nGroup searches - {guided} ordered by IQ-TREE, {fallback} with the standard search order."
+    if fallback:
+        reasons = ", ".join(f"{key} ({n})" for key, n in sorted(counts.items()) if re.fullmatch("[a-z_]+", key))
+        text += f" Reasons - {reasons}."
+    return text + " See `reports/group_preclassification.tsv` in the review directory."
+
+
 def checkpoint_summary(root, env, status, selected, base):
     path = env.get("GITHUB_STEP_SUMMARY")
     if not path:
@@ -79,11 +124,14 @@ def checkpoint_summary(root, env, status, selected, base):
     try:
         if status == "screened":
             info = json.loads((root / "screened/screen.json").read_bytes())
-            details = f"Records to classify — {len(info['passing'])}."
+            details = f"Records to classify — {len(info['passing'])}." + survey_summary(root)
         else:
             plan = json.loads((root / "cycle-plan.json").read_bytes())
-            info = json.loads((root / plan.get("review_directory", "review") / "run.json").read_bytes())
-            details = f"Proposed additions — {int(info['candidates'])}. Awaiting the candidate commit."
+            review = root / plan.get("review_directory", "review")
+            info = json.loads((review / "run.json").read_bytes())
+            details = f"Proposed additions — {int(info['candidates'])}. Awaiting the candidate commit." + guide_summary(review)
+            if info.get("outside_group_skips"):
+                details += f" Out-of-group alignments ruled out below the threshold - {int(info['outside_group_skips']):,}."
         with open(path, "a", encoding="utf-8") as stream:
             stream.write(f"### Checkpoint ready / {status} / {', '.join(selected)} / {base[:12]}\n\n{details}\n")
     except (OSError, KeyError, ValueError, TypeError, AttributeError):
@@ -246,6 +294,7 @@ def _run():
             Path.cwd(), root, result, base_sha=base, origin_sha=env.get("GITHUB_SHA") or base,
             run_id=int(env.get("GITHUB_RUN_ID") or "0"),
             run_attempt=int(env.get("GITHUB_RUN_ATTEMPT") or "1"),
+            identity_mode=mode, run_context=env if env.get("GITHUB_ACTIONS") == "true" else None,
         )
         if env.get("GITHUB_OUTPUT"):
             with open(env["GITHUB_OUTPUT"], "a") as stream:
@@ -255,6 +304,10 @@ def _run():
     elif mode in {"check", "download"}:
         root.mkdir()
         command = ["download", *selected, "--out", str(root / "input")]
+        from scanellome_db.candidate_cycle import expanded_update
+        from scanellome_db.repository import Repository
+        if expanded_update(Repository(Path.cwd()), selected, version):
+            command += ["--family-survey"]
         if mode == "check":
             command += ["--check"]
         call(command)
@@ -290,6 +343,20 @@ def _run():
                       else "Results saved as an artifact. No database changes or publication.\n\n")
         if mode in {"update", "representatives"} and result["status"] == "incomplete":
             summary.write("**Some genera are incomplete. Successful finalized data are retained; inspect cycle.json.**\n\n")
+        if mode == "update" and "genus_review" in result:
+            n = len(result["genus_review"]["projected"])
+            summary.write(f"Genus preclassification - {n} provisional tree placements for review. "
+                          "No species assigned by this step. See `genus_preclassification/placements.tsv`.\n\n")
+        if mode in {"check", "download"}:
+            summary.write(survey_summary(root) + "\n\n")
+        for table in sorted((root / "representatives").glob("*/identities/summary.json")):
+            pairs = json.loads(table.read_bytes())
+            summary.write(f"### Pairwise nucleotide identities - {table.parents[1].name}\n\n"
+                          f"{pairs['pair_count']:,} stored pairs. {pairs['member_archive_hits']:,} "
+                          "comparisons reused from dev for member assignment. "
+                          "See `" + table.parent.relative_to(root).as_posix()
+                          + "/index.html` and the TSV files in the database artifact. "
+                          f"Report parts - {pairs['report_parts']}.\n\n")
         for table in root.rglob("3seq-review.tsv"):
             summary.write("### 3SEQ - manual review required\n\n```text\n" + table.read_text()[:64000] + "```\n\n")
         for path in root.rglob("summary.tsv"):

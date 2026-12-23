@@ -1,0 +1,31 @@
+{
+  "format": "zlib; strict upper triangle by row; uint16 LE matches, uint16 LE aligned columns",
+  "genus": "Omegatorquevirus",
+  "groups": {
+    "genus": {
+      "compressed_sha256": "200bfbdf9697832b550ba451f5ac692c0dbfd1d1c7ac76cea6b5cdae57738561",
+      "data_sha256": "5754d13ff3097e8361aa467f478e6f892292bed3f2c219bc6d3888314545f902",
+      "records_sha256": "c4f8de2f0681f9df88e1f611c62f092afb5e3d535c3157afb471a6a058876f09",
+      "size": 2
+    }
+  },
+  "method": {
+    "algorithm": "Global nucleotide alignment, Needleman-Wunsch, first optimal traceback",
+    "ambiguity": "Exact IUPAC symbol matches",
+    "engine": "biopython",
+    "gap_cost": "2.5 per base, including terminal gaps",
+    "gap_extend": -2.5,
+    "gap_open": -2.5,
+    "genetic_code": 1,
+    "group_threshold": ">=64",
+    "identity": "100 * identical_nucleotide_columns / aligned_columns_including_gaps",
+    "matrix": "SCANellome representative nucleotide scores (match +1, mismatch -2, IUPAC table)",
+    "pair_order": "Lexicographic on nucleotide strings",
+    "python_package": "1.85",
+    "revision": "2026-12-23-nt-direct1",
+    "species_threshold": ">69",
+    "terminal_stop": "Included in the global nucleotide alignment",
+    "translation": "ORF1 validation only"
+  },
+  "schema": "scanellome-nt-blocks-v1"
+}

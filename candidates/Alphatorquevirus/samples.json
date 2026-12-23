@@ -1,0 +1,140 @@
+{
+  "MZ969341.1": {
+    "collection_date": "2019",
+    "country": "Sweden",
+    "isolate": "P15003_1032",
+    "source_host": "Homo sapiens"
+  },
+  "PP255584.1": {
+    "collection_date": "07-May-2020",
+    "country": "Brazil",
+    "isolate": "67287",
+    "source_host": "Homo sapiens"
+  },
+  "PP255587.1": {
+    "collection_date": "07-May-2020",
+    "country": "Brazil",
+    "isolate": "67287",
+    "source_host": "Homo sapiens"
+  },
+  "PP255649.1": {
+    "collection_date": "11-May-2020",
+    "country": "Brazil",
+    "isolate": "67601",
+    "source_host": "Homo sapiens"
+  },
+  "PP255784.1": {
+    "collection_date": "11-May-2020",
+    "country": "Brazil",
+    "isolate": "67222",
+    "source_host": "Homo sapiens"
+  },
+  "PX725949.1": {
+    "collection_date": "13-Aug-2013",
+    "country": "Argentina",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "PX725950.1": {
+    "collection_date": "10-Sep-2013",
+    "country": "Argentina",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "PX725951.1": {
+    "collection_date": "13-Aug-2013",
+    "country": "Argentina",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "PZ016448.1": {
+    "collection_date": "19-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "B_17_gttv4",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ016449.1": {
+    "collection_date": "20-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "DEL_gttv4",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ016450.1": {
+    "collection_date": "19-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "B_17_gttv3",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ016451.1": {
+    "collection_date": "19-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "B_17_gttv1",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ016452.1": {
+    "collection_date": "19-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "B_17_gttv2",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ016453.1": {
+    "collection_date": "17-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "JOO_gttv2",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ726288.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_1S_DNA_170",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726337.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_334",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726467.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_9S_DNA_335",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726468.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_9S_DNA_369",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726476.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_12S_DNA_558",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726528.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_480",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726713.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_4S_DNA_547",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726775.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_16S_DNA_217",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726805.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_19S_DNA_609",
+    "source_host": "Homo sapiens"
+  }
+}

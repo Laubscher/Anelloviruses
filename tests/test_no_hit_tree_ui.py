@@ -17,7 +17,7 @@ const before=JSON.stringify(record);
 const copy=displayDataset(record);
 const filterable=copy.meta.colorings.every(row=>{
  const label=copy.tree.node_attrs[row.key].value;
- return label==='Unassigned (no hit)'&&row.scale[0][0]===label;
+ return label==='Unclassified (no hit)'&&row.scale[0][0]===label;
 });
 const unchanged=before===JSON.stringify(record),ids=noHitAccessions(record);
 record.preview.whole_tree=false;

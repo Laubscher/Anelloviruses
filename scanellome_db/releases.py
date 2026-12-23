@@ -8,6 +8,7 @@ from .candidate_state import SCHEMA, directory
 from .config import GENERA, locked, save_json
 from .core import digest, read_ictv, write_fasta, write_tsv
 from .metadata import annotated_records, fields, previous, version
+from .mirror_catalog import require_publishable
 
 
 def _candidate_warning(repo, genus, release, label, selected_sha):
@@ -37,7 +38,7 @@ def assemble_global(repo, output, *, release, inputs=None, genera=None):
     output = repo.output(output)
     genera = list(genera or GENERA.values())
     inputs = inputs or {}
-    if set(inputs) - set(genera):
+    if set(genera) - set(GENERA.values()) or set(inputs) - set(genera):
         raise ValueError("An input FASTA belongs to a genus outside the selected scope")
     existing = list(repo.fasta.glob("Anellovirus_*.fasta"))
     if existing and version(release) <= version(
@@ -60,6 +61,7 @@ def assemble_global(repo, output, *, release, inputs=None, genera=None):
                 )
             hashes[str(path)] = digest(path)
             batch = annotated_records(path, ictv=ictv)
+            require_publishable(batch)
             if records.keys() & batch.keys() or any(
                 fields(h)["GENUS"] != genus for h, _ in batch.values()
             ):

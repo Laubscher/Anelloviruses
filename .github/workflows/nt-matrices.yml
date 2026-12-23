@@ -1,0 +1,53 @@
+name: SCANellome - direct nucleotide matrices
+on:
+  push:
+    branches: [dev]
+    paths:
+      - 'identities_nt/**'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Check cached values, update missing pairs or recalculate every pair
+        type: choice
+        options: [check, refresh, rebuild]
+        default: check
+      genus:
+        description: Genus
+        type: choice
+        options: [all, alpha, beta, gamma, he, sade, yod, lamed, mem, samek, omega, epsilon, zeta]
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  nt:
+    if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check direct identities and nearest representatives
+        env:
+          MODE: ${{ inputs.mode || 'check' }}
+          GENUS: ${{ inputs.genus || 'all' }}
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[all]'
+          .venv/bin/python -I -c "from scanellome_db.nt_direct import counts; assert counts is not None"
+          .venv/bin/python -I -u -m scanellome_db.nt_matrices --repo "$PWD" \
+            --genus "$GENUS" --mode "$MODE" --workers "$(nproc | awk '{print ($1>4 ? 4 : $1)}')" \
+            --output "$RUNNER_TEMP/nt-report" --audit-links
+      - name: Save report, strict 95 percent alerts and optional blocks
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: nucleotide-matrices-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/nt-report/*.tsv
+            ${{ runner.temp }}/nt-report/audit/*/*.tsv
+            ${{ runner.temp }}/nt-report/identities_nt/
+          if-no-files-found: error
+          retention-days: 14

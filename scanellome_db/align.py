@@ -1,4 +1,4 @@
-"""Global protein alignment in C and nucleotide identity over aligned codons."""
+"""Direct global nucleotide identity and separate protein traces for review."""
 
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
@@ -11,23 +11,24 @@ from .codons import CODON_TABLE, IUPAC, amino_options
 from .core import GROUP_MIN, SPECIES_BOUNDARY, InvalidORF1
 
 METHOD = {
-    "revision": "2026-10-21-protein1",
-    "engine": "parasail",
-    "python_package": "1.3.4",
-    "algorithm": "Global protein alignment, nw_trace_striped_16 with scan_32 on saturation",
-    "matrix": "BLOSUM62",
-    "gap_open": 11,
-    "gap_extend": 1,
-    "gap_cost": "11 + (length - 1), including terminal gaps",
+    "revision": "2026-12-23-nt-direct1",
+    "engine": "biopython",
+    "python_package": "1.85",
+    "algorithm": "Global nucleotide alignment, Needleman-Wunsch, first optimal traceback",
+    "matrix": "SCANellome representative nucleotide scores (match +1, mismatch -2, IUPAC table)",
+    "gap_open": -2.5,
+    "gap_extend": -2.5,
+    "gap_cost": "2.5 per base, including terminal gaps",
     "genetic_code": 1,
-    "translation": "Literal codons, ATG=M and ACG=T, no frameshift correction",
-    "terminal_stop": "Removed before translation and included in nucleotide identity",
-    "identity": "100 * identical_nucleotide_columns / max_raw_nucleotide_length",
-    "ambiguity": "Unresolved residues use X. Nucleotide identity uses exact IUPAC symbol matches.",
+    "translation": "ORF1 validation only",
+    "terminal_stop": "Included in the global nucleotide alignment",
+    "identity": "100 * identical_nucleotide_columns / aligned_columns_including_gaps",
+    "ambiguity": "Exact IUPAC symbol matches",
     "species_threshold": f">{SPECIES_BOUNDARY}",
     "group_threshold": f">={GROUP_MIN}",
     "pair_order": "Lexicographic on nucleotide strings",
 }
+
 
 @dataclass(frozen=True)
 class Translation:
@@ -121,20 +122,24 @@ def projected_matches(result, first, second):
     return matches
 
 
+@lru_cache(maxsize=32768)
+def _composition(sequence):
+    return tuple(sequence.count(base) for base in IUPAC)
+
+
 class Comparator:
     def __init__(self, cache_size=20000, threads=1):
         try:
-            import parasail
-        except ImportError as exc:
-            raise RuntimeError("Missing parasail package") from exc
-        if importlib.metadata.version("parasail") != METHOD["python_package"]:
-            raise RuntimeError("Expected parasail " + METHOD["python_package"])
+            version = importlib.metadata.version("biopython")
+        except importlib.metadata.PackageNotFoundError as exc:
+            raise RuntimeError("Missing biopython package") from exc
+        if version != METHOD["python_package"]:
+            raise RuntimeError("Expected biopython " + METHOD["python_package"])
         if threads < 1 or cache_size < 0:
             raise ValueError("Invalid thread count or cache size")
-        self.parasail, self.matrix = parasail, parasail.blosum62
         self.cache = OrderedDict()
         self.cache_size = cache_size
-        self.calls = self.cache_hits = self.length_skips = 0
+        self.calls = self.cache_hits = self.length_skips = self.group_skips = 0
         self.lock = Lock()
         self.pool = ThreadPoolExecutor(max_workers=threads) if threads > 1 else None
 
@@ -148,38 +153,62 @@ class Comparator:
 
         return self.pool.map(pair, references) if self.pool else map(pair, references)
 
-    def compare(self, reference, query, minimum=0):
-        first, second = prepare_sequence(reference), prepare_sequence(query)
+    def compare_other_groups(self, references, query, minimum):
+        """Use the optional rejection bound only in guided out-of-group searches."""
+        def pair(reference):
+            return self.compare(reference, query, minimum, outside_group=True)
+
+        return self.pool.map(pair, references) if self.pool else map(pair, references)
+
+    def protein_trace(self, first, second):
+        """Reproduce historical protein evidence without affecting direct identities."""
+        import parasail
+        if importlib.metadata.version("parasail") != "1.3.4":
+            raise RuntimeError("Expected parasail 1.3.4 for historical protein traces")
+        result = parasail.nw_trace_striped_16(
+            first.protein, second.protein, 11, 1, parasail.blosum62
+        )
+        if result.saturated:
+            result = parasail.nw_trace_scan_32(
+                first.protein, second.protein, 11, 1, parasail.blosum62
+            )
+        if result.saturated:
+            raise RuntimeError("Parasail saturation")
+        return result
+
+    def compare(self, reference, query, minimum=0, *, outside_group=False):
+        coding_translation(reference)
+        coding_translation(query)
         denominator = max(len(reference), len(query))
         if 100 * min(len(reference), len(query)) < minimum * denominator:
             with self.lock:
                 self.length_skips += 1
             return None
         if reference > query:
-            reference, query, first, second = query, reference, second, first
+            reference, query = query, reference
         key = (reference, query)
         with self.lock:
             if key in self.cache:
                 self.cache_hits += 1
                 self.cache.move_to_end(key)
                 return self.cache[key]
+        if outside_group and reference != query:
+            # A codon-constrained bound is unsound for independent nucleotide gaps.
+            upper = sum(map(min, _composition(reference), _composition(query)))
+            if 100 * upper < minimum * denominator:
+                with self.lock:
+                    self.group_skips += 1
+                return None
         if reference == query:
             matches = len(reference)
         else:
-            result = self.parasail.nw_trace_striped_16(
-                first.protein, second.protein, 11, 1, self.matrix
-            )
-            if result.saturated:
-                result = self.parasail.nw_trace_scan_32(
-                    first.protein, second.protein, 11, 1, self.matrix
-                )
-            if result.saturated:
-                raise RuntimeError("Parasail saturation")
-            matches = projected_matches(result, first, second)
+            from .nt_direct import measure
+            matches, denominator = measure(reference, query)
             with self.lock:
                 self.calls += 1
-        if not 0 <= matches <= min(len(reference), len(query)):
-            raise RuntimeError("Invalid match count")
+        if not (0 <= matches <= min(len(reference), len(query))
+                and max(len(reference), len(query)) <= denominator <= len(reference) + len(query) - matches):
+            raise RuntimeError("Invalid alignment counts")
         value = (Fraction(100 * matches, denominator), matches, denominator)
         with self.lock:
             self.cache[key] = value

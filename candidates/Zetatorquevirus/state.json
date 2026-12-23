@@ -1,0 +1,21 @@
+{
+  "all_sequences_sha256": "2e57ce030be97747ce53e783002b97e587398d45544c7bb4455389917dea0a40",
+  "base_commit": "18de9b64f7ca9f0366c7c9c735827bf960eb05b5",
+  "counts": {
+    "eligible_sequences": 1,
+    "open_review": 2,
+    "representatives": 1,
+    "tree_sequences": 1
+  },
+  "generation": 3,
+  "genus": "Zetatorquevirus",
+  "members_sha256": "a84d309a0e383f994dfbc8158fc17011000ef9599ee72d40f104bfa086b7c6d6",
+  "parent_state_sha256": "973a87ea2e9a231c6a7ac9d44679dafba17b331c5c1f51ae4ca25f056f215cfa",
+  "representatives_sha256": "2e57ce030be97747ce53e783002b97e587398d45544c7bb4455389917dea0a40",
+  "review_sha256": "1caf1ba41c4e131cbfc8d9a2f50614c7307d20ee60d680c0860104cd1ec22a16",
+  "review_tsv_sha256": "a94c1e724e042f5059d667277dfb3336fb30f9df2572895a1ca5d13271b956a7",
+  "samples_sha256": "fa45e3439547c9f503b2cb780df33bae626a0b4707664c149579ff139abef5b9",
+  "schema": "scanellome-candidate-state-v1",
+  "target_version": "2026.2",
+  "tree_snapshot_sha256": "275e6e529e130b7692d59777c46e1944f40d2091198372730e832ffb0c8d05a6"
+}

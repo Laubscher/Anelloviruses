@@ -13,6 +13,7 @@ import tempfile
 
 from ..config import GENERA, GROUPS, locked, source_fingerprint
 from ..core import accession, atomic_bytes
+from ..genus_overlay import species_totals
 from ..metadata import ALPHA_GROUPS, fields, version
 from ..registry import migrate_bytes, parse
 from ..repository import Repository
@@ -291,12 +292,13 @@ def _inspect(repo_root, export_dir, *, alignment="protein-x", group=None):
         ),
         diagnostics_by_accession=dict(sorted(translated.items())),
     )
+    labels = Counter(m["species"] for m in metadata.values())
     report = dict(
         schema="scanellome-candidate-tree-inputs-v1", genus=genus, version=release,
         lifecycle="candidate", scope=scope, alignment=alignment,
         translation=translation,
         ready=not issues, tree_status="ready" if not issues else "blocked", counts=dict(sequences=len(rows), representatives=representative_count,
-            species=len({m["species"] for m in metadata.values()}), unique_sequences=len(set(rows.values())),
+            species=len(species_totals(labels)), unique_sequences=len(set(rows.values())),
             issues=len(issues), warnings=len(warnings)),
         groups=group_counts, issues=issues, warnings=warnings, provenance=provenance,
     )
@@ -304,7 +306,7 @@ def _inspect(repo_root, export_dir, *, alignment="protein-x", group=None):
         report["new_representatives"] = sorted((set(rows) & representative_ids) - published_ids)
     if selected_group is not None:
         report["group"] = selected_group
-    stats = dict(n=len(rows), r=representative_count, sp=report["counts"]["species"], unique=report["counts"]["unique_sequences"], rep_version=release)
+    stats = dict(n=len(rows), r=representative_count, sp=len(labels), unique=report["counts"]["unique_sequences"], rep_version=release)
     if group_counts:
         stats["groups"] = group_counts
     return report, (canonical_fasta(rows), metadata, stats, annotations)
@@ -351,7 +353,7 @@ def build_candidate(repo_root, export_dir, output_dir, *, threads=2, alignment="
                         shutil.copyfile(Path(prepared_pair) / name, folder / name)
                     result = candidate_record(folder, stats, report, date)
                     mafft = result["aligner"]
-                    inference = "IQ-TREE 2 - NT (GTR+F+G4)"
+                    inference = result["json"]["meta"]["description"]
                 after, _ = _inspect(repo.root, export_dir, alignment=alignment, group=group)
                 if after != report:
                     report["issues"].append(dict(code="inputs_changed", accession="", path="run.json", detail="Candidate inputs or repository curation changed during tree construction"))
@@ -365,6 +367,7 @@ def build_candidate(repo_root, export_dir, output_dir, *, threads=2, alignment="
                     result["preview"]["group"] = group
                 result["provenance"] = report["provenance"]
                 result["proposed_metadata"] = annotations
+                result["species"] = species_totals(result["species"])
                 result["alignment"] = alignment
                 result["translation"] = report["translation"]
                 result["preview"]["warnings"] = [

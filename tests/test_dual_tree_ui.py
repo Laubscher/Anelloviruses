@@ -8,11 +8,16 @@ from test_candidate_ui import candidate
 from test_group_ui import HERE, run_js
 
 
-@pytest.mark.parametrize("mode", ["offline", "web", "whole", "public"])
-def test_candidate_topology_switch(candidate, mode):
+@pytest.mark.parametrize("mode,engine", [
+    ("offline", "IQ-TREE"), ("web", "IQ-TREE"), ("whole", "IQ-TREE"), ("public", "IQ-TREE"),
+    ("offline", "FastTree"), ("web", "FastTree"), ("whole", "FastTree"),
+])
+def test_candidate_topology_switch(candidate, mode, engine):
     candidate.update(iqtree={"version": "2.3", "models": {"nt": "GTR+F+G4", "aa": "LG+F+G4"},
                              "sh_alrt": 1000, "ufboot": 1000},
                      annotation_context={"generation": 5}, curation_context={"generation": 5})
+    if engine == "FastTree":
+        candidate["iqtree"] = {"engine": engine, "version": "2.1.11", "models": {"nt": "GTR+CAT", "aa": "LG+CAT"}}
     if mode == "whole":
         candidate["preview"]["whole_tree"] = True
     if mode == "public":
@@ -24,6 +29,7 @@ def test_candidate_topology_switch(candidate, mode):
 const assert=require('node:assert/strict'),{gzipSync}=require('node:zlib');
 const {webcrypto,createHash}=require('node:crypto');
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
+const engine=record.iqtree.engine||'IQ-TREE';
 const section=scenario==='public'?'phylogeny':'candidates';
 const location=new URL('https://example.test/'+section+'/example.html?molecule=aa');
 const files=new Map(),elements=new Map(),saved=[];
@@ -70,8 +76,15 @@ function embedded(key){return JSON.parse(reader.srcdoc.split('id="'+key+'">')[1]
   assert.equal(location.searchParams.get('molecule'),kind);
   assert.equal(view.annotation_context,sets.example.annotation_context);
   assert.equal(view.curation_context,sets.example.curation_context);
-  assert.match(el('genusMethods').innerHTML,/IQ-TREE 2\.3/);
-  assert.doesNotMatch(el('genusMethods').innerHTML,/FastTree/);
+  assert(document.title.includes(engine+' '+kind.toUpperCase()));
+  const methods=el('genusMethods').innerHTML;
+  if(engine==='FastTree'){
+   assert.match(methods,/FastTree 2\.1\.11.*GTR\+CAT.*LG\+CAT.*SH-like local support/);
+   assert.doesNotMatch(methods,/IQ-TREE|UFBoot|SH-aLRT|NaN/);
+  }else{
+   assert.match(methods,/IQ-TREE 2\.3/);
+   assert.doesNotMatch(methods,/FastTree/);
+  }
   const data=embedded('auspice-dataset'),nav=embedded('scan-navigation'),table=embedded('scan-comparisons');
   assert.equal(data.tree.children[1].name,aa?'AC2':'AC3');
   assert.equal(data.meta.scanellome.molecule,kind);
@@ -90,12 +103,17 @@ function embedded(key){return JSON.parse(reader.srcdoc.split('id="'+key+'">')[1]
   reader.contentDocument={addEventListener(){},getElementById(){return {textContent:JSON.stringify(nav)}}};
   reader.load();
   const react={createElement:(_tag,_props,...children)=>children};
-  assert.match(reader.contentWindow.scanHover(react,{node_attrs:{sh_alrt:{value:0},ufboot:{value:93}}})[0][0],/SH-aLRT 0% - UFBoot 93%/);
+  const hover=attrs=>reader.contentWindow.scanHover(react,{node_attrs:attrs});
+  assert.equal(hover({}),null);
+  if(engine==='FastTree'){
+   assert.equal(hover({sh_like:{value:0}})[0][0],'SH-like local support 0');
+   assert.equal(hover({sh_like:{value:0.983}})[0][0],'SH-like local support 0.983');
+  }else assert.match(hover({sh_alrt:{value:0},ufboot:{value:93}})[0][0],/SH-aLRT 0% - UFBoot 93%/);
   el('nwk').onclick();el('json').onclick();
   const [nwk,json]=saved.splice(0);
-  assert(nwk[0].endsWith('-IQ-TREE-'+kind.toUpperCase()+'.nwk'));
+  assert(nwk[0].endsWith('-'+engine+'-'+kind.toUpperCase()+'.nwk'));
   assert.equal(nwk[1],aa?alternate.newick:record.newick);
-  assert(json[0].endsWith('-IQ-TREE-'+kind.toUpperCase()+'.json'));
+  assert(json[0].endsWith('-'+engine+'-'+kind.toUpperCase()+'.json'));
   assert.deepEqual(JSON.parse(json[1]).tree,data.tree);
   const old=serial;
   await el('tree'+other.toUpperCase()).onclick();
@@ -168,3 +186,34 @@ def test_versioned_representative_download_matches_current_candidate(candidate):
     assert f'download="Alphatorquevirus_2026.2.fasta" {link}' in render_preview(candidate, public=True)
     candidate["candidate_publication"]["target_version"] = '2026.1" onclick="malformed'
     assert f'<a download {link}' in render_preview(candidate, public=True)
+
+
+def test_fasttree_preview_labels_both_trees_and_keeps_their_own_support(tmp_path):
+    from scanellome_db.candidate_pages import sha256
+    from scanellome_db.visualization import dual_trees, render_pages
+    from test_candidate_ui import embedded
+    from test_iq_whole_pair import prepared
+
+    args = prepared(tmp_path)
+    path = tmp_path / "iq.json"
+    manifest = json.loads(path.read_bytes())
+    for key in ("seed", "sh_alrt", "ufboot"):
+        del manifest[key]
+    manifest.update(engine="FastTree", version="2.1.11", models=dual_trees.FASTTREE_MODELS)
+    for molecule, tree in (("nt", "((A:1,B:1)0.901:0.1,C:1,D:1);"), ("aa", "((A:1,C:1)0.775:0.4,B:1,D:1);")):
+        (tmp_path / dual_trees.TREES[molecule]).write_text(tree)
+        manifest["tree_sha256"][molecule] = sha256(tree.encode())
+    path.write_text(json.dumps(manifest))
+    record = dual_trees.candidate_record(*args)
+    record["preview"] = dict(input_kind="candidate_sequences", label="Candidate", source_label="snapshot",
+                             candidates=4, references=0)
+    doc = render_pages.render_preview(record)
+    assert 'aria-label="FastTree topology"' in doc and "<strong>FastTree</strong>" in doc
+    assert "The Newick preserves the selected FastTree topology" in doc
+    assert "The Newick preserves the selected IQ-TREE topology" not in doc
+    aa = embedded(doc, "iq-aa")
+    assert "FastTree 2.1.11 - AA (LG+CAT)" in aa["description"]
+    assert "FastTree 2.1.11 - NT (GTR+CAT)" in record["json"]["meta"]["description"]
+    for tree, support in ((record["json"]["tree"], 0.901), (aa["tree"], 0.775)):
+        assert any(child["node_attrs"].get("sh_like") == {"value": support} for child in tree["children"])
+        assert all(not {"sh_alrt", "ufboot"}.intersection(child["node_attrs"]) for child in tree["children"])

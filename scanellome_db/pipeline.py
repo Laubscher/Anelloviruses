@@ -1,6 +1,7 @@
 """Classify sequences with sequential assignments and parallel pairwise comparisons."""
 
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 import os
 import json
@@ -23,33 +24,44 @@ from .core import (
     write_fasta,
     write_tsv,
 )
-from .metadata import accession_filename, annotation, prior
+from .metadata import SPECIES_METADATA, accession_filename, annotation, prior
 from .policy import CurationPolicy
-from .reference_check import check_references
+from .reference_check import check_references, reference_minimum
 from .reference_decisions import ReferenceFlags, accepted_references, matches_reference
 
 SHEET = ["genus", "accession", "status", "reason"]
 
 
-def screen(repo, work, folder, ledger, threads, policy, *, orf1=False, keep=False):
+def _minima(raw, genus, rows):
+    """Select only the active rows, including any reassessed quarantine entries."""
+    saved = raw["files"][genus].get("minimum_by_accession")
+    if saved is None:
+        return {}
+    return {accession(header): saved[accession(header)] for header, _ in rows}
+
+
+def screen(repo, work, folder, ledger, threads, policy, *, orf1=False, keep=False, partial=None,
+           snapshot=None):
     passing = []
     for genus, rows in work.items():
         if not rows:
             continue
+        minima = _minima(snapshot, genus, rows) if snapshot is not None else {}
         dest = folder / genus
         dest.mkdir(parents=True)
         if orf1:
             unique, issues = [], []
             for header, seq in rows:
                 try:
-                    validate_extraction(seq, header)
+                    validate_extraction(seq, header, minimum=minima.get(accession(header), 1800))
                 except InvalidORF1 as exc:
                     issues.append((accession(header), "invalid_orf1: " + str(exc), 0))
                 else:
                     unique.append((accession(header), seq))
             write_fasta(dest / "ORF1_candidates.fasta", unique)
         else:
-            unique, issues = extract_orfs(rows, repo.src, dest, threads=threads)
+            options = {"minimum_by_accession": minima} if minima else {}
+            unique, issues = extract_orfs(rows, repo.src, dest, threads=threads, **options)
         ids = {accession(h): h for h, _ in rows}
         require(
             Counter([a for a, _ in unique] + [a for a, _, _ in issues])
@@ -57,25 +69,21 @@ def screen(repo, work, folder, ledger, threads, policy, *, orf1=False, keep=Fals
             "Incomplete ORF inventory for " + genus,
         )
         for acc, reason, _ in issues:
-            ledger.append(
-                (
-                    genus,
-                    ids[acc],
-                    "processed" if reason == "no_complete_ORF" else "review",
-                    reason,
-                )
-            )
+            key = ids[acc]
+            status = "processed" if reason == "no_complete_ORF" else "review"
+            if partial and key in partial and status == "processed":
+                status, reason = "review", partial[key] + "+" + reason
+            ledger.append((genus, key, status, reason))
         for acc, seq in unique:
             reasons = policy.quality(seq)
             if reasons:
-                ledger.append(
-                    (
-                        genus,
-                        ids[acc],
-                        "excluded" if "ambiguity_over_0.5pct" in reasons else "review",
-                        "+".join(reasons),
-                    )
-                )
+                key = ids[acc]
+                status = "excluded" if "ambiguity_over_0.5pct" in reasons else "review"
+                if partial is not None and (key in partial or seq.startswith("ACG")):
+                    status = "review"
+                    if key in partial:
+                        reasons = [partial[key], *reasons]
+                ledger.append((genus, key, status, "+".join(reasons)))
             else:
                 passing.append((acc, seq, genus, ids[acc]))
         if not keep:
@@ -86,17 +94,18 @@ def screen(repo, work, folder, ledger, threads, policy, *, orf1=False, keep=Fals
 def prepare_inputs(repo, snapshot, output, threads):
     policy = CurationPolicy.load(repo.curation)
     with locked(repo.src, shared=True):
-        raw, work, ledger = load_snapshot(repo, snapshot, policy)
+        raw, work, ledger = load_snapshot(repo, snapshot, policy, reassess_partial=True)
         output.mkdir()
         initial = len(ledger)
-        passing = screen(repo, work, output / "orf", ledger, threads, policy, orf1=raw.get("orf1", False))
+        passing = screen(repo, work, output / "orf", ledger, threads, policy, orf1=raw.get("orf1", False),
+                         partial=raw.get("reassessed", {}), snapshot=raw)
         decisions = ledger[initial:]
         save_json(output / "screen.json", dict(
             input_sha256=digest(snapshot / "snapshot.json"), passing=passing, decisions=decisions))
         print(f"ORF1 screening complete - {len(passing)} eligible, {len(decisions)} other decisions", flush=True)
 
 
-def _screened_inputs(prepared, snapshot, work, ledger, reports):
+def _screened_inputs(prepared, snapshot, work, ledger, reports, raw):
     saved = json.loads((prepared / "screen.json").read_bytes())
     require(saved["input_sha256"] == digest(Path(snapshot) / "snapshot.json"),
             "Prepared inputs do not match the snapshot")
@@ -107,6 +116,9 @@ def _screened_inputs(prepared, snapshot, work, ledger, reports):
     actual.update((g, k) for g, k, _, _ in decisions)
     require(expected == actual and all(accession(k) == a for a, seq, g, k in passing),
             "Prepared inputs differ from the current work list")
+    for acc, sequence, genus, header in passing:
+        minimum = raw["files"][genus].get("minimum_by_accession", {}).get(acc, 1800)
+        validate_extraction(sequence, header, minimum=minimum)
     if (prepared / "orf").exists():
         shutil.copytree(prepared / "orf", reports / "orf")
     ledger.extend(decisions)
@@ -127,6 +139,7 @@ def reference_flags(repo, refs, raw, policy):
         signals.setdefault(acc, set()).add(reason)
     flagged = {}
     decisions = accepted_references(repo)
+    minimum = reference_minimum(repo.src)
     verified = set()
     buckets = [(root, entries, True) for root, entries in refs.by_root.items()]
     buckets += [(root, entries, False) for groups in refs.groups.values()
@@ -145,7 +158,7 @@ def reference_flags(repo, refs, raw, policy):
             reasons = set(signals.get(acc, ()))
             if set(seq) - set("ACGT"):
                 reasons.update(policy.quality(seq))
-            if len(seq) < 1800 or seq[:3] not in ("ATG", "ACG"):
+            if len(seq) < minimum(acc, seq) or seq[:3] not in ("ATG", "ACG"):
                 reasons.add("historical_boundary_warning")
             if reasons:
                 flagged.setdefault(acc, set()).update(reasons)
@@ -156,7 +169,8 @@ def reference_flags(repo, refs, raw, policy):
 
 def classify_batch(
     repo, passing, refs, compare, statuses, flags, raw, stage, reports, ledger,
-    *, quality_gate=None, previous_by_genus=None, revision_paths=None, recheck=None,
+    *, quality_gate=None, previous_by_genus=None, revision_paths=None, recheck=None, auto_policy=None,
+    guide_threads=None,
 ):
     if isinstance(flags, ReferenceFlags):
         flags.write(reports / "reference_flags.tsv")
@@ -168,7 +182,16 @@ def classify_batch(
     ictv = {species: str(status).lower() for species, status in statuses.items()}
     classifier = Classifier(refs, compare, statuses)
     classifier.exhaustive_groups = quality_gate is not None
+    if guide_threads and classifier.exhaustive_groups:
+        from .screening.group_guide import GroupGuide
+        classifier.group_guide = GroupGuide()
+        classifier.group_guide.plan(refs, passing, blocking, reports, guide_threads)
     accepted, routing, matches, traced, proposals = [], {}, {}, {}, {}
+    changes, start_log = {}, {}
+    if auto_policy is not None:
+        from .auto_start import resolve_start
+        from .start_alerts import known_starts
+        exceptions = known_starts(repo.root)
     pending = sorted(passing)
     pass_id = 0
     while pending:
@@ -179,7 +202,20 @@ def classify_batch(
             if i > 1 and (i - 1) % 100 == 0:
                 print(f"Classified {i - 1}/{len(pending)}", flush=True)
             try:
-                hits, sp, decision, sources, steps = classifier.decide(acc, seq, g)
+                result = classifier.decide(acc, seq, g)
+                if auto_policy is not None and seq.startswith("ACG"):
+                    result, revised, why = resolve_start(
+                        classifier, result, acc, seq, g, auto_policy, exceptions, start_log,
+                        minimum=raw["files"][g].get("minimum_by_accession", {}).get(acc, 1800))
+                    if why:
+                        ledger.append((g, key, "review", why))
+                        routing[acc] = (key, g, "", pass_id, why, "")
+                        classifier.forget(acc)
+                        continue
+                    if revised != seq:
+                        changes[acc] = revised
+                        seq = revised
+                hits, sp, decision, sources, steps = result
             except (InvalidORF1, ValueError) as exc:
                 if quality_gate is None:
                     raise
@@ -304,6 +340,11 @@ def classify_batch(
                 ledger.append((genus, key, "review", routing[a][4]))
             break
         pending = unresolved
+    if getattr(classifier, "group_guide", None) is not None:
+        classifier.group_guide.save(reports)
+    if auto_policy is not None:
+        from .auto_start import record_changes
+        record_changes(reports, passing, start_log, changes, ledger)
     write_tsv(
         reports / "classification.tsv",
         [
@@ -371,13 +412,15 @@ def review(
     previous_by_genus=None,
     held_accessions=(),
     prepared_inputs=None,
+    group_phylogeny=False,
 ):
     """Stage additions and reports without changing the database or registry."""
     require(threads > 0, "Thread count must be positive")
     output = repo.output(output)
     policy = CurationPolicy.load(repo.curation)
     with locked(repo.src, shared=True):
-        raw, work, ledger = load_snapshot(repo, snapshot, policy)
+        raw, work, ledger = load_snapshot(repo, snapshot, policy, reassess_partial=candidate_mode,
+                                          screened_only=prepared_inputs is not None)
         info = stamp(repo, raw["genera"])
         info.update(
             schema="scanellome-review-v1",
@@ -418,9 +461,10 @@ def review(
             flags = reference_flags(repo, refs, raw, policy)
             if prepared_inputs is None:
                 passing = screen(repo, work, reports / "orf", ledger, threads, policy,
-                                 orf1=raw.get("orf1", False), keep=keep_intermediates)
+                                 orf1=raw.get("orf1", False), keep=keep_intermediates,
+                                 partial=raw.get("reassessed", {}) if candidate_mode else None, snapshot=raw)
             else:
-                passing = _screened_inputs(prepared_inputs, snapshot, work, ledger, reports)
+                passing = _screened_inputs(prepared_inputs, snapshot, work, ledger, reports, raw)
             screen_info = False
             if candidate_mode:
                 from .recombination import reference_snapshot
@@ -441,6 +485,8 @@ def review(
                     batch_decisions,
                     quality_gate=quality_gate,
                     previous_by_genus=previous_by_genus,
+                    auto_policy=policy if candidate_mode else None,
+                    guide_threads=threads if candidate_mode and group_phylogeny else None,
                 )
                 ledger.extend(batch_decisions)
                 if candidate_mode:
@@ -499,10 +545,13 @@ def review(
                 method=METHOD,
                 reference_check=ref_check,
                 comparisons=compare.calls,
+                outside_group_skips=getattr(compare, "group_skips", 0),
                 threads=threads,
                 candidate_mode=candidate_mode,
                 candidates=len(accepted),
                 genus_queue=raw.get("genus_queue", {}),
+                metadata_retries=sorted(acc for acc, origin in raw.get("genus_queue", {}).items()
+                                        if origin == UNCLASSIFIED and policy.rules.get(acc) == ("deferred", SPECIES_METADATA)),
                 retry_no_hit=raw.get("retry_no_hit", {}),
                 recombination_screen=screen_info,
                 registry_decisions=sorted(
@@ -518,6 +567,12 @@ def review(
                 no_complete_orfs=sorted(
                     accession(k) for _, k, s, why in ledger if s == "processed"
                 ),
+                short_orf1={
+                    acc: sha256(seq.encode("ascii")).hexdigest()
+                    for acc, seq, genus, _ in passing
+                    if acc in accepted and len(seq) < 1800
+                    and raw["files"][genus].get("minimum_by_accession", {}).get(acc) == 1500
+                },
                 additions_sha256={
                     p.relative_to(output).as_posix(): digest(p)
                     for p in sorted((stage / "src").rglob("*.fasta"))

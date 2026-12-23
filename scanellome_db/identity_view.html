@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>SCANellome Database - ORF1 identity</title>
+<style>
+:root {
+  --ink:#132f40; --quiet:#506778; --rule:#d7e2e7; --teal:#006a64; --navy:#0c2b3c; --mint:#dff2ef;
+  color:var(--ink); background:#f2f6f8; font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p{margin:0}
+main,.mast{max-width:1190px;margin:auto;padding:0 24px}
+header{background:var(--navy);color:white}
+.mast,.flex,nav,.title,.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.mast,.title,.actions,nav{justify-content:space-between}
+.mast{min-height:50px;font-size:16px}
+.mast span{color:#c8dfe9;font-size:13px}
+.mast small{font-size:12px;color:#b4eadf}
+main{padding-bottom:32px}
+.title{padding:22px 0 12px}
+h1{font-size:clamp(22px,3vw,30px);letter-spacing:-.8px;font-weight:650}
+h2{font-size:17px;letter-spacing:-.2px}
+#context{font-size:15px;font-weight:600;color:var(--teal);overflow-wrap:anywhere}
+.card{background:white;border:1px solid var(--rule);border-radius:12px;margin-top:16px;overflow:hidden}
+#filters{padding:16px}
+.note,details,label,.count,nav{font-size:13px;color:var(--quiet)}
+summary,button,select{cursor:pointer}
+summary{color:var(--teal);font-weight:600;margin:4px 0}
+pre,code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.selection{display:grid;grid-template-columns:2fr 1fr 2fr 1fr;gap:10px;margin-bottom:12px}
+.numbers{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:10px;align-items:end}
+label{font-weight:550;min-width:0}
+button,input,select{font:inherit;font-size:14px;color:var(--ink);background:white;border:1px solid #bdced5;border-radius:7px;height:38px;padding:5px 10px;min-width:0}
+input,select{display:block;width:100%;margin-top:4px;font-weight:400}
+button{font-weight:600}
+button:hover:enabled{background:#eef6f8}
+button:disabled{cursor:default;opacity:.52}
+button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:var(--mint)}
+:focus-visible{outline:3px solid #3595d9;outline-offset:2px}
+#export{background:var(--teal);color:white;border-color:var(--teal)}
+#export:hover:enabled{background:#00534e}
+#filters p{margin-top:10px}
+#stale,#error,.flag{background:#fff2db;color:#864100}
+#stale,#error{padding:9px 14px;border-radius:6px}
+#stale{margin:14px 0}
+.actions,nav{padding:13px 16px}
+.actions select{width:auto;margin:0}
+#range{font-size:13px;color:var(--quiet)}
+.overflow{overflow:auto;max-height:65vh;scrollbar-color:#a3bbc6 transparent}
+table{border-spacing:0;width:100%;font-size:14px}
+th,td{text-align:left;border-bottom:1px solid #e5edef;padding:9px 16px}
+thead th{position:sticky;top:0;z-index:1;color:var(--quiet);font-weight:600;font-size:12px;background:#eef4f6;white-space:nowrap}
+tbody tr:hover{background:#f6fafb}
+td small{display:block;max-width:38ch;color:var(--quiet);overflow-wrap:anywhere}
+td b{font-family:ui-monospace,monospace}
+.score{font-weight:650;white-space:nowrap;color:var(--teal)}
+meter{display:block;width:84px;height:10px;appearance:none;background:#e4eff0;border:0;border-radius:5px;margin:3px 0}
+meter::-webkit-meter-bar{background:#e4eff0;border:0}
+meter::-webkit-meter-optimum-value{background:#158679}
+meter::-moz-meter-bar{background:#158679}
+.flag,.ok{display:inline-block;font-weight:550;font-size:12px;padding:3px 8px;border-radius:5px;white-space:nowrap}
+.ok{background:var(--mint);color:#00534e}
+#matrix td,#matrix th{padding:9px 10px;text-align:center;font-size:12px;white-space:nowrap}
+#matrix tbody th{position:sticky;left:0;background:#eef4f6;border-right:1px solid var(--rule)}
+#matrixNote,#empty{padding:8px 16px 15px}
+#empty{text-align:center;background:#f8fbfc;padding:32px 10px}
+@media(max-width:720px){
+  main,.mast{padding-left:12px;padding-right:12px}
+  .selection,.numbers{grid-template-columns:1fr 1fr}
+  .selection{grid-template-columns:1.7fr 1fr}
+  .actions,#filters,nav{padding:12px}
+  .actions .flex{gap:6px}
+  button,input,select{height:42px;font-size:14px;padding:6px 9px}
+  .overflow{max-height:none}
+  #pairs thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  #pairs tbody,#pairs{display:block}
+  #pairs tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px;border-top:1px solid var(--rule)}
+  #pairs td{padding:0;border:0;min-width:0;overflow-wrap:anywhere}
+  #pairs td:nth-child(4){font-size:13px;color:var(--quiet)}
+  #pairs td:nth-child(4)::before{content:'Matches ';}
+  #pairs td:last-child{grid-column:span 2}
+  #matrixNote{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><div class="mast"><div><strong>SCANellome</strong> <span>Database</span></div><small>Offline report</small></div></header>
+<main>
+<noscript>Enable JavaScript to inspect the measurements stored in this file.</noscript>
+<p id="stale" hidden><strong>Historical snapshot.</strong> The candidate state or identity method could not be confirmed as current.</p>
+<div class="title">
+  <div><p id="context"></p><h1>ORF1 nucleotide identity</h1></div>
+  <button id="export" disabled>Export filtered TSV</button>
+</div>
+<p id="coverage"></p>
+<p class="note">ORF1 nucleotide identity uses an amino acid alignment as a guide. Coverage may be partial. A pair missing from this report has no score here.</p>
+<p class="note">Verified means the identity was calculated from eligible sequences. It does not confirm a species assignment.</p>
+<details><summary>Method and provenance</summary>
+<p>An incomplete panel means some comparisons were unavailable. This file may contain a subset of the measured pairs.</p>
+<p>Candidate state SHA-256</p><code id="state"></code><pre id="method"></pre>
+</details>
+<section class="card" id="filters" aria-label="Pair filters">
+  <div class="selection">
+    <label>Accession or species<input type="search" id="first" placeholder="Any accession or species" autocomplete="off" spellcheck="false"></label>
+    <label>Group<select id="group1"><option value="">All groups</option></select></label>
+    <label>Partner accession or species<input type="search" id="second" placeholder="Any partner" autocomplete="off" spellcheck="false"></label>
+    <label>Partner group<select id="group2"><option value="">All groups</option></select></label>
+  </div>
+  <div class="numbers">
+    <label>Minimum %<input id="min" type="number" min="0" max="100" step="any" placeholder="0"></label>
+    <label>Maximum %<input id="max" type="number" min="0" max="100" step="any" placeholder="100"></label>
+    <label>Panel status<select id="status">
+      <option value="">All statuses</option><option value="0">Verified</option><option value="1">Incomplete panel</option>
+    </select></label>
+    <button id="reset">Clear filters</button>
+  </div>
+  <p class="note">Filters match both directions. The table and export keep the original A and B labels.</p>
+  <p id="error" role="alert" hidden>Use a range from 0 to 100 with the minimum no higher than the maximum.</p>
+</section>
+<section class="card" aria-label="Measured pairs">
+  <div class="actions">
+    <div aria-live="polite"><h2 id="count">Loading pairs…</h2><p id="range"></p></div>
+    <div class="flex">
+      <select id="sort" aria-label="Sort measured pairs">
+        <option value="high">Highest identity</option><option value="low">Lowest identity</option>
+        <option value="left">Accession A</option><option value="right">Accession B</option>
+        <option value="source">Source order</option>
+      </select>
+      <button id="list" aria-pressed="true">Table</button>
+      <button id="grid" aria-pressed="false">Matrix</button>
+    </div>
+  </div>
+  <p class="note" id="matrixNote" hidden></p>
+  <p id="empty" hidden></p>
+  <div class="overflow" id="scroll">
+    <table id="pairs" aria-label="Pair measurements">
+      <thead><tr><th>Accession A</th><th>Accession B</th><th>NT identity</th><th>Matches / denominator</th><th>Panel</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <table id="matrix" aria-label="Identity submatrix in percent" hidden></table>
+  </div>
+  <nav aria-label="Results pages">
+    <span id="position"></span>
+    <div class="flex"><button id="prev">Previous</button><button id="next">Next</button></div>
+  </nav>
+</section>
+</main>
+<script type="application/json" id="data">__PAIR_DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const number = new Intl.NumberFormat("en-US");
+const fmt = n => number.format(n);
+const pct = n => n.toLocaleString("en-US", {maximumFractionDigits: 6}) + "%";
+const data = JSON.parse($("data").textContent);
+$("data").remove();
+const {records, left, right, matches, denominator, incomplete} = data;
+const scores = Float64Array.from(data.micropct, value => value / 1000000);
+delete data.micropct;
+const searchKeys = records.map(([id, , species]) => (id + "\n" + species).toLowerCase());
+const pageSize = 40;
+let order, sortKey, selection, page = 0, grid = false, pending, exporting = false;
+
+function sorted(key) {
+  if (sortKey === key) return order;
+  sortKey = key;
+  order = new Uint32Array(left.length);
+  for (let i = 0; i < order.length; i++) order[i] = i;
+  if (key === "high") order.sort((a,b) => scores[b] - scores[a]);
+  if (key === "low") order.sort((a,b) => scores[a] - scores[b]);
+  if (key === "left" || key === "right") {
+    const ids = data[key];
+    order.sort((a,b) => records[ids[a]][0].localeCompare(records[ids[b]][0]));
+  }
+  return order;
+}
+
+function search(text, group) {
+  const q = text.trim().toLowerCase();
+  return searchKeys.map((key,i) => (!group || records[i][1] === group) && key.includes(q));
+}
+
+function filtered(indices, first, second, min, max, status) {
+  const hits = new Uint32Array(indices.length);
+  let count = 0, low = Infinity, high = -Infinity, partial = 0;
+  for (const i of indices) {
+    const a = left[i], b = right[i], score = scores[i];
+    if (score < min || score > max || (status !== "" && incomplete[i] !== Number(status))) continue;
+    if (!(first[a] && second[b]) && !(first[b] && second[a])) continue;
+    hits[count++] = i;
+    partial += incomplete[i];
+    low = Math.min(low, score);
+    high = Math.max(high, score);
+  }
+  return {ids: hits.subarray(0, count), low, high, partial};
+}
+
+function tsvCell(text) {
+  // Keep untrusted metadata inert when a spreadsheet opens the export.
+  if (/^\s*(?:[=@]|[-+].)/.test(text)) text = "'" + text;
+  return /["\r\n\t]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+}
+
+function tsvRow(i) {
+  const a = records[left[i]], b = records[right[i]];
+  return [a[0],b[0],a[1],b[1],a[2],b[2],a[3],b[3],String(matches[i]),String(denominator[i]),
+          scores[i].toFixed(6),a[4],b[4],incomplete[i] ? "incomplete_panel" : "verified"].map(tsvCell).join("\t") + "\n";
+}
+
+function matrixRows(ids) {
+  // Only allocate the requested square. Missing, excluded and measured zero are separate states.
+  const selected = new Set();
+  for (const i of ids) {
+    selected.add(left[i]);
+    if (selected.size < 12) selected.add(right[i]);
+    if (selected.size >= 12) break;
+  }
+  const keys = [...selected];
+  const position = new Map(keys.map((id,i) => [id,i]));
+  const cells = keys.map(() => Array(keys.length).fill(null));
+  function fill(i, value) {
+    const a = position.get(left[i]), b = position.get(right[i]);
+    if (a !== undefined && b !== undefined) cells[a][b] = cells[b][a] = value;
+  }
+  for (let i = 0; i < left.length; i++) fill(i, -1);
+  for (const i of selection) fill(i, i);
+  return {keys, cells};
+}
+
+function append(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (cls) el.className = cls;
+  parent.append(el);
+  return el;
+}
+
+function showTable(ids) {
+  const body = $("rows");
+  body.replaceChildren();
+  for (const i of ids) {
+    const tr = append(body, "tr");
+    for (const idx of [left[i],right[i]]) {
+      const [id,group,species,role,digest] = records[idx];
+      const cell = append(tr, "td");
+      append(cell, "b", id).title = "SHA-256 " + digest;
+      append(cell, "small", (species || "Unspecified species") + " / " + (group ? "Group " + group : "No group"));
+      append(cell, "small", role);
+    }
+    const score = append(tr, "td", pct(scores[i]), "score");
+    const meter = append(score, "meter");
+    meter.max = 100;
+    meter.value = scores[i];
+    meter.setAttribute("aria-hidden","true");
+    append(tr, "td", fmt(matches[i]) + " / " + fmt(denominator[i]));
+    append(append(tr, "td"), "span", incomplete[i] ? "Incomplete panel" : "Verified", incomplete[i] ? "flag" : "ok");
+  }
+}
+
+function showMatrix(ids) {
+  const {keys, cells} = matrixRows(ids);
+  $("matrixNote").textContent = "First " + keys.length + " accessions on this page. ? = no measurement in this file, × = filtered out, — = self, * = incomplete panel.";
+  const table = $("matrix");
+  table.replaceChildren();
+  const head = append(append(table, "thead"), "tr");
+  append(head, "th", "NT %");
+  for (const id of keys) append(head, "th", records[id][0]).scope = "col";
+  const body = append(table, "tbody");
+  cells.forEach((row, r) => {
+    const tr = append(body, "tr");
+    append(tr, "th", records[keys[r]][0]).scope = "row";
+    row.forEach((i, c) => {
+      const cell = append(tr, "td");
+      if (r === c || i === null || i === -1) {
+        cell.textContent = r === c ? "—" : i === null ? "?" : "×";
+        cell.title = r === c ? "Self" : i === null ? "No measurement in this file" : "Filtered out";
+      } else {
+        cell.textContent = pct(scores[i]) + (incomplete[i] ? "*" : "");
+        cell.title = matches[i] + " / " + denominator[i] + (incomplete[i] ? " (incomplete panel)" : "");
+        cell.style.backgroundColor = "rgba(21,134,121," + (scores[i] / 280) + ")";
+      }
+    });
+  });
+}
+
+function render() {
+  const n = selection.length, start = page * pageSize, ids = selection.subarray(start, start + pageSize);
+  $("pairs").hidden = grid || !n;
+  $("matrix").hidden = $("matrixNote").hidden = !grid || !n;
+  $("list").setAttribute("aria-pressed", String(!grid));
+  $("grid").setAttribute("aria-pressed", String(grid));
+  $("empty").hidden = !!n;
+  $("empty").textContent = left.length ? "No pairs match these filters." : "This snapshot contains no measured pairs.";
+  if (n) (grid ? showMatrix : showTable)(ids);
+  $("scroll").scrollTop = $("scroll").scrollLeft = 0;
+  $("position").textContent = n ? "Pairs " + fmt(start+1) + "–" + fmt(start+ids.length) + " of " + fmt(n) : "No results";
+  $("prev").disabled = !page;
+  $("next").disabled = start + pageSize >= n;
+  $("export").disabled = !n || exporting || !!pending;
+}
+
+function update() {
+  clearTimeout(pending);
+  pending = null;
+  const min = $("min").value === "" ? 0 : Number($("min").value);
+  const max = $("max").value === "" ? 100 : Number($("max").value);
+  const valid = $("min").validity.valid && $("max").validity.valid && min <= max;
+  $("error").hidden = valid;
+  const result = filtered(valid ? sorted($("sort").value) : [],
+    search($("first").value, $("group1").value), search($("second").value, $("group2").value),
+    min, max, $("status").value);
+  selection = result.ids;
+  page = 0;
+  $("count").textContent = fmt(selection.length) + (selection.length === 1 ? " pair" : " pairs");
+  $("range").textContent = selection.length ? pct(result.low) + " to " + pct(result.high) +
+     " / " + fmt(result.partial) + " with an incomplete panel" : "";
+  render();
+}
+
+async function download() {
+  const ids = selection;
+  exporting = $("export").disabled = true;
+  try {
+    const parts = [data.fields.join("\t") + "\n"];
+    for (let offset = 0; offset < ids.length; offset += 4096) {
+      const batch = [];
+      for (const i of ids.subarray(offset, offset+4096)) batch.push(tsvRow(i));
+      parts.push(batch.join(""));
+      if (offset % 32768 === 0) {
+        $("export").textContent = "Preparing " + fmt(ids.length) + " pairs…";
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
+    }
+    const url = URL.createObjectURL(new Blob(parts, {type:"text/tab-separated-values;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = (data.genus + "_" + data.version).replace(/[^a-zA-Z0-9._-]/g, "_") +
+                    (data.stale ? "_historical" : "") + "_pairs.tsv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } finally {
+    exporting = false;
+    $("export").textContent = "Export filtered TSV";
+    $("export").disabled = !selection.length || !!pending;
+  }
+}
+
+function init() {
+  document.title = data.genus + " " + data.version + " - ORF1 identity";
+  $("context").textContent = data.genus + " / " + data.version;
+  $("coverage").textContent = fmt(records.length) + " accessions in " + fmt(left.length) + " measured pairs";
+  $("state").textContent = data.state;
+  $("method").textContent = JSON.stringify(data.method, null, 2);
+  $("stale").hidden = !data.stale;
+  for (const group of [...new Set(records.map(record => record[1]).filter(Boolean))].sort()) {
+    for (const id of ["group1","group2"]) append($(id), "option", group).value = group;
+  }
+  $("filters").addEventListener("input", () => {
+    $("export").disabled = true;
+    clearTimeout(pending);
+    pending = setTimeout(update, 130);
+  });
+  $("reset").onclick = () => {
+    for (const field of $("filters").querySelectorAll("input,select")) field.value = "";
+    update();
+  };
+  $("sort").onchange = update;
+  $("list").onclick = () => { grid = false; render(); };
+  $("grid").onclick = () => { grid = true; render(); };
+  $("prev").onclick = () => { page--; render(); };
+  $("next").onclick = () => { page++; render(); };
+  $("export").onclick = download;
+  update();
+}
+init();
+</script>
+</body>
+</html>

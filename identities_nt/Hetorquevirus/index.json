@@ -1,0 +1,31 @@
+{
+  "format": "zlib; strict upper triangle by row; uint16 LE matches, uint16 LE aligned columns",
+  "genus": "Hetorquevirus",
+  "groups": {
+    "genus": {
+      "compressed_sha256": "2557ee028adfb6a9a8e8661562b790077f87be49dc18d0f6688c68463e14f904",
+      "data_sha256": "a45b91581d7d8dcd684b0be443764d113bba43e5e9c96dfc742b564c5a4b2b6c",
+      "records_sha256": "10aa0b50fb5c4a2703d55c2f9a7e013a07407f530276d5d5090a80e3af3617fa",
+      "size": 93
+    }
+  },
+  "method": {
+    "algorithm": "Global nucleotide alignment, Needleman-Wunsch, first optimal traceback",
+    "ambiguity": "Exact IUPAC symbol matches",
+    "engine": "biopython",
+    "gap_cost": "2.5 per base, including terminal gaps",
+    "gap_extend": -2.5,
+    "gap_open": -2.5,
+    "genetic_code": 1,
+    "group_threshold": ">=64",
+    "identity": "100 * identical_nucleotide_columns / aligned_columns_including_gaps",
+    "matrix": "SCANellome representative nucleotide scores (match +1, mismatch -2, IUPAC table)",
+    "pair_order": "Lexicographic on nucleotide strings",
+    "python_package": "1.85",
+    "revision": "2026-12-23-nt-direct1",
+    "species_threshold": ">69",
+    "terminal_stop": "Included in the global nucleotide alignment",
+    "translation": "ORF1 validation only"
+  },
+  "schema": "scanellome-nt-blocks-v1"
+}

@@ -1,0 +1,24 @@
+{
+  "archive": "https://zenodo.org/records/21694279",
+  "contributors": [
+    "Elliot Lefkowitz",
+    "Donald B. Smith",
+    "Robert Hendrickson"
+  ],
+  "exemplars": 243,
+  "family": "Anelloviridae",
+  "file": "ictv_anelloviridae.tsv",
+  "genera": 37,
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "producer": "International Committee on Taxonomy of Viruses (ICTV)",
+  "publication": "https://ictv.global/vmr",
+  "release_date": "2026-07-29",
+  "selection": "Exemplar or additional isolate = E",
+  "sha256": "d40dffead926448585d40449aaac77dea67260544e331559408642956a1e8813",
+  "source": "https://ictv.global/sites/default/files/VMR/VMR_MSL41.v1.20260729.xlsx",
+  "source_sha256": "b79b5d82a1b3b8e9dd5e19afe8fe1a8f441267474918a7cefa8ae4913adf45bb",
+  "title": "ICTV Virus Metadata Resource (VMR)",
+  "transformation": "Retain genus, species and GenBank accession root. Add VMR version and sort.",
+  "version": "VMR_MSL41.v1.20260729",
+  "worksheet": "VMR MSL41"
+}

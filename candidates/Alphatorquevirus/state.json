@@ -1,21 +1,22 @@
 {
-  "all_sequences_sha256": "2a6674d5967a14bd0aee9307148b89a178adcfe3e45a8f01515c0a53251e7683",
-  "annotations_sha256": "34f2059377fa0d5f90d6e0444efab242c908ba2a8dc91340fc86d6c95bdea23b",
-  "base_commit": "132c4c7e4720a2ac9e278e5d85744fb274bfbef3",
+  "all_sequences_sha256": "63f797482b9a494afd029187c29ba352b10771b8c6f3f27745fb9620a76a374c",
+  "annotations_sha256": "fb823274d9c4ea997255b6571dd8632fd33814a89e8d42899175098297668bb1",
+  "base_commit": "04dc6b522e7e3773ea165e8f1f5839d75e28eb0d",
   "counts": {
-    "eligible_sequences": 7075,
+    "eligible_sequences": 6802,
     "open_review": 0,
-    "representatives": 688,
-    "tree_sequences": 7075
+    "representatives": 704,
+    "tree_sequences": 6808
   },
-  "generation": 7,
+  "generation": 16,
   "genus": "Alphatorquevirus",
-  "members_sha256": "c01e20c4094fb0f394d73e3b5d305e69ed3fff312431ae5c59fc7105ef06da1c",
-  "parent_state_sha256": "aafb187456893ba8eb22cc5d9eecae78ac019b848f0510e8e49d79445c05b836",
-  "representatives_sha256": "8218f057833ca25dcb17f5b8649fbb0d999663ed60501518751a334830061ce3",
-  "review_sha256": "635b6cde38b64c957e87b6117a5103a42e8899bc65d4d38abe4e57b13f16799e",
-  "review_tsv_sha256": "f1b1fff4eafa16dc882eadd5dcb029c2f48cee2477f1fe63c40b495635dcb631",
+  "members_sha256": "f8c7e90df23d7e89d998027c9a23a0d29086f4946427e186c5358c8427306dfb",
+  "parent_state_sha256": "6d8efe38670f8b210eca41c0726383d56ed75ce0634387635ca17e7c0303178d",
+  "representatives_sha256": "944c88b8d6d934ff13f7ab636a3d3335eda8aab81919ca0ebfea8306a0d07e0f",
+  "review_sha256": "aed37bff61e1e729d700517dbf0bc80b47a04d283a647c3a7026dcd6a5b0f42f",
+  "review_tsv_sha256": "a704e85228d9168c1a0230aa587aaea76c5899829b886a53847ea9b7c6634f91",
+  "samples_sha256": "1799b2e5d6d9b27d89b06848068dcdc32efe11db0519f9a873655860d062c4b3",
   "schema": "scanellome-candidate-state-v1",
   "target_version": "2026.2",
-  "tree_snapshot_sha256": "e83b09189cbc7e12c846ea1187f85cc3093fa4377174072f6ec50db4dff7d236"
+  "tree_snapshot_sha256": "797a23ab0b10a5424fc280057f83a5cf0625a4133271a9bee7ad5e900c70be51"
 }

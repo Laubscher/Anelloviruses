@@ -1,0 +1,31 @@
+{
+  "genus": "Memtorquevirus",
+  "method": {
+    "algorithm": "Global nucleotide alignment, Needleman-Wunsch, first optimal traceback",
+    "ambiguity": "Exact IUPAC symbol matches",
+    "engine": "biopython",
+    "gap_cost": "2.5 per base, including terminal gaps",
+    "gap_extend": -2.5,
+    "gap_open": -2.5,
+    "genetic_code": 1,
+    "group_threshold": ">=64",
+    "identity": "100 * identical_nucleotide_columns / aligned_columns_including_gaps",
+    "matrix": "SCANellome representative nucleotide scores (match +1, mismatch -2, IUPAC table)",
+    "pair_order": "Lexicographic on nucleotide strings",
+    "python_package": "1.85",
+    "revision": "2026-12-23-nt-direct1",
+    "species_threshold": ">69",
+    "terminal_stop": "Included in the global nucleotide alignment",
+    "translation": "ORF1 validation only"
+  },
+  "method_sha256": "0a5dd335aaf61f5ebfa1663d2c4da8c133b94d08d89680fca4806797188ff3f4",
+  "pages": {
+    "pairs-00000.tsv": "de0a5e2cebcb1b810b799c3d6ed089d7edd99444757b84b4768a4e8c42bf658e"
+  },
+  "pair_count": 692,
+  "record_count": 85,
+  "records_sha256": "92920ba8f9a80c74d08a437c1e2b2ecd4e808a3b29272888efae2b0edc7e9aa1",
+  "schema": "scanellome-pairwise-v1",
+  "state_sha256": "8a42d55310fba6ab531b0a5b703097eeb8546c6d3604aeb0ebed477bf7768100",
+  "target_version": "2026.2"
+}

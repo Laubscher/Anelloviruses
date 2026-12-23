@@ -29,7 +29,8 @@ def test_refresh_keeps_published_and_has_stable_noop_state(registered, tmp_path)
     first = candidate_cycle(repo, ["he"], tmp_path / "first", version="2026.1", refresh_only=True)
     assert first["status"] == "ready", first
     current = load_candidate(repo, "Hetorquevirus")
-    assert current["state"]["generation"] == 1
+    assert current["state"]["generation"] == 0
+    assert current["state"]["parent_state_sha256"] is None
     assert current["state"]["counts"]["representatives"] == 1
     assert current["state"]["base_commit"] is None
     second = candidate_cycle(repo, ["he"], tmp_path / "second", refresh_only=True)
@@ -97,6 +98,7 @@ def test_incremental_candidate_retains_previously_added_representative(registere
     updated = load_candidate(repo, genus)
     assert updated["files"]["representatives.fasta"] == original["files"]["representatives.fasta"]
     assert updated["state"]["parent_state_sha256"] == original["state_sha256"]
+    assert updated["state"]["generation"] == original["state"]["generation"] + 1 == 1
     assert updated["state"]["target_version"] == "2026.1"
 
 
@@ -121,7 +123,9 @@ def test_unclassified_invalid_input_has_review_only_queue(registered, tmp_path):
     folder = repo.root / "candidates/Unclassified"
     assert (folder / "review.json").is_file()
     assert not (folder / "state.json").exists() and not (folder / "representatives.fasta").exists()
-    assert len(json.loads((folder / "review.json").read_text())["records"]) == 1
+    row, = json.loads((folder / "review.json").read_text())["records"].values()
+    assert row["metadata_only"] and not row["sequence_file"] and row["sequence_length"] == 9
+    assert not list(folder.rglob("*.fasta"))
     assert "candidates/Unclassified/review.json" in result["changed_files"]
 
 
@@ -245,7 +249,7 @@ def test_interrupted_candidate_directory_swap_resumes(registered, tmp_path, monk
     assert not list((repo.root / "candidates/.transactions").glob("*.json"))
 
 
-def test_update_retains_download_and_extracted_alternatives_while_accepting_peer(registered, tmp_path):
+def test_update_retains_download_metadata_and_extracted_alternatives_while_accepting_peer(registered, tmp_path):
     from scanellome_db.acquisition import import_fasta
     from scanellome_db.core import read_fasta
     from scanellome_db.candidate_state import sha
@@ -271,9 +275,72 @@ def test_update_retains_download_and_extracted_alternatives_while_accepting_peer
     assert len(list(read_fasta(output / "review/reports/orf/Hetorquevirus/multiple_ORFs.fasta"))) == 2
     for row in held:
         name = "sequences/" + row["sequence_sha256"] + ".fasta"
+        if row["kinds"] == ["download"]:
+            assert row["metadata_only"] and row["sequence_file"] == ""
+            assert row["sequence_length"] == len(problematic_genome)
+            assert name not in bundle["files"]
+            assert "candidates/Hetorquevirus/" + name not in result["changed_files"]
+            assert not (registered.root / "candidates/Hetorquevirus" / name).exists()
+            continue
         assert name in bundle["files"]
         assert "candidates/Hetorquevirus/" + name in result["changed_files"]
     accepted = registered.src / "db_Hetorquevirus-NA/Hetorquevirus-hominid1/XY123457.fasta"
     assert accepted.is_file()
     assert list(read_fasta(accepted))[0][1] == first_orf
     assert not list(registered.src.glob("db_*/*/XY123456.fasta"))
+
+
+def test_first_update_even_with_empty_input_advances_only_once(registered, tmp_path):
+    from scanellome_db.acquisition import collect
+    from test_partial_collection import Client
+
+    have_tools()
+    repo, genus = registered, "Betatorquevirus"
+    first = candidate_cycle(repo, ["beta"], tmp_path / "initial", version="2026.1", refresh_only=True)
+    assert first["exports"][0]["generation"] == 0
+    start = load_candidate(repo, genus)
+    for i in range(2):
+        inputs = tmp_path / f"empty-{i}"
+        collect(repo, ["beta"], inputs, client=Client({}))
+        cycle = candidate_cycle(repo, ["beta"], tmp_path / f"update-{i}", input=inputs)
+        assert cycle["status"] == "ready", cycle
+        current = load_candidate(repo, genus)
+        assert current["state"]["generation"] == 1
+        assert current["state"]["parent_state_sha256"] == start["state_sha256"]
+        if i == 0:
+            assert cycle["exports"][0]["changed"]
+            first_digest = current["state_sha256"]
+        else:
+            assert not cycle["exports"][0]["changed"]
+            assert current["state_sha256"] == first_digest
+    reset = candidate_cycle(repo, ["beta"], tmp_path / "new-release", version="2026.2", refresh_only=True)
+    assert reset["exports"][0]["generation"] == 0
+    assert load_candidate(repo, genus)["state"]["parent_state_sha256"] == first_digest
+
+
+def test_checkpoint_and_final_candidate_share_one_update_number(registered, tmp_path):
+    from scanellome_db.candidate_state import GenerationBase, snapshot_files
+
+    have_tools()
+    repo, genus = registered, "Hetorquevirus"
+    candidate_cycle(repo, ["he"], tmp_path / "init", version="2026.1", refresh_only=True)
+    before = load_candidate(repo, genus)
+    base = GenerationBase.capture(before)
+    def write(previous, note, version, update):
+        files = previous["files"]
+        review = json.loads(files["review.json"])
+        review["test_event"] = note
+        saved, changed = snapshot_files(repo, genus, files["representatives.fasta"],
+            json.loads(files["members.json"]), review, {}, version=version,
+            counts=before["state"]["counts"], previous=previous, generation_base=base, update=update)
+        assert changed
+        return {"files": saved, "state": json.loads(saved["state.json"])}
+
+    checkpoint = write(before, "intermediate", "2026.1", False)
+    final = write(checkpoint, "final", "2026.1", True)
+    assert final["state"]["generation"] == 1
+    assert final["state"]["parent_state_sha256"] == before["state_sha256"]
+    base = GenerationBase("2026.1", 12, "a" * 64)
+    assert write(final, "next", "2026.1", True)["state"]["generation"] == 13
+    assert write(final, "init", "2026.2", False)["state"]["generation"] == 0
+    assert write(final, "direct", "2026.2", True)["state"]["generation"] == 1

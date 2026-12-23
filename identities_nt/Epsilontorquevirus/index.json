@@ -1,0 +1,31 @@
+{
+  "format": "zlib; strict upper triangle by row; uint16 LE matches, uint16 LE aligned columns",
+  "genus": "Epsilontorquevirus",
+  "groups": {
+    "genus": {
+      "compressed_sha256": "4b690c53809533e6a0c6d1e1570c8c17093ba0c648dde8e7885a98fe6c5c42ab",
+      "data_sha256": "4f080c0e5149d0755a784e8ca1189373e3f30fee4d46f9e08bcc7af0250ee97c",
+      "records_sha256": "1b9a9145dbbdd053dd7d44ceb5f47bcae364bdd3925d215d6f09b0d57b8b30e6",
+      "size": 10
+    }
+  },
+  "method": {
+    "algorithm": "Global nucleotide alignment, Needleman-Wunsch, first optimal traceback",
+    "ambiguity": "Exact IUPAC symbol matches",
+    "engine": "biopython",
+    "gap_cost": "2.5 per base, including terminal gaps",
+    "gap_extend": -2.5,
+    "gap_open": -2.5,
+    "genetic_code": 1,
+    "group_threshold": ">=64",
+    "identity": "100 * identical_nucleotide_columns / aligned_columns_including_gaps",
+    "matrix": "SCANellome representative nucleotide scores (match +1, mismatch -2, IUPAC table)",
+    "pair_order": "Lexicographic on nucleotide strings",
+    "python_package": "1.85",
+    "revision": "2026-12-23-nt-direct1",
+    "species_threshold": ">69",
+    "terminal_stop": "Included in the global nucleotide alignment",
+    "translation": "ORF1 validation only"
+  },
+  "schema": "scanellome-nt-blocks-v1"
+}

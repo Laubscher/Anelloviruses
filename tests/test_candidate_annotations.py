@@ -469,3 +469,113 @@ def test_host_validation_and_legacy_ledgers():
     assert annotations.validate_annotations(GENUS, deepcopy(ledger)) == ledger
     with pytest.raises(ValueError):
         annotations.validate_annotations(GENUS, dict(ledger, hosts={"XY123456": {}}, host_conflicts={}))
+
+
+def test_inherit_historical_genotype_on_regular_refresh_only(repo, tmp_path, monkeypatch):
+    if not shutil.which("cd-hit-est") or not shutil.which("cd-hit-est-2d"):
+        pytest.skip("CD-HIT unavailable")
+    repo.history.with_name("accessions.tsv").write_bytes(migrate_bytes(repo.root))
+    published = repo.fasta / (GENUS + "_2025.3.fasta")
+    header, seq = read_fasta(published)[0]
+    rep = header.split(",")[0]
+    write_fasta(published, [(header.replace("GENOTYPE=n/a", "GENOTYPE=A1"), seq)])
+    original = published.read_bytes()
+    folder = repo.src / f"db_{GENUS}-NA/{GENUS}-hominid1"
+    write_fasta(folder / "XY123456.fasta", [("XY123456", seq)])
+
+    def refresh(name, version):
+        run = candidate_cycle(repo, ["he"], tmp_path / name, version=version, refresh_only=True)
+        assert run["status"] == "ready", run
+        return load_candidate(repo, GENUS)
+
+    old = refresh("before", "2026.1")
+    assert genotypes(old)["XY123456"] == "n/a"
+    first = refresh("first", "2026.2")
+    assert genotypes(first) == {rep: "A1", "XY123456": "A1"}
+    assert first["files"]["representatives.fasta"] == old["files"]["representatives.fasta"]
+    ledger = annotations.ledger_for(GENUS, first)
+    assert ledger["rules"] == ledger["applied"] == {}
+    assert ledger["inherited"]["XY123456"]["representative"] == rep
+    compared = []
+    from scanellome_db import representatives
+    original_coverage = representatives.coverage
+
+    def record(candidates, *args, **kwargs):
+        compared.extend(candidates)
+        return original_coverage(candidates, *args, **kwargs)
+
+    monkeypatch.setattr(representatives, "coverage", record)
+    assert refresh("repeat", "2026.2")["state_sha256"] == first["state_sha256"]
+    assert compared == []
+    write_fasta(folder / "XY123457.fasta", [("XY123457", seq)])
+    second = refresh("new", "2026.2")
+    assert compared == ["XY123457"]
+    assert genotypes(second)["XY123457"] == "A1"
+    request(repo, rep, "A2")
+    assert annotations.apply_requests(repo, tmp_path / "manual")["status"] == "ready"
+    annotated = load_candidate(repo, GENUS)
+    assert set(genotypes(annotated).values()) == {"A2"}
+    ledger = annotations.ledger_for(GENUS, annotated)
+    assert ledger["applied"]["XY123456"]["previous_genotype"] == "n/a"
+    assert not ledger["inherited"]
+    assert refresh("retained", "2026.2")["state_sha256"] == annotated["state_sha256"]
+    assert published.read_bytes() == original
+
+
+def _genotype_cluster():
+    rows, members = {}, {}
+    for key, label in (("A1", "G1"), ("B1", "G2"), ("C1", "n/a"), ("X1", "n/a"), ("Y1", "G7")):
+        rows[key] = (f"{key},GENUS={GENUS},GROUP=n/a,SPECIES={GENUS}_hominid1,"
+                     f"GENOTYPE={label},HOST=n/a,ICTV=True", key)
+        members[key] = dict(representative="A1" if key in ("X1", "Y1") else key,
+                            status="eligible", sequence_sha256=sha(key.encode()))
+    return rows, {k: rows[k] for k in ("A1", "B1", "C1")}, members, annotations.empty_annotations(GENUS)
+
+
+def test_inherited_genotype_follows_final_link_and_never_overwrites_documented_value():
+    rows, reps, members, ledger = _genotype_cluster()
+    current, final, ledger = annotations.apply_rules(GENUS, rows, reps, members, ledger, inherit=True)
+    assert current["Y1"] == rows["Y1"] and final == reps
+    assert fields(current["X1"][0])["GENOTYPE"] == "G1"
+    assert annotations.restore_genotypes(current, ledger) == rows
+    for rep, expected in (("B1", "G2"), ("C1", "n/a")):
+        members["X1"]["representative"] = members["Y1"]["representative"] = rep
+        current, final, ledger = annotations.apply_rules(GENUS, current, final, members, ledger)
+        assert fields(current["X1"][0])["GENOTYPE"] == expected
+        assert current["Y1"] == rows["Y1"] and final == reps
+    assert ledger["inherited"] == {}
+
+
+@pytest.mark.parametrize("case", ["excluded", "review", "pending", "group", "species",
+                                  "member_hash", "rep_hash", "rep_missing", "rep_in_review"])
+def test_only_eligible_verified_members_inherit(case):
+    rows, reps, members, ledger = _genotype_cluster()
+    if case in {"excluded", "review"}:
+        members["X1"]["status"] = case
+    if case == "pending":
+        members["X1"]["representative"] = None
+    if case in {"group", "species"}:
+        old, new = ("GROUP=n/a", "GROUP=X") if case == "group" else ("hominid1", "hominid2")
+        rows["X1"] = (rows["X1"][0].replace(old, new), "X1")
+    if case in {"member_hash", "rep_hash"}:
+        members["A1" if case == "rep_hash" else "X1"]["sequence_sha256"] = "0" * 64
+    if case == "rep_missing":
+        del members["A1"]
+    if case == "rep_in_review":
+        members["A1"]["status"] = "review"
+    assert annotations.apply_rules(GENUS, rows, reps, members, ledger, inherit=True) == (rows, reps, ledger)
+
+
+def test_documentation_added_after_inheritance_wins_and_conflict_is_visible():
+    rows, reps, members, ledger = _genotype_cluster()
+    current, _, ledger = annotations.apply_rules(GENUS, rows, reps, members, ledger, inherit=True)
+    rows["X1"] = current["X1"]  # The same genotype is now independently documented.
+    members["X1"]["representative"] = "B1"
+    ledger["rules"]["B1"] = dict(field="GENOTYPE", value="G3", **annotations._context(reps["B1"]))
+    changed, _, saved = annotations.apply_rules(GENUS, rows, reps, members, ledger, fresh_source=True)
+    assert changed["X1"] == rows["X1"] and "X1" not in saved["inherited"]
+    assert "X1" in saved["conflicts"]["B1"]["reason"]
+    reviewed, _, saved = annotations.apply_rules(GENUS, rows, reps, members, ledger, fresh_source=True,
+                                                  reviewed={"B1"})
+    assert fields(reviewed["X1"][0])["GENOTYPE"] == "G3"
+    assert saved["applied"]["X1"]["previous_genotype"] == "G1"

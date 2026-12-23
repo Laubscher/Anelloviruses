@@ -187,6 +187,8 @@ def eligible_corrections(genus, bundle, allow_missing_host=False, lookup=None):
     checked = {}
     for key, acc in eligible.items():
         try:
+            if lookup.review["records"][key].get("metadata_only"):
+                continue
             host = lookup.stored(acc) if acc not in members else None
             if acc in members or host or (allow_missing_host and host is None):
                 checked[key] = acc

@@ -1,0 +1,38 @@
+{
+  "genus": "Betatorquevirus",
+  "method": {
+    "algorithm": "Global nucleotide alignment, Needleman-Wunsch, first optimal traceback",
+    "ambiguity": "Exact IUPAC symbol matches",
+    "engine": "biopython",
+    "gap_cost": "2.5 per base, including terminal gaps",
+    "gap_extend": -2.5,
+    "gap_open": -2.5,
+    "genetic_code": 1,
+    "group_threshold": ">=64",
+    "identity": "100 * identical_nucleotide_columns / aligned_columns_including_gaps",
+    "matrix": "SCANellome representative nucleotide scores (match +1, mismatch -2, IUPAC table)",
+    "pair_order": "Lexicographic on nucleotide strings",
+    "python_package": "1.85",
+    "revision": "2026-12-23-nt-direct1",
+    "species_threshold": ">69",
+    "terminal_stop": "Included in the global nucleotide alignment",
+    "translation": "ORF1 validation only"
+  },
+  "method_sha256": "0a5dd335aaf61f5ebfa1663d2c4da8c133b94d08d89680fca4806797188ff3f4",
+  "pages": {
+    "pairs-00000.tsv": "f442feb6a6812d2e66439dbaa573b8a93323c184c4a11fb5b3a842681372116c",
+    "pairs-00001.tsv": "ab560158e3a4f72282f9ab2505a3dbbff8dfb2e0baf0cbb58f92135f2b64b21c",
+    "pairs-00002.tsv": "8226490330ba41950bffff9f4a67d0860047cd9ece6ef21cdc1f89359d33971e",
+    "pairs-00003.tsv": "f4e80809578b63b7bc24a0c26b288b61a6e1c0073ef25c26a85b07f02d0c2376",
+    "pairs-00004.tsv": "ec871db2dc8796ae9bcd230c59f089826c9e9d0b2d392de7810d437eb1063b42",
+    "pairs-00005.tsv": "081b4c2c0192a9be868e3312de62f8438a78a23f628bb2e81ccdeb5c8e0e030c",
+    "pairs-00006.tsv": "dc675d0a1f8a1e52972e146a51c0c6402d20a3e3ee3f06383932722161d49acc",
+    "pairs-00007.tsv": "0e3e103f910a6d33a6359a15df6c232f27f03d3c5d8967f7c7a61dbebb2ff739"
+  },
+  "pair_count": 353728,
+  "record_count": 8613,
+  "records_sha256": "f0ed93c6cf9f37dec98057b41e23496be20e279b458bd1ab29f4406241e52c04",
+  "schema": "scanellome-pairwise-v1",
+  "state_sha256": "dd3f3b7386bbe514859b2e4ccd1572d24cba8a4976a48c632b9d72b3e6c8cd95",
+  "target_version": "2026.2"
+}

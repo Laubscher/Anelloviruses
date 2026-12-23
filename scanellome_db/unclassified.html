@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src @@IMAGES@@; style-src 'unsafe-inline'; script-src 'sha256-@@HASH@@'; connect-src @@CONNECT@@; base-uri 'none'; form-action 'none'">
+<title>Unclassified - SCANellome Database</title>
+<link rel="icon" type="image/png" href="@@LOGO@@">
+<style>
+:root{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#132f40;background:#f5f8fa;--blue:#116497;--line:#dce5e9;--soft:#536b7a;--green:#066764;--pale:#edf5fa;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,h3,p,dl,dd,pre{margin:0}[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;min-width:0;max-width:100%;background:white;color:inherit;border-radius:7px;border:1px solid #b9ccd8;padding:8px 11px}
+button{font-weight:600;cursor:pointer}button:hover:enabled{color:var(--blue);border-color:var(--blue);background:#e8f2fb}button:disabled{opacity:.5;cursor:default}
+button.primary{color:white;border-color:var(--blue);background:var(--blue)}button.primary:hover:enabled{color:white;background:#0d5077}button.compact{font-size:13px;padding:5px 9px}button.link{border:0;color:var(--blue);padding:0;background:none;text-align:left}button.link:hover:enabled{text-decoration:underline;background:none}
+input[type=checkbox]{accent-color:var(--blue);height:16px;width:16px;vertical-align:middle;cursor:pointer;margin:0}
+a{color:var(--blue)}.row,.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between,.top{justify-content:space-between}.stack{display:grid;gap:12px}
+h1{font-size:clamp(24px,2.25vw,33px);letter-spacing:-1px;line-height:1.2}h2{font-size:20px;line-height:1.3}h3{font-size:15px}p,.hint,small,dt{font-size:13px;color:var(--soft)}
+:focus-visible{outline:3px solid #3183bd;outline-offset:2px}main{width:min(1500px,94%);margin:24px auto}main>p{margin-top:6px}
+.tag,.counter{display:inline-flex;align-items:center;border-radius:5px;background:#e7eef2;color:#3b596a;font-weight:600;font-size:12px;padding:3px 7px;white-space:nowrap}
+.open{color:#11568a;background:#e2effa}.resolved,.applied{color:#07635b;background:#dff3ed}.warning,.deferred,.draft{color:#84490c;background:#fff1d5}.excluded,.error{color:#923738;background:#fce9e6}.submitted{color:#5844a4;background:#eeeaff}
+#notice,#editorError,#confirmStatus,#githubStatus{margin:12px 0;padding:10px 13px;border-radius:6px;overflow-wrap:anywhere}#notice:not(.error),#githubStatus,#confirmStatus:not(.error){background:var(--pale);color:#135780}#notice:empty,#editorError:empty,#confirmStatus:empty,#githubStatus:empty{display:none}
+.tabs{display:flex;align-items:stretch;gap:24px;overflow-x:auto;border-bottom:1px solid #cbdadd;margin:20px 0 16px}
+.tabs button{display:flex;align-items:center;gap:8px;flex:none;padding:6px 2px 11px;color:var(--soft);border:0;border-bottom:3px solid transparent;border-radius:0;font-size:15px;background:none;white-space:nowrap}
+.tabs button[aria-pressed=true]{color:var(--blue);border-bottom-color:var(--blue)}.tabs button[aria-pressed=true] .counter{background:var(--blue);color:white}
+.tabs button:focus-visible{outline-offset:-3px}.tabs .counter{padding:1px 6px}
+.card,dialog{border:1px solid var(--line);border-radius:12px;background:white;box-shadow:0 2px 5px #0c485107}
+.card{overflow:hidden}.bar{padding:13px 16px;border-bottom:1px solid var(--line)}.bar select{max-width:min(200px,100%);text-overflow:ellipsis}
+#search{flex:1 1 300px;padding-left:34px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23536b7a' stroke-width='2'%3E%3Ccircle cx='10.5' cy='10.5' r='7.5'/%3E%3Cpath d='m16 16 6 6'/%3E%3C/svg%3E") no-repeat 11px center}
+#selection{padding:10px 16px;background:#edf5fa;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+#selectionInfo{font-weight:650}#summary{color:var(--soft);font-size:13px}
+.scroll{overflow:auto;max-height:64vh}table{border-collapse:separate;border-spacing:0;text-align:left;font-size:13px;width:100%}
+td,th{border-bottom:1px solid #e4ecf0;padding:12px 11px;vertical-align:middle;overflow-wrap:anywhere}
+th{position:sticky;top:0;background:#edf4f7;color:#425c6c;white-space:nowrap;font-weight:600;z-index:1}
+th button{color:inherit;border:none;padding:0;background:none;white-space:nowrap}
+th[aria-sort=ascending] button::after{content:" ↑"}th[aria-sort=descending] button::after{content:" ↓"}
+td:first-child,th:first-child{padding-left:17px}td:last-child,th:last-child{padding-right:17px}tr:hover td{background:#f6fbfc}tr.active td{background:#e9f5fb}
+td small{display:block;margin-top:3px;font-size:12px}td .link,.mono{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;white-space:nowrap;letter-spacing:-.2px}
+td .tag{margin:2px 3px 2px 0}.right{text-align:right}.foot{padding:11px 16px;border-top:1px solid var(--line)}#empty{text-align:center;padding:40px 20px}
+#compactSort{display:none}
+dialog{padding:0;width:min(94vw,730px);max-height:92dvh;color:inherit;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#0b2e4380}
+dialog[open]{display:flex;flex-direction:column}dialog .body{overflow:auto;min-height:0;padding:18px;overflow-wrap:anywhere}dialog .bar,dialog .foot{flex-shrink:0;background:white}body:has(dialog[open]){overflow:hidden}
+dialog .over{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--blue);font-weight:700;margin-bottom:4px}
+dialog h3{margin-bottom:7px}dialog .section+.section{border-top:1px solid var(--line);padding-top:15px;margin-top:15px}
+dialog dl,.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}dd{font-weight:550}dt{font-size:12px}dialog dd small{display:block;font-weight:400;font-size:12px}
+dialog .tabs{margin:0;padding:0 16px;flex-shrink:0}dialog .tabs button{font-size:14px}
+dialog .sequence{padding:12px;font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#143a50;background:#f3f7fa;border-radius:7px;max-height:42vh;overflow:auto}
+dialog label{display:block;font-size:13px;font-weight:600}dialog label input:not([type=checkbox]),dialog select,textarea{display:block;width:100%;font-weight:400;margin-top:4px}textarea{resize:vertical}
+dialog label small{display:block;font-size:12px;font-weight:400;margin-top:4px}dialog summary{cursor:pointer;color:var(--blue);font-weight:600}
+dialog .item{padding:10px 0;overflow-wrap:anywhere}dialog .item+.item{border-top:1px solid var(--line)}dialog .item small{display:block}
+#githubConnectionDialog{padding:18px;display:revert}#githubConnectionDialog:not([open]){display:none}#githubConnectionDialog p{margin:12px 0}#githubToken{width:100%}
+#github{gap:4px;font-size:13px}#githubSignIn{color:#065d61;background:#e4f1ee}
+@media(max-width:1170px){#github{flex-direction:column;align-items:stretch}.tabs{gap:16px}.bar{padding:11px}td,th{padding:10px 8px}}
+@media(max-width:760px){main{margin-top:14px}.row{gap:8px}button,select,input{font-size:13px}.bar select{flex:1 1 42%;max-width:100%}#search{flex-basis:100%}.tabs{gap:13px;margin-top:12px}.tabs button{font-size:14px}.scroll{max-height:62vh}dialog .body{padding:13px}dialog .tabs{padding-inline:12px}dialog .foot{padding:11px}.formgrid{grid-template-columns:1fr}#selection{padding:10px}.foot{padding:10px}dialog{max-height:95dvh}dialog .bar h2{font-size:17px}}
+td .genus{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.genus i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px #12345630;flex:none}
+dialog .strip{background:#edf5fa;border-radius:8px;padding:12px}
+#classification label .link{font-size:12px}#classification label.check{display:flex;align-items:center;gap:6px}
+#editor form .formgrid{gap:12px}#editor input[type=checkbox]{flex:none}#decisionHelp{color:#405d73}
+#treeImpact{font-size:13px;padding:10px 12px;border-radius:7px}#treeImpact:not(.warning){background:var(--pale)}
+#treeImpact strong{display:block;margin-bottom:4px}
+@media(min-width:1100px){
+ .card>.bar{display:grid;grid-template-columns:minmax(250px,2fr) repeat(5,minmax(80px,1fr)) auto}
+ .card>.bar select{max-width:none;width:100%}
+}
+@media(max-width:760px){
+ #tabs{justify-content:space-between;gap:4px}
+ #tabs button{flex-direction:column-reverse;font-size:13px;gap:4px}
+ #recordTabs{gap:14px;justify-content:space-between}
+ #recordTabs button{font-size:13px}
+ .tag{white-space:normal;overflow-wrap:anywhere}
+ #results .right{text-align:left}#results table,#results tbody,#results tr{display:block}
+ #results thead{display:block;background:#edf4f7}#results thead tr{white-space:nowrap}
+ #results thead th{display:none}#results thead th:first-child{display:flex;align-items:center;gap:12px;position:static;padding:8px 14px}
+ #compactSort{display:flex;align-items:center;gap:5px;flex:1;justify-content:flex-end;min-width:0}
+ #compactSort select{padding:4px 5px}#compactSort button{min-width:26px;padding:2px;font-size:18px}
+ #results tbody tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;padding:12px 12px 12px 42px;border-top:1px solid #e4ecf0}
+ #results tbody td{padding:0;border:0}#results tbody tr.active{background:#e9f5fb}#results tbody td:first-child{position:absolute;top:13px;left:13px}
+ #results tbody td[data-field=classification],#results tbody td[data-field=host],#results tbody td[data-field=flags]{grid-column:1/-1}
+ #results tbody td:not(:first-child):not(:nth-child(2)):not(:nth-child(3)):before{content:attr(data-label) "  ";color:var(--soft);font-size:12px}
+ #results tbody td[data-field=length]{grid-column:2;grid-row:2;text-align:right}#results tbody td[data-field=host]{grid-row:2;grid-column:1}
+ #results tbody td[data-field=study]{grid-column:1/-1}#results tbody td small{display:inline;margin-left:6px}
+ #results tbody td[data-field=status]{text-align:right}
+}
+#placementActions label{font-weight:400;color:var(--soft);font-size:13px}
+#placementActions{gap:8px}
+#record .foot{flex-wrap:wrap}
+@media(max-width:580px){#record .foot button{font-size:12px;padding:7px}#record .foot,#record .foot .row{gap:6px}}
+.orfDialog{width:min(97vw,1360px);max-height:96dvh;max-width:none}
+.orfDialog[open]{display:block}
+.orfHead,.orfBar,.orfInfo,.orfIntro,.orfLegend,.orfJump,.orfJump label,.orfBar .orfDots,.orfModes{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.orfHead,.orfInfo,.orfIntro{justify-content:space-between}
+.orfHead{padding:14px 18px;border-bottom:1px solid var(--line)}
+.orfIntro{margin:10px 0 12px}.orfIntro p{flex:1 1 260px}
+.orfPair{display:grid;grid-template-columns:minmax(92px,1fr) minmax(120px,2fr) 118px 85px 62px;align-items:center;gap:9px;font-size:13px;padding:9px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.orfPair a,.orfKey a{font-weight:650;text-decoration:none;color:var(--blue)}
+.orfPair a:hover,.orfKey a:hover{text-decoration:underline}
+.orfPair span,.orfPair strong{text-align:right}.orfPair span,.orfStats{color:#536b7a}
+.orfPair strong,.orfKey strong{color:#066764;white-space:nowrap}
+.orfView{padding:16px 18px;container-type:inline-size}
+.orfBar .orfModes{gap:0}.orfModes button{border-radius:7px 0 0 7px}
+.orfModes button+button{border-radius:0 7px 7px 0;margin-left:-1px}
+.orfModes button[aria-pressed=true]{background:#116497;color:white;border-color:#116497}
+.orfBar select{width:auto;max-width:100%;margin:0;flex:0 1 auto}
+.orfBar .orfDots{font-size:13px;font-weight:500;gap:6px;cursor:pointer}
+.orfExport{margin-left:auto;color:#116497}
+.orfInfo{margin:14px 0 10px;font-size:13px;gap:8px}
+.orfJump,.orfJump label{gap:6px;font-weight:500}.orfJump input[type=number]{padding:4px;width:76px;display:inline;margin:0}
+.orfJump button{padding:4px 9px}
+.orfLegend{gap:5px}
+.orfLegend span{padding:3px 9px;border-radius:5px;font-weight:550;font-size:12px}
+.orfView .match{background:#def3ee;color:#105b55}
+.orfView .diff{background:#ffe1c9;color:#923705}
+.orfView .gap{background:#e8edf4;color:#5a6f85}
+.orfNote{font-size:12px;margin-top:11px;line-height:1.55}
+.orfPanel{position:relative;border:1px solid #cfdee6;overflow:auto;max-height:58dvh;background:#fff;border-radius:9px;scrollbar-gutter:stable;overscroll-behavior:contain}
+.orfBlock{min-width:615px;border-bottom:1px solid #dce6ec;padding-bottom:7px}
+.orfCols{background:#eff5f8;color:#476476;padding:5px 12px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.orfLine{display:grid;grid-template-columns:202px 51px minmax(0,1fr) 51px;align-items:center;padding:5px 12px;min-height:49px}
+.orfLine+.orfLine{border-top:1px solid #eff3f6}
+.orfKey{display:grid;grid-template-columns:auto auto;gap:2px 5px;align-items:center;font-size:13px;line-height:1.3}
+.orfKey strong{font-size:12px;justify-self:end;font-variant-numeric:tabular-nums}
+.orfKey em{grid-column:1/-1;font-size:12px;color:#415d70}
+.orfQuery .orfKey strong{color:var(--blue)}
+.orfPos{text-align:right;padding-right:7px;font:12px monospace;color:#587182}
+.orfPos.end{text-align:left;padding:0 0 0 7px}
+.orfLetters{display:flex;align-items:center;font:600 clamp(11px,1.18cqw,16px)/1.75 ui-monospace,Consolas,monospace;color:#1a3d55}
+.orfLetters span{flex:0 0 1.22%;text-align:center}
+.orfLetters .break{margin-left:.85%}
+.orfLetters .query{background:#edf5fa}
+.orfLetters .chosen{outline:2px solid #176ab3;position:relative;z-index:1}
+@container (max-width:1000px){
+ .orfLine{grid-template-columns:170px 38px minmax(0,1fr) 38px;padding:6px 4px}
+ .orfKey,.orfKey strong,.orfKey em{font-size:11px}
+ .orfPos{font-size:10px;padding-right:4px}
+ .orfLetters{font-size:clamp(8px,1.13cqw,11px)}
+}
+@container (max-width:710px){
+ .orfLine{grid-template-columns:36px minmax(0,1fr) 36px;gap:3px 0;padding:7px 4px}
+ .orfBlock{min-width:0}
+ .orfKey{display:flex;flex-wrap:wrap;grid-column:1/-1;gap:2px 7px}
+ .orfKey a{font-size:12px}.orfKey em{font-size:11px;order:1}
+ .orfKey strong{order:2;margin-left:auto}
+ .orfLetters{font-size:clamp(10px,3.7cqw,15px)}
+ .orfLetters span{flex-basis:4.25%}.orfLetters .break{margin-left:1.4%}
+ .orfPos.end{padding:0 0 0 3px}
+ .orfBar select{flex:1 1 100%}
+ .orfBar button{font-size:12px;padding:7px}
+ .orfHead h2{font-size:15px}
+ .orfInfo{font-size:12px}
+ .orfPanel{scrollbar-gutter:auto;--orfCompact:1}
+}
+@media(max-width:740px){
+ .orfView{padding:10px}.orfHead{padding:9px}.orfHead h2{font-size:15px}
+ .orfPair{grid-template-columns:1fr auto auto;gap:2px 8px}
+ .orfPair em{grid-column:1/3;grid-row:2;font-size:12px}
+ .orfPair span{grid-column:1;grid-row:3;text-align:left;font-size:11px}
+ .orfPair strong{grid-column:2;grid-row:1}
+ .orfPair button{grid-column:3;grid-row:1/3}
+}
+@@SITESTYLE@@
+</style>
+@@SITEHEADER@@
+<main>
+<p id="githubStatus" role="status"></p>
+<div class="row between">
+  <div class="row"><h1>Unclassified</h1><span id="release" class="tag"></span></div>
+  <div class="row"><button id="activity">History</button><button id="preview" class="primary">Review drafts <span id="draftCount">0</span></button></div>
+</div>
+<p id="summary"></p>
+<div id="tabs" class="tabs" role="group" aria-label="Review status"></div>
+<div id="notice" role="status"></div>
+<section class="card" aria-label="ORF1 records">
+  <div class="row bar">
+    <input id="search" type="search" placeholder="Search records and studies" aria-label="Search accession, species, genus, host or publication">
+    <select id="genus" aria-label="Filter by genus"></select>
+    <select id="host" aria-label="Filter by host"></select>
+    <select id="quality" aria-label="Filter by quality"></select>
+    <select id="lengthFilter" aria-label="Filter by length"><option value="">All lengths</option><option value="short">Below 1,800 nt</option><option value="long">At least 1,800 nt</option></select>
+    <select id="study" aria-label="Filter by publication"></select>
+    <button class="link" id="reset">Reset filters</button>
+  </div>
+  <div class="row between" id="selection">
+    <div class="row"><span id="selectionInfo"></span><button class="link" id="clearSelection">Clear</button></div>
+    <div class="row"><button id="download" class="compact">Download</button><button id="bulk" class="compact">Edit selected</button></div>
+  </div>
+  <div class="scroll" id="results">
+    <table><thead><tr id="columns"><th><input type="checkbox" id="selectAll" aria-label="Select all filtered records">
+      <div id="compactSort"><label for="sortColumn">Sort by</label><select id="sortColumn"></select><button id="sortDirection" aria-label="Reverse sort order"></button></div>
+    </th></tr></thead><tbody id="list"></tbody></table>
+    <div id="empty" hidden><h3>No records match this view</h3><p>Try another status or clear the filters.</p></div>
+  </div>
+  <div class="row between foot"><p id="shown" role="status"></p><div class="row"><button id="prevPage" class="compact">Previous</button><button id="nextPage" class="compact">Next</button></div></div>
+</section>
+<p id="storage"></p>
+<noscript>Please enable JavaScript to review records. <a href="Unclassified.fasta" download>Download open ORF1 sequences</a></noscript>
+</main>
+<dialog id="record" aria-labelledby="recordTitle">
+  <div class="row between bar"><div><div class="over" id="position"></div><h2 id="recordTitle"></h2></div>
+    <div class="row"><button class="compact" id="prev">Previous</button><button class="compact" id="next">Next</button><button class="compact" data-close>Close</button></div>
+  </div>
+  <div class="tabs" id="recordTabs" role="group" aria-label="Record details"></div>
+  <div class="body" id="recordBody"></div>
+  <div class="row between foot"><button id="recordDownload">Download</button><div class="row"><button id="recordReview" hidden>Review drafts</button><button id="recordEdit" class="primary">Edit decision</button></div></div>
+</dialog>
+<dialog id="downloadBox" aria-labelledby="downloadTitle">
+  <div class="row between bar"><h2 id="downloadTitle">Download</h2><button class="compact" data-close>Close</button></div>
+  <div class="body stack"><p id="downloadSummary"></p>
+    <div class="row"><button id="nt">ORF1 NT</button><button id="aa">ORF1 AA</button><button id="meta">Metadata TSV</button></div>
+  </div>
+</dialog>
+<dialog id="history" aria-labelledby="historyTitle">
+  <div class="row between bar"><h2 id="historyTitle">Decision history</h2><button class="compact" data-close>Close</button></div>
+  <div class="body" id="historyBody"></div>
+</dialog>
+<dialog id="editor" aria-labelledby="editorTitle">
+  <div class="row between bar"><h2 id="editorTitle">Edit decision</h2><button class="compact" data-close>Cancel</button></div>
+  <form id="editForm" class="body stack" autocomplete="off">
+    <p id="targets"></p>
+    <label>Decision<select id="action"></select></label>
+    <div id="treeImpact" aria-live="polite"></div>
+    <div class="stack" id="saveFields">
+    <div id="placementActions" class="row" hidden>
+      <button type="button" class="compact" id="usePrediction" hidden></button>
+      <button type="button" class="compact" id="useGroup" hidden></button>
+      <label class="row" id="retainLabel" hidden><input type="checkbox" id="retainPlacement"> Keep provisional placement for notes and metadata</label>
+    </div>
+    <div class="formgrid" id="classification">
+      <label>Genus <button type="button" class="link" id="makeGenus">New ID</button><input id="newGenus" list="knownGenera" maxlength="96" placeholder="Select or enter a genus"></label>
+      <label>Group<input id="group" maxlength="32" list="knownGroups" placeholder="Unassigned"></label>
+      <label>Species <button type="button" class="link" id="makeSpecies">New ID</button><input id="species" maxlength="96" list="knownSpecies" placeholder="Select or propose a species"></label>
+      <div>Provisional names<span class="row" style="margin-top:10px"><span><input type="checkbox" id="provisionalGenus" aria-label="Provisional genus"> Genus</span><span><input type="checkbox" id="provisionalSpecies" aria-label="Provisional species"> Species</span></span></div>
+    </div>
+    <datalist id="knownGenera"></datalist><datalist id="knownGroups"></datalist><datalist id="knownSpecies"></datalist>
+    <p id="decisionHelp"></p>
+    <details id="metadata"><summary>Correct metadata</summary><p id="originals"></p><div class="formgrid" id="metadataFields"></div></details>
+    <label>Curation note<textarea id="note" maxlength="1000" rows="2" placeholder="Optional note for this record"></textarea></label>
+    </div>
+    <label>Reason or evidence (required)<textarea id="reason" required maxlength="1000" rows="2" placeholder="Explain the decision for the history"></textarea></label>
+    <p id="editorError" class="error" role="alert"></p>
+  </form>
+  <div class="row between foot"><button id="removeDraft">Discard draft</button><button type="submit" form="editForm" class="primary">Save draft</button></div>
+</dialog>
+<dialog id="review" aria-labelledby="reviewTitle">
+  <div class="row between bar"><h2 id="reviewTitle">Review changes</h2><button class="compact" data-close>Close</button></div>
+  <div class="body stack">
+    <p id="impact"></p><div id="changes"></div>
+    <label><input type="checkbox" id="confirmed"> I have checked the selected records and their proposed changes.</label>
+    <p id="confirmStatus" role="status"></p>
+  </div>
+  <div class="row between foot"><button id="exportDrafts">Export JSON</button><button id="save" class="primary">Save request to GitHub</button></div>
+</dialog>
+<script type="application/json" id="config">@@DATA@@</script>
+<script>@@SCRIPT@@</script>
+</html>

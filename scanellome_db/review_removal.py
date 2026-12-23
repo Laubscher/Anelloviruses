@@ -6,10 +6,14 @@ import json
 import re
 
 from .acquisition import require
-from .candidate_state import review_key, sha
+from .candidate_state import metadata_only, review_key, sha
 from .core import accession, inventory, records
+from .genus_queue import PARTIAL
 from .registry import reason_code
 from .start_revision import guard_revisions, source_file
+
+
+START_REVIEWS = {"start_no_complete_atg", "start_assignment_changed", "start_quality_failed"}
 
 
 def _checked(files, state, name):
@@ -20,6 +24,8 @@ def _checked(files, state, name):
 
 
 def _verified(files, key, row):
+    if metadata_only(key, row):
+        return True
     digest = row["sequence_sha256"]
     name = "sequences/" + digest + ".fasta"
     raw = files[name]
@@ -30,7 +36,7 @@ def _verified(files, key, row):
 
 
 def eligible_removals(genus, bundle):
-    """Map the unique ORF1 review ID to its accession. Never infer a decision from a source alone."""
+    """Allow explicit quality decisions, including proven partial downloads with no ORF1."""
     try:
         state, files = bundle["state"], bundle["files"]
         review = json.loads(_checked(files, state, "review.json"))
@@ -61,6 +67,13 @@ def eligible_removals(genus, bundle):
         try:
             if acc in blocked or accession(acc) != acc or len(items) > 2:
                 continue
+            if len(items) == 1 and items[0][1]["kinds"] == ["download"]:
+                key, row = items[0]
+                if (acc not in members and row.get("registry_status_at_hold") == "review"
+                        and "recombination" not in row and _verified(files, key, row)
+                        and any(row["reasons"] == [p + "+no_complete_ORF"] for p in PARTIAL)):
+                    eligible[key] = acc
+                continue
             (key, row), = [(k, r) for k, r in items if "orf1" in r["kinds"]]
             if sorted(tuple(r["kinds"]) for _, r in items) not in (
                     [("orf1",)], [("download", "orf1")], [("download",), ("orf1",)]):
@@ -73,7 +86,7 @@ def eligible_removals(genus, bundle):
             if member is not None:
                 if member["sequence_sha256"] != row["sequence_sha256"]:
                     continue
-                if reason.startswith("terminal_qc:"):
+                if reason.startswith("terminal_qc:") or reason in START_REVIEWS:
                     if row.get("registry_status_at_hold") != "integrated" or acc in reps or member["status"] != "review":
                         continue
                 elif reason.startswith("candidate_tree:") and omitted.get(acc) == reason.split(":", 1)[1]:
@@ -85,7 +98,7 @@ def eligible_removals(genus, bundle):
                 else:
                     continue
             elif (acc in reps or any(r.get("registry_status_at_hold") != "review" for _, r in items)
-                  or not (reason.startswith("candidate_qc:") or reason == "possible_internal_stop"
+                  or not (reason in START_REVIEWS or reason.startswith("candidate_qc:") or reason == "possible_internal_stop"
                           or reason == "ready_for_validation" and row.get("recheck", {}).get("species"))):
                 continue
             eligible[key] = acc

@@ -1,0 +1,182 @@
+{
+  "JQ308210.1": {
+    "collection_date": "2008",
+    "country": "Chile",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "JX310702.1": {
+    "collection_date": "Nov-2011",
+    "country": "Hong Kong",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "KF294861.1": {
+    "collection_date": "2004",
+    "country": "Tunisia",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "KF294862.1": {
+    "collection_date": "2003",
+    "country": "Tunisia",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "MZ969213.1": {
+    "collection_date": "2019",
+    "country": "Sweden",
+    "isolate": "P15003_1018",
+    "source_host": "Homo sapiens"
+  },
+  "OZ285363.1": {
+    "collection_date": "NA",
+    "country": "Thailand",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "PP255606.1": {
+    "collection_date": "08-May-2020",
+    "country": "Brazil",
+    "isolate": "67417",
+    "source_host": "Homo sapiens"
+  },
+  "PX374564.1": {
+    "collection_date": "25-Oct-2022",
+    "country": "Madagascar",
+    "isolate": "MNB22_052_2739",
+    "source_host": "Avahi sp."
+  },
+  "PX374565.1": {
+    "collection_date": "10-Jul-2023",
+    "country": "Madagascar",
+    "isolate": "MNB23_176_771",
+    "source_host": "Microcebus sp."
+  },
+  "PX374566.1": {
+    "collection_date": "12-Jul-2023",
+    "country": "Madagascar",
+    "isolate": "MNB23_200_2192",
+    "source_host": "Microcebus sp."
+  },
+  "PX374567.1": {
+    "collection_date": "11-Jul-2023",
+    "country": "Madagascar",
+    "isolate": "MNB23_191_896",
+    "source_host": "Microcebus sp."
+  },
+  "PX374568.1": {
+    "collection_date": "24-Oct-2022",
+    "country": "Madagascar",
+    "isolate": "MNB22_040_2906",
+    "source_host": "Microcebus sp."
+  },
+  "PX620727.1": {
+    "collection_date": "05-Dec-2024",
+    "country": "USA",
+    "isolate": "DLC_MED",
+    "source_host": "Daubentonia madagascariensis"
+  },
+  "PX620728.1": {
+    "collection_date": "01-Jun-2023",
+    "country": "USA",
+    "isolate": "Duke_64AS",
+    "source_host": "Eulemur coronatus"
+  },
+  "PZ016448.1": {
+    "collection_date": "19-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "B_17_gttv4",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ016449.1": {
+    "collection_date": "20-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "DEL_gttv4",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ016450.1": {
+    "collection_date": "19-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "B_17_gttv3",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ016451.1": {
+    "collection_date": "19-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "B_17_gttv1",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ016452.1": {
+    "collection_date": "19-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "B_17_gttv2",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ016453.1": {
+    "collection_date": "17-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "JOO_gttv2",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ726337.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_334",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726383.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_9S_DNA_724",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726406.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_19S_DNA_1609",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726462.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MADI24_19S_DNA_755",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726493.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_2S_DNA_648",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726567.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_5S_DNA_781",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726611.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_1S_DNA_454",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726648.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MNBO24_16S_DNA_455",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726716.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_5S_DNA_774",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726730.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_15S_DNA_842",
+    "source_host": "Homo sapiens"
+  }
+}

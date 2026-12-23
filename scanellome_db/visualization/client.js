@@ -4,6 +4,7 @@ const {mode,initial,sets,public:publicPage,latestPrimates}=JSON.parse(el('payloa
 const changes=JSON.parse(el('comparison-data').textContent);
 const reader=el('reader'),local=mode==='local',catalog=mode==='catalog',preview=mode==='preview';
 const protein=(preview||mode==='tree')&&sets[initial]?.iqtree?JSON.parse(el('iq-aa')?.textContent||'null'):null;
+const treeEngine=sets[initial]?.iqtree?.engine==='FastTree'?'FastTree':'IQ-TREE';
 let molecule=protein&&new URLSearchParams(location.search).get('molecule')==='aa'?'aa':'nt';
 let current=null,view=null,raw=null,serial=0;
 let traits=null,lastGroupFilter='',lastSpeciesFilter='';
@@ -12,11 +13,12 @@ const editorOptions={auth:githubSession,el,reader,getRecord:()=>view,getTicket:(
 const annotationEditor=typeof mountCandidateAnnotations==='function'?mountCandidateAnnotations(editorOptions):null;
 const curator=typeof mountCandidateCuration==='function'?mountCandidateCuration(editorOptions,annotationEditor):null;
 const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const targetIQ=typeof mountTargetIQ==='function'?mountTargetIQ({...editorOptions,record:sets[initial]}):null;
 // Keep the source record and its curation contexts intact across tree changes.
 function topologyRecord(record){
  if(!protein)return record;
  const aa=molecule==='aa',base=record.json;
- const meta={...base.meta,title:base.meta.title+' - IQ-TREE '+molecule.toUpperCase(),
+ const meta={...base.meta,title:base.meta.title+' - '+treeEngine+' '+molecule.toUpperCase(),
   description:aa?protein.description:base.meta.description,
   scanellome:{...base.meta.scanellome,molecule,iqtree:record.iqtree}};
  return {...record,molecule,newick:aa?protein.newick:record.newick,
@@ -54,17 +56,26 @@ function branchSupport(win){
  if(typeof hover!=='function')return;
  win.scanHover=(React,node)=>{
   const changes=hover(React,node);
-  const sh=node.node_attrs?.sh_alrt?.value,uf=node.node_attrs?.ufboot?.value;
-  if(!Number.isFinite(sh)||!Number.isFinite(uf))return changes;
+  const attrs=node.node_attrs;
+  let label;
+  if(treeEngine==='FastTree'){
+   const local=attrs?.sh_like?.value;
+   if(!Number.isFinite(local))return changes;
+   label='SH-like local support '+local;
+  }else{
+   const sh=attrs?.sh_alrt?.value,uf=attrs?.ufboot?.value;
+   if(!Number.isFinite(sh)||!Number.isFinite(uf))return changes;
+   label='SH-aLRT '+sh+'% - UFBoot '+uf+'%';
+  }
   return React.createElement(React.Fragment,null,
-   React.createElement('div',{className:'scan-hover'},'SH-aLRT '+sh+'% - UFBoot '+uf+'%'),changes);
+   React.createElement('div',{className:'scan-hover'},label),changes);
  };
 }
 function displayDataset(record){
  const dataset=JSON.parse(JSON.stringify(record.json));
  // Auspice treats the literal "Unassigned" as missing and drops it from filters.
- const showNoHits=record.preview?.whole_tree&&record.preview.no_hit_accessions?.length;
- const displayLabel=value=>showNoHits&&value==='Unassigned'?'Unassigned (no hit)':value;
+ const showNoHits=(record.preview?.whole_tree||record.preview?.targeted)&&record.preview.no_hit_accessions?.length;
+ const displayLabel=value=>showNoHits&&value==='Unassigned'?'Unclassified (no hit)':value;
  const short=value=>{
   const prefix=record.name;
   return typeof value==='string'&&prefix&&value.startsWith(prefix)&&['_','-',' '].includes(value[prefix.length])?value.slice(prefix.length+1):value;
@@ -206,16 +217,19 @@ function followTreeScroll(doc){
 }
 function noHitAccessions(v){
  const p=v?.preview;
- return preview&&p?.whole_tree&&Array.isArray(p.no_hit_accessions)?p.no_hit_accessions:[];
+ return preview&&(p?.whole_tree||p?.targeted)&&Array.isArray(p.no_hit_accessions)?p.no_hit_accessions:[];
 }
 function multipleAccessions(v){
  const p=v?.preview;
- return preview&&p?.whole_tree&&Array.isArray(p.multiple_species_accessions)?p.multiple_species_accessions:[];
+ return preview&&(p?.whole_tree||p?.targeted)&&Array.isArray(p.multiple_species_accessions)?p.multiple_species_accessions:[];
 }
-function iqMethods(v){
+function pairMethods(v){
  const iq=v.iqtree,unit=v.molecule==='aa'?'amino acid':'nucleotide';
- return '<p>IQ-TREE '+escapeHTML(iq.version)+' inferred two maximum-likelihood trees on the same tips, one from nucleotides (NT, '+escapeHTML(iq.models.nt)+') and one from proteins (AA, '+escapeHTML(iq.models.aa)+'). Neither determines the classification.</p>'+
-  '<p>The current '+v.molecule.toUpperCase()+' tree is midpoint-rooted for display. Divergence is measured in substitutions per '+unit+' site. Hover over an internal branch to see available SH-aLRT ('+Number(iq.sh_alrt)+' replicates) and ultrafast bootstrap (UFBoot, '+Number(iq.ufboot)+' replicates) support.</p>'+
+ const fast=treeEngine==='FastTree';
+ const support=fast?'SH-like local support on a scale from 0 to 1':
+  'SH-aLRT ('+Number(iq.sh_alrt)+' replicates) and ultrafast bootstrap (UFBoot, '+Number(iq.ufboot)+' replicates) support';
+ return '<p>'+treeEngine+' '+escapeHTML(iq.version)+' inferred two '+(fast?'approximate ':'')+'maximum-likelihood trees on the same tips, one from nucleotides (NT, '+escapeHTML(iq.models.nt)+') and one from proteins (AA, '+escapeHTML(iq.models.aa)+'). Neither determines the classification.</p>'+
+  '<p>The current '+v.molecule.toUpperCase()+' tree is midpoint-rooted for display. Divergence is measured in substitutions per '+unit+' site. Hover over an internal branch to see available '+support+'.</p>'+
   (v.preview?.whole_tree?'':'<p>The tree selector changes the topology. Both AA and NT mutation comparisons use the selected topology. The two alignment downloads are shared between trees.</p>');
 }
 function setPreviewInfo(v){
@@ -240,10 +254,18 @@ function setPreviewInfo(v){
  const allSequences=p.input_kind==='candidate_sequences',group=p.group?' - group '+escapeHTML(p.group):'';
  el('mt').textContent=v.name+(p.group?' - group '+p.group:'')+' - Provisional tree'+(snapshot?' - generation '+snapshot.generation:'');
  el('summary').innerHTML='<b>'+Number(v.r)+' candidate representatives</b><span class="speciesCount">'+Number(v.n)+' sequences - '+species+' species labels</span><span class="revision">'+title+group+' - '+escapeHTML(v.version)+'</span>';
+ if(p.targeted){
+  el('mt').textContent=v.name+' - Targeted IQ-TREE review - generation '+p.generation;
+  el('genusMethods').innerHTML='<h3>Selected tips only</h3><p>This review covers '+Number(v.n)+' selected tips, including '+pending+' awaiting review. It does not alter assignments or publish a release.</p>'+
+   '<h3>Reason for review</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHTML(p.reason)+'</p>'+
+   (pending?'<p>Pink diamonds mark tips with no hit. Orange triangles mark matches to multiple species. Use the review selector to locate these tips.</p>':'')+
+   '<h3>Tree construction</h3>'+pairMethods(v);
+  return;
+ }
  if(p.whole_tree){
   el('mt').textContent=v.name+' - Full candidate tree '+v.version;
   el('genusMethods').innerHTML='<h3>Full candidate tree</h3><p>This view uses the whole-genus tree from the candidate report. The midpoint root is for display. Filters keep the original branches and group labels.</p><p>Stars identify the '+Number(v.r)+' representatives in this tree. Group review highlights tips reported by the whole-genus check. The check covers whole species nested in a different group. The placement alone does not establish misclassification or recombination.</p>'+
-   (v.molecule?'<h3>Tree construction</h3>'+iqMethods(v):'')+
+   (v.molecule?'<h3>Tree construction</h3>'+pairMethods(v):'')+
    '<h3>Downloads</h3><p>The Newick is the original tree from the report. The Auspice JSON includes the display root and metadata. Both contain all '+Number(v.n)+' tips. Alignment and mutation details are available in the separate group views.</p>';
   if(multiple.length)el('genusMethods').innerHTML+='<h3>Multiple species</h3><p>Orange triangles mark accessions matching multiple species. Use Review to locate one, inspect the recorded 3SEQ result and choose a decision. Pending accessions are shown in the full tree only. They are excluded from the candidate FASTA and group checks.</p>';
   if(noHits.length)el('genusMethods').innerHTML+='<h3>No hit</h3><p>Pink diamonds mark unassigned accessions awaiting review. Choose an accession to open its details. If a filter hides it, the full tree reopens.</p>';
@@ -262,7 +284,7 @@ function setPreviewInfo(v){
  el('genusMethods').innerHTML='<h3>Candidate '+(allSequences?'sequence':'representative')+' tree</h3><p>'+escapeHTML(p.label)+'. This tree contains '+Number(v.n)+' retained sequences'+(p.group?' from group '+escapeHTML(p.group):'')+' supplied in <code>'+escapeHTML(p.source_label)+'</code>, including '+Number(v.r)+' representatives. '+(allSequences?'Sequences held for review are listed separately.':'This is a representative-only export, not the complete genus database.')+' It is not a published release.</p>'+
  '<p>Species and group labels are copied from the candidate FASTA metadata. Stars mark representatives; circles mark other accessions. '+(allSequences?'A thick magenta border marks representatives absent from the latest published genus FASTA. Published representatives keep their black border. The fill color follows the selected trait. ':'')+'A star does not indicate approval. Filtering keeps the original tree, root and alignment coordinates.</p>'+
  (p.reused_tree===true?'<p>The genotype annotations were updated while retaining the existing alignment, tree and inferred mutations.</p>':'')+'<h3>Tree construction</h3><p>MAFFT'+aligner+strategy+' aligned the translated ORF1 proteins. Each aligned amino acid was replaced by its original codon, with three gaps for each protein gap.</p>'+translationMethod+
- (v.molecule?iqMethods(v):'<p>FastTree'+fasttree+' inferred the tree from this nucleotide alignment under GTR + CAT. The tree is midpoint-rooted for display. Divergence is measured in substitutions per nucleotide site.</p>')+review+
+ (v.molecule?pairMethods(v):'<p>FastTree'+fasttree+' inferred the tree from this nucleotide alignment under GTR + CAT. The tree is midpoint-rooted for display. Divergence is measured in substitutions per nucleotide site.</p>')+review+
  '<p>Tree placement alone cannot confirm a species assignment or recombination.</p>'+
  (!v.molecule&&v.alternatives?'<p>FastTree found better local alternatives for '+Number(v.alternatives)+' of '+Number(v.splits)+' tested splits.</p>':'');
 }
@@ -297,7 +319,7 @@ function setInfo(v){
  const title=escapeHTML(v.name);
  const source='https://github.com/Laubscher/Anelloviruses/tree/' +encodeURIComponent(v.revision)+'/src'+(traits.groups.size?'':'/db_'+title+'-NA');
  const rep='https://github.com/Laubscher/Anelloviruses/blob/' +encodeURIComponent(v.revision)+'/FASTA/'+title+'_' +escapeHTML(v.repVersion)+'.fasta';
- el('mt').textContent=v.name+' - '+v.version+(v.molecule?' - IQ-TREE '+v.molecule.toUpperCase():'');
+ el('mt').textContent=v.name+' - '+v.version+(v.molecule?' - '+treeEngine+' '+v.molecule.toUpperCase():'');
  el('summary').innerHTML='<b>'+star +Number(v.r)+' representatives</b><span class="speciesCount">' +Number(v.n)+' accessions - '+nsp+' species</span><span class="revision">' +title+' - ' +escapeHTML(v.version)+'</span>';
  const species=Object.entries(v.species).sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true})).map(([name,count])=>escapeHTML(name)+' (' +Number(count)+')').join(' - ');
  const review=v.review;
@@ -309,7 +331,7 @@ function setInfo(v){
  method.innerHTML='<h3>'+heading+'</h3><p>'+coverage+' Each accession has its own tip, including accessions that share an identical sequence. There are ' +Number(v.unique)+' distinct ORF1 sequences.</p>'+
  '<p>'+species+'</p><p>Stars mark '+stars+' <a target="_blank" rel="noreferrer" href="'+rep+'">representatives from ' +escapeHTML(v.repVersion)+'</a>. Their color follows the selected trait.</p>'+treeReview(review)+
  '<h3>Tree construction</h3><p>MAFFT '+escapeHTML(v.aligner)+' ('+escapeHTML(v.method)+') aligned the translated ORF1 proteins for this genus. Each aligned amino acid was replaced by its original codon, with three gaps for each protein gap. Terminal stop codons were omitted.</p>'+
- (v.molecule?iqMethods(v):'<p>FastTree '+escapeHTML(v.fasttree)+' used the resulting nucleotide alignment to infer the tree by approximate maximum likelihood under GTR + CAT. The tree is midpoint-rooted for display. Divergence is measured in substitutions per nucleotide site.</p>')+
+ (v.molecule?pairMethods(v):'<p>FastTree '+escapeHTML(v.fasttree)+' used the resulting nucleotide alignment to infer the tree by approximate maximum likelihood under GTR + CAT. The tree is midpoint-rooted for display. Divergence is measured in substitutions per nucleotide site.</p>')+
  '<p>Species labels follow the database at revision <code>'+escapeHTML(v.revision.slice(0,8))+'</code>. Only internal branches with a single species among their descendants take that species color. The initial assignment remains unchanged when filtering. Tree placement alone cannot confirm a species assignment or recombination.</p>'+
  (!v.molecule&&v.alternatives?'<p>FastTree found better local alternatives for ' +Number(v.alternatives)+' of ' +Number(v.splits)+' tested splits.</p>':'')
 }
@@ -321,8 +343,9 @@ function inflate(blob){
  return new Response(blob.stream().pipeThrough(new DecompressionStream('gzip')));
 }
 const assetCache=new Map();
-async function treeAsset(ref,name){
- const page=location.pathname.split('/').pop().replace(/\.html$/,'');
+async function treeAsset(ref,name,group=''){
+ let page=location.pathname.split('/').pop().replace(/\.html$/,'');
+ if(group&&/^[A-Z]+$/.test(group)&&page.endsWith('-whole'))page=page.slice(0,-5)+group.toLowerCase();
  if(!/^https?:$/.test(location.protocol)||!/^[a-z]+(?:-[a-z]+)?$/.test(page)||
     !/^[0-9a-f]{64}$/.test(ref?.sha256)||ref.url!=='data/'+page+'/'+name+'.bin?v='+ref.sha256.slice(0,16)){
   throw new Error('Invalid tree data link. Open the current tree on the website.');
@@ -350,10 +373,10 @@ async function treeAsset(ref,name){
  try{return await pending}
  catch(error){if(assetCache.get(key)===pending)assetCache.delete(key);throw error}
 }
-async function readAlignment(record,label){
+async function readAlignment(record,label,group=''){
  const source=record.fasta[label];
  if(typeof source==='string')return new Response(await decompress(source));
- return inflate(await treeAsset(source,label));
+ return inflate(await treeAsset(source,label,group));
 }
 const memberIndexes=new WeakMap();
 window.scanGetCluster=function(ticket,accession){
@@ -362,9 +385,16 @@ window.scanGetCluster=function(ticket,accession){
     context.schema!=='scanellome-candidate-annotation-context-v1'||context.genus!==view.name||
     !published.state_sha256||published.state_sha256!==context.state_sha256||
     context.generation!==published.generation)return null;
- if(!memberIndexes.has(context)){
+ if(!memberIndexes.has(view)){
   const index=new Map(),invalid=new Set();
-  for(const [rep,cluster] of Object.entries(context.clusters)){
+  const clusters=new Map(Object.entries(context.clusters));
+  for(const [rep,projected] of Object.entries(view.projected_clusters||{})){
+   if(!Array.isArray(projected?.members)||!projected.members.every(id=>Object.hasOwn(view.cluster_orf1||{},id)))continue;
+   const regular=clusters.get(rep);
+   if(regular&&!regular.members?.every(id=>projected.members.includes(id)))continue;
+   clusters.set(rep,{...projected,projected:true});
+  }
+  for(const [rep,cluster] of clusters){
    if(cluster?.representative!==rep||!Array.isArray(cluster.members)||
       cluster.members.length!==cluster.count||!cluster.members.includes(rep))continue;
    for(const key of cluster.members){
@@ -375,14 +405,18 @@ window.scanGetCluster=function(ticket,accession){
    }
   }
   for(const [key,cluster] of index)if(invalid.has(cluster))index.delete(key);
-  memberIndexes.set(context,index);
+  memberIndexes.set(view,index);
  }
- const cluster=memberIndexes.get(context).get(accession);
- return cluster?{representative:cluster.representative,members:cluster.members.slice()}:null;
+ const cluster=memberIndexes.get(view).get(accession);
+ if(!cluster)return null;
+ const result={representative:cluster.representative,members:cluster.members.slice()};
+ if(cluster.projected)result.projected=true;
+ return result;
 };
 function comparisonTable(){
  return view?.molecule==='aa'?protein.comparison:changes[current];
 }
+if(typeof mountClusterView==='function')mountClusterView(editorOptions,annotationEditor);
 window.scanLoadChanges=async function(ticket,name){
  const data=comparisonTable(),part=data?.summary?.[name]?.[0];
  if(ticket!==serial||typeof name!=='string'||!Number.isInteger(part)||part<0||!data.parts?.[part]){
@@ -430,7 +464,7 @@ async function display(id,navigation={}){
  el('home').setAttribute('aria-pressed','false');el('picker').value=id;
  el('picker').hidden=el('reset').hidden=el('about').hidden=false;controls(true);
  if(preview)el('picker').hidden=true;
- document.title=view.json.meta.title+(preview?' - Provisional tree':'')+' - SCANellome Database';reader.title=view.json.meta.title+' in Auspice';
+ document.title=view.json.meta.title+(preview&&!view.preview.targeted?' - Provisional tree':'')+' - SCANellome Database';reader.title=view.json.meta.title+' in Auspice';
  setInfo(view);
  el('alignmentStatus').hidden=true;
  try{
@@ -462,6 +496,7 @@ reader.addEventListener('load',()=>{
  if(protein){
   if(JSON.parse(doc.getElementById('scan-navigation').textContent).ticket!==serial)return;
   branchSupport(reader.contentWindow);
+  targetIQ?.attach(reader.contentWindow);
  }
  followTreeScroll(doc);
  el('terms').textContent=doc.getElementById('auspice-licenses').textContent;
@@ -483,8 +518,8 @@ addEventListener('message',event=>{
  const query=new URLSearchParams(event.data.query);
  setGroupControls(query.get('f_group')||'',query.get('f_species')||'');
 });
-const filename=()=>'SCANellome-'+view.name+(preview&&view.preview.group?'-group-'+view.preview.group:'')+'-'+view.version+(view.preview?.whole_tree?'-full-tree':preview?'-preview':'');
-const treeFilename=()=>filename()+(view.molecule?'-IQ-TREE-'+view.molecule.toUpperCase():'');
+const filename=()=>'SCANellome-'+view.name+(preview&&view.preview.group?'-group-'+view.preview.group:'')+'-'+view.version+(view.preview?.whole_tree?'-full-tree':view.preview?.targeted?'-targeted':preview?'-preview':'');
+const treeFilename=()=>filename()+(view.molecule?'-'+treeEngine+'-'+view.molecule.toUpperCase():'');
 el('json').onclick=()=>save(treeFilename()+'.json',JSON.stringify(view.json),'application/json');
 el('nwk').onclick=()=>save(treeFilename()+'.nwk',view.newick);
 for(const k of ['aa','codons'])el(k).onclick=async()=>{

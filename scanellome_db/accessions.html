@@ -90,7 +90,8 @@ function render(){
     link.href='https://www.ncbi.nlm.nih.gov/nuccore/'+encodeURIComponent(key);
     cells[0].append(link);
     const tag=document.createElement('span');
-    tag.className='tag '+entry.status;tag.textContent=statusNames[entry.status];
+    const pending=entry.status==='review'&&entry.reasons.length===1&&entry.reasons[0]==='no_hit';
+    tag.className='tag '+entry.status;tag.textContent=pending?'Unclassified':statusNames[entry.status];
     cells[1].append(tag);
     cells[2].textContent=entry.reasons.map(pretty).join(', ');
     cells[3].textContent=entry.in_database?'Yes':'No';

@@ -17,6 +17,7 @@ import urllib.request
 from .config import PRERELEASE_GENERA
 from .core import DNA, accession as canonical_accession
 from .metadata import fields, version
+from .mirror_catalog import require_publishable
 
 BRANCH = "db_Anellovirus"
 PAGES_BRANCH = "gh-pages"
@@ -76,6 +77,7 @@ def read_fasta(data, genus, strict=True):
     finish()
     if not records:
         raise ValueError("Empty FASTA file")
+    require_publishable(records)
     return records
 
 
@@ -291,8 +293,13 @@ class Publisher:
         updated_workflow = self.blob(after, workflow)
         if updated_workflow is not None and self.blob(before, workflow) != updated_workflow:
             return True
-        for table in ("config/sample_metadata.tsv", "config/ictv_exemplars.tsv"):
+        for table in ("config/sample_metadata.tsv", "config/ictv_exemplars.tsv", "config/specimen_metadata.jsonl"):
             if self.blob(before, table) != self.blob(after, table):
+                return True
+        for name in ("specimen_view.py", "specimen_report.py"):
+            path = "scanellome_db/" + name
+            old = self.blob(before, path)
+            if old is not None and old != self.blob(after, path):
                 return True
         # Moving identical files should not trigger a Pages deployment.
         for name in (
@@ -582,6 +589,19 @@ class Publisher:
         """Plan against the latest Pages commit and publish with a normal Git push."""
         if type(attempts) is not int or attempts < 1:
             raise ValueError("Expected a positive Pages attempt count")
+
+        def check_publisher():
+            # Only candidate tree jobs opt in. The tree producer SHA is independent.
+            revision = os.environ.get("SCANELLOME_PUBLISHER_SHA")
+            if not revision:
+                return
+            self.git("fetch", "origin", "+refs/heads/dev:refs/remotes/origin/dev")
+            current = self.git("rev-parse", "refs/remotes/origin/dev").decode().strip()
+            if current != revision:
+                print(f"::notice::Publisher changed from {revision} to {current}. Refreshing candidate pages.")
+                raise SystemExit(75)
+
+        check_publisher()
         settings = api.request("/pages")
         source = settings.get("source", {})
         if (
@@ -636,8 +656,9 @@ class Publisher:
                         from .iq_links import attach
                         attach(checkout, files)
                     from .visualization.tree_assets import obsolete_assets
+                    from .review_privacy import obsolete_downloads
 
-                    removed = obsolete_assets(checkout, files)
+                    removed = obsolete_assets(checkout, files) | obsolete_downloads(checkout, files, service=self)
                     for relative in removed:
                         (checkout / relative).unlink()
                     for relative, content in files.items():
@@ -661,6 +682,7 @@ class Publisher:
                     expected = self.git("rev-parse", "HEAD", cwd=checkout).decode().strip()
                     if before_push is not None:
                         before_push(checkout)
+                    check_publisher()
                     if changed:
                         try:
                             self.git("push", "origin", f"{expected}:refs/heads/{PAGES_BRANCH}")
@@ -682,6 +704,8 @@ class Publisher:
             if attempt + 1 == attempts:
                 raise RuntimeError("Pages changed during each publication attempt; retry the run")
         confirm_pages(expected, api, settings)
+        # Catch a push to dev between the final check and Pages deployment.
+        check_publisher()
         return expected
 
     def update_pages(self, items, api, revision, bootstrap=False, *, defer_trees=False):

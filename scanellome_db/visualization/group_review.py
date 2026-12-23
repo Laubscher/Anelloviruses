@@ -1,6 +1,8 @@
 from collections import defaultdict
 from math import isfinite
 
+from ..genus_overlay import species_totals
+
 
 def _field(node, key):
     attrs = node.get("node_attrs") or {}
@@ -81,7 +83,7 @@ def review_groups(tree):
                 bounds[field, after].add(i)
     candidates = {g: frozenset(bounds[0, g]) for g in known if len(bounds[0, g]) <= 4}
     results = []
-    for taxon, tips in sorted(species.items()):
+    for taxon, tips in sorted(species_totals(species).items()):
         edge = frozenset(bounds[1, taxon])
         if len(owners[taxon]) != 1 or edge not in edges:
             continue

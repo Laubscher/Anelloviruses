@@ -1,4 +1,12 @@
 {
+  "curation_links": {
+    "PZ726383": "PZ726383",
+    "PZ726730": "PZ726383"
+  },
+  "curation_overlay": [
+    "PZ726383",
+    "PZ726730"
+  ],
   "fasta": "candidate_sequences.fasta",
   "groups": {},
   "omitted_records": [],
@@ -25,8 +33,9 @@
     "MN771277",
     "MN771617",
     "MN773512",
-    "PP857194"
+    "PP857194",
+    "PZ726383"
   ],
   "schema": "scanellome-candidate-tree-snapshot-v1",
-  "sha256": "09e4a5b1d2616a02af013dc1ed90c14db2135916127984c99a48dbfdac4722f9"
+  "sha256": "924f2934f1efd07148b360dbf5b549ddb5f9ae079f3d2f2a6a40320586314dd6"
 }

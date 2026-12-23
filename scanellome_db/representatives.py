@@ -27,6 +27,7 @@ from .core import (
 )
 from .ictv_representatives import reviewed_terminal_alert
 from .metadata import annotated_records, database_records, fields, previous, version
+from .mirror_catalog import require_publishable
 from .policy import CurationPolicy
 from .representative_review import fasta_bytes, load_review
 from .terminal_qc import screen, selected_alerts
@@ -171,6 +172,15 @@ def cluster(records, threshold, work, label, tool, *, protected=None, audit=None
     elapsed = timedelta(seconds=int(monotonic() - started))
     print(f"{title} - output {len(chosen)} of {len(records)}, elapsed {elapsed}", flush=True)
     return chosen, links
+
+
+def cluster_passes(uncovered, old, work, tools, audit):
+    chosen, link91 = cluster(uncovered, 0.91, work, "new91", tools[0], audit=audit)
+    novel, linkold = cluster(
+        chosen, 0.92, work, "old92", tools[1], protected=old, audit=audit
+    )
+    extra, link92 = cluster(novel, 0.92, work, "new92", tools[0], audit=audit)
+    return chosen, extra, link91, linkold, link92
 
 
 def _cluster_pass(records, threshold, work, label, tool, protected):
@@ -430,6 +440,8 @@ def build_representatives(
                 "Excluded or deferred accessions require review - "
                 + ", ".join(conflicts)
             )
+        # The ALL download also includes records outside the clustering selection.
+        require_publishable(current.keys() | old.keys())
         if cached:
             selected = set(review.scores)
             scope = "reviewed_accessions"
@@ -524,11 +536,7 @@ def build_representatives(
                 scores = coverage(candidates, references, threads=threads, threshold_only=candidate_mode)
             uncovered = {a: r for a, r in candidates.items() if scores[a][0] < 0.91}
             audit = [] if candidate_mode and not bootstrap_review else None
-            chosen, link91 = cluster(uncovered, 0.91, work, "new91", tools[0], audit=audit)
-            novel, linkold = cluster(
-                chosen, 0.92, work, "old92", tools[1], protected=old, audit=audit
-            )
-            extra, link92 = cluster(novel, 0.92, work, "new92", tools[0], audit=audit)
+            chosen, extra, link91, linkold, link92 = cluster_passes(uncovered, old, work, tools, audit)
             reassigned = displaced | {k for k, rep in (previous_links or {}).items() if rep in displaced}
             verified = _verify_reassigned(uncovered, reassigned, extra, link91, linkold, link92) if reassigned else {}
             if audit:

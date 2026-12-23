@@ -30,6 +30,7 @@ def test_trigger_and_permissions():
     job = data["jobs"]["resume"]
     assert job["permissions"] == {"contents": "read", "actions": "write"}
     assert "repository.default_branch" in job["if"]
+    assert "github.ref == 'refs/heads/main'" in job["if"]
     assert job["steps"][0]["with"]["ref"] == "${{ github.sha }}"
     assert job["steps"][0]["with"]["persist-credentials"] == "false"
     assert data["concurrency"]["cancel-in-progress"] == "false"
@@ -237,7 +238,7 @@ def test_two_public_genera_same_stage_one_request(source):
 @pytest.mark.parametrize("reason", [
     "unknown_genus", "invalid_title", "publication_error", "wrong_cache", "old_pause", "missing_align",
     "wrong_tag", "conflicting_tags", "expired", "candidate", "wrong_workflow", "wrong_branch", "old_event",
-    "bad_step", "dispatched_release", "missing_prefix", "extra_prefix", "missing_cache", "sixth_attempt",
+    "bad_step", "dispatched_release", "missing_prefix", "extra_prefix", "missing_cache", "limit_reached",
 ])
 def test_public_does_not_retry_unverified_runs(source, reason):
     public_run(source, release=reason == "missing_prefix")
@@ -276,8 +277,98 @@ def test_public_does_not_retry_unverified_runs(source, reason):
         jobs[-1]["name"] = "Public IQ-TREE / gamma / " + jobs[-1]["name"]
     elif reason == "missing_cache":
         source["caches"].pop()
-    elif reason == "sixth_attempt":
-        run["run_attempt"] = 6
-        assert not retry.eligible(run, 123, 6)
+    elif reason == "limit_reached":
+        run["run_attempt"] = 21
+        assert not retry.eligible(run, 123, 21)
     retry.resume(123, 1 if reason == "old_event" else run["run_attempt"], dry_run=False)
+    assert not source["sent"]
+
+
+def set_attempt(source, attempt):
+    source["run"]["run_attempt"] = attempt
+    for row in source["jobs"]:
+        if row["conclusion"] == "failure":
+            row["run_attempt"] = attempt
+    for row in source["copies"]:
+        if row["name"].startswith("candidate-paused-"):
+            row["name"] = row["name"].rsplit("-", 1)[0] + "-" + str(attempt)
+    for row in source["caches"]:
+        row["key"] = row["key"].rsplit("-", 1)[0] + "-" + str(attempt)
+
+
+@pytest.mark.parametrize("public,attempt,limit", [
+    (False, 5, 5), (False, 6, 5), (True, 6, 20), (True, 20, 20), (True, 21, 20)
+])
+def test_existing_run_limits_are_branch_specific(source, public, attempt, limit):
+    if public:
+        public_run(source)
+    set_attempt(source, attempt)
+    result = retry.resume(123, attempt, dry_run=False)
+    if attempt <= limit:
+        assert source["sent"] == ["runs/123/rerun-failed-jobs"]
+        assert f"{attempt}/{limit}" in result
+    else:
+        assert not source["sent"]
+
+
+def molecule_run(source, monkeypatch, mol="nt", release=False):
+    public_run(source, release=release)
+    parent = dict(source["run"], id=123456, status="completed", conclusion="success", run_attempt=4)
+    align = dict(source["copies"].pop(), id=98765)
+    align["name"] = align["name"][:-1] + "4"
+    source["run"].update(event="workflow_dispatch", path=".github/workflows/public-molecule.yml",
+                         display_title=f"Public IQ-TREE / gamma / {mol} / 123456 / 98765")
+    other = 1 if mol == "nt" else 0
+    del source["jobs"][other - 2], source["copies"][other], source["caches"][other]
+    job = source["jobs"][-1]
+    job["name"] = job["name"].split("Public trees / ")[1]
+    base = retry.api
+
+    def fake(path, method="GET"):
+        if path == "runs/123456":
+            return parent
+        if path.startswith("runs/123456/artifacts?"):
+            return dict(total_count=1, artifacts=[align])
+        return base(path, method)
+
+    monkeypatch.setattr(retry, "api", fake)
+    return parent, align, job
+
+
+@pytest.mark.parametrize("mol,release", [("nt", True), ("aa", False)])
+@pytest.mark.parametrize("attempt", [1, 20, 21])
+def test_only_independent_child_gets_retried(source, monkeypatch, mol, release, attempt):
+    molecule_run(source, monkeypatch, mol=mol, release=release)
+    set_attempt(source, attempt)
+    result = retry.resume(123, attempt, dry_run=False)
+    if attempt == 21:
+        assert not source["sent"]
+    else:
+        assert f"{attempt}/20" in result
+        assert source["sent"] == ["runs/123/rerun-failed-jobs"]
+
+
+@pytest.mark.parametrize("target,changes", [
+    ("parent", dict(id=7)), ("parent", dict(head_branch="dev")),
+    ("parent", dict(head_repository=None)), ("parent", dict(head_repository={"full_name": "fork/repo"})),
+    ("parent", dict(path=".github/workflows/candidate-trees.yml")), ("parent", dict(event="push")),
+    ("parent", dict(display_title="Public IQ-TREE / beta")), ("parent", dict(run_attempt=3)),
+    ("parent", dict(path=".github/workflows/prerelease-genus.yml")),
+    ("alignment", dict(expired=True)), ("alignment", dict(size_in_bytes=0)),
+    ("alignment", dict(id=765)), ("alignment", dict(name="candidate-align-public-gammatorquevirus_2025.2-4")),
+    ("alignment", dict(name="candidate-align-public-gammatorquevirus_2026x1-4")),
+    ("job", dict(name="IQ-TREE 2 proteins / aa")), ("job", dict(name="Public trees / IQ-TREE 2 nucleotides / nt")),
+    ("job", dict(name="Publish")), ("job", dict(steps=[{"name": "Install tool", "conclusion": "failure"}])),
+    ("run", dict(display_title="Public IQ-TREE / gamma / nt / 123456 / bad")),
+    ("run", dict(display_title="Public IQ-TREE / beta / nt / 123456 / 98765")),
+    ("run", dict(head_branch="dev")), ("run", dict(event="push")), ("run", dict(conclusion="cancelled")),
+    ("copy", dict(expired=True)), ("copy", dict(name="candidate-paused-public-gammatorquevirus_2026.1-aa-2")),
+    ("cache", dict(ref="refs/heads/dev")), ("cache", dict(size_in_bytes=0))
+])
+def test_child_requires_own_pause_and_matching_parent_artifact(source, monkeypatch, target, changes):
+    parent, alignment, job = molecule_run(source, monkeypatch)
+    targets = dict(parent=parent, alignment=alignment, job=job, run=source["run"],
+                   copy=source["copies"][0], cache=source["caches"][0])
+    targets[target].update(changes)
+    retry.resume(123, 2, dry_run=False)
     assert not source["sent"]
