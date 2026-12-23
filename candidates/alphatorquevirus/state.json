@@ -1,22 +1,22 @@
 {
-  "all_sequences_sha256": "40ddd0bebc9488950287ff405e139287a85b03f306e5ee199a990188e3e7acc5",
-  "annotations_sha256": "4a91ae5d7270334885904f5d80c52a68a0a466f362bc43f6fbdaca2342d1043c",
-  "base_commit": "b7abfd6af18f48843658d1349ed5aff2f556381b",
+  "all_sequences_sha256": "d166e859a9d21da991965eb1128322b36aefc9ba0c6c29bf58a226c418e0b0ef",
+  "annotations_sha256": "79bd29227f5676f967fa839efdbd1631e5655d33c1d66f4ef57489f35f5d25f9",
+  "base_commit": "ce09f8aa21b5f2b5203a0afb7418c06791ebb118",
   "counts": {
-    "eligible_sequences": 7059,
-    "open_review": 41,
-    "representatives": 699,
-    "tree_sequences": 7058
+    "eligible_sequences": 6806,
+    "open_review": 0,
+    "representatives": 704,
+    "tree_sequences": 6812
   },
-  "generation": 10,
+  "generation": 14,
   "genus": "Alphatorquevirus",
-  "members_sha256": "e8ba51e77e8f6ca6f7ad00cba52b03cc6911e40a93d088393d673d9f412b6edf",
-  "parent_state_sha256": "722408745f00fb6143f95f6dbf2b5c75bb5b66e09273e264d35bcdae312a0378",
-  "representatives_sha256": "0a70a50911afb88efd10a8632119c00183b0e1254bffa4fb366615974ddf9001",
-  "review_sha256": "716aa86a9710e19a137e5b58c98a40006ec7f8776b356749d72cbca0d0a2c2cc",
-  "review_tsv_sha256": "25c1280599d61a569c3bad898cf315a897800c27d9b5e210f3bbef7c01cad2af",
-  "samples_sha256": "4af8891de951709a80b9d5d2ed6862ab60b95af59d974337601aaf29bf53eb06",
+  "members_sha256": "971716bff746b4c42ca3a5792e6d4810a71e4d9da4bfefd928a303e2fb700a00",
+  "parent_state_sha256": "e1a8671f317f036d2dc016d0ed26f99a2612b8f83e268952ef3a3c0dc56128c5",
+  "representatives_sha256": "944c88b8d6d934ff13f7ab636a3d3335eda8aab81919ca0ebfea8306a0d07e0f",
+  "review_sha256": "9b4f918946d0675bf3510f839b847f95674f221783ce5d6e892c51c9e49e0a88",
+  "review_tsv_sha256": "014501dff3befb9594287b070d75d547653541b3767f730a79d0c098a59b6960",
+  "samples_sha256": "1799b2e5d6d9b27d89b06848068dcdc32efe11db0519f9a873655860d062c4b3",
   "schema": "scanellome-candidate-state-v1",
   "target_version": "2026.2",
-  "tree_snapshot_sha256": "89e91bcb66f44bc30c58df7477644311976a07347a49116e588892e2f9bf96c6"
+  "tree_snapshot_sha256": "9bbc93d70bdc1dfa9f9fc12053a9318f55067df4a6f74a3c94971aa32317874d"
 }

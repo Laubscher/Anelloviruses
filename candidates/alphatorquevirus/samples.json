@@ -1,134 +1,8 @@
 {
-  "KP296811.1": {
-    "collection_date": "2011",
-    "country": "Gambia",
-    "isolate": "VGA00123.1",
-    "source_host": "Chlorocebus sabaeus (African green monkey); female; subadult"
-  },
-  "KP296841.1": {
-    "collection_date": "2011",
-    "country": "Saint Kitts and Nevis",
-    "isolate": "VWP00522.1",
-    "source_host": "Chlorocebus sabaeus (African green monkey); male; subadult"
-  },
-  "MN893311.1": {
-    "collection_date": "2018-10-29",
-    "country": "China",
-    "isolate": "HTTVL4",
-    "source_host": "Homo sapiens"
-  },
-  "MT010525.1": {
-    "collection_date": "2019",
-    "country": "Brazil",
-    "isolate": "NA",
-    "source_host": "Cerdocyun thous"
-  },
-  "MT010526.1": {
-    "collection_date": "2019",
-    "country": "Brazil",
-    "isolate": "NA",
-    "source_host": "Cerdocyun thous"
-  },
-  "MT010527.1": {
-    "collection_date": "2019",
-    "country": "Brazil",
-    "isolate": "NA",
-    "source_host": "Cerdocyun thous"
-  },
-  "MT010528.1": {
-    "collection_date": "2018",
-    "country": "Brazil",
-    "isolate": "NA",
-    "source_host": "Lycalopex gymnocercus"
-  },
   "MZ969341.1": {
     "collection_date": "2019",
     "country": "Sweden",
     "isolate": "P15003_1032",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258611.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258614.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258637.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258638.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258651.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258666.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258668.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258671.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258677.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258682.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258696.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258699.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258746.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
-    "source_host": "Homo sapiens"
-  },
-  "OZ258787.1": {
-    "collection_date": "NA",
-    "country": "Thailand",
-    "isolate": "NA",
     "source_host": "Homo sapiens"
   },
   "PP255584.1": {
@@ -173,10 +47,52 @@
     "isolate": "NA",
     "source_host": "Homo sapiens"
   },
+  "PZ016448.1": {
+    "collection_date": "19-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "B_17_gttv4",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ016449.1": {
+    "collection_date": "20-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "DEL_gttv4",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ016450.1": {
+    "collection_date": "19-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "B_17_gttv3",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ016451.1": {
+    "collection_date": "19-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "B_17_gttv1",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ016452.1": {
+    "collection_date": "19-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "B_17_gttv2",
+    "source_host": "Theropithecus gelada"
+  },
+  "PZ016453.1": {
+    "collection_date": "17-Nov-2017",
+    "country": "Ethiopia",
+    "isolate": "JOO_gttv2",
+    "source_host": "Theropithecus gelada"
+  },
   "PZ726288.1": {
     "collection_date": "2024-09",
     "country": "Madagascar",
     "isolate": "AMBA24_1S_DNA_170",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726337.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "ANIV24_4S_DNA_334",
     "source_host": "Homo sapiens"
   },
   "PZ726467.1": {
