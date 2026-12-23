@@ -119,7 +119,7 @@
     },
     "Betatorquevirus": {
       "all_sequences_sha256": "9e607020159ff6bb8cc3827f3e761be781c3c59bf28a34f626fe8b5efb1b8edd",
-      "generation": 21,
+      "generation": 22,
       "groups": {
         "A": {
           "group": "A",
@@ -127,7 +127,7 @@
           "representatives": 349,
           "sequences": 1391,
           "status": "current",
-          "tree_generation": 21
+          "tree_generation": 22
         },
         "B": {
           "group": "B",
@@ -135,7 +135,7 @@
           "representatives": 111,
           "sequences": 346,
           "status": "current",
-          "tree_generation": 21
+          "tree_generation": 22
         },
         "C": {
           "group": "C",
@@ -143,7 +143,7 @@
           "representatives": 53,
           "sequences": 246,
           "status": "current",
-          "tree_generation": 21
+          "tree_generation": 22
         },
         "D": {
           "group": "D",
@@ -151,7 +151,7 @@
           "representatives": 403,
           "sequences": 1236,
           "status": "current",
-          "tree_generation": 21
+          "tree_generation": 22
         },
         "E": {
           "group": "E",
@@ -159,7 +159,7 @@
           "representatives": 59,
           "sequences": 169,
           "status": "current",
-          "tree_generation": 21
+          "tree_generation": 22
         },
         "F": {
           "group": "F",
@@ -167,7 +167,7 @@
           "representatives": 386,
           "sequences": 1045,
           "status": "current",
-          "tree_generation": 21
+          "tree_generation": 22
         },
         "G": {
           "group": "G",
@@ -175,7 +175,7 @@
           "representatives": 576,
           "sequences": 1823,
           "status": "current",
-          "tree_generation": 21
+          "tree_generation": 22
         },
         "H": {
           "group": "H",
@@ -183,7 +183,7 @@
           "representatives": 145,
           "sequences": 376,
           "status": "current",
-          "tree_generation": 21
+          "tree_generation": 22
         },
         "J": {
           "group": "J",
@@ -191,7 +191,7 @@
           "representatives": 63,
           "sequences": 414,
           "status": "current",
-          "tree_generation": 21
+          "tree_generation": 22
         },
         "K": {
           "group": "K",
@@ -199,7 +199,7 @@
           "representatives": 448,
           "sequences": 1524,
           "status": "current",
-          "tree_generation": 21
+          "tree_generation": 22
         },
         "NA": {
           "group": "NA",
@@ -207,14 +207,14 @@
           "representatives": 11,
           "sequences": 44,
           "status": "current",
-          "tree_generation": 21
+          "tree_generation": 22
         }
       },
       "multiple_species_accessions": [
         "PV858476"
       ],
       "open_review": 6,
-      "producer_commit": "4f5e3bcb5602fa6863e474ff17068fa3e1bc845a",
+      "producer_commit": "04dc6b522e7e3773ea165e8f1f5839d75e28eb0d",
       "representative_alignments": {
         "count": 2604,
         "omitted": [],
@@ -223,14 +223,14 @@
           "aa": "2505f9eb88bfe6069d0f89cd1b5791c6e97998326beb8701aaa4b9ea23810692",
           "nt": "3b29cdb66025ff859a4babd490157974523deaf926020b1540d4fa75d5acc21a"
         },
-        "state_sha256": "dad000006be2f1934b546f754052b5dd60c6fdbe5e6410624b9b88474266a5ba"
+        "state_sha256": "dd3f3b7386bbe514859b2e4ccd1572d24cba8a4976a48c632b9d72b3e6c8cd95"
       },
       "representatives": 2604,
       "representatives_sha256": "4acb4b679735b4c9c578535d94594c1409eb6b957c2c685f3db83f2ad52c9211",
       "sequences": 8614,
-      "state_sha256": "dad000006be2f1934b546f754052b5dd60c6fdbe5e6410624b9b88474266a5ba",
+      "state_sha256": "dd3f3b7386bbe514859b2e4ccd1572d24cba8a4976a48c632b9d72b3e6c8cd95",
       "target_version": "2026.2",
-      "tree_generation": 21,
+      "tree_generation": 22,
       "tree_snapshot_sha256": "babbb8f630176e1ef8a0c5b4e5aa00d29656ff7f8b18ee3b7c6a81392896a05b",
       "tree_status": "current"
     },
