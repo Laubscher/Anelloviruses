@@ -317,7 +317,7 @@ def test_online_and_offline_taxonomy_share_candidate_branding_and_menu():
         src = logo if offline else "../blue.png"
         assert f'<img alt="" src="{src}">' in document
         assert f'<link rel="icon" type="image/png" href="{src}">' in document
-        images = "data:" if offline else "'self'"
+        images = "data:" if offline else "'self' data:"
         assert f"img-src {images};" in document
         assert ('id="githubSignIn"' in document) is not offline
         assert ('href="https://laubscher.github.io/Anelloviruses/candidates/index.html"' in document) is offline
@@ -325,3 +325,75 @@ def test_online_and_offline_taxonomy_share_candidate_branding_and_menu():
         script = re.search(r"<script>(.*?)</script>", document, re.S)[1]
         digest = b64encode(sha256(script.encode()).digest()).decode()
         assert f"script-src 'sha256-{digest}'" in document
+
+
+def test_taxonomy_embeds_the_packaged_auspice_with_hashed_child_scripts():
+    from base64 import b64decode, b64encode
+    import gzip
+    from hashlib import sha256
+    import re
+
+    for preview in (None, {"Hetorquevirus": {}}):
+        document = review.render(preview=preview).decode()
+        encoded = json.loads(re.search(r'id="config">(.*?)</script>', document, re.S)[1])["reader"]
+        assert f'window.SCAN_READER="{encoded}"' in (review.ROOT / "reader.js").read_text()
+        reader = gzip.decompress(b64decode(encoded)).decode()
+        assert 'id="auspice-dataset">' in reader and 'id="scan-comparisons">' in reader
+        assert '<canvas id="tree"' not in document and 'frame.srcdoc=' in document
+        assert 'id="pick"' in document and 'id="explore"' in document
+        policy = re.search(r'script-src ([^;]+);', document)[1].split()
+        scripts = re.findall(r"<script>(.*?)</script>", reader + document, re.S)
+        hashes = {b64encode(sha256(body.encode()).digest()).decode() for body in scripts}
+        assert set(policy) == {f"'sha256-{digest}'" for digest in hashes}
+        if preview is not None:
+            assert "connect-src 'none'" in document and "function mountGitHubAuth(" not in document
+
+
+def test_auspice_selection_uses_each_original_topology_and_keeps_public_data_intact():
+    from test_group_ui import HERE, run_js
+    assert run_js((HERE / "taxonomy.js").read_text() + r"""
+const assert=require('node:assert/strict');
+const leaf=name=>({name,node_attrs:{div:1,species:{value:'Example_homini1'},ictv:{value:'True'}}});
+const split=(name,...children)=>({name,children,node_attrs:{div:0.5}});
+const nt=split('ROOT',split('NODE_1',leaf('A'),leaf('B')),leaf('C'));
+const aa=split('ROOT',leaf('A'),split('NODE_1',leaf('C'),leaf('B')));
+assert.deepEqual(taxonomy.descendants(taxonomy.layout(nt),'NODE_1'),['A','B']);
+assert.deepEqual(taxonomy.descendants(taxonomy.layout(aa),'NODE_1'),['C','B']);
+assert.deepEqual(taxonomy.descendants(taxonomy.layout(aa),'C'),['C']);
+assert.deepEqual(taxonomy.descendants(taxonomy.layout(aa),'stale'),[]);
+assert.throws(()=>taxonomy.layout(split('ROOT',split('ROOT',leaf('A')))));
+const meta={title:'Example',scanellome:{lifecycle:'public'},colorings:[{key:'species',scale:[['Example_homini1','red']]}]};
+const pair={record:{name:'Example',json:{tree:nt,meta}},alternate:{tree:aa,description:'Protein'}};
+const before=JSON.stringify(pair);
+const dataset=taxonomy.dataset(pair,'aa');
+assert.equal(dataset.meta.scanellome.molecule,'aa');
+assert.equal(dataset.meta.description,'Protein');
+assert.equal(dataset.tree.children[0].node_attrs.species.value,'homini1');
+assert.equal(dataset.tree.children[0].node_attrs.ictv.value,'Recognized');
+assert.equal(dataset.meta.colorings[0].scale[0][0],'homini1');
+assert.equal(JSON.stringify(pair),before);
+console.log('true');
+""")
+
+
+def test_mutation_parts_are_pinned_to_genus_molecule_and_digest():
+    from test_group_ui import HERE, run_js
+    assert run_js((HERE / "taxonomy.js").read_text() + r"""
+const assert=require('node:assert/strict'),crypto=require('node:crypto').webcrypto;
+const raw=require('node:zlib').gzipSync(JSON.stringify({nodes:{ABC:[1,2]}}));
+const sha256=require('node:crypto').createHash('sha256').update(raw).digest('hex');
+const url='data/example/changes-aa-0.bin?v='+sha256.slice(0,16);
+const ref={url,sha256},table={parts:[ref]};
+const pair={record:{name:'Example'},comparisons:{aa:table,nt:table},parts:{[url]:raw.toString('base64')}};
+(async()=>{
+ assert.deepEqual((await taxonomy.mutationPart(pair,'aa',0)).nodes.ABC,[1,2]);
+ await assert.rejects(taxonomy.mutationPart(pair,'nt',0));
+ await assert.rejects(taxonomy.mutationPart(pair,'aa',1));
+ pair.record.name='Different';
+ await assert.rejects(taxonomy.mutationPart(pair,'aa',0));
+ pair.record.name='Example';
+ pair.parts[url]='AA==';
+ await assert.rejects(taxonomy.mutationPart(pair,'aa',0),/match/);
+ console.log('true');
+})().catch(err=>{console.error(err);process.exitCode=1});
+""")

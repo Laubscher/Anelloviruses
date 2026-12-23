@@ -16,27 +16,29 @@ const taxonomy = (() => {
   return JSON.parse(page.slice(at+start.length,end));
  };
  function layout(tree){
-  const nodes=[],tips=[],byId=new Map();
-  let max=0;
+  const tips=[],byId=new Map(),byName=new Map();
   function visit(node,parent){
-   const depth=node.node_attrs?.div;
-   check(Number.isFinite(depth));
-   const row={node,parent,depth,first:tips.length};
-   max=Math.max(max,depth);
-   nodes.push(row);
+   check(Number.isFinite(node.node_attrs?.div));
+   const row={node,parent,first:tips.length};
+   if(node.name){
+    check(typeof node.name==='string'&&!byName.has(node.name));
+    byName.set(node.name,row);
+   }
    if(node.children?.length){
-    row.children=node.children.map(child=>visit(child,row));
-    row.y=(row.children[0].y+row.children.at(-1).y)/2;
+    for(const child of node.children)visit(child,row);
    }else{
     const id=node.name;
-    check(typeof id==='string'&&/^[A-Z][A-Z0-9_]*(?:\.\d+)?$/.test(id)&&!byId.has(id));
-    row.id=id;row.y=tips.length;tips.push(id);byId.set(id,row);
+    check(typeof id==='string'&&/^[A-Z][A-Z0-9_]*(?:\.\d+)?$/.test(id));
+    tips.push(id);byId.set(id,row);
    }
    row.last=tips.length-1;
-   return row;
   }
   visit(tree,null);
-  return {nodes,tips,byId,max:max||1};
+  return {tips,byId,byName};
+ }
+ function descendants(view,name){
+  const row=view.byName.get(name);
+  return row?view.tips.slice(row.first,row.last+1):[];
  }
  // One rooted clade is an exact contiguous interval in the current leaf order.
  function clade(view,selected){
@@ -45,7 +47,7 @@ const taxonomy = (() => {
   for(const id of selected){
    const row=view.byId.get(id);
    if(!row)return null;
-   first=Math.min(first,row.y);last=Math.max(last,row.y);
+   first=Math.min(first,row.first);last=Math.max(last,row.first);
   }
   if(last-first+1!==selected.size)return null;
   let row=view.byId.get(view.tips[first]);
@@ -85,7 +87,46 @@ const taxonomy = (() => {
    if(data.tips[id]?.coding_sha256===digest&&data.tips[id].representative)matched.add(id);
   }));
   check(seen.size===record.n);
-  return {nt,aa,matched,record};
+  const comparison=preview?preview.comparison:getJSON(html,'comparison-data')[slug];
+  return {nt,aa,matched,record,alternate:alt,comparisons:{nt:comparison,aa:alt.comparison},parts:preview?.parts};
+ }
+ async function mutationPart(pair,m,part){
+  const ref=pair.comparisons[m]?.parts?.[part],slug=pair.record.name.toLowerCase();
+  const stem=m==='aa'?'changes-aa-':'changes-';
+  check(Number.isInteger(part)&&part>=0&&/^[a-f0-9]{64}$/.test(ref?.sha256)&&
+   ref.url==='data/'+slug+'/'+stem+part+'.bin?v='+ref.sha256.slice(0,16));
+  const raw=pair.parts?decode(pair.parts[ref.url]):await read('../phylogeny/'+ref.url,true);
+  check(await hash(raw)===ref.sha256,'Mutation data do not match the public tree.');
+  return JSON.parse(await unzip(raw));
+ }
+ function dataset(pair,m){
+  const {record,alternate}=pair,aa=m==='aa',base=record.json;
+  const dataset=structuredClone({...base,tree:aa?alternate.tree:base.tree}),meta=dataset.meta;
+  meta.title+=' - IQ-TREE '+m.toUpperCase();
+  if(aa)meta.description=alternate.description;
+  meta.scanellome={...meta.scanellome,molecule:m,iqtree:record.iqtree};
+  const short=value=>value?.startsWith(record.name+'_')?value.slice(record.name.length+1):value;
+  const labels={true:'Recognized',false:'Not recognized'};
+  const stack=[dataset.tree];
+  let hasStatus=false;
+  while(stack.length){
+   const node=stack.pop(),attrs=node.node_attrs;
+   if(attrs.species)attrs.species.value=short(attrs.species.value);
+   if(node.children?.length)stack.push(...node.children);
+   else if(attrs.ictv){
+    attrs.ictv.value=labels[String(attrs.ictv.value).toLowerCase()]||'Unknown';
+    hasStatus=true;
+   }
+  }
+  const species=meta.colorings.find(row=>row.key==='species');
+  if(species?.scale)species.scale=species.scale.map(([name,color])=>[short(name),color]);
+  if(hasStatus){
+   meta.colorings=meta.colorings.filter(row=>row.key!=='ictv');
+   meta.colorings.push({key:'ictv',type:'categorical',title:'ICTV status',
+    scale:[['Recognized','#168678'],['Not recognized','#a77025'],['Unknown','#8495a2']]});
+   meta.filters=[...new Set([...(meta.filters||[]),'ictv'])];
+  }
+  return dataset;
  }
  function batch(data,edits){
   const grouped=new Map();
@@ -125,7 +166,7 @@ const taxonomy = (() => {
   return {schema:'scanellome-taxonomy-proposal-v1',genus:data.genus,request_id:id,state_sha256:data.state_sha256,
    release:record.version,revision:record.revision,trees:record.iqtree.tree_sha256,edits:[...edits.values()]};
  }
- return {paired,clade,batch,status,proposal,layout,species,genotype,read,decode,unzip,prop};
+ return {paired,descendants,mutationPart,dataset,clade,batch,status,proposal,layout,species,genotype,read,decode,unzip,prop};
 })();
 if(typeof document!=='undefined') (()=>{
  const $=id=>document.getElementById(id),put=(id,text)=>$(id).textContent=text;
@@ -137,7 +178,8 @@ if(typeof document!=='undefined') (()=>{
  const slugParam=new URLSearchParams(location.search).get('genus');
  $('genus').value=genera.find(g=>g.toLowerCase()===slugParam?.toLowerCase())||
    (genera.includes('Hetorquevirus')?'Hetorquevirus':genera[0]);
- const viewport=$('viewport'),canvas=$('tree'),height=25;
+ const readers=new Map();
+ let readerSource,serial=0,picking=true;
  let data,pair,mode,selected,edits,key,requestId,links,filtered,page,client,epoch=0,busy=false;
  const view=()=>pair[mode],basename=()=>data.genus+'-'+data.target_version;
  const short=s=>s?.startsWith(data.genus+'_')?s.slice(data.genus.length+1):s;
@@ -147,7 +189,7 @@ if(typeof document!=='undefined') (()=>{
    $(t+'Tab').setAttribute('aria-pressed',t===name);
    $(t+'Panel').hidden=t!==name;
   }
-  if(name==='tree')paint();
+  if(name==='tree')showReader();
   if(name==='draft')decisions();
   if(name==='links')renderLinks();
  }
@@ -176,9 +218,10 @@ if(typeof document!=='undefined') (()=>{
  }
  async function load(){
   const job=++epoch,genus=$('genus').value,preview=config.preview?.[genus];
+  for(const item of readers.values())dispose(item);
   data=pair=client=null;mode='nt';edits=new Map();selected=new Set();feedback('');
   for(const t of ['tree','links','draft']){$(t+'Panel').hidden=true;$(t+'Tab').disabled=true;$(t+'Tab').setAttribute('aria-pressed',false)}
-  $('edit').reset();$('query').value=$('search').value='';
+  $('members').open=false;$('edit').reset();$('query').value=$('search').value='';
   for(const id of ['notice','version','linkCount','storage'])put(id,'');
   put('count','(0)');put('source','Loading '+genus+'...');
   try{
@@ -222,6 +265,7 @@ if(typeof document!=='undefined') (()=>{
   const ids=[...selected],ok=ids.filter(id=>pair.matched.has(id)),first=ids[0],tip=data.tips[first];
   $('stage').disabled=busy||!ok.length||ok.length!==ids.length;
   const cluster=data.context?.clusters[tip?.representative];
+  $('cluster').hidden=ids.length!==1;
   $('cluster').disabled=ids.length!==1||!cluster||!cluster.members.every(x=>pair.matched.has(x));
   $('cluster').title=cluster?'All '+cluster.members.length+' members must match the public copy.':'Select a matched tip.';
   put('selection',ids.length===1?first:ids.length?ids.length+' tips selected':'Choose a tip or branch');
@@ -237,8 +281,28 @@ if(typeof document!=='undefined') (()=>{
   put('detail',info);
   put('support',ids.length>1?'Rooted clade   SH-aLRT / UFBoot\nNT    '+support('nt')+'\nAA    '+support('aa'):
    'Select a clade to compare SH-aLRT and UFBoot support on both trees.');
-  paint();
+  $('reset').disabled=!ids.length;
+  $('members').hidden=ids.length<2;
+  if(ids.length<2)$('members').open=false;
+  listMembers();
+  put('hiddenTips','');
+  readers.get(mode)?.refresh?.();
  }
+ function listMembers(){
+  const rows=$('accessions');
+  rows.replaceChildren();
+  if(!$('members').open)return;
+  for(const id of selected){
+   const tip=data.tips[id],row=document.createElement('div');
+   row.className='row between';
+   const label=document.createElement('span');
+   label.textContent=id+(pair.matched.has(id)?'   '+short(tip.species)+' / '+tip.genotype:'   Read only');
+   const remove=button('×',()=>choose([id],true));
+   remove.setAttribute('aria-label','Deselect '+id);
+   row.append(label,remove);rows.append(row);
+  }
+ }
+ $('members').ontoggle=listMembers;
  function choose(ids,combine=false){
   if(!combine)selected.clear();
   for(const id of ids){if(combine&&selected.has(id))selected.delete(id);else selected.add(id)}
@@ -246,18 +310,16 @@ if(typeof document!=='undefined') (()=>{
  }
  function locate(id){
   if(!pair?.nt.byId.has(id))return;
-  tab('tree');choose([id]);center(id);
+  tab('tree');choose([id]);
  }
- function center(id){viewport.scrollTop=(view().byId.get(id).y+.5)*height-viewport.clientHeight/2;paint()}
  function changeTree(m){
   mode=m;
   for(const k of ['nt','aa'])$(k).setAttribute('aria-pressed',k===m);
   const iq=pair.record.iqtree;
   put('model','IQ-TREE '+iq.version+'    |    '+iq.models[m]+'    |    SH-aLRT '+iq.sh_alrt+'    |    UFBoot '+iq.ufboot+
     '    |    Public branch lengths and rooting');
-  $('sheet').style.height=view().tips.length*height+'px';
-  viewport.scrollTop=0;selection();
-  if(selected.size)center([...selected][0]);
+  if(!readers.has(m))openReader(m);
+  showReader();selection();
  }
  for(const m of ['nt','aa'])$(m).onclick=()=>changeTree(m);
  $('reset').onclick=()=>choose([]);
@@ -270,66 +332,180 @@ if(typeof document!=='undefined') (()=>{
   if(id)locate(id);else feedback('No matching tip in this public tree.');
  };
  $('query').onkeydown=e=>{if(e.key==='Enter')$('find').click()};
- // Draw only the visible rows. Nodes keep their original distances and leaf order.
- let hits=[];
- function paint(){
-  if(!pair||$('treePanel').hidden)return;
-  const frame=view(),width=$('sheet').clientWidth,h=Math.min(viewport.clientHeight,frame.tips.length*height);
-  const dpi=window.devicePixelRatio||1,top=viewport.scrollTop,ctx=canvas.getContext('2d');
-  if(canvas.width!==Math.round(width*dpi)||canvas.height!==Math.round(h*dpi)){
-   canvas.width=Math.round(width*dpi);canvas.height=Math.round(h*dpi);
-   canvas.style.width=width+'px';canvas.style.height=h+'px';
-  }
-  ctx.setTransform(dpi,0,0,dpi,0,0);ctx.clearRect(0,0,width,h);hits=[];
-  const compact=width<590,edge=width-(compact?121:310),x=row=>14+(edge-30)*row.depth/frame.max,y=index=>(index+.5)*height-top;
-  const line=(a,b,c,d,color,thickness=1)=>{
-   ctx.strokeStyle=color;ctx.lineWidth=thickness;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();
-  };
-  const highlight=taxonomy.clade(frame,selected);
-  const first=Math.max(0,Math.floor(top/height)),last=Math.min(frame.tips.length,Math.ceil((top+h)/height));
-  for(let i=first;i<last;i++){
-   if(selected.has(frame.tips[i])||i%2){
-    ctx.fillStyle=selected.has(frame.tips[i])?'#dfedfa':'#f7fafb';ctx.fillRect(0,y(i)-height/2,width,height);
-   }
-  }
-  ctx.textBaseline='middle';
-  for(const row of frame.nodes){
-   if(y(row.last)<-height||y(row.first)>h+height)continue;
-   const left=row.parent?x(row.parent):5,right=x(row),cy=y(row.y);
-   const active=row.id?selected.has(row.id):highlight&&row.first>=highlight.first&&row.last<=highlight.last;
-   const color=active?'#116497':'#6f8799';
-   if(row.children)line(right,y(row.children[0].y),right,y(row.children.at(-1).y),color,active?2:1);
-   if(cy<0||cy>h)continue;
-   line(left,cy,right,cy,color,active?2.4:1.3);
-   hits.push({row,cy,left:left-3,right:row.id?width:right+4});
-   if(!row.id){
-    ctx.fillStyle=color;ctx.beginPath();ctx.arc(right,cy,active?3.5:2.6,0,2*Math.PI);ctx.fill();continue;
-   }
-   const id=row.id,tip=data.tips[id],draft=edits.get(id),matched=pair.matched.has(id);
-   line(right,cy,edge-6,cy,'#d3e0e5');
-   ctx.fillStyle=draft?'#cd7317':matched?'#066764':'#acbbc3';
-   ctx.beginPath();ctx.arc(right,cy,4,0,2*Math.PI);ctx.fill();
-   const isRep=taxonomy.prop(row.node,'representative')==='Representative';
-   ctx.font=(isRep?'bold ':'')+'13px monospace';ctx.fillStyle=matched?'#152e43':'#597283';ctx.fillText(id,edge,cy,105);
-   if(compact)continue;
-   ctx.font='13px system-ui';ctx.fillStyle=draft?'#a8560d':'#486271';
-   const label=draft||(matched?tip:null);
-   ctx.fillText(short(label?.species||taxonomy.prop(row.node,'species')||'–'),edge+112,cy,118);
-   ctx.fillText(label?.genotype||taxonomy.prop(row.node,'genotype')||'–',edge+240,cy,64);
+ // Keep each topology's zoom and filters local to its own Auspice instance.
+ function setPicking(value){
+  picking=value;
+  $('pick').setAttribute('aria-pressed',value);
+  $('explore').setAttribute('aria-pressed',!value);
+  put('hint',value?'Click a tip or a full clade. Shift-click to combine. Explore for zoom and mutations.':
+    'Click a branch to zoom. Click a tip or Shift-click a branch for mutations and selection.');
+ }
+ $('pick').onclick=()=>setPicking(true);
+ $('explore').onclick=()=>setPicking(false);
+ setPicking(true);
+ const currentReader=item=>readers.get(item.m)===item;
+ function dispose(item){
+  readers.delete(item.m);
+  item.observer?.disconnect();
+  clearTimeout(item.timer);
+  item.frame.remove();
+ }
+ function showReader(){
+  const item=readers.get(mode);
+  for(const other of readers.values())other.frame.inert=other!==item||!other.ready;
+  $('opening').hidden=!!item?.ready;
+  put('opening',item?.error||'Opening Auspice...');
+  $('credits').disabled=!item?.ready;
+  if(item?.refresh){
+   item.frame.contentWindow.dispatchEvent(new Event('resize'));
+   item.refresh();
   }
  }
- viewport.onscroll=paint;window.addEventListener('resize',paint);
- function hit(e){
-  const box=canvas.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;
-  return hits.filter(n=>x>=n.left&&x<=n.right&&Math.abs(n.cy-y)<(n.row.id?10:6))
-    .sort((a,b)=>Math.abs(a.cy-y)-Math.abs(b.cy-y))[0]?.row;
- }
- canvas.onclick=e=>{const row=hit(e);if(row)choose(view().tips.slice(row.first,row.last+1),e.shiftKey)};
- canvas.onmousemove=e=>{
-  const row=hit(e);
-  canvas.title=!row?'':row.id||((row.last-row.first+1)+' tips, SH-aLRT '+(taxonomy.prop(row.node,'sh_alrt')??'–')+
-   ', UFBoot '+(taxonomy.prop(row.node,'ufboot')??'–'));
+ $('resetTree').onclick=()=>{
+  dispose(readers.get(mode));
+  changeTree(mode);
  };
+ $('credits').onclick=()=>{
+  put('terms',readers.get(mode).frame.contentDocument.getElementById('auspice-licenses').textContent);
+  $('notices').showModal();
+ };
+ $('closeNotices').onclick=()=>$('notices').close();
+ async function openReader(m){
+  const frame=document.createElement('iframe'),ticket=++serial;
+  const item={m,frame,ticket};
+  readers.set(m,item);
+  frame.title=data.genus+' IQ-TREE '+m.toUpperCase()+' in Auspice';
+  frame.id='reader-'+m;frame.inert=true;
+  const fail=()=>{
+   if(!currentReader(item)||item.ready)return;
+   item.error='Auspice could not open this tree. Use Reset view to retry.';
+   if(m===mode)showReader();
+  };
+  try{
+   readerSource??=taxonomy.unzip(taxonomy.decode(config.reader));
+   const table=pair.comparisons[m];
+   const [base,changes]=await Promise.all([readerSource,typeof table==='string'?
+    taxonomy.unzip(taxonomy.decode(table)):JSON.stringify({root:table?.root,columns:table?.columns,summary:table?.summary})]);
+   if(!currentReader(item))return;
+   const content={
+    'auspice-dataset':JSON.stringify(taxonomy.dataset(pair,m)),
+    'scan-navigation':JSON.stringify({ticket,query:'?lang=en',exemplars:pair.record.exemplars}),
+    'scan-comparisons':changes
+   };
+   frame.addEventListener('load',()=>{
+    if(!currentReader(item)||item.ready||!frame.contentDocument?.getElementById('auspice-dataset'))return;
+    attach(item);
+   });
+   frame.srcdoc=base.replace(/(id="(auspice-dataset|scan-navigation|scan-comparisons)">)[^<]*/g,
+    (_,start,key)=>start+content[key].replaceAll('<','\\u003c'));
+   $('viewport').append(frame);
+   item.timer=setTimeout(fail,30000);
+  }catch{fail()}
+ }
+ window.scanLoadChanges=async(ticket,name)=>{
+  const item=[...readers.values()].find(r=>r.ticket===ticket);
+  if(!item||!pair[item.m].byName.has(name))throw new Error('Expired tree.');
+  const part=pair.comparisons[item.m]?.summary?.[name]?.[0];
+  if(!item.chunk||item.chunk.index!==part){
+   item.chunk={index:part,load:taxonomy.mutationPart(pair,item.m,part)};
+  }
+  const cached=item.chunk;
+  let chunk;
+  try{chunk=await cached.load}catch(error){if(item.chunk===cached)item.chunk=null;throw error}
+  if(!currentReader(item)||!Array.isArray(chunk.nodes?.[name]))throw new Error('Reopen this branch in the current tree.');
+  return {row:chunk.nodes[name],gaps:chunk.gaps?.[name]};
+ };
+ function attach(item){
+  const win=item.frame.contentWindow,doc=win.document;
+  const hover=win.scanHover,details=win.scanChanges;
+  win.scanHover=(React,node)=>{
+   const changes=hover(React,node),sh=taxonomy.prop(node,'sh_alrt'),uf=taxonomy.prop(node,'ufboot');
+   if(!Number.isFinite(sh)||!Number.isFinite(uf))return changes;
+   return React.createElement(React.Fragment,null,React.createElement('div',{className:'scan-hover'},
+    'SH-aLRT '+sh+'% - UFBoot '+uf+'%'),changes);
+  };
+  win.scanChanges=(React,node)=>{
+   const panel=details(React,node);
+   if(!currentReader(item)||!pair[item.m].byName.has(node.name))return panel;
+   const select=e=>{
+    if(!currentReader(item)||item.m!==mode)return;
+    e.currentTarget.closest('.panel').parentElement.click();
+    choose(taxonomy.descendants(view(),node.name),e.shiftKey);
+   };
+   return React.cloneElement(panel,{},React.createElement('button',{type:'button',className:'scan-edit-genotype',
+    onClick:select,title:'Shift-click to combine with your selection'},'Select for curation'),...panel.props.children);
+  };
+  doc.addEventListener('click',e=>{
+   if(!picking||!currentReader(item)||item.m!==mode)return;
+   const mark=e.target.closest('#MainTree .tip, #MainTree .branch');
+   if(!mark)return;
+   const ids=taxonomy.descendants(view(),mark.dataset.accession||mark.__data__?.n?.name);
+   if(!ids.length)return;
+   e.preventDefault();e.stopImmediatePropagation();choose(ids,e.shiftKey);
+  },true);
+  const style=doc.createElement('style');
+  style.textContent='.tip[data-readonly]{filter:grayscale(1)}.curation-rings{pointer-events:none;fill:none;stroke-width:2}';
+  doc.head.append(style);
+  let queued=false;
+  item.refresh=()=>{
+   if(queued||!currentReader(item)||item.m!==mode||$('treePanel').hidden)return;
+   queued=true;
+   requestAnimationFrame(()=>{
+    queued=false;
+    if(!currentReader(item)||item.m!==mode||$('treePanel').hidden)return;
+    const layer=doc.querySelector('#MainTree #tips');
+    if(!layer?.querySelector('.tip[data-accession]'))return;
+    if(!item.ready){
+     clearTimeout(item.timer);item.ready=true;item.frame.inert=false;
+     $('opening').hidden=true;$('credits').disabled=false;
+    }
+    highlight(doc,layer);
+   });
+  };
+  item.observer=new MutationObserver(changes=>{
+   if(changes.some(c=>c.type==='childList'?!c.target.closest?.('.curation-rings'):
+     c.target.matches?.('#MainTree .tip')))item.refresh();
+  });
+  item.observer.observe(doc.body,{childList:true,subtree:true,attributes:true,
+   attributeFilter:['cx','cy','r','visibility','style','transform']});
+  item.refresh();
+ }
+ function highlight(doc,layer){
+  const svg=name=>doc.createElementNS('http://www.w3.org/2000/svg',name);
+  let rings=layer.querySelector('.curation-rings');
+  if(!rings){
+   rings=svg('g');rings.setAttribute('class','curation-rings');rings.setAttribute('aria-hidden','true');
+   layer.appendChild(rings);
+   for(const tip of layer.querySelectorAll('.tip'))tip.toggleAttribute('data-readonly',!pair.matched.has(tip.dataset.accession));
+  }
+  if(!edits.size&&!selected.size){
+   if(rings.childElementCount)rings.replaceChildren();
+   return;
+  }
+  let shown=0;
+  const marks=[];
+  for(const tip of layer.querySelectorAll('.tip[data-accession]')){
+   const id=tip.dataset.accession,chosen=selected.has(id),draft=edits.has(id);
+   if(!chosen&&!draft)continue;
+   const radius=Number(tip.getAttribute('r'));
+   if(!radius||tip.style.display==='none'||(tip.style.visibility||tip.getAttribute('visibility'))==='hidden'||
+      tip.__data__?.inView===false||tip.__data__?.visibility===0)continue;
+   if(chosen)shown++;
+   const size=Math.max(7,radius*(tip.classList.contains('star-rep')?1.9:1)+3);
+   const ring=(r,color)=>{
+    const mark=svg('circle');
+    for(const key of ['cx','cy'])mark.setAttribute(key,tip.getAttribute(key));
+    mark.setAttribute('data-accession',id);mark.setAttribute('r',r);mark.setAttribute('stroke',color);
+    marks.push(mark);
+   };
+   if(draft)ring(size,'#d87816');
+   if(chosen)ring(size+(draft?3:0),'#007f87');
+  }
+  if(marks.length||rings.childElementCount)rings.replaceChildren(...marks);
+  const hidden=selected.size-shown;
+  const warning=hidden>0?hidden+' of '+selected.size+' selected outside this view. Decisions include them. Use Reset view to see all tips.':'';
+  if($('hiddenTips').textContent!==warning)put('hiddenTips',warning);
+ }
  function download(name,content,type){
   const a=document.createElement('a');a.download=basename()+'-'+name;
   a.href=URL.createObjectURL(new Blob([content],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);

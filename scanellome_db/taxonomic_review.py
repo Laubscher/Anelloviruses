@@ -1,7 +1,8 @@
 """Build candidate-side review data. The published phylogenies are read-only."""
 
-from base64 import b64encode
+from base64 import b64decode, b64encode
 from collections import Counter
+import gzip
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -124,6 +125,21 @@ def snapshot(repo, genus, bundle, *, service=None):
                 tips=tips, summary=dict(summary), context=context, history=list(_proposals(repo, genus, service)))
 
 
+def _auspice():
+    """Allow only the bundled viewer's inline scripts in the inherited srcdoc policy."""
+    source = (ROOT / "reader.js").read_text(encoding="utf-8")
+    match = re.search(r'window\.SCAN_READER="([A-Za-z0-9+/=]+)";', source)
+    if match is None:
+        raise ValueError("Missing packaged Auspice reader")
+    reader = gzip.decompress(b64decode(match[1], validate=True)).decode("utf-8")
+    scripts = re.findall(r"<script>(.*?)</script>", reader, re.S)
+    if not scripts or any(f'id="{key}">' not in reader for key in (
+            "auspice-dataset", "scan-navigation", "scan-comparisons")):
+        raise ValueError("Unexpected Auspice reader format")
+    hashes = [b64encode(sha256(body.encode()).digest()).decode() for body in scripts]
+    return match[1], " ".join(f"'sha256-{digest}'" for digest in dict.fromkeys(hashes))
+
+
 def render(*, preview=None):
     """An offline preview has no token input or repository write capability."""
     from .candidate_pages import _site_header
@@ -148,10 +164,13 @@ def render(*, preview=None):
     script = "\n".join((ROOT / name).read_text() for name in scripts)
     integrity = b64encode(sha256(script.encode()).digest()).decode()
     config = dict(genera=list(GENERA.values()), preview=preview)
+    if "@@READERHASH@@" in page:
+        config["reader"], hashes = _auspice()
+        page = page.replace("@@READERHASH@@", hashes)
     data = _json(config).replace("<", r"\u003c")
     return (page.replace("@@CONNECT@@", "'none'" if preview is not None else "'self' https://api.github.com")
             .replace("@@SITEHEADER@@", header).replace("@@SITESTYLE@@", styles)
-            .replace("@@LOGO@@", logo).replace("@@IMAGES@@", "data:" if preview is not None else "'self'")
+            .replace("@@LOGO@@", logo).replace("@@IMAGES@@", "data:" if preview is not None else "'self' data:")
             .replace("@@HASH@@", integrity).replace("@@SCRIPT@@", script)
             .replace("@@DATA@@", data)).encode()
 

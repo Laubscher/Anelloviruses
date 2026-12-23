@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-@@HASH@@'; img-src @@IMAGES@@; connect-src @@CONNECT@@; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-@@HASH@@' @@READERHASH@@; frame-src 'self' about:; font-src data: blob:; worker-src blob:; img-src @@IMAGES@@; connect-src @@CONNECT@@; base-uri 'none'; form-action 'none'">
 <title>Taxonomic curation - SCANellome Database</title>
 <link rel="icon" type="image/png" href="@@LOGO@@">
 <style>
@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body,h1,h2,h3,p{margin:0}[hidden]{display:none!important}button,input,select,textarea{color:inherit;font:inherit;background:white;border:1px solid #bdcfd9;border-radius:7px;padding:8px 12px;min-width:0}button{font-weight:600;cursor:pointer;font-size:14px}button:hover:enabled{border-color:var(--blue);color:var(--blue);background:#e8f2fb}button:disabled{opacity:.52;cursor:default}button.primary,button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
 a{color:var(--blue)}.row,.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between,.top{justify-content:space-between}#githubStatus:empty{display:none}
 #githubStatus{margin-bottom:12px}
-main{width:min(1450px,94%);margin:24px auto}
+main{width:min(2000px,96%);margin:18px auto}
 .over{font-size:11px;letter-spacing:1.4px;color:var(--blue);text-transform:uppercase;font-weight:750}
 h1{font-size:clamp(24px,2.25vw,33px);line-height:1.2;letter-spacing:-1px}
 h2{font-size:18px}h3{font-size:15px}p,.hint,small{font-size:13px;color:var(--muted)}
@@ -24,10 +24,26 @@ h2{font-size:18px}h3{font-size:15px}p,.hint,small{font-size:13px;color:var(--mut
 .tabs span:not(:empty){border-radius:5px;background:#e2ebef;padding:1px 6px;font-size:12px}
 .tabs [aria-pressed=true] span:not(:empty){background:var(--blue);color:white}
 :focus-visible{outline:3px solid #3183bd;outline-offset:2px}
-#notice{margin:12px 0;color:#7c4613;background:#fff3d8;border-left:4px solid #d69635;padding:11px 14px;font-size:14px}#notice:empty{display:none}#treePanel{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
-.card,dialog{border:1px solid var(--border);border-radius:12px;background:white;overflow:hidden;box-shadow:0 2px 5px #0c485107}.pad,aside,dialog{padding:18px}.bar{padding:13px 16px;border-bottom:1px solid var(--border)}.bar button{padding:6px 12px}.bar input{width:200px;font-size:14px;padding:6px 10px}.toggle{display:flex;gap:3px}.legend{padding:9px 16px;background:#f8fbfc;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}.dot{display:inline-block;border-radius:50%;width:9px;height:9px;margin-right:4px;background:#066764}.dot.amber{background:#cd7317}.dot.grey{background:#acbbc3}
-#viewport{overflow:auto;height:clamp(390px,58vh,900px);position:relative;scrollbar-gutter:stable}#sheet{position:relative;min-width:280px}canvas{display:block;position:sticky;top:0;cursor:pointer}aside>*+*,form>*+*{margin-top:12px}label{display:block;font-size:13px;font-weight:600}label input,textarea{display:block;width:100%;font-weight:400;margin-top:5px}textarea{resize:vertical}#selection{font-weight:650;font-size:17px;overflow-wrap:anywhere}#detail{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.rule{border-top:1px solid var(--border);padding-top:14px}.foot{padding:11px 16px;border-top:1px solid var(--border)}#support{background:#e8f2fb;border-radius:8px;padding:10px;font-size:13px;white-space:pre-line}.scroll{overflow:auto;max-height:60vh}table{font-size:13px;text-align:left;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #e4ecf0;padding:10px 14px;vertical-align:top;overflow-wrap:anywhere}th{position:sticky;top:0;background:#edf4f7;color:#445e6c;white-space:nowrap}td button{padding:2px 5px;color:var(--blue);font-size:13px}tr:hover td{background:#f6fbfc}.warning{color:#995107;font-weight:650}.compact{font-size:13px;padding:5px 8px}.actions{margin:12px 0}dialog{max-width:min(90%,510px);max-height:90vh;overflow:auto}dialog::backdrop{background:#09243485}dialog p{margin:12px 0}#githubToken{width:100%}#feedback{font-weight:600;color:var(--blue);margin:10px 0;overflow-wrap:anywhere}#feedback:empty{display:none}
-@media(max-width:1050px){#treePanel{grid-template-columns:1fr}main{width:96%}.bar{padding:10px}#viewport{height:47vh}aside{padding:14px}}@media(max-width:600px){main{width:94%;margin-top:12px}.tabs{gap:10px}.tabs button{font-size:13px;gap:4px;flex-wrap:wrap;justify-content:center;white-space:normal}.tabs span:not(:empty){font-size:11px}.tabs button{padding-inline:0}.bar input{max-width:55vw}#genus{font-size:15px}}
+#notice{margin:12px 0;color:#7c4613;background:#fff3d8;border-left:4px solid #d69635;padding:11px 14px;font-size:14px}#notice:empty{display:none}#treePanel{display:grid;grid-template-columns:minmax(0,1fr) clamp(295px,23vw,350px);gap:16px;align-items:start}
+.card,dialog{border:1px solid var(--border);border-radius:12px;background:white;overflow:hidden;box-shadow:0 2px 5px #0c485107}.pad,aside,dialog{padding:18px}.bar{padding:13px 16px;border-bottom:1px solid var(--border)}.bar button{padding:6px 12px}.bar input{width:170px;font-size:14px;padding:6px 10px}.toggle{display:flex;gap:3px}.legend{padding:9px 16px;background:#f8fbfc;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}.dot{display:inline-block;border-radius:50%}
+#viewport{position:relative;height:clamp(640px,78vh,1300px);background:white}
+#viewport iframe{display:block;border:0;position:absolute;inset:0;width:100%;height:100%;background:white}
+#viewport iframe[inert]{visibility:hidden}
+#opening{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+#treePanel aside{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+#treePanel .legend{gap:6px 14px}#hint{flex:1 1 320px}
+.dot{width:11px;height:11px;margin-right:5px;vertical-align:-1px;border:2px solid #007f87;background:white}
+.dot.amber{border-color:#d87816;background:white}.dot.grey{border:0;background:#acbbc3}
+#members{font-size:13px;color:var(--muted)}
+#members summary{cursor:pointer;font-weight:600;color:var(--blue)}
+#accessions{max-height:145px;overflow:auto;margin-top:6px}
+#accessions div{padding:5px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}
+#accessions button{font-size:12px;padding:1px 6px}
+#hiddenTips:empty{display:none}#hiddenTips{font-size:13px}
+#terms{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto}
+#notices{width:min(90vw,650px);max-width:none}
+aside>*+*,form>*+*{margin-top:12px}label{display:block;font-size:13px;font-weight:600}label input,textarea{display:block;width:100%;font-weight:400;margin-top:5px}textarea{resize:vertical}#selection{font-weight:650;font-size:17px;overflow-wrap:anywhere}#detail{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.rule{border-top:1px solid var(--border);padding-top:14px}.foot{padding:11px 16px;border-top:1px solid var(--border)}#support{background:#e8f2fb;border-radius:8px;padding:10px;font-size:13px;white-space:pre-line}.scroll{overflow:auto;max-height:60vh}table{font-size:13px;text-align:left;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #e4ecf0;padding:10px 14px;vertical-align:top;overflow-wrap:anywhere}th{position:sticky;top:0;background:#edf4f7;color:#445e6c;white-space:nowrap}td button{padding:2px 5px;color:var(--blue);font-size:13px}tr:hover td{background:#f6fbfc}.warning{color:#995107;font-weight:650}.compact{font-size:13px;padding:5px 8px}.actions{margin:12px 0}dialog{max-width:min(90%,510px);max-height:90vh;overflow:auto}dialog::backdrop{background:#09243485}dialog p{margin:12px 0}#githubToken{width:100%}#feedback{font-weight:600;color:var(--blue);margin:10px 0;overflow-wrap:anywhere}#feedback:empty{display:none}
+@media(max-width:940px){#treePanel{grid-template-columns:1fr}main{width:96%}.bar{padding:10px}#viewport{height:72vh;min-height:480px}#treePanel aside{padding:14px;position:static;max-height:none}}@media(max-width:600px){main{width:94%;margin-top:12px}.tabs{gap:10px}.tabs button{font-size:13px;gap:4px;flex-wrap:wrap;justify-content:center;white-space:normal}.tabs span:not(:empty){font-size:11px}.tabs button{padding-inline:0}.bar input{max-width:47vw}.bar button{padding:6px 9px}.bar .row{gap:5px}#treePanel .bar{gap:8px}#treePanel .bar input{max-width:none;flex:1}#treePanel .bar .row:last-of-type{order:3;width:100%}#genus{font-size:15px}}
 @@SITESTYLE@@
 #github{gap:4px;font-size:13px}
 #githubSignIn{color:#065d61;background:#e4f1ee}
@@ -39,21 +55,28 @@ h2{font-size:18px}h3{font-size:15px}p,.hint,small{font-size:13px;color:var(--mut
 <div class="row between"><div class="row"><h1>Taxonomic curation</h1><span id="offline" class="tag" hidden>Offline preview</span></div>
 <div class="row"><span id="version" class="tag"></span><select id="genus" aria-label="Genus"></select></div></div>
 <p id="source" role="status">Loading candidate records...</p>
-<div class="tabs" role="group" aria-label="Curation views"><button id="treeTab">IQ-TREE copy</button><button id="linksTab">Representative links <span id="linkCount"></span></button><button id="draftTab">Decisions <span id="count"></span></button></div>
+<div class="tabs" role="group" aria-label="Curation views"><button id="treeTab">Auspice</button><button id="linksTab">Representative links <span id="linkCount"></span></button><button id="draftTab">Decisions <span id="count"></span></button></div>
 <div id="notice" role="status"></div><p id="feedback" role="status"></p>
 <section id="treePanel" hidden>
 <div class="card">
-<div class="row between bar"><div class="toggle"><button id="nt">NT</button><button id="aa">AA</button></div>
-<div class="row"><input type="search" placeholder="Accession or species" id="query" aria-label="Find a tip"><button id="find">Find next</button></div>
-<button id="reset">Clear selection</button></div>
-<div class="legend row between"><span>Click a branch to select a clade. Shift-click to combine.</span><div class="row"><span><i class="dot"></i>Matched</span><span><i class="dot amber"></i>Draft</span><span><i class="dot grey"></i>Read only</span></div></div>
-<div id="viewport" tabindex="0" aria-label="Phylogenetic tree"><div id="sheet"><canvas id="tree"></canvas></div></div>
-<p class="foot" id="model"></p>
+<div class="row between bar">
+<div class="row">
+<div class="toggle" role="group" aria-label="IQ-TREE molecule"><button id="nt">NT</button><button id="aa">AA</button></div>
+<div class="toggle" role="group" aria-label="Tree interaction"><button id="pick" aria-pressed="true">Select</button><button id="explore" aria-pressed="false">Explore</button></div>
 </div>
-<aside class="card">
-<div class="row between"><div class="over">Selection</div><button class="compact" id="cluster">Select cluster</button></div>
-<div id="selection">Choose a tip or branch</div>
+<div class="row"><input type="search" placeholder="Accession or species" id="query" aria-label="Find a tip"><button id="find">Find next</button></div>
+<button id="resetTree" title="Clear zoom and filters on this tree, keeping your selection">Reset view</button></div>
+<div class="legend row between"><span id="hint"></span><div class="row"><span><i class="dot"></i>Selected</span><span><i class="dot amber"></i>Draft</span><span><i class="dot grey"></i>Read only</span></div></div>
+<div id="viewport"><p id="opening" role="status"></p></div>
+<div class="foot row between"><p id="model"></p><button class="compact" id="credits">Auspice licenses</button></div>
+</div>
+<aside class="card" aria-label="Taxonomic decisions">
+<div class="row between"><div class="over">Selection</div><button class="compact" id="reset">Clear selection</button></div>
+<div id="selection" aria-live="polite">Choose a tip or branch</div>
+<button class="compact" id="cluster">Select cluster</button>
 <div id="detail">Review the same accessions on the NT and AA trees.</div>
+<p id="hiddenTips" class="warning" role="status"></p>
+<details id="members" hidden><summary>Selected accessions</summary><div id="accessions"></div></details>
 <div id="support"></div>
 <form id="edit" class="rule">
 <h3>Propose a change</h3>
@@ -79,6 +102,9 @@ h2{font-size:18px}h3{font-size:15px}p,.hint,small{font-size:13px;color:var(--mut
 <div class="scroll"><table><thead><tr><th>Source</th><th>Accession</th><th>Species</th><th>Genotype</th><th>Reason</th><th>Current candidate</th></tr></thead><tbody id="history"></tbody></table></div>
 </section>
 </main>
+<dialog id="notices"><div class="row between"><h2>Auspice</h2><button id="closeNotices">Close</button></div>
+<p><a href="https://laubscher.github.io/Anelloviruses/phylogeny/viewer-source.zip">Viewer source and license</a></p>
+<pre id="terms"></pre></dialog>
 <script type="application/json" id="config">@@DATA@@</script>
 <script>@@SCRIPT@@</script>
 </html>
