@@ -90,7 +90,9 @@ def apply_overlay(repo, genus, tree_files, tree_count, *, previous=None):
     for key in overlay_keys(descriptor, rows, {}):
         del rows[key]
     descriptor.pop("curation_overlay", None)
-    protected = leaders(descriptor if previous is None else previous)
+    baseline = descriptor if previous is None else previous
+    protected = leaders(baseline)
+    previous_links = baseline.get("curation_links", {})
     regular = set(descriptor["representatives"]) - leaders(descriptor)
     descriptor["representatives"] = sorted(regular)
     descriptor.pop("curation_links", None)
@@ -129,7 +131,7 @@ def apply_overlay(repo, genus, tree_files, tree_count, *, previous=None):
                 if overlaps:
                     raise ValueError("Multiple curation destinations: " + ", ".join(sorted(overlaps)))
         descriptor["curation_overlay"] = added
-        descriptor["curation_links"] = assign(rows, added, regular, protected)
+        descriptor["curation_links"] = assign(rows, added, regular, protected, previous_links=previous_links)
         descriptor["representatives"] = sorted(regular | leaders(descriptor))
         overlay_keys(descriptor, rows, {})
     data = "".join(f">{h}\n{s}\n" for h, s in rows.values()).encode("ascii")

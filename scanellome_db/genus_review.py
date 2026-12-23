@@ -62,6 +62,8 @@ def _eligible_destinations(repo, hints, selected):
 
 
 def anchor_identities(refs, seq, prediction, comparator):
+    from .align import METHOD
+
     anchors = {a for m in ("nt", "aa") for a in (prediction.get(m) or {}).get("anchors", ())}
     result = []
     for key in sorted(anchors):
@@ -71,7 +73,7 @@ def anchor_identities(refs, seq, prediction, comparator):
         except ValueError:
             continue
         result.append(dict(reference=key, genus=genus, identity=round(float(value), 2),
-                           matches=matches, denominator=length))
+                           matches=matches, denominator=length, identity_method=METHOD["revision"]))
     return sorted(result, key=lambda r: -r["identity"])
 
 

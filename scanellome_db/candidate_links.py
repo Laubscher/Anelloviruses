@@ -81,10 +81,9 @@ def rank_members(root, genus, current, representatives, members, previous, stage
                 report.append([key, old, old, "", "", reason, missing, "", ""])
                 held.add(key)
                 continue
-            if len(panel) == 1:
-                if missing:
-                    report.append([key, old, old, "", "", "review_incomplete_panel", missing, "", ""])
-                    held.add(key)
+            if len(panel) == 1 and missing:
+                report.append([key, old, old, "", "", "review_incomplete_panel", missing, "", ""])
+                held.add(key)
                 continue
             if matrix is None:
                 matrix = stack.enter_context(_open_matrix(root))

@@ -1,0 +1,85 @@
+{
+  "format": "zlib; strict upper triangle by row; uint16 LE matches, uint16 LE aligned columns",
+  "genus": "Betatorquevirus",
+  "groups": {
+    "A": {
+      "compressed_sha256": "8b104b173aa07d19c939535a8b24f2c41ddc445a4bf8711bce5682f4219ec11e",
+      "data_sha256": "0b24dcc80ac89bad855b5da96d9d6aa8b3074d09db2c85816276d7a5a62be9cc",
+      "records_sha256": "2377d96a8a3d9752d886edbd3604d03a571fda6ca239a29991ebff01d0bdab57",
+      "size": 1391
+    },
+    "B": {
+      "compressed_sha256": "df7e627da3dbb8248f7ca74ea6c7499549d7f57eb7af590ef4b7f7c1e03bfbda",
+      "data_sha256": "6b3899318e76fff34012ec500631faf2c77ecffe3350a0f7529769eda19c69a9",
+      "records_sha256": "f44e1ce30cdb898bee23d8579b6fcc1b2a19978d07a8ec95bad571c4b066a3b9",
+      "size": 346
+    },
+    "C": {
+      "compressed_sha256": "7bd50ebddab1f0038e18f9d7f501844c005ea9849e6ee027e7ea1ea12802204f",
+      "data_sha256": "f19dcd1cf38fcf74d58593d2c3650af4900cb847b1d85a63cfe76c8f89caa530",
+      "records_sha256": "6d3d0aaaa5c8b906879632baed8a5b56b852280438f4fe04b77e8ccd3142903e",
+      "size": 246
+    },
+    "D": {
+      "compressed_sha256": "4495a226769b98c062eb6736930eea237c766648a9d47094a0becd4836f498f9",
+      "data_sha256": "413019d1ca9a43fa5eab9ad85e2dcbfc4cf96d618294fa51a09b3bc6440a8e37",
+      "records_sha256": "daca6acd3813ebae76617b53ec0802901b1e095db18fe5d79b2171df91a4e125",
+      "size": 1236
+    },
+    "E": {
+      "compressed_sha256": "cb588263b73e0ab302089c51a0763cb45e7bdb8f37696d316685f25a4bd23b83",
+      "data_sha256": "aeaf539ff26037447987c6db24dae4764ec7c140fade222e66166a9edd4ff832",
+      "records_sha256": "d6148a5620ce6bd9b4f5783fe85b0a308e343d74e48253634113b3fcd27465ca",
+      "size": 169
+    },
+    "F": {
+      "compressed_sha256": "e781dcfaea6e53b1a3cc1f4fa95888ea8cfbaa2f7cad6cdcea9cc6be37e6afbf",
+      "data_sha256": "bf91cfb7855c4e13d17bc76743c3707f24b846fd29b1610d83ec1553b541c952",
+      "records_sha256": "88972c988679a57c91c5a53edf136ffe4bf9bb1d251886d7abd7dcb8c2d87834",
+      "size": 1045
+    },
+    "G": {
+      "compressed_sha256": "d232212c5a968cd2fe60708dfa9fb9a5b190903115e2bd99a9bb47ddedff19d2",
+      "data_sha256": "b33a385526e9831dfbc4f42dd2255e680a30e2bf200ac3d5cd76fbc7c47c6687",
+      "records_sha256": "6e81b0daa5dd209916db4a9359b44a37b1e2c84ad0ac6bed8caad0c7f225a098",
+      "size": 1823
+    },
+    "H": {
+      "compressed_sha256": "e128f55f11a5b3cd75e5497ed28270fc56c87d84190adc0b79c2b2029b1c9491",
+      "data_sha256": "69aab26867e304dae5489f7d26bcde2ee951944b0ca21029a09df1137d51da43",
+      "records_sha256": "03f26953cfc93fa0fd22b17324da86451dafd2408d541777446c680c60b8b054",
+      "size": 376
+    },
+    "J": {
+      "compressed_sha256": "9d47491fe9a0c1d19996f3740d73220b16dc35be7c34808825cc7a6568ba4189",
+      "data_sha256": "43d645848f0f28e848d1909c2a0c3b89bc8691a5e2a41d562622c1542f7fc6ed",
+      "records_sha256": "50d0b9477c21e4aa7fec818676d6e975a4c6f2c7a2f48c1ed9c3cdb5350394b2",
+      "size": 414
+    },
+    "K": {
+      "compressed_sha256": "9eebf60b38ae8e6421bb1314e7ee1e3aecfafaf1b8f79125a254b59373db52bf",
+      "data_sha256": "9c99f061c4262d5a26f8265f8b525dcb7de10d4a278eb4b5a7b40ce67f7b7a34",
+      "records_sha256": "cb03e956b51ca01724c220bdfded21aa9ac3aca66e0bda2d274c9914fde36e27",
+      "size": 1524
+    }
+  },
+  "method": {
+    "algorithm": "Global nucleotide alignment, Needleman-Wunsch, first optimal traceback",
+    "ambiguity": "Exact IUPAC symbol matches",
+    "engine": "biopython",
+    "gap_cost": "2.5 per base, including terminal gaps",
+    "gap_extend": -2.5,
+    "gap_open": -2.5,
+    "genetic_code": 1,
+    "group_threshold": ">=64",
+    "identity": "100 * identical_nucleotide_columns / aligned_columns_including_gaps",
+    "matrix": "SCANellome representative nucleotide scores (match +1, mismatch -2, IUPAC table)",
+    "pair_order": "Lexicographic on nucleotide strings",
+    "python_package": "1.85",
+    "revision": "2026-12-23-nt-direct1",
+    "species_threshold": ">69",
+    "terminal_stop": "Included in the global nucleotide alignment",
+    "translation": "ORF1 validation only"
+  },
+  "schema": "scanellome-nt-blocks-v1"
+}

@@ -1,6 +1,7 @@
 """Cluster genus candidates while keeping their review decisions independent."""
 
 from collections import defaultdict
+from fractions import Fraction
 import json
 from pathlib import Path
 import shutil
@@ -40,7 +41,35 @@ def _panel(regular, group, species):
     return panel
 
 
-def assign(rows, added, regular, previous):
+def rank_projected(rows, regular, links, previous_links):
+    """Rank projected members after all representative roles have been fixed."""
+    from .nt_direct import measure
+
+    regular_rows = {key: rows[key] for key in regular if key in rows}
+    projected = defaultdict(dict)
+    members = defaultdict(list)
+    for key, parent in links.items():
+        scope = _scope(rows[key][0])
+        if key == parent:
+            projected[scope][key] = rows[key]
+        else:
+            members[scope].append(key)
+    ranked = dict(links)
+    for scope, keys in members.items():
+        panel = _panel(regular_rows, *scope)
+        panel.update(projected[scope])
+        for key in keys:
+            if links[key] not in panel:
+                raise ValueError("Invalid projected representative for " + key)
+            sequence = rows[key][1]
+            prior = previous_links.get(key)
+            ranked[key] = min(panel, key=lambda rep: (
+                -Fraction(*measure(sequence, panel[rep][1])), rep != prior, rep
+            ))
+    return ranked
+
+
+def assign(rows, added, regular, previous, *, previous_links=None):
     """Reuse the standard protected coverage and three clustering passes per scope."""
     from .representatives import cluster_passes, coverage
 
@@ -75,7 +104,7 @@ def assign(rows, added, regular, previous):
             raise ValueError("Missing candidate representative")
     if set(links) != added or not set(links.values()) <= set(regular) | {k for k, v in links.items() if k == v}:
         raise ValueError("Incomplete genus candidate clustering")
-    return links
+    return rank_projected(rows, regular, links, previous_links or {})
 
 
 def representative_export(base, before, tree):

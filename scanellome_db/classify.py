@@ -160,22 +160,31 @@ class Classifier:
     def within_genus(self, acc, sequence, genus):
         groups = self.preclassify(acc, sequence, genus)
         roots = self.refs.roots[genus]
-        first = sorted(groups) if groups else roots
-        predicted = None
+        order = list(roots)
+        guided = None
         if self.group_guide is not None and genus in self.refs.groups:
-            first = self.group_guide.order(genus, acc, sequence, roots, first)
-            # A changed sequence, weak guide, or conflicting group evidence
-            # always keeps the original full search.
+            order = self.group_guide.order(genus, acc, sequence, roots, order)
             guided = self.group_guide.predicted(genus, acc)
-            if guided and (not groups or set(groups) == {guided}):
-                predicted = guided
+        # Only an unambiguous sequence prediction can narrow the initial search.
+        # A guide can order an unresolved search but cannot resolve it on its own.
+        predicted = next(iter(groups)) if len(groups) == 1 else None
+        if predicted and (predicted.endswith("-NA") or guided and guided != predicted):
+            predicted = None
+        if predicted and not self.exhaustive_groups:
+            first = [predicted] + [r for r in roots if r.endswith("-NA")]
+        else:
+            first = order
         hits = self.scan(acc, sequence, first, predicted=predicted)
-        stages = [genus + (":predicted_group" if groups else ":all_groups")]
-        if set(first) != set(roots) and (self.exhaustive_groups or not any(h[0] > SPECIES_BOUNDARY for h in hits.values())):
+        stages = [genus + (":predicted_group" if predicted and not self.exhaustive_groups else ":all_groups")]
+        qualifying = [h[1] for h in hits.values() if h[0] > SPECIES_BOUNDARY]
+        if len(first) < len(roots) and (
+            len(qualifying) != 1 or
+            not any(r[1] == qualifying[0] for r in self.refs.by_root[predicted])
+        ):
             self.expanded_groups[acc].add(genus)
         if genus in self.expanded_groups.get(acc, ()):
             for species, hit in self.scan(
-                acc, sequence, [r for r in roots if r not in first]
+                acc, sequence, [r for r in order if r not in first], predicted=predicted
             ).items():
                 better(hits, species, hit)
             stages.append(genus + ":other_groups")

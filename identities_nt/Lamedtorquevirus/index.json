@@ -1,0 +1,31 @@
+{
+  "format": "zlib; strict upper triangle by row; uint16 LE matches, uint16 LE aligned columns",
+  "genus": "Lamedtorquevirus",
+  "groups": {
+    "genus": {
+      "compressed_sha256": "6a90d527737c0b34c0b088f758c89ab0f2dd34b09070841b8b62f5ca0638c3b9",
+      "data_sha256": "6c4dd0ca90b203d26dc135ffae49ef56856c8f7741359c2ca538ea8fb74f6b2a",
+      "records_sha256": "5f97f13115169429db581d78384c2c0663f31b198d4459e36d48a94d7a4a4d5a",
+      "size": 47
+    }
+  },
+  "method": {
+    "algorithm": "Global nucleotide alignment, Needleman-Wunsch, first optimal traceback",
+    "ambiguity": "Exact IUPAC symbol matches",
+    "engine": "biopython",
+    "gap_cost": "2.5 per base, including terminal gaps",
+    "gap_extend": -2.5,
+    "gap_open": -2.5,
+    "genetic_code": 1,
+    "group_threshold": ">=64",
+    "identity": "100 * identical_nucleotide_columns / aligned_columns_including_gaps",
+    "matrix": "SCANellome representative nucleotide scores (match +1, mismatch -2, IUPAC table)",
+    "pair_order": "Lexicographic on nucleotide strings",
+    "python_package": "1.85",
+    "revision": "2026-12-23-nt-direct1",
+    "species_threshold": ">69",
+    "terminal_stop": "Included in the global nucleotide alignment",
+    "translation": "ORF1 validation only"
+  },
+  "schema": "scanellome-nt-blocks-v1"
+}

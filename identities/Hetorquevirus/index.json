@@ -1,28 +1,28 @@
 {
   "genus": "Hetorquevirus",
   "method": {
-    "algorithm": "Global protein alignment, nw_trace_striped_16 with scan_32 on saturation",
-    "ambiguity": "Unresolved residues use X. Nucleotide identity uses exact IUPAC symbol matches.",
-    "engine": "parasail",
-    "gap_cost": "11 + (length - 1), including terminal gaps",
-    "gap_extend": 1,
-    "gap_open": 11,
+    "algorithm": "Global nucleotide alignment, Needleman-Wunsch, first optimal traceback",
+    "ambiguity": "Exact IUPAC symbol matches",
+    "engine": "biopython",
+    "gap_cost": "2.5 per base, including terminal gaps",
+    "gap_extend": -2.5,
+    "gap_open": -2.5,
     "genetic_code": 1,
     "group_threshold": ">=64",
-    "identity": "100 * identical_nucleotide_columns / max_raw_nucleotide_length",
-    "matrix": "BLOSUM62",
+    "identity": "100 * identical_nucleotide_columns / aligned_columns_including_gaps",
+    "matrix": "SCANellome representative nucleotide scores (match +1, mismatch -2, IUPAC table)",
     "pair_order": "Lexicographic on nucleotide strings",
-    "python_package": "1.3.4",
-    "revision": "2026-10-21-protein1",
+    "python_package": "1.85",
+    "revision": "2026-12-23-nt-direct1",
     "species_threshold": ">69",
-    "terminal_stop": "Removed before translation and included in nucleotide identity",
-    "translation": "Literal codons, ATG=M and ACG=T, no frameshift correction"
+    "terminal_stop": "Included in the global nucleotide alignment",
+    "translation": "ORF1 validation only"
   },
-  "method_sha256": "d03c2980f53401b95c464c8b29cc33eeda191767b1725a9e7f832fbd5eb5736f",
+  "method_sha256": "0a5dd335aaf61f5ebfa1663d2c4da8c133b94d08d89680fca4806797188ff3f4",
   "pages": {
-    "pairs-00000.tsv": "5b9c3ab438c09c4a8165810d6d00f1bafc566e0154711269a76b3e270097fbec"
+    "pairs-00000.tsv": "8c4ce41ff6c13340c5563006baf26814c81d375fbb3ed3d13c112be5454c5014"
   },
-  "pair_count": 162,
+  "pair_count": 184,
   "record_count": 91,
   "records_sha256": "1a813b4868558cacdeccabf67d4239c48fc4911bb5f69ee1af720c273b12cb3c",
   "schema": "scanellome-pairwise-v1",

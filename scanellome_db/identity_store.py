@@ -132,7 +132,10 @@ def _pairs(index, table, read):
             m, n = int(matches), int(denominator)
             if (a >= b or a not in table or b not in table or (last and (a, b) <= last)
                     or _bucket(index["genus"], table[a][2]) != _bucket(index["genus"], table[b][2])
-                    or n != max(table[a][1], table[b][1]) or not 0 <= m <= min(table[a][1], table[b][1])
+                    or not 0 <= m <= min(table[a][1], table[b][1])
+                    or not max(table[a][1], table[b][1]) <= n <= table[a][1] + table[b][1] - m
+                    or (index["method"].get("revision") == "2026-10-21-protein1"
+                        and n != max(table[a][1], table[b][1]))
                     or str(m) != matches or str(n) != denominator or percent != _pct(m, n)):
                 raise ValueError("Invalid identity counts or pair order in " + key)
             last = a, b
@@ -216,7 +219,9 @@ class PairArchive:
     def __init__(self, repo, genus):
         self.root = Path(repo).resolve()
         self.genus = genus
+        from .nt_store import GroupStore
         self.folder = _folder(self.root, genus)
+        self.seed = GroupStore(self.root, genus)
         self.old = {}
         self.reused = 0
         self.published = None
@@ -260,6 +265,12 @@ class PairArchive:
                 self.reused += 1
                 m, n = previous
                 return Fraction(100 * m, n)
+        block = self.seed.lookup(a, b, hashes[a], hashes[b])
+        if block is not None:
+            m, n = block
+            self.reused += 1
+            self.add(lo, hi, m, n)
+            return Fraction(100 * m, n)
         score, m, n = matrix.compare(seq_a, seq_b)
         self.add(lo, hi, m, n)
         return score

@@ -1,7 +1,7 @@
 """Single-writer, sparse identity matrix for offline comparisons.
 
 Use `with IdentityMatrix(path) as matrix`. A clean exit commits measured pairs.
-The current protein-guided comparator is the only source of scores. The matrix
+The direct nucleotide comparator is the only source of scores. The matrix
 contains neither accessions nor assignments and never reuses a length skip.
 """
 
@@ -79,7 +79,7 @@ class IdentityMatrix:
         if row is not None:
             matches, denominator = row
             if (type(matches) is not int or not 0 <= matches <= shortest
-                    or type(denominator) is not int or denominator != longest):
+                    or type(denominator) is not int or not longest <= denominator <= shortest + longest - matches):
                 raise ValueError("Invalid cached identity counts")
             self.hits += 1
             return Fraction(100 * matches, denominator), matches, denominator
@@ -89,7 +89,7 @@ class IdentityMatrix:
             self.skips += 1
             return None
         score, matches, denominator = result
-        if denominator != longest or score != Fraction(100 * matches, denominator):
+        if not longest <= denominator <= shortest + longest - matches or score != Fraction(100 * matches, denominator):
             raise ValueError("Comparator no longer matches the matrix format")
         self._db.execute(
             "INSERT INTO identity_v1 VALUES (?, ?, ?, ?, ?)", (*key, matches, denominator)

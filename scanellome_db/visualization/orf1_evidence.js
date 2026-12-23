@@ -16,6 +16,7 @@ const orf1Evidence = (() => {
  }
  const n=x=>x.toLocaleString('en-US');
  const pct=v=>v.identity==null?'—':Number(v.identity).toFixed(2)+'% NT';
+ const direct=v=>v.identity_method==='2026-12-23-nt-direct1';
  const ranked=row=>[...row.identities].sort((a,b)=>(b.identity??-1)-(a.identity??-1));
  const name=v=>v.species||v.genus||'Unknown species';
  function project(comparisons,mode){
@@ -100,6 +101,7 @@ const orf1Evidence = (() => {
    go.setAttribute('aria-label','Query position in '+unit);
    label.replaceChildren('Query '+unit+' ',go);
    foot.textContent='Ranked by ORF1 nucleotide identity among the guide references. Percentages stay in NT in both views. '+(mode==='aa'?'The protein view excludes the stop codon. ':'The nucleotide view includes the stop codon. ')+
+     (choices.some(direct)?'Direct nucleotide alignments and amino acid alignments are independent. ':'')+
      (choices.length>1?'Independent pairwise alignments share the query coordinates. Extra gaps place insertions side by side. ':'')+
      'Positions start at 1 on each sequence.';
    panel.replaceChildren();panel.scrollTop=0;
@@ -155,13 +157,17 @@ const orf1Evidence = (() => {
   const all=ranked(row);
   if(!all.length){node(root,'p','No comparison available.');return}
   const intro=node(root,'div',null,'orfIntro');
-  node(intro,'p','Identical nucleotides divided by the length of the longer ORF1, including the stop codon. References come from the NT and AA guides.');
+  const mixed=all.some(direct)&&!all.every(direct);
+  const method=mixed?'Direct NT uses all alignment columns. Protein-guided NT uses the longer ORF1 length.':
+   all.every(direct)?'Direct nucleotide identity uses identical bases divided by all alignment columns, including gaps.':
+   'Protein-guided nucleotide identity uses identical bases divided by the length of the longer ORF1.';
+  node(intro,'p',method+' The stop codon is included. References come from the NT and AA guides.');
   if(all.some(v=>!v.alignment))node(root,'p','Alignments are available only when the current catalogue sequence reproduces the recorded nucleotide count.','orfNote');
   if(!standalone&&all.some(v=>v.alignment))action(intro,'View alignments',()=>open(row),'primary compact');
   for(const v of all){
    const item=node(root,'div',null,'orfPair');
    accession(item,v.reference);
-   node(item,'em',name(v));
+   node(item,'em',name(v)+(mixed?(direct(v)?' - Direct NT':' - Protein-guided NT'):''));
    if(Number.isInteger(v.matches)&&v.denominator)node(item,'span',n(v.matches)+' / '+n(v.denominator)+' nt');
    node(item,'strong',pct(v));
    if(v.alignment)action(item,'Align',()=>open(row,v.reference),'compact');

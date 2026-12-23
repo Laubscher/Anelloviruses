@@ -46,7 +46,7 @@ def fill(root: Path, genus: str, group: str, scope: str, max_pairs: int, output:
     output = Path(output).absolute()
     if output.resolve() != output or output.exists() or output == repo.root or any(
             output.is_relative_to(repo.root / name) for name in
-            ("candidates", "src", ".git", ".github", "identities", "FASTA", "config")):
+            ("candidates", "src", ".git", ".github", "identities", "identities_nt", "FASTA", "config")):
         raise ValueError("Choose a new identity report directory outside the source data")
     deadline = monotonic() + TIME_BUDGET
     with candidate_lease(repo) as acquired, ExitStack() as stack:
@@ -65,7 +65,7 @@ def fill(root: Path, genus: str, group: str, scope: str, max_pairs: int, output:
         reused = book.select(groups)
         limit = min(max_pairs, expected - reused)
         matrix = None
-        computed = 0
+        computed = from_blocks = 0
         stopped = False
         for keys in groups.values():
             if computed == limit or stopped:
@@ -74,12 +74,17 @@ def fill(root: Path, genus: str, group: str, scope: str, max_pairs: int, output:
                 if monotonic() >= deadline:
                     stopped = True
                     break
-                if matrix is None:
-                    matrix = stack.enter_context(_open_matrix(repo.root))
-                _, matches, n = matrix.compare(sequences[a], sequences[b])
+                block = book.seed.lookup(a, b, table[a][0], table[b][0])
+                if block is not None:
+                    matches, n = block
+                    from_blocks += 1
+                else:
+                    if matrix is None:
+                        matrix = stack.enter_context(_open_matrix(repo.root))
+                    _, matches, n = matrix.compare(sequences[a], sequences[b])
                 book.add(a, b, matches, n)
                 computed += 1
-                if computed % 512 == 0:
+                if computed % 512 == 0 and matrix is not None:
                     matrix.checkpoint()
                     print(f"Completed {computed:,} of {limit:,} missing pairs in this batch", flush=True)
                 if computed == limit:
@@ -92,7 +97,7 @@ def fill(root: Path, genus: str, group: str, scope: str, max_pairs: int, output:
             if saved["report_pairs"] != reused + computed:
                 raise ValueError("Identity coverage mismatch")
             summary = dict(saved, genus=genus, group=group, groups={g: len(k) for g, k in groups.items()},
-                           scope=scope, computed=computed, reused=reused, expected=expected,
+                           scope=scope, computed=computed - from_blocks, reused=reused + from_blocks, expected=expected, block_hits=from_blocks,
                            remaining=expected - computed - reused, time_limit=stopped,
                            skipped=len(entries) - sum(map(len, groups.values())),
                            local_cache_hits=matrix.hits if matrix is not None else 0)

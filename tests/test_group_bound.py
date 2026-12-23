@@ -37,7 +37,7 @@ def test_all_sense_codon_pairs_and_exhaustive_short_paths():
         assert bound._upper_matches(a, b) == oracle(a, b)
 
 
-def test_vector_boundaries_and_actual_projection():
+def test_legacy_bound_is_never_applied_to_direct_nucleotides():
     pytest.importorskip("parasail")
     random = Random(42)
 
@@ -45,23 +45,23 @@ def test_vector_boundaries_and_actual_projection():
         return "".join(random.choices(SENSE, k=n)) + random.choice(STOPS)
 
     comparator = align.Comparator(cache_size=0)
-    try:
-        for n, m in product((1, 7, 8, 9, 15, 16, 17, 31, 32, 33, 65), repeat=2):
-            a, b = sequence(n), sequence(m)
-            upper = bound._upper_matches(a, b)
-            assert upper == oracle(a, b) == bound._upper_matches(b, a)
-            score, matches, denominator = comparator.compare(a, b)
-            assert matches <= upper
-            for minimum in (64, 69, 91, 100):
-                skip = bound.can_skip(a, b, minimum)
-                assert skip == (100 * upper < minimum * denominator)
-                assert not skip or score < minimum
-    finally:
-        comparator.close()
+    for n, m in product((1, 7, 8, 9, 15, 16, 17, 31, 32, 33, 65), repeat=2):
+        a, b = sequence(n), sequence(m)
+        upper = bound._upper_matches(a, b)
+        assert upper == oracle(a, b) == bound._upper_matches(b, a)
+        exact = comparator.compare(a, b)
+        for minimum in (64, 69, 91, 100):
+            assert not bound.can_skip(a, b, minimum)
+            result = comparator.compare(a, b, minimum, outside_group=True)
+            if result is None:
+                assert exact[0] < minimum
+            else:
+                assert result == exact
 
 
 @pytest.mark.parametrize("different, skip", [(92, False), (93, False), (94, True)])
-def test_boundary_is_inclusive(different, skip):
+def test_legacy_projection_boundary_is_inclusive(different, skip, monkeypatch):
+    monkeypatch.setattr(bound, "METHOD", {"revision": "2026-10-21-protein1"})
     pytest.importorskip("parasail")
     reference = "ATG" + "CAA" * 98 + "TAA"
     query = "ATG" + "CAG" * different + "CAA" * (98 - different) + "TAA"

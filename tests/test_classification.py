@@ -3,20 +3,23 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 import pytest
-from scanellome_db.align import Comparator, prepare_sequence
+from scanellome_db.align import Comparator, prepare_sequence, projected_matches
 from scanellome_db.classify import Classifier
 from scanellome_db.core import classification_decision, partition, InvalidORF1
 from scanellome_db.policy import CurationPolicy
 
 
-def test_historical_samek_pairs():
+def test_historical_samek_projections_still_reproduce_old_evidence():
+    pytest.importorskip("parasail")
     data = json.loads((Path(__file__).parent / "data/samek_protein.json").read_text())
     comp = Comparator(threads=2)
     try:
         for pair in data["pairs"]:
-            score, matches, denominator = comp.compare(
-                data["sequences"][pair["query"]], data["sequences"][pair["reference"]]
-            )
+            first, second = (prepare_sequence(seq) for seq in sorted(
+                data["sequences"][pair[k]] for k in ("query", "reference")))
+            matches = projected_matches(comp.protein_trace(first, second), first, second)
+            denominator = max(len(first.nucleotides), len(second.nucleotides))
+            score = Fraction(100 * matches, denominator)
             assert (matches, denominator) == (pair["matches"], pair["max_raw_length"])
             assert (score > 69) == (
                 int(pair["species"]) == (17 if pair["query"] == "PV860034" else 16)
@@ -132,3 +135,63 @@ def test_fallback_and_retry_only_compare_added_references():
     refs.by_root["a2"].append(("s2", "r4", "new"))
     assert classifier.decide("q", "query", "A")[1] == "s2"
     assert compare.seen == ["group", "first", "second", "third", "new"]
+
+def test_samek_direct_identity_uses_all_columns_and_reveals_competing_hits():
+    from scanellome_db.representatives import identity, make_aligner
+
+    data = json.loads((Path(__file__).parent / "data/samek_protein.json").read_text())
+    direct = Comparator()
+    oracle = make_aligner()
+    scores = {}
+    for pair in data["pairs"]:
+        x, y = sorted(data["sequences"][pair[k]] for k in ("query", "reference"))
+        aln = oracle.align(x, y)[0]
+        score, matches, columns = direct.compare(y, x)
+        assert (matches, columns) == (round(identity(aln) * aln.length), aln.length)
+        assert columns >= max(len(x), len(y))
+        assert score == Fraction(100 * matches, columns)
+        assert direct.compare(x, y) == (score, matches, columns)
+        scores.setdefault(pair["query"], {})[int(pair["species"])] = score
+    for query, hits in scores.items():
+        assert all(score > 69 for score in hits.values())
+        assert max(hits, key=hits.get) == (17 if query == "PV860034" else 16)
+
+
+def test_direct_indels_are_not_constrained_to_codons(monkeypatch):
+    def no_projection(*args):
+        pytest.fail("Direct comparison should not request a protein trace")
+
+    monkeypatch.setattr(Comparator, "protein_trace", no_projection)
+    x, y = "ATGCAAGGGTAA", "ATGACAGGGTAA"
+    direct = Comparator()
+    expected = Fraction(1100, 13), 11, 13
+    assert direct.compare(x, y) == expected
+    assert direct.compare(y, x) == expected
+    assert direct.calls == direct.cache_hits == 1
+
+
+@pytest.mark.parametrize("groups,hit,na_hit,expected", [
+    ({"a": 64}, 70, 50, ["a", "root-NA"]),
+    ({"a": 64}, 69, 50, ["a", "root-NA", "b"]),
+    ({"a": 64}, 50, 75, ["a", "root-NA", "b"]),
+    ({"a": 64}, 75, 75, ["a", "root-NA", "b"]),
+    ({"a": 63}, 70, 50, ["a", "b", "root-NA"]),
+    ({"a": 65, "b": 66}, 72, 50, ["a", "b", "root-NA"]),
+    ({"root-NA": 73}, 70, 50, ["a", "b", "root-NA"]),
+])
+def test_only_narrow_confirmed_groups_and_keep_unassigned_refs(groups, hit, na_hit, expected):
+    roots = ["a", "b", "root-NA"]
+    refs = SimpleNamespace(
+        roots={"G": roots},
+        groups={"G": {g: [(g, g, g)] for g in groups}},
+        by_root={g: [(g, g, g)] for g in roots},
+    )
+
+    class Compare:
+        def compare_many(self, sequences, query, minimum):
+            values = groups if minimum == 64 else {"a": hit, "b": 80, "root-NA": na_hit}
+            return ((values[s], values[s], 100) for s in sequences)
+
+    classifier = Classifier(refs, Compare(), {})
+    classifier.within_genus("q", "query", "G")
+    assert list(classifier.scan_cache["q"]) == expected

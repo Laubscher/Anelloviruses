@@ -1,7 +1,7 @@
 from pathlib import Path
 import json
 import pytest
-from scanellome_db.align import Comparator
+from scanellome_db.align import Comparator, METHOD
 from scanellome_db.unclassified_evidence import aligned_pair, annotate
 from test_group_ui import run_js
 
@@ -40,3 +40,18 @@ def test_query_projection_keeps_all_pairwise_columns():
     for index, pair in enumerate(pairs,1):
         columns = [(a,b) for a,b in zip(values[0],values[index]) if (a,b)!=("-","-")]
         assert ["".join(s) for s in zip(*columns)] == pair
+
+@pytest.mark.parametrize("flip", [True, False])
+def test_direct_and_legacy_counts_are_not_interchangeable(flip):
+    q, r = "ATGCAAGGGTAA", "ATGACAGGGTAA"
+    if flip:
+        q, r = r, q
+    cmp = Comparator()
+    direct = dict(identity_method=METHOD["revision"], identity=84.62, matches=11, denominator=13)
+    legacy = dict(identity=83.33, matches=10, denominator=12)
+    pair = aligned_pair(cmp, q, r, direct)
+    assert [s.replace("-", "") for s in pair["nt"]] == [q, r]
+    assert len(pair["nt"][0]) == 13
+    assert len(aligned_pair(cmp, q, r, legacy)["nt"][0]) == 12
+    assert aligned_pair(cmp, q, r, dict(legacy, identity_method=METHOD["revision"])) is None
+    assert aligned_pair(cmp, q, r, dict(direct, identity_method="future")) is None

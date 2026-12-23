@@ -167,3 +167,21 @@ def test_partial_panel_suggestions_are_separate_from_assignments_and_annotations
     assert fields(rows["X1"][0])["GENOTYPE"] == "G3"
     rows, _, _ = annotations.apply_rules(GENUS, current, reps, members, saved, inherit=True, fresh_source=True)
     assert fields(rows["X1"][0])["GENOTYPE"] == "G3"
+
+
+def test_single_valid_representative_also_has_a_direct_measurement(tmp_path):
+    current, reps, members = panel()
+    for table in (current, reps, members):
+        del table["B1"]
+    del members["Y1"]
+    before = json.dumps(members)
+    summary = rank_members(tmp_path, GENUS, current, reps, members, {}, tmp_path)
+    assert summary["member_comparisons"] == 1
+    assert summary["member_link_changes"] == summary["member_link_review"] == 0
+    assert json.dumps(members) == before
+    with (tmp_path / "member_links.tsv").open() as stream:
+        row, = csv.DictReader(stream, delimiter="\t")
+    assert row["accession"] == "X1" and row["final_representative"] == "A1"
+    assert row["status"] == "retained"
+    assert row["initial_identity_pct"] == row["final_identity_pct"]
+    assert 0 < float(row["final_identity_pct"]) < 100

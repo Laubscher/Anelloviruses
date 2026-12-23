@@ -1,6 +1,6 @@
 """Read-only evidence for a published Unclassified record, after draft token creation."""
 
-from .align import Comparator, prepare_sequence
+from .align import METHOD, Comparator, prepare_sequence
 from .config import GENERA
 from .core import accession, records
 from .mirror_catalog import exemplars
@@ -13,7 +13,10 @@ def _codons(sequence, alignment):
 
 
 def aligned_pair(comparator, query, reference, evidence):
-    """Use the original global traceback and the longer raw ORF1 as denominator."""
+    """Recreate the recorded method, including untagged legacy projections."""
+    method = evidence.get("identity_method", "2026-10-21-protein1")
+    if method not in ("2026-10-21-protein1", METHOD["revision"]):
+        return None
     first, second = (prepare_sequence(s) for s in sorted((query, reference)))
     result = comparator.protein_trace(first, second)
     trace = result.traceback
@@ -23,9 +26,18 @@ def aligned_pair(comparator, query, reference, evidence):
     if (left.replace("-", "") != prepare_sequence(query).protein or
             right.replace("-", "") != prepare_sequence(reference).protein):
         return None
-    q, r = _codons(query, left), _codons(reference, right)
+    if method == "2026-10-21-protein1":
+        q, r = _codons(query, left), _codons(reference, right)
+        length = max(len(query), len(reference))
+    else:
+        from .representatives import make_aligner
+
+        aligned = make_aligner().align(*sorted((query, reference)))[0]
+        q, r = aligned[0], aligned[1]
+        if query > reference:
+            q, r = r, q
+        length = len(q)
     matches = sum(a == b != "-" for a, b in zip(q, r, strict=True))
-    length = max(len(query), len(reference))
     if (matches != evidence.get("matches") or length != evidence.get("denominator")
             or round(100 * matches / length, 2) != evidence.get("identity")):
         return None

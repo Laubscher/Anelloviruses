@@ -104,7 +104,7 @@ def _output(repo, path):
     if any(p.is_symlink() for p in target.parents):
         raise ValueError("Output cannot have symlink ancestors")
     target = target.resolve()
-    protected = ("src", "FASTA", "CSV", "candidates", "config", ".git", ".github", "identities",
+    protected = ("src", "FASTA", "CSV", "candidates", "config", ".git", ".github", "identities", "identities_nt",
                  "scanellome_db", "tests", "archive")
     if target == repo or any(target.is_relative_to(repo / name) for name in protected):
         raise ValueError("Choose an output directory outside the repository data directories")
