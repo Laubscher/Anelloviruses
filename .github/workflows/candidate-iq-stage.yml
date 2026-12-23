@@ -14,6 +14,10 @@ on:
       artifact_id:
         type: string
         required: true
+      source_run_id:
+        description: Verified public alignment producer (otherwise this workflow run)
+        type: string
+        default: ''
     outputs:
       artifact_id:
         value: ${{ jobs.compute.outputs.artifact_id }}
@@ -41,11 +45,16 @@ jobs:
       - name: Check inputs and reserve upload time
         env:
           ARTIFACT_ID: ${{ inputs.artifact_id }}
+          SOURCE_RUN: ${{ inputs.source_run_id }}
         run: |
           [[ "$UNIT" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]]
           [[ "$STAGE" =~ ^(align|nt|aa)$ ]]
           [[ "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
           [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
+          if [[ -n "$SOURCE_RUN" ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main && "$SOURCE_RUN" =~ ^[1-9][0-9]{0,18}$ ]]
+            [[ "$UNIT" == public-* && "$STAGE" != align ]]
+          fi
           echo "SCANELLOME_IQ_DEADLINE=$(($(date +%s) + 320 * 60))" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -56,6 +65,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           artifact-ids: ${{ inputs.artifact_id }}
+          run-id: ${{ inputs.source_run_id || github.run_id }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/input
           merge-multiple: true

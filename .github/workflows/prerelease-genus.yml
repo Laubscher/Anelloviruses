@@ -88,9 +88,8 @@ jobs:
       matrix:
         genus: ${{ fromJSON(needs.publish.outputs.genera) }}
     permissions:
-      contents: write
-      actions: read
-      pages: write
+      contents: read
+      actions: write
     uses: ./.github/workflows/public-iq.yml
     with:
       genus: ${{ matrix.genus }}

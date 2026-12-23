@@ -105,6 +105,9 @@ def validate(record, genus):
         widths.append(lengths.pop())
     if not widths[0] or widths[1] != 3 * widths[0]:
         raise ValueError(f"Inconsistent alignment lengths for {genus}")
+    if "single_iq" in record:
+        from .single_page import validate_single
+        validate_single(record, leaves)
     if "iqtree" in record or "aa_newick" in record:
         from .dual_trees import validate_pair
         validate_pair(record.get("iqtree"), record["newick"], record.get("aa_newick"), leaves,
@@ -195,7 +198,9 @@ def build(item, revision, repo):
                 sys.executable, "-B", "-m", "scanellome_db.visualization.trees",
                 genus, item["version"], revision, str(output),
             ]
-            if item.get("prepared_pair") is not None:
+            if item.get("prepared_single") is not None:
+                output.write_text(json.dumps(item["prepared_single"], allow_nan=False))
+            elif item.get("prepared_pair") is not None:
                 from .trees import build as assemble
                 assemble(repo, genus, item["version"], revision, output,
                          prepared_pair=item["prepared_pair"], rep_version=rep_version)
@@ -323,7 +328,8 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False, metadata_
                          or old["revision"] != revision)):
                 raise ValueError("The reviewed tree snapshot changed. Retaining the current tree.")
             if old and (new < already or (
-                new == already and old["repVersion"] == item["version"] and not item.get("prepared_pair")
+                new == already and old["repVersion"] == item["version"]
+                and not item.get("prepared_pair") and not item.get("prepared_single")
             )):
                 print(f"Tree already current for {name}")
                 continue
@@ -376,6 +382,9 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False, metadata_
         html = prepared.get(key) or render(pages, "tree", current, key, cached_comparison=tables.get(key),
                                             assets=files if web else None,
                                             **({"cached_aa": tables_aa[key]} if key in tables_aa else {}))
+        if "single_iq" in current[key]:
+            from .single_page import single_view
+            html = single_view(html, current[key])
         if restore_alignments(folder / (key + ".html"), payload(html)[key], files) != current[key]:
             raise ValueError("Tree export failed for " + key)
         files[f"phylogeny/{key}.html"] = html.encode("utf-8")

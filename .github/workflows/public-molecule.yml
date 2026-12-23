@@ -1,0 +1,81 @@
+name: SCANellome - public molecule
+run-name: Public IQ-TREE / ${{ inputs.genus }} / ${{ inputs.molecule }} / ${{ inputs.parent }} / ${{ inputs.alignment }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      genus:
+        description: Public genus
+        type: choice
+        required: true
+        options: [gamma, beta, alpha, he, sade, yod, lamed, mem, samek]
+      molecule:
+        description: Public tree
+        type: choice
+        required: true
+        options: [nt, aa]
+      parent:
+        description: Main run that prepared the public alignment
+        type: string
+        required: true
+      alignment:
+        description: Immutable alignment artifact ID from that run
+        type: string
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  verify:
+    if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      unit: ${{ steps.source.outputs.unit }}
+      digest: ${{ steps.source.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the main producer, release and public alignment
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GENUS: ${{ inputs.genus }}
+          MOLECULE: ${{ inputs.molecule }}
+          PARENT: ${{ inputs.parent }}
+          ALIGNMENT: ${{ inputs.alignment }}
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[trees]'
+          .venv/bin/python -m scanellome_db.public_stages verify
+
+  infer:
+    name: IQ-TREE 2 ${{ inputs.molecule == 'nt' && 'nucleotides' || 'proteins' }}
+    needs: verify
+    uses: ./.github/workflows/candidate-iq-stage.yml
+    with:
+      unit: ${{ needs.verify.outputs.unit }}
+      digest: ${{ needs.verify.outputs.digest }}
+      stage: ${{ inputs.molecule }}
+      artifact_id: ${{ inputs.alignment }}
+      source_run_id: ${{ inputs.parent }}
+
+  publish:
+    needs: infer
+    permissions:
+      contents: write
+      pages: write
+      actions: read
+    uses: ./.github/workflows/public-stage-publish.yml
+    with:
+      genus: ${{ inputs.genus }}
+      molecule: ${{ inputs.molecule }}
+      parent: ${{ inputs.parent }}
+      alignment: ${{ inputs.alignment }}
+      result_run: ${{ format('{0}', github.run_id) }}
+      result: ${{ needs.infer.outputs.artifact_id }}
