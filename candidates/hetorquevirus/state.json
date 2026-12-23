@@ -1,21 +1,21 @@
 {
-  "all_sequences_sha256": "5b79b1ac99ff1dc5fb71faa78a644fe40ad03fba27ceb38416a6dcaf2d5a4467",
-  "base_commit": "53f84aceb08fae430f8115d924f0290060291bfd",
+  "all_sequences_sha256": "deb55ec6c2709638d8aaf2fe86e250412d5d21e0ea8b99d12ebdad4f9f5822d8",
+  "base_commit": "18de9b64f7ca9f0366c7c9c735827bf960eb05b5",
   "counts": {
     "eligible_sequences": 91,
     "open_review": 0,
     "representatives": 10,
-    "tree_sequences": 91
+    "tree_sequences": 93
   },
-  "generation": 4,
+  "generation": 5,
   "genus": "Hetorquevirus",
   "members_sha256": "b22c6d08a402f5e1cd99b8e5e35c0cf0b631c9e8ece5d134e1bcbbb761195393",
-  "parent_state_sha256": "cdc85a92b1b043b83b59eeaeb7b79fc7dd640102bc1bf2d853f0568526ce2404",
+  "parent_state_sha256": "bf7f927b77b844ea16e7e4d411dae64270f5b0c702914979bcf322178ef9cab7",
   "representatives_sha256": "5bac7b97204223382861bdd7dc9e0f42b66366580245d177c62916e0be932ffc",
   "review_sha256": "126be629778e0af270354608dc93e03e7211ee19e00a2912a9a506123a5c2485",
   "review_tsv_sha256": "3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644",
-  "samples_sha256": "2be3fdf37946b849d573a75b2561c391aab0df269abd1438a94bc90a83ed416f",
+  "samples_sha256": "f524ba91fec28f8d7669ef1edd558bc8c546ac2d8095557032b21c5f4f837349",
   "schema": "scanellome-candidate-state-v1",
   "target_version": "2026.2",
-  "tree_snapshot_sha256": "c75afe0c5507f0c9dd56c524bd192683f83b8bcd2536e179d906d5ee6d50131c"
+  "tree_snapshot_sha256": "857664b6dea9da08c7afb2c652081a7805df536d338828a7922b6bd58939a334"
 }

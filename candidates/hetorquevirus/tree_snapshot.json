@@ -1,4 +1,8 @@
 {
+  "curation_overlay": [
+    "PZ726383",
+    "PZ726730"
+  ],
   "fasta": "candidate_sequences.fasta",
   "groups": {},
   "omitted_records": [],
@@ -28,5 +32,5 @@
     "PP857194"
   ],
   "schema": "scanellome-candidate-tree-snapshot-v1",
-  "sha256": "5b79b1ac99ff1dc5fb71faa78a644fe40ad03fba27ceb38416a6dcaf2d5a4467"
+  "sha256": "deb55ec6c2709638d8aaf2fe86e250412d5d21e0ea8b99d12ebdad4f9f5822d8"
 }
