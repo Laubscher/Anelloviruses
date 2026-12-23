@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-MWBPnEGvBdm+0S8h3cBOyHHGAWKuNsoybazAawSb8eI='; img-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>Taxonomic curation - SCANellome Database</title>
+<link rel="icon" type="image/png" href="../blue.png">
+<style>
+:root{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#132f40;background:#f5f8fa;--blue:#116497;--border:#dce5e9;--muted:#536b7a;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}[hidden]{display:none!important}button,input,select,textarea{color:inherit;font:inherit;background:white;border:1px solid #bdcfd9;border-radius:7px;padding:8px 12px;min-width:0}button{font-weight:600;cursor:pointer;font-size:14px}button:hover:enabled{border-color:var(--blue);color:var(--blue);background:#e8f2fb}button:disabled{opacity:.52;cursor:default}button.primary,button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+a{color:var(--blue)}.row,.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between,.top{justify-content:space-between}#githubStatus:empty{display:none}
+#githubStatus{margin-bottom:12px}
+main{width:min(1450px,94%);margin:24px auto}
+.over{font-size:11px;letter-spacing:1.4px;color:var(--blue);text-transform:uppercase;font-weight:750}
+h1{font-size:clamp(24px,2.25vw,33px);line-height:1.2;letter-spacing:-1px}
+h2{font-size:18px}h3{font-size:15px}p,.hint,small{font-size:13px;color:var(--muted)}
+#source{margin-top:7px}
+#genus{font-size:15px;font-weight:600;min-width:205px}
+.tag{border-radius:5px;padding:4px 9px;font-size:12px;font-weight:600;background:#e4edf1;color:#405d6c}
+#offline{background:#fff3d4;color:#674613}
+.tabs{border-bottom:1px solid #cbdadd;margin:19px 0 16px;display:flex;gap:28px;overflow:auto}
+.tabs button{display:flex;align-items:center;gap:8px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);padding:6px 3px 12px;border-radius:0;font-size:15px;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:none;color:var(--blue);border-bottom-color:var(--blue)}
+.tabs span:not(:empty){border-radius:5px;background:#e2ebef;padding:1px 6px;font-size:12px}
+.tabs [aria-pressed=true] span:not(:empty){background:var(--blue);color:white}
+:focus-visible{outline:3px solid #3183bd;outline-offset:2px}
+#notice{margin:12px 0;color:#7c4613;background:#fff3d8;border-left:4px solid #d69635;padding:11px 14px;font-size:14px}#notice:empty{display:none}#treePanel{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.card,dialog{border:1px solid var(--border);border-radius:12px;background:white;overflow:hidden;box-shadow:0 2px 5px #0c485107}.pad,aside,dialog{padding:18px}.bar{padding:13px 16px;border-bottom:1px solid var(--border)}.bar button{padding:6px 12px}.bar input{width:200px;font-size:14px;padding:6px 10px}.toggle{display:flex;gap:3px}.legend{padding:9px 16px;background:#f8fbfc;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}.dot{display:inline-block;border-radius:50%;width:9px;height:9px;margin-right:4px;background:#066764}.dot.amber{background:#cd7317}.dot.grey{background:#acbbc3}
+#viewport{overflow:auto;height:clamp(390px,58vh,900px);position:relative;scrollbar-gutter:stable}#sheet{position:relative;min-width:280px}canvas{display:block;position:sticky;top:0;cursor:pointer}aside>*+*,form>*+*{margin-top:12px}label{display:block;font-size:13px;font-weight:600}label input,textarea{display:block;width:100%;font-weight:400;margin-top:5px}textarea{resize:vertical}#selection{font-weight:650;font-size:17px;overflow-wrap:anywhere}#detail{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.rule{border-top:1px solid var(--border);padding-top:14px}.foot{padding:11px 16px;border-top:1px solid var(--border)}#support{background:#e8f2fb;border-radius:8px;padding:10px;font-size:13px;white-space:pre-line}.scroll{overflow:auto;max-height:60vh}table{font-size:13px;text-align:left;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #e4ecf0;padding:10px 14px;vertical-align:top;overflow-wrap:anywhere}th{position:sticky;top:0;background:#edf4f7;color:#445e6c;white-space:nowrap}td button{padding:2px 5px;color:var(--blue);font-size:13px}tr:hover td{background:#f6fbfc}.warning{color:#995107;font-weight:650}.compact{font-size:13px;padding:5px 8px}.actions{margin:12px 0}dialog{max-width:min(90%,510px);max-height:90vh;overflow:auto}dialog::backdrop{background:#09243485}dialog p{margin:12px 0}#githubToken{width:100%}#feedback{font-weight:600;color:var(--blue);margin:10px 0;overflow-wrap:anywhere}#feedback:empty{display:none}
+@media(max-width:1050px){#treePanel{grid-template-columns:1fr}main{width:96%}.bar{padding:10px}#viewport{height:47vh}aside{padding:14px}}@media(max-width:600px){main{width:94%;margin-top:12px}.tabs{gap:10px}.tabs button{font-size:13px;gap:4px;flex-wrap:wrap;justify-content:center;white-space:normal}.tabs span:not(:empty){font-size:11px}.tabs button{padding-inline:0}.bar input{max-width:55vw}#genus{font-size:15px}}
+header{position:relative;z-index:5;display:flex;align-items:center;gap:10px;flex:none;min-height:44px;padding:0 14px;white-space:nowrap;background:#f8fbfb;box-shadow:0 1px 0 #d7e1e8}
+.brand{display:flex;flex:none;gap:7px;align-items:center;font-size:16px;letter-spacing:-.4px;margin-right:6px;font-weight:680}.brand span{font-weight:440}.brand img{width:30px}
+header button{padding:6px 9px;min-height:36px;display:flex;align-items:center;justify-content:center;gap:6px;color:#24495c;font-size:13px;border-radius:6px}
+nav{display:flex;align-items:center;gap:4px}header nav{min-width:0;flex:none}
+nav button[aria-pressed=true]{color:#066764;background:#e7f3f2}
+nav>a,.external a{display:inline-flex;align-items:center;min-height:34px;padding:6px 9px;border-radius:6px;text-decoration:none;font-weight:600;font-size:13px}
+nav>a[aria-current=page]{background:#fff3d4;color:#674613}
+nav svg, header button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.external{padding-left:6px;border-left:1px solid #cedbdf}
+.external a{color:#24495c}
+.external a:hover,.external a:focus-visible,header nav>a:hover{color:#065d61;background:#e4f1ee}
+header,header *{box-sizing:border-box}
+header{font:14px/1.42 system-ui,sans-serif;color:#163249;overflow-x:auto}
+header a{color:#116497}header a:hover{text-decoration:none}
+header button{border:0;background:none;cursor:pointer;font-family:inherit;font-weight:560}
+header button:hover{background:#ebf2f5}
+header [hidden],#menuToggle{display:none}
+header nav .here{font-size:13px;margin-left:5px}
+header .external,#siteLinks{display:flex;align-items:center;gap:3px}
+#siteLinks{position:static;inset:auto;margin:0 0 0 auto;border:0;padding:0;background:inherit;color:inherit;overflow:visible}
+@media(max-width:1170px){
+ header{gap:6px;padding:0 8px}
+ @supports selector(:popover-open){
+  #menuToggle{display:flex;margin-left:auto;min-width:36px}
+  #siteLinks:not(:popover-open){display:none}
+  #siteLinks:popover-open{position:fixed;top:44px;right:6px;width:min(300px,96vw);max-height:70vh;overflow:auto;padding:10px;box-shadow:0 5px 18px #10294126;border:1px solid #cedbdf;border-radius:8px;background:white}
+  #siteLinks,header .external{flex-direction:column;align-items:stretch}
+  header .external{padding:0;border:0}
+  #reviewConnect{background:#e4f1ee;color:#065d61}
+ }
+}
+@media(max-width:790px){
+ .brand span{display:none}.brand{margin-right:0}
+ header nav{gap:2px}header nav>a,header button{font-size:12px;padding-inline:6px}
+}
+@media(max-width:670px){
+ .brand div{display:none}
+ header{gap:3px;padding:0 5px}
+ header nav>a:first-child{font-size:0}header nav>a:first-child::before{content:"Public";font-size:12px}
+}
+@media(max-width:400px){
+ header{gap:1px;padding:0 3px}.brand img{width:23px}
+ header nav>a{padding-inline:4px;font-size:11px}
+}
+
+#github{gap:4px;font-size:13px}
+#githubSignIn{color:#065d61;background:#e4f1ee}
+@media(max-width:1170px){#github{flex-direction:column;align-items:stretch}}
+</style>
+<header><div class="brand"><img alt="" src="../blue.png"><div>SCANellome <span>Database</span></div></div><nav aria-label="Database"><a href="../index.html">Published databases</a><a aria-current="page" href="index.html">Candidates</a></nav><button type="button" id="menuToggle" popovertarget="siteLinks" aria-label="Links and account"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div id="siteLinks" popover="auto"><div id="github" class="row"><span id="githubAccount"></span><button id="githubSignIn" type="button">Connect GitHub</button><button id="githubSignOut" type="button" hidden>Disconnect</button></div><div class="external">
+<a href="https://laubscher.github.io/Anelloviruses/SCANellome.html" target="_blank" rel="noopener noreferrer" title="Open the SCANellome software page in a new tab">SCANellome</a>
+<a href="https://github.com/Laubscher/Anelloviruses" target="_blank" rel="noopener noreferrer" title="Open the Anelloviruses repository in a new tab">GitHub</a>
+</div></div></header>
+<main>
+<p id="githubStatus" role="status"></p>
+<div class="row between"><div class="row"><h1>Taxonomic curation</h1><span id="offline" class="tag" hidden>Offline preview</span></div>
+<div class="row"><span id="version" class="tag"></span><select id="genus" aria-label="Genus"></select></div></div>
+<p id="source" role="status">Loading candidate records...</p>
+<div class="tabs" role="group" aria-label="Curation views"><button id="treeTab">IQ-TREE copy</button><button id="linksTab">Representative links <span id="linkCount"></span></button><button id="draftTab">Decisions <span id="count"></span></button></div>
+<div id="notice" role="status"></div><p id="feedback" role="status"></p>
+<section id="treePanel" hidden>
+<div class="card">
+<div class="row between bar"><div class="toggle"><button id="nt">NT</button><button id="aa">AA</button></div>
+<div class="row"><input type="search" placeholder="Accession or species" id="query" aria-label="Find a tip"><button id="find">Find next</button></div>
+<button id="reset">Clear selection</button></div>
+<div class="legend row between"><span>Click a branch to select a clade. Shift-click to combine.</span><div class="row"><span><i class="dot"></i>Matched</span><span><i class="dot amber"></i>Draft</span><span><i class="dot grey"></i>Read only</span></div></div>
+<div id="viewport" tabindex="0" aria-label="Phylogenetic tree"><div id="sheet"><canvas id="tree"></canvas></div></div>
+<p class="foot" id="model"></p>
+</div>
+<aside class="card">
+<div class="row between"><div class="over">Selection</div><button class="compact" id="cluster">Select cluster</button></div>
+<div id="selection">Choose a tip or branch</div>
+<div id="detail">Review the same accessions on the NT and AA trees.</div>
+<div id="support"></div>
+<form id="edit" class="rule">
+<h3>Propose a change</h3>
+<label>Species<input id="species" list="speciesList" maxlength="128" placeholder="Keep current species" autocomplete="off"></label><datalist id="speciesList"></datalist>
+<label>Genotype<input id="genotype" maxlength="64" placeholder="Keep current genotype"></label>
+<label>Reason<textarea id="note" maxlength="500" required rows="2" placeholder="Evidence for this decision"></textarea></label>
+<button class="primary" id="stage" disabled>Add to decisions</button>
+<p>Blank fields keep their current values. Use n/a to clear a genotype. Species changes require manual review.</p>
+</form>
+</aside></section>
+<section id="linksPanel" class="card" hidden>
+<div class="pad"><h2>Representative links</h2><p>Stored nucleotide identity between each member and its assigned representative. Below 90% is a review flag only. Incomplete panels may lack comparisons to other representatives.</p></div>
+<div class="bar row between"><div class="row"><select id="filter" aria-label="Link filter"></select><input id="search" type="search" placeholder="Accession or species" aria-label="Filter links"></div><button id="downloadLinks">Export filtered TSV</button></div>
+<div class="scroll"><table><thead><tr><th>Member</th><th>Representative</th><th>Identity</th><th>Species</th><th>Genotype</th><th>Inherited</th><th>Panel</th></tr></thead><tbody id="links"></tbody></table></div>
+<div class="row between foot"><p id="result"></p><div class="row"><button id="prev">Previous</button><button id="next">Next</button></div></div>
+</section>
+<section id="draftPanel" class="card pad" hidden>
+<h2>Decisions for review</h2><p id="storage"></p>
+<div class="actions row"><button id="exportJSON">Export JSON</button><button id="exportTSV">Export TSV</button><button id="save" class="primary" hidden>Save proposal to dev</button><button id="apply" hidden>Request genotype update</button><button id="clear">Clear draft</button></div>
+<p id="eligibility"></p>
+<div class="scroll"><table><thead><tr><th>Accession</th><th>Species</th><th>Genotype</th><th>Tree</th><th>Reason</th><th>Draft</th></tr></thead><tbody id="draft"></tbody></table></div>
+<h3 class="rule">Saved proposals</h3><p>Compared with current candidates by accession and sequence. Matching labels alone do not establish that a proposal was accepted.</p>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Accession</th><th>Species</th><th>Genotype</th><th>Reason</th><th>Current candidate</th></tr></thead><tbody id="history"></tbody></table></div>
+</section>
+</main>
+<script type="application/json" id="config">{"genera":["Alphatorquevirus","Betatorquevirus","Gammatorquevirus","Hetorquevirus","Sadetorquevirus","Yodtorquevirus","Lamedtorquevirus","Memtorquevirus","Samektorquevirus","Omegatorquevirus","Epsilontorquevirus","Zetatorquevirus"],"preview":null}</script>
+<script>'use strict';
+function createGitHubSession(options={}){
+ const origin='https://laubscher.github.io',key='scanellome:github:Laubscher/Anelloviruses:session:v1';
+ const win=options.window||globalThis,request=options.fetch||globalThis.fetch.bind(globalThis);
+ if(win.location.origin!==origin||!win.location.pathname.startsWith('/Anelloviruses/candidates/')){
+  throw new Error('Open the current SCANellome Candidates website to connect.');
+ }
+ let storage=null,storageWorks=true;
+ try{storage=Object.hasOwn(options,'storage')?options.storage:win.sessionStorage;if(!storage)storageWorks=false}catch{storageWorks=false}
+ const listeners=new Set();
+ let token='',login='',epoch=0,pending=null,remembered=false;
+ const notify=()=>{for(const fn of listeners){try{fn()}catch{}}};
+ const validToken=value=>typeof value==='string'&&/^(?:github_pat_|ghp_)[A-Za-z0-9_]{20,500}$/.test(value);
+ function removeStored(){
+  remembered=false;
+  try{if(!storage)return false;storage.removeItem(key);return true}catch{storageWorks=false;return false}
+ }
+ function clearMemory(){
+  epoch++;token='';login='';pending?.abort();pending=null;notify();
+ }
+ function disconnect(){const cleared=removeStored();clearMemory();return cleared}
+ function suspend(){clearMemory()}
+ async function authenticate(value,restore=false){
+  clearMemory();const current=epoch;
+  if(!restore)removeStored();
+  const controller=new AbortController();pending=controller;
+  const timer=win.setTimeout(()=>controller.abort(),30000);
+  async function call(url){
+   let response;
+   try{response=await request(url,{headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10',
+    Authorization:'Bearer '+value},credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal})}catch{throw new Error('GitHub could not verify this connection. Try again.')}
+   if(current!==epoch)throw new Error('GitHub connection was cancelled.');
+   if(response.status===401)throw new Error('This GitHub token has expired or is invalid. Connect again with a valid token.');
+   if(!response.ok)throw new Error('GitHub refused this connection. Check access to Laubscher/Anelloviruses and Contents write permission.');
+   try{return await response.json()}catch{throw new Error('GitHub returned an unreadable response. Try again.')}
+  }
+  try{
+   const user=await call('https://api.github.com/user');
+   if(current!==epoch)throw new Error('GitHub connection was cancelled.');
+   const repo=await call('https://api.github.com/repos/Laubscher/Anelloviruses');
+   if(current!==epoch)throw new Error('GitHub connection was cancelled.');
+   if(typeof user?.login!=='string'||!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(user.login)||
+      repo?.full_name!=='Laubscher/Anelloviruses'||repo.permissions?.push!==true){
+    throw new Error('This GitHub account cannot edit Laubscher/Anelloviruses.');
+   }
+   remembered=false;
+   if(storageWorks){
+    try{storage.setItem(key,JSON.stringify({token:value}));remembered=true}catch{storageWorks=false;removeStored()}
+   }
+   token=value;login=user.login;notify();return login;
+  }catch(error){
+   if(current!==epoch)throw new Error('GitHub connection was cancelled.');
+   removeStored();token='';login='';notify();
+   if(error?.name==='AbortError'||error instanceof TypeError)throw new Error('GitHub could not verify this connection. Try again.');
+   throw error;
+  }finally{
+   win.clearTimeout(timer);
+   if(pending===controller)pending=null;
+  }
+ }
+ return {
+  account:()=>login,
+  credential:()=>token,
+  remembered:()=>remembered,
+  storageAvailable:()=>storageWorks,
+  disconnect,suspend,
+  async connect(value){
+   const candidate=typeof value==='string'?value.trim():'';
+   if(!validToken(candidate)){disconnect();throw new Error('Enter a GitHub personal access token for Laubscher/Anelloviruses.')}
+   return authenticate(candidate);
+  },
+  async restore(){
+   clearMemory();remembered=false;
+   let saved;
+   try{saved=storage?.getItem(key)}catch{storageWorks=false;return ''}
+   if(!saved)return '';
+   if(saved.length>1024){removeStored();return ''}
+   let candidate;
+   try{const data=JSON.parse(saved);candidate=data.token}catch{removeStored();return ''}
+   if(!validToken(candidate)){removeStored();return ''}
+   return authenticate(candidate,true);
+  },
+  subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)}
+ };
+}
+
+function mountGitHubAuth({el,publicPage}){
+ const signIn=el('githubSignIn'),signOut=el('githubSignOut'),account=el('githubAccount'),status=el('githubStatus');
+ if(!signIn||!signOut||!account||!status)return null;
+ let session,busy=false,previous='',operation=0;
+ try{
+  if(publicPage!==true)throw new Error('Open the current Candidates website to connect.');
+  session=createGitHubSession();
+ }catch(error){signIn.disabled=true;status.textContent=error.message;return null}
+ const dialog=document.createElement('dialog');dialog.id='githubConnectionDialog';
+ dialog.setAttribute('aria-labelledby','githubConnectionTitle');
+ dialog.innerHTML='<div class="top"><h2 id="githubConnectionTitle">GitHub connection</h2><button id="githubConnectionClose" type="button" aria-label="Close">Close</button></div>'+
+  '<div class="content"><p>Only accounts with write access to Laubscher/Anelloviruses can save changes.</p>'+
+  '<form id="githubConnectionForm"><label for="githubToken">Fine-grained GitHub token</label><input id="githubToken" type="password" autocomplete="off" spellcheck="false" required>'+
+  '<p class="hint"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained token</a>. Select only Laubscher/Anelloviruses and set Contents to Read and write. Metadata read access is included.</p>'+
+  '<p class="hint">The token is remembered in this tab for reloads and navigation between candidates. Disconnect to erase it. It is not saved in the database or viewer downloads.</p>'+
+  '<p id="githubConnectionStatus" role="status" aria-live="polite"></p><button id="githubConnect" type="submit">Connect</button></form></div>';
+ document.body.append(dialog);
+ const input=el('githubToken'),connect=el('githubConnect'),connectionStatus=el('githubConnectionStatus');
+ function controls(){
+  const login=session.account();
+  if(previous&&!login)status.textContent='Connection ended. Connect again to edit.';
+  previous=login;account.textContent=login?'Connected as '+login:'Public view';
+  signIn.hidden=!!login;signIn.disabled=busy;signOut.hidden=!login;
+  input.disabled=busy;connect.disabled=busy;
+ }
+ function connectedMessage(){
+  return session.remembered()?'Connected for this tab. You can browse other candidates without entering the token again.':
+   'Connected for this page only. Browser session storage is unavailable.';
+ }
+ session.subscribe(controls);
+ signIn.onclick=()=>{connectionStatus.textContent='';dialog.showModal();input.focus()};
+ el('githubConnectionClose').onclick=()=>{if(busy)session.disconnect();dialog.close()};
+ dialog.addEventListener('cancel',()=>{if(busy)session.disconnect()});
+ dialog.addEventListener('close',()=>{input.value=''});
+ el('githubConnectionForm').onsubmit=async event=>{
+  event.preventDefault();if(busy)return;
+  const value=input.value;input.value='';const active=++operation;busy=true;controls();connectionStatus.textContent='Checking GitHub repository access...';
+  try{
+   await session.connect(value);if(active!==operation)return;status.textContent=connectedMessage();dialog.close();
+  }catch(error){if(active===operation){connectionStatus.textContent=error.message;status.textContent=error.message}}
+  finally{if(active===operation){busy=false;controls()}}
+ };
+ signOut.onclick=()=>{const cleared=session.disconnect();status.textContent=cleared?'Disconnected. The saved token has been erased from this tab.':'Disconnected from this page. Browser session storage could not be cleared.'};
+ async function restore(){
+  if(busy)return;
+  const active=++operation;busy=true;controls();status.textContent='Checking the saved GitHub connection...';
+  try{
+   const login=await session.restore();if(active!==operation)return;
+   status.textContent=login?connectedMessage():session.storageAvailable()?'':'Browser session storage is unavailable. Connect for this page only.';
+  }catch(error){if(active===operation)status.textContent=error.message}
+  finally{if(active===operation){busy=false;controls()}}
+ }
+ addEventListener('pagehide',()=>{operation++;busy=false;input.value='';session.suspend()});
+ addEventListener('pageshow',event=>{if(event.persisted)restore()});
+ controls();restore();return session;
+}
+
+'use strict';
+function createCandidateAnnotationClient(context, options={}){
+ const api='https://api.github.com/repos/Laubscher/Anelloviruses';
+ const request=options.fetch||globalThis.fetch.bind(globalThis), crypt=options.crypto||globalThis.crypto;
+ const ascii=/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+ const hash=/^[a-f0-9]{64}$/;
+ const curation=options.curation;
+ const genotype=context?.schema==='scanellome-candidate-annotation-context-v1';
+ if(!context||!hash.test(context.state_sha256)||!/^[A-Z][A-Za-z]+$/.test(context.genus)||
+    (genotype?(!context.clusters||!context.receipts):context!==curation)){
+  throw new Error('Annotation editing is unavailable for this candidate.');
+ }
+ const path='.github/requests/candidate-annotations/'+context.genus+'.json';
+ if(genotype&&context.request_path!==path)throw new Error('Unexpected annotation request path.');
+ if(curation&&(curation.schema!=='scanellome-candidate-curation-context-v1'||curation.state_sha256!==context.state_sha256||
+    curation.genus!==context.genus))throw new Error('Unexpected curation context.');
+ const auth=options.auth;
+ let token='',login='',attempt=null,session=0,curating=null;
+ function syncAuth(){
+  if(!auth)return;
+  const next=auth.credential(),account=auth.account();
+  if(next!==token||account!==login){token=next;login=account;session++}
+ }
+ if(auth)auth.subscribe(syncAuth);
+ const digest=async bytes=>Array.from(new Uint8Array(await crypt.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+ const bytes=text=>new TextEncoder().encode(text);
+ const base64=text=>{
+  const data=bytes(text);let binary='';
+  for(const value of data)binary+=String.fromCharCode(value);
+  return btoa(binary);
+ };
+ function normalized(value,field='GENOTYPE'){
+  if(field==='HOST'){
+   if(typeof value!=='string')throw new Error('Enter a host name.');
+   const host=value.replace(/^ +| +$/g,'').replace(/ +/g,'_')||'n/a';
+   if(host!=='n/a'&&!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(host))throw new Error('Use up to 128 letters, digits, spaces, dots, underscores or hyphens, or n/a.');
+   return host;
+  }
+  if(field!=='GENOTYPE')throw new Error('Unknown annotation field.');
+  if(value==='')return 'n/a';
+  if(typeof value!=='string'||(value!=='n/a'&&!ascii.test(value)))throw new Error('Use 1-64 letters, digits, dots, underscores or hyphens, or n/a.');
+  return value;
+ }
+ async function call(url, init={}, optional=false){
+  syncAuth();
+  if(auth&&(!token||!login))throw new Error('Connect GitHub before saving.');
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+  try{
+   const response=await request(url,{...init,headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10',
+    Authorization:'Bearer '+token,...(init.body?{'Content-Type':'application/json'}:{})},credentials:'omit',
+    redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal});
+   if(optional&&response.status===404)return null;
+   if(!response.ok){
+    if(response.status===401){auth?.disconnect();token='';login='';session++;throw new Error('GitHub authentication expired. Connect again.');}
+    if(response.status===403)throw new Error('GitHub refused this operation. Check repository Contents write access and branch rules.');
+    if(response.status===409||response.status===422)throw new Error('GitHub changed during this save. Your unsaved changes are kept; check the current request before trying again.');
+    throw new Error('GitHub request failed (HTTP '+response.status+'). Your changes are kept.');
+   }
+   try{return await response.json()}catch{throw new Error('GitHub returned unreadable JSON. Your changes are kept.')}
+
+  }catch(error){
+   if(error?.name==='AbortError'||error instanceof TypeError)throw new Error('GitHub could not confirm the operation. Your changes are kept; retry to check whether the request was saved.');
+   throw error;
+  }finally{clearTimeout(timer)}
+ }
+ async function readFile(name, optional=false){
+  const data=await call(api+'/contents/'+name+'?ref=dev',{},optional);
+  if(data===null)return null;
+  if(!data||data.type!=='file'||data.encoding!=='base64'||typeof data.content!=='string'||
+     !/^[a-f0-9]{40}$/.test(data.sha)||data.size>1024*1024)throw new Error('GitHub returned an unsupported annotation file.');
+  let raw;
+  try{raw=Uint8Array.from(atob(data.content.replace(/\s/g,'')),x=>x.charCodeAt(0))}catch{throw new Error('GitHub returned an unreadable annotation file.')}
+  let value;try{value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw))}catch{throw new Error('GitHub returned invalid annotation JSON.')}
+  return {sha:data.sha,digest:await digest(raw),value};
+ }
+ async function currentState(){
+  const state=await readFile('candidates/'+context.genus+'/state.json');
+  if(state.digest!==context.state_sha256)throw new Error('This candidate has changed. Reload its current tree before annotating.');
+ }
+ function batch(edits){
+  if(!Array.isArray(edits)||!edits.length||edits.length>5000)throw new Error('Save 1-5000 annotation changes at a time.');
+  const seen=new Set();
+  return edits.map(edit=>{
+   if(edit.field==='HOST'){
+    const key=edit.accession;
+    if(typeof key!=='string'||seen.has('HOST:'+key)||!Object.hasOwn(context.hosts||{},key)||typeof context.hosts[key]!=='string')throw new Error('Choose an accession in this candidate.');
+    seen.add('HOST:'+key);
+    return {accession:key,field:'HOST',value:normalized(edit.value,'HOST')};
+   }
+   if(edit.field!==undefined&&edit.field!=='GENOTYPE')throw new Error('Unknown annotation field.');
+   const key=edit.representative,cluster=context.clusters[key];
+   if(typeof key!=='string'||seen.has(key)||!cluster||cluster.representative!==key||!hash.test(cluster.cluster_sha256))throw new Error('Choose a representative with a validated cluster.');
+   seen.add(key);
+   return {representative:key,field:'GENOTYPE',value:normalized(edit.value),cluster_sha256:cluster.cluster_sha256};
+  }).sort((a,b)=>a.field.localeCompare(b.field,'en')||(a.accession||a.representative).localeCompare(b.accession||b.representative,'en'));
+ }
+ function completed(file){
+  const receipt=context.receipts[file.value?.request_id];
+  return receipt&&['applied','rejected'].includes(receipt.status)&&receipt.request_sha256===file.digest;
+ }
+ async function saveRequest(item,action,epoch){
+   const {id,file,digest:expected,content}=item;
+   const found=await readFile(file,true);
+   if(found){
+    if(found.digest!==expected)throw new Error('GitHub returned a conflicting request. Reload the candidate.');
+    return {request_id:id,recovered:true,url:'https://github.com/Laubscher/Anelloviruses/blob/dev/'+file};
+   }
+   await currentState();
+   if(epoch!==session||!token)throw new Error('GitHub was disconnected.');
+   const body={message:'Request '+action+' for '+context.genus+' candidate',branch:'dev',content};
+   const saved=await call(api+'/contents/'+file,{method:'PUT',body:JSON.stringify(body)});
+   if(!/^[a-f0-9]{40}$/.test(saved?.commit?.sha))throw new Error('GitHub did not confirm the commit. Retry to check your request.');
+   return {request_id:id,url:'https://github.com/Laubscher/Anelloviruses/commit/'+saved.commit.sha};
+ }
+ return {
+  normalize:normalized,
+  account:()=>{syncAuth();return login},
+  disconnect(){auth?.disconnect();token='';login='';session++},
+  async connect(value){
+   if(auth)throw new Error('Use Connect GitHub in the page header.');
+   token='';login='';const epoch=++session;
+   if(typeof value!=='string'||!/^[!-~]{20,512}$/.test(value.trim()))throw new Error('Enter a GitHub token with Contents write access to Laubscher/Anelloviruses.');
+   token=value.trim();
+   try{
+    const user=await call('https://api.github.com/user');
+    if(epoch!==session)throw new Error('GitHub was disconnected.');
+    const repo=await call(api);
+    if(epoch!==session)throw new Error('GitHub was disconnected.');
+    if(typeof user?.login!=='string'||repo?.full_name!=='Laubscher/Anelloviruses'||repo.permissions?.push!==true)throw new Error('This GitHub account cannot write to Laubscher/Anelloviruses.');
+    login=user.login;return login;
+   }catch(error){if(epoch===session)token='';throw error}
+  },
+  async submitTaxonomy(value){
+   syncAuth();
+   if(!genotype||!token||!login)throw new Error('Connect to GitHub before saving.');
+   const id=value?.request_id,epoch=session;
+   if(value?.schema!=='scanellome-taxonomy-proposal-v1'||value.genus!==context.genus||
+      value.state_sha256!==context.state_sha256||typeof id!=='string'||
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id)||
+      !Array.isArray(value.edits)||!value.edits.length||value.edits.length>5000)throw new Error('Invalid proposal for this candidate.');
+   const raw=JSON.stringify(value)+'\n';
+   if(bytes(raw).length>1024*1024)throw new Error('Save a smaller proposal.');
+   const file='.github/requests/taxonomy/'+context.genus+'/'+id+'.json';
+   return saveRequest({id,file,content:base64(raw),digest:await digest(bytes(raw))},'taxonomy review',epoch);
+  },
+  async submitTargetIQ(ids,reason,id){
+   syncAuth();
+   if(!curation||!token||!login)throw new Error('Connect to GitHub before saving.');
+   const record=options.targetRecord,epoch=session;
+   if(record?.curation_context!==curation)throw new Error('Reload the current candidate tree.');
+   const value=targetIQRequest(record,ids,reason,id);
+   const file='.github/requests/target-iq/'+context.genus+'/'+value.request_id+'.json';
+   const raw=JSON.stringify(value,null,2)+'\n';
+   return saveRequest({id,file,content:base64(raw),digest:await digest(bytes(raw))},'targeted IQ-TREE',epoch);
+  },
+  async submitCuration(selection){
+   syncAuth();
+   if(!curation||!token||!login)throw new Error('Connect to GitHub before saving.');
+   if(attempt)throw new Error('An annotation request is pending. Reload the candidate after processing.');
+   const change=curationSelection(curation,selection),signature=JSON.stringify(change),epoch=session;
+   if(curating&&curating.signature!==signature)throw new Error('Check the previous request before submitting other changes.');
+   if(!curating){
+    const id=crypt.randomUUID(),file='.github/requests/curation/'+context.genus+'/'+id+'.json';
+    const value={schema:'scanellome-candidate-curation-request-v1',genus:context.genus,request_id:id,
+                 expected_state_sha256:context.state_sha256,...change};
+    const raw=JSON.stringify(value,null,2)+'\n';
+    curating={signature,id,file,content:base64(raw),digest:await digest(bytes(raw))};
+   }
+   return saveRequest(curating,change.action,epoch);
+  },
+  async submit(edits){
+   syncAuth();
+   if(!genotype||curating)throw new Error('Check the curation request and reload the candidate before annotating.');
+   if(!token||!login)throw new Error('Connect to GitHub before saving.');
+   const epoch=session,selected=batch(edits),signature=JSON.stringify(selected);
+   if(attempt&&attempt.signature!==signature)throw new Error('A previous save is unconfirmed. Retry the same changes before editing another batch.');
+   let old=await readFile(path,true);
+   if(attempt&&old?.value?.request_id===attempt.value.request_id&&old.digest===attempt.digest){
+    return {request_id:attempt.value.request_id,recovered:true,url:'https://github.com/Laubscher/Anelloviruses/blob/dev/'+path};
+   }
+   if(old&&!completed(old))throw new Error('Another annotation request is still pending for this genus. Wait for processing and reload the tree.');
+   await currentState();
+   if(!attempt){
+    const value={schema:'scanellome-candidate-annotation-request-v1',genus:context.genus,request_id:crypt.randomUUID(),base_state_sha256:context.state_sha256,edits:selected};
+    const raw=JSON.stringify(value,null,2)+'\n';
+    if(bytes(raw).length>1024*1024)throw new Error('This batch is too large. Save fewer changes at a time.');
+    attempt={value,signature,content:base64(raw),digest:await digest(bytes(raw))};
+   }
+   const fields=[...new Set(selected.map(edit=>edit.field==='HOST'?'hosts':'genotypes'))].join(' and ');
+   const body={message:'Annotate '+context.genus+' '+fields,branch:'dev',content:attempt.content};
+   if(old)body.sha=old.sha;
+   await currentState();
+   if(epoch!==session||!token)throw new Error('GitHub was disconnected. Your changes are kept.');
+   const saved=await call(api+'/contents/'+path,{method:'PUT',body:JSON.stringify(body)});
+   if(!/^[a-f0-9]{40}$/.test(saved?.commit?.sha))throw new Error('GitHub did not confirm a commit. Retry to check whether the request was saved.');
+   return {request_id:attempt.value.request_id,url:'https://github.com/Laubscher/Anelloviruses/commit/'+saved.commit.sha};
+  }
+ };
+}
+
+function hostAnnotationInfo(tip,current){
+ const clean=value=>{
+  const text=String(value??'').trim();
+  return /^(?:n\/?a|none|unknown|null|[-?])?$/i.test(text)?'':text;
+ };
+ const read=key=>clean(tip.node_attrs?.[key]?.value);
+ const host=clean(current).replaceAll('_',' '),source=read('source_host').replaceAll('_',' ');
+ const ictv=read('ictv').toLowerCase();
+ const flag=['recognized','true'].includes(ictv)?'True':['not recognized','false'].includes(ictv)?'False':'';
+ const fields=[
+  ['Species',(read('species')||'NA')+(flag?' (ICTV='+flag+')':'')],
+  ['Group',read('group')||'NA'],['Genotype',read('genotype')||'Not assigned'],
+  ['Current host',host||'NA']
+ ];
+ if(source&&source.toLowerCase()!==host.toLowerCase())fields.push(['GenBank host',source]);
+ const grid=document.createElement('span');
+ grid.style.cssText='display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;overflow-wrap:anywhere;font-size:14px';
+ for(const [field,value] of fields){
+  const label=document.createElement('span'),detail=document.createElement('b');
+  label.textContent=field;detail.textContent=value;grid.append(label,detail);
+ }
+ return grid;
+}
+
+function mountCandidateAnnotations(options){
+ const {el,reader,getRecord,getTicket,getName}=options;
+ const dialog=el('annotationDialog');
+ if(!dialog)return null;
+ const online=options.publicPage===true&&location.origin==='https://laubscher.github.io'&&location.pathname.startsWith('/Anelloviruses/candidates/');
+ const pending=new Map();
+ let client=null,context=null,selected=null,locked=false,busy=false;
+ const status=message=>{el('annotationStatus').textContent=message};
+ function controls(){
+  el('annotationSave').disabled=busy||locked||!pending.size||!online||!client?.account();
+  el('annotationAdd').disabled=busy||locked||!selected||!online;
+  el('annotationValue').disabled=busy||locked||!online;
+  for(const button of el('annotationPending').querySelectorAll('button'))button.disabled=busy||locked;
+ }
+ function sharedClient(){
+  if(!context&&getRecord()?.annotation_context){
+   context=getRecord().annotation_context;
+   client=createCandidateAnnotationClient(context,{curation:getRecord().curation_context,auth:options.auth});
+  }
+  return client;
+ }
+ function account(){
+  const login=client?.account()||options.auth?.account();
+  el('annotationAccount').textContent=login?'Connected as '+login:'Close this dialog and use Connect GitHub in the page header before saving.';
+ }
+ function disconnect(){client?.disconnect();account();controls()}
+ options.auth?.subscribe(()=>{account();controls()});
+ function pendingRows(){
+  const list=el('annotationPending');list.replaceChildren();
+  for(const [key,edit] of pending){
+   const row=document.createElement('li'),label=document.createElement('span'),button=document.createElement('button');
+   label.textContent=edit.field==='HOST'?'Host - '+edit.accession+' -> '+edit.value:
+    'Genotype - '+edit.representative+' -> '+edit.value+' ('+context.clusters[edit.representative].count+' sequences)';
+   button.type='button';button.textContent='Remove';button.onclick=()=>{pending.delete(key);pendingRows()};
+   row.append(label,button);list.append(row);
+  }
+  el('annotationSave').textContent='Save '+pending.size+' change'+(pending.size===1?'':'s')+' to GitHub';controls();
+ }
+ function select(key,host){
+  const record=getRecord(),next=record?.annotation_context;
+  if(!online||!next||record.candidate_publication?.status!=='current'||record.candidate_publication.state_sha256!==next.state_sha256)return;
+  if(context&&context.state_sha256!==next.state_sha256){status('The candidate changed. Reload this page before editing.');return}
+  sharedClient();
+  account();
+  const cluster=context.clusters[key];
+  if(host){
+   if(!Object.hasOwn(context.hosts||{},key)||typeof context.hosts[key]!=='string')return;
+  }else if(!cluster||cluster.representative!==key||!Array.isArray(cluster.members)||!cluster.members.includes(key)||cluster.count!==cluster.members.length)return;
+  const stack=[record.json.tree];let tip=null;
+  while(stack.length){
+   const node=stack.pop();
+   if(node.name===key&&!node.children?.length){tip=node;break}
+   stack.push(...(node.children||[]));
+  }
+  if(!tip||(!host&&tip.node_attrs?.representative?.value!=='Representative'))return;
+  selected=host?{field:'HOST',accession:key}:{field:'GENOTYPE',representative:key};
+  el('annotationTitle').textContent=host?'Edit host':'Annotate genotype';
+  el('annotationSubject').textContent=host?'Accession':'Representative';
+  el('annotationRepresentative').textContent=key;
+  el('annotationLabel').textContent=host?'Host':'Genotype';
+  el('annotationScope').textContent=host?'This change applies only to '+key+'.':'This change applies to '+cluster.count+' sequences: the representative and every sequence covered by its cluster.';
+  el('annotationValue').maxLength=host?128:64;
+  el('annotationHint').textContent=host?'Spaces are saved as underscores. Leave empty for n/a.':'Use letters, digits, dots, underscores or hyphens. Leave empty for n/a.';
+  el('annotationValue').value=pending.get(selected.field+':'+key)?.value??(host?context.hosts[key]:cluster.values?.[key]??cluster.genotype??'n/a');
+  if(host)el('annotationCurrent').replaceChildren(hostAnnotationInfo(tip,context.hosts[key]));
+  else el('annotationCurrent').textContent='Current genotypes: '+cluster.genotypes.join(', ');
+  const conflict=host?context.host_conflicts?.[key]:context.conflicts?.[key];el('annotationConflict').hidden=!conflict;
+  el('annotationConflict').textContent=conflict?'Previous '+(host?'host':'genotype')+' annotation needs review: '+String(conflict.reason||'Metadata changed.'):'';
+  el('annotationDetails').hidden=host;
+  el('annotationMembers').replaceChildren();
+  if(!host)for(const accession of cluster.members){const item=document.createElement('li');item.textContent=accession+' - '+(cluster.values?.[accession]??'n/a');el('annotationMembers').append(item)}
+  pendingRows();dialog.showModal();
+ }
+ el('annotationClose').onclick=()=>dialog.close();
+ el('annotationAdd').onclick=()=>{
+  try{
+   const value=client.normalize(el('annotationValue').value,selected.field);
+   pending.set(selected.field+':'+(selected.accession||selected.representative),{...selected,value});
+   el('annotationValue').value=value;
+   pendingRows();status('Change added to this batch. Save to GitHub when ready.');
+  }
+  catch(error){status(error.message)}
+ };
+ el('annotationSave').onclick=async()=>{
+  busy=true;controls();status('Checking the current candidate and saving to GitHub...');
+  try{
+   const result=await client.submit([...pending.values()]);
+   pending.clear();locked=true;pendingRows();
+   status('Saved to GitHub. Candidate processing is pending; this tree still shows its previous annotations. Reload after the workflow finishes.');
+   const link=el('annotationCommit');link.href=result.url;link.hidden=false;
+  }catch(error){status(error.message)}finally{busy=false;controls()}
+ };
+ addEventListener('message',event=>{
+  const host=event.data?.type==='scanellome-edit-host';
+  if(event.source!==reader.contentWindow||(!host&&event.data?.type!=='scanellome-annotate')||event.data.name!==getName()||event.data.ticket!==getTicket()||typeof event.data.accession!=='string')return;
+  select(event.data.accession,host);
+ });
+ addEventListener('pagehide',()=>{if(options.auth)options.auth.suspend();else disconnect()});
+ addEventListener('beforeunload',event=>{if(pending.size){event.preventDefault();event.returnValue=''}});
+ if(!online)status('Open the current Candidates page on the SCANellome website to save annotations.');
+ return {sharedClient,disconnect,available:()=>online&&getRecord()?.candidate_publication?.status==='current'&&!!getRecord()?.annotation_context&&getRecord().candidate_publication.state_sha256===getRecord().annotation_context.state_sha256};
+}
+
+'use strict';
+const taxonomy = (() => {
+ const encode = text => new TextEncoder().encode(text);
+ const hash = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
+   c=>c.toString(16).padStart(2,'0')).join('');
+ const decode = str=>Uint8Array.from(atob(str),c=>c.charCodeAt(0));
+ const unzip = bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ const check = (ok,message='The published trees and alignment could not be verified.')=>{if(!ok)throw new Error(message)};
+ const genotype = s=>typeof s==='string'&&(s==='n/a'||/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/.test(s));
+ const species = s=>typeof s==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.%/-]{0,127}$/.test(s);
+ const prop = (tree,name)=>tree.node_attrs?.[name]?.value;
+ const getJSON = (page,id)=>{
+  const start='<script type="application/json" id="'+id+'">';
+  const at=page.indexOf(start),end=page.indexOf('<\/script>',at);
+  check(at>=0&&end>at,'A paired public IQ-TREE is not available for this genus yet.');
+  return JSON.parse(page.slice(at+start.length,end));
+ };
+ function layout(tree){
+  const nodes=[],tips=[],byId=new Map();
+  let max=0;
+  function visit(node,parent){
+   const depth=node.node_attrs?.div;
+   check(Number.isFinite(depth));
+   const row={node,parent,depth,first:tips.length};
+   max=Math.max(max,depth);
+   nodes.push(row);
+   if(node.children?.length){
+    row.children=node.children.map(child=>visit(child,row));
+    row.y=(row.children[0].y+row.children.at(-1).y)/2;
+   }else{
+    const id=node.name;
+    check(typeof id==='string'&&/^[A-Z][A-Z0-9_]*(?:\.\d+)?$/.test(id)&&!byId.has(id));
+    row.id=id;row.y=tips.length;tips.push(id);byId.set(id,row);
+   }
+   row.last=tips.length-1;
+   return row;
+  }
+  visit(tree,null);
+  return {nodes,tips,byId,max:max||1};
+ }
+ // One rooted clade is an exact contiguous interval in the current leaf order.
+ function clade(view,selected){
+  if(!selected.size)return null;
+  let first=Infinity,last=-1;
+  for(const id of selected){
+   const row=view.byId.get(id);
+   if(!row)return null;
+   first=Math.min(first,row.y);last=Math.max(last,row.y);
+  }
+  if(last-first+1!==selected.size)return null;
+  let row=view.byId.get(view.tips[first]);
+  while(row&&row.last<last)row=row.parent;
+  return row?.first===first&&row.last===last?row:null;
+ }
+ async function read(url,binary=false){
+  const response=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error'});
+  check(response.ok,'No current file is available for this genus.');
+  return binary?new Uint8Array(await response.arrayBuffer()):response.text();
+ }
+ async function paired(data,preview){
+  const slug=data.genus.toLowerCase();
+  const html=preview?null:await read('../phylogeny/'+slug+'.html');
+  const record=preview?preview.record:getJSON(html,'payload').sets[slug];
+  const alt=preview?preview.alternate:getJSON(html,'iq-aa');
+  const iq=record?.iqtree;
+  check(iq?.translation==='public'&&record.name===data.genus&&record.json.meta.scanellome.lifecycle==='public'&&
+   (!iq.engine||iq.engine==='IQ-TREE')&&iq.models.nt==='GTR+F+G4'&&iq.models.aa==='LG+F+G4'&&
+   iq.sh_alrt>0&&iq.ufboot>0&&/^20\d\d\.[1-9]\d*$/.test(record.version)&&/^[0-9a-f]{40}$/.test(record.revision),
+   'A paired public IQ-TREE is not available for this genus yet.');
+  check(record.aa_newick===alt.newick&&await hash(encode(record.newick.trim()))===iq.tree_sha256.nt&&
+   await hash(encode(alt.newick.trim()))===iq.tree_sha256.aa);
+  const nt=layout(record.json.tree),aa=layout(alt.tree);
+  check(nt.tips.length===record.n&&aa.tips.length===record.n&&nt.tips.every(id=>aa.byId.has(id)));
+  const file=record.fasta.codons;
+  check(file.url==='data/'+slug+'/codons.bin?v='+file.sha256.slice(0,16));
+  const raw=preview?decode(preview.codons):await read('../phylogeny/'+file.url,true);
+  check(await hash(raw)===file.sha256);
+  const fasta=await unzip(raw);
+  check(await hash(encode(fasta))===iq.alignment_sha256.nt);
+  const seen=new Set(),matched=new Set();
+  await Promise.all(fasta.trim().split(/^>/m).filter(Boolean).map(async row=>{
+   const [id,...lines]=row.trim().split(/\r?\n/);
+   check(nt.byId.has(id)&&!seen.has(id));seen.add(id);
+   const digest=await hash(encode(lines.join('').replaceAll('-','').toUpperCase()));
+   if(data.tips[id]?.coding_sha256===digest&&data.tips[id].representative)matched.add(id);
+  }));
+  check(seen.size===record.n);
+  return {nt,aa,matched,record};
+ }
+ function batch(data,edits){
+  const grouped=new Map();
+  for(const [acc,edit] of edits){
+   check(edit.from_species===edit.species,'Species changes require manual review. Save a proposal first.');
+   const rep=data.tips[acc].representative;
+   const cluster=data.context?.clusters[rep];
+   check(cluster&&cluster.members.includes(acc),'The cluster is unavailable for editing.');
+   if(grouped.has(rep))continue;
+   for(const id of cluster.members){
+    const tip=data.tips[id],other=edits.get(id);
+    check(other?.genotype===edit.genotype&&tip?.representative===rep,
+      'Include the entire candidate cluster of '+rep+' with one genotype, or save a proposal.');
+    check(!tip.link||(tip.link.status==='ok'&&!tip.link.incomplete_panel),
+      'Review uncertain links in the cluster of '+rep+' before changing its genotype. You can save a proposal.');
+   }
+   grouped.set(rep,{representative:rep,field:'GENOTYPE',value:edit.genotype});
+  }
+  return [...grouped.values()];
+ }
+ function status(tip,row){
+  if(!tip)return 'Absent';
+  if(tip.sequence_sha256!==row.sequence_sha256)return 'Sequence changed';
+  if(tip.species===row.species&&tip.genotype===row.genotype)return 'Labels match';
+  return tip.species===row.from_species&&tip.genotype===row.from_genotype?'Awaiting review':'Labels changed';
+ }
+ function proposal(data,pair,edits,id){
+  const record=pair.record;
+  check(edits.size&&edits.size<=5000,'Select 1 to 5000 changes.');
+  for(const [acc,row] of edits){
+   const tip=data.tips[acc];
+   check(pair.matched.has(acc)&&row.accession===acc&&tip.sequence_sha256===row.sequence_sha256&&
+     tip.species===row.from_species&&tip.genotype===row.from_genotype&&genotype(row.genotype)&&species(row.species)&&
+     ['nt','aa'].includes(row.view)&&typeof row.note==='string'&&row.note.trim()&&row.note.length<=500,
+     'Review these decisions against the current candidate.');
+  }
+  return {schema:'scanellome-taxonomy-proposal-v1',genus:data.genus,request_id:id,state_sha256:data.state_sha256,
+   release:record.version,revision:record.revision,trees:record.iqtree.tree_sha256,edits:[...edits.values()]};
+ }
+ return {paired,clade,batch,status,proposal,layout,species,genotype,read,decode,unzip,prop};
+})();
+if(typeof document!=='undefined') (()=>{
+ const $=id=>document.getElementById(id),put=(id,text)=>$(id).textContent=text;
+ const config=JSON.parse($('config').textContent),offline=!!config.preview;
+ const auth=offline?null:mountGitHubAuth({el:$,publicPage:true});
+ $('offline').hidden=!offline;
+ const genera=offline?Object.keys(config.preview):config.genera;
+ for(const genus of genera)$('genus').add(new Option(genus,genus));
+ const slugParam=new URLSearchParams(location.search).get('genus');
+ $('genus').value=genera.find(g=>g.toLowerCase()===slugParam?.toLowerCase())||
+   (genera.includes('Hetorquevirus')?'Hetorquevirus':genera[0]);
+ const viewport=$('viewport'),canvas=$('tree'),height=25;
+ let data,pair,mode,selected,edits,key,requestId,links,filtered,page,client,epoch=0,busy=false;
+ const view=()=>pair[mode],basename=()=>data.genus+'-'+data.target_version;
+ const short=s=>s?.startsWith(data.genus+'_')?s.slice(data.genus.length+1):s;
+ const feedback=message=>put('feedback',message);
+ function tab(name){
+  for(const t of ['tree','links','draft']){
+   $(t+'Tab').setAttribute('aria-pressed',t===name);
+   $(t+'Panel').hidden=t!==name;
+  }
+  if(name==='tree')paint();
+  if(name==='draft')decisions();
+  if(name==='links')renderLinks();
+ }
+ for(const t of ['tree','links','draft'])$(t+'Tab').onclick=()=>tab(t);
+ function remember(){
+  requestId=crypto.randomUUID();
+  try{
+   if(edits.size)localStorage.setItem(key,JSON.stringify(taxonomy.proposal(data,pair,edits,requestId)));
+   else localStorage.removeItem(key);
+   put('storage','Draft stored in this browser for this candidate and tree pair. Export a copy before the next update.');
+  }catch{put('storage','This draft is held in memory only. Export it before leaving.')}
+  put('count','('+edits.size+')');
+ }
+ function restore(){
+  const r=pair.record;
+  key=['scanellome-taxonomy',data.genus,data.state_sha256,r.revision,r.iqtree.tree_sha256.nt,r.iqtree.tree_sha256.aa].join('/');
+  put('storage','Decisions stay local until explicitly saved. Export a copy before the next update.');
+  try{
+   const value=JSON.parse(localStorage.getItem(key));
+   if(!value)return;
+   const rows=new Map(value.edits.map(row=>[row.accession,row]));
+   taxonomy.proposal(data,pair,rows,value.request_id);
+   edits=rows;requestId=value.request_id;put('count','('+edits.size+')');
+   feedback('Restored '+edits.size+' local decisions.');
+  }catch{put('storage','Local storage is unavailable or an old draft could not be restored. Export your decisions.')}
+ }
+ async function load(){
+  const job=++epoch,genus=$('genus').value,preview=config.preview?.[genus];
+  data=pair=client=null;mode='nt';edits=new Map();selected=new Set();feedback('');
+  for(const t of ['tree','links','draft']){$(t+'Panel').hidden=true;$(t+'Tab').disabled=true;$(t+'Tab').setAttribute('aria-pressed',false)}
+  $('edit').reset();$('query').value=$('search').value='';
+  for(const id of ['notice','version','linkCount','storage'])put(id,'');
+  put('count','(0)');put('source','Loading '+genus+'...');
+  try{
+   const result=offline?JSON.parse(await taxonomy.unzip(taxonomy.decode(preview.data))):
+     JSON.parse(await taxonomy.read('taxonomy/'+genus.toLowerCase()+'.json'));
+   if(job!==epoch)return;
+   if(result.schema!=='scanellome-taxonomy-v1'||result.genus!==genus)throw new Error('Candidate data mismatch.');
+   data=result;
+   put('version','Candidate '+data.target_version+' / Generation '+data.generation);
+   put('source',Object.keys(data.tips).length.toLocaleString('en')+' candidate records. Checking the public IQ-TREE pair...');
+   initLinks();
+   $('linksTab').disabled=$('draftTab').disabled=false;
+   if(auth&&data.context){
+    if(data.context.genus!==data.genus||data.state_sha256!==data.context.state_sha256)throw new Error('Candidate annotation context mismatch.');
+    client=createCandidateAnnotationClient(data.context,{auth});
+   }
+   const found=await taxonomy.paired(data,preview);
+   if(job!==epoch)return;
+   pair=found;
+   const r=pair.record;
+   put('source','Public '+r.version+' / '+r.revision.slice(0,8)+'    |    '+r.n+' tips    |    '+pair.matched.size+
+    ' matched by accession and ORF1    |    '+Object.keys(data.tips).filter(id=>!pair.nt.byId.has(id)).length+' candidate records outside this tree');
+   $('treeTab').disabled=false;
+   $('speciesList').replaceChildren(...[...new Set(Object.values(data.tips).map(x=>x.species))].sort().map(s=>new Option(s,s)));
+   restore();tab('tree');changeTree('nt');
+  }catch(error){
+   if(job!==epoch)return;
+   put('source',data?Object.keys(data.tips).length.toLocaleString('en')+' candidate records':'Candidate snapshot unavailable.');
+   put('notice',error.message+(data?' Tree editing is unavailable. You can review representative links and saved proposals.':''));
+   if(data)tab('links');
+  }
+ }
+ $('genus').onchange=load;
+ function support(m){
+  const split=taxonomy.clade(pair[m],selected);
+  if(!split)return 'No matching rooted clade';
+  if(!split.parent)return 'Whole tree';
+  return ['sh_alrt','ufboot'].map(k=>taxonomy.prop(split.node,k)??'–').join(' / ');
+ }
+ function selection(){
+  const ids=[...selected],ok=ids.filter(id=>pair.matched.has(id)),first=ids[0],tip=data.tips[first];
+  $('stage').disabled=busy||!ok.length||ok.length!==ids.length;
+  const cluster=data.context?.clusters[tip?.representative];
+  $('cluster').disabled=ids.length!==1||!cluster||!cluster.members.every(x=>pair.matched.has(x));
+  $('cluster').title=cluster?'All '+cluster.members.length+' members must match the public copy.':'Select a matched tip.';
+  put('selection',ids.length===1?first:ids.length?ids.length+' tips selected':'Choose a tip or branch');
+  let info='Review the same accessions on the NT and AA trees.';
+  if(ids.length===1){
+   const node=pair.nt.byId.get(first).node,prop=taxonomy.prop;
+   info='Public '+(prop(node,'species')||'–')+' / '+(prop(node,'genotype')||'–')+
+     (tip?'   |   Candidate '+short(tip.species)+' / '+tip.genotype:'   |   Absent from candidates');
+   if(tip?.link)info+='   |   Rep. '+tip.representative+' ('+(tip.link.identity_pct?.toFixed(2)??'unmeasured')+(tip.link.identity_pct==null?'':'%')+')';
+   if(edits.has(first))info+='   |   Draft '+short(edits.get(first).species)+' / '+edits.get(first).genotype;
+  }else if(ids.length)info=ok.length+' matched across '+new Set(ok.map(id=>data.tips[id].species)).size+' candidate species.';
+  if(ids.length!==ok.length)info+=' Read-only tips are absent, ineligible or have a different ORF1. Select only matched tips to edit.';
+  put('detail',info);
+  put('support',ids.length>1?'Rooted clade   SH-aLRT / UFBoot\nNT    '+support('nt')+'\nAA    '+support('aa'):
+   'Select a clade to compare SH-aLRT and UFBoot support on both trees.');
+  paint();
+ }
+ function choose(ids,combine=false){
+  if(!combine)selected.clear();
+  for(const id of ids){if(combine&&selected.has(id))selected.delete(id);else selected.add(id)}
+  $('edit').reset();feedback('');selection();
+ }
+ function locate(id){
+  if(!pair?.nt.byId.has(id))return;
+  tab('tree');choose([id]);center(id);
+ }
+ function center(id){viewport.scrollTop=(view().byId.get(id).y+.5)*height-viewport.clientHeight/2;paint()}
+ function changeTree(m){
+  mode=m;
+  for(const k of ['nt','aa'])$(k).setAttribute('aria-pressed',k===m);
+  const iq=pair.record.iqtree;
+  put('model','IQ-TREE '+iq.version+'    |    '+iq.models[m]+'    |    SH-aLRT '+iq.sh_alrt+'    |    UFBoot '+iq.ufboot+
+    '    |    Public branch lengths and rooting');
+  $('sheet').style.height=view().tips.length*height+'px';
+  viewport.scrollTop=0;selection();
+  if(selected.size)center([...selected][0]);
+ }
+ for(const m of ['nt','aa'])$(m).onclick=()=>changeTree(m);
+ $('reset').onclick=()=>choose([]);
+ $('cluster').onclick=()=>choose(data.context.clusters[data.tips[[...selected][0]].representative].members);
+ $('find').onclick=()=>{
+  const term=$('query').value.trim().toLowerCase(),ids=view().tips;
+  const start=ids.indexOf([...selected].at(-1))+1;
+  const id=ids.slice(start).concat(ids.slice(0,start)).find(key=>[key,data.tips[key]?.species,
+   taxonomy.prop(pair.nt.byId.get(key).node,'species')].join(' ').toLowerCase().includes(term));
+  if(id)locate(id);else feedback('No matching tip in this public tree.');
+ };
+ $('query').onkeydown=e=>{if(e.key==='Enter')$('find').click()};
+ // Draw only the visible rows. Nodes keep their original distances and leaf order.
+ let hits=[];
+ function paint(){
+  if(!pair||$('treePanel').hidden)return;
+  const frame=view(),width=$('sheet').clientWidth,h=Math.min(viewport.clientHeight,frame.tips.length*height);
+  const dpi=window.devicePixelRatio||1,top=viewport.scrollTop,ctx=canvas.getContext('2d');
+  if(canvas.width!==Math.round(width*dpi)||canvas.height!==Math.round(h*dpi)){
+   canvas.width=Math.round(width*dpi);canvas.height=Math.round(h*dpi);
+   canvas.style.width=width+'px';canvas.style.height=h+'px';
+  }
+  ctx.setTransform(dpi,0,0,dpi,0,0);ctx.clearRect(0,0,width,h);hits=[];
+  const compact=width<590,edge=width-(compact?121:310),x=row=>14+(edge-30)*row.depth/frame.max,y=index=>(index+.5)*height-top;
+  const line=(a,b,c,d,color,thickness=1)=>{
+   ctx.strokeStyle=color;ctx.lineWidth=thickness;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();
+  };
+  const highlight=taxonomy.clade(frame,selected);
+  const first=Math.max(0,Math.floor(top/height)),last=Math.min(frame.tips.length,Math.ceil((top+h)/height));
+  for(let i=first;i<last;i++){
+   if(selected.has(frame.tips[i])||i%2){
+    ctx.fillStyle=selected.has(frame.tips[i])?'#dfedfa':'#f7fafb';ctx.fillRect(0,y(i)-height/2,width,height);
+   }
+  }
+  ctx.textBaseline='middle';
+  for(const row of frame.nodes){
+   if(y(row.last)<-height||y(row.first)>h+height)continue;
+   const left=row.parent?x(row.parent):5,right=x(row),cy=y(row.y);
+   const active=row.id?selected.has(row.id):highlight&&row.first>=highlight.first&&row.last<=highlight.last;
+   const color=active?'#116497':'#6f8799';
+   if(row.children)line(right,y(row.children[0].y),right,y(row.children.at(-1).y),color,active?2:1);
+   if(cy<0||cy>h)continue;
+   line(left,cy,right,cy,color,active?2.4:1.3);
+   hits.push({row,cy,left:left-3,right:row.id?width:right+4});
+   if(!row.id){
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(right,cy,active?3.5:2.6,0,2*Math.PI);ctx.fill();continue;
+   }
+   const id=row.id,tip=data.tips[id],draft=edits.get(id),matched=pair.matched.has(id);
+   line(right,cy,edge-6,cy,'#d3e0e5');
+   ctx.fillStyle=draft?'#cd7317':matched?'#066764':'#acbbc3';
+   ctx.beginPath();ctx.arc(right,cy,4,0,2*Math.PI);ctx.fill();
+   const isRep=taxonomy.prop(row.node,'representative')==='Representative';
+   ctx.font=(isRep?'bold ':'')+'13px monospace';ctx.fillStyle=matched?'#152e43':'#597283';ctx.fillText(id,edge,cy,105);
+   if(compact)continue;
+   ctx.font='13px system-ui';ctx.fillStyle=draft?'#a8560d':'#486271';
+   const label=draft||(matched?tip:null);
+   ctx.fillText(short(label?.species||taxonomy.prop(row.node,'species')||'–'),edge+112,cy,118);
+   ctx.fillText(label?.genotype||taxonomy.prop(row.node,'genotype')||'–',edge+240,cy,64);
+  }
+ }
+ viewport.onscroll=paint;window.addEventListener('resize',paint);
+ function hit(e){
+  const box=canvas.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;
+  return hits.filter(n=>x>=n.left&&x<=n.right&&Math.abs(n.cy-y)<(n.row.id?10:6))
+    .sort((a,b)=>Math.abs(a.cy-y)-Math.abs(b.cy-y))[0]?.row;
+ }
+ canvas.onclick=e=>{const row=hit(e);if(row)choose(view().tips.slice(row.first,row.last+1),e.shiftKey)};
+ canvas.onmousemove=e=>{
+  const row=hit(e);
+  canvas.title=!row?'':row.id||((row.last-row.first+1)+' tips, SH-aLRT '+(taxonomy.prop(row.node,'sh_alrt')??'–')+
+   ', UFBoot '+(taxonomy.prop(row.node,'ufboot')??'–'));
+ };
+ function download(name,content,type){
+  const a=document.createElement('a');a.download=basename()+'-'+name;
+  a.href=URL.createObjectURL(new Blob([content],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+ }
+ function tsv(name,rows){
+  const field=v=>String(v??'').replace(/[\t\r\n]+/g,' ').replace(/^(\s*[+=@-])/,"'$1");
+  download(name+'.tsv',rows.map(r=>r.map(field).join('\t')).join('\n')+'\n','text/tab-separated-values;charset=utf-8');
+ }
+ function button(text,fn){
+  const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b;
+ }
+ function addRow(body,values){
+  const row=$(body).insertRow();
+  return values.map(v=>{const td=row.insertCell();if(v instanceof Node)td.append(v);else td.textContent=v;return td});
+ }
+ const tipButton=id=>pair?.nt.byId.has(id)?button(id,()=>locate(id)):id;
+ function initLinks(){
+  links=Object.entries(data.tips).filter(([,t])=>t.link).sort((a,b)=>
+    (a[1].link.identity_pct??101)-(b[1].link.identity_pct??101)||a[0].localeCompare(b[0]));
+  put('linkCount','('+links.length.toLocaleString('en')+')');
+  const options=[['all','All links',links.length],['below_90','Below 90%'],['inherited_low','Below 90% with inherited genotype'],
+    ['unmeasured','No measurement'],['incomplete_panel','Incomplete comparison panel']];
+  $('filter').replaceChildren(...options.map(([k,name,n])=>new Option(name+' ('+(n??data.summary[k]??0)+')',k)));
+  $('filter').value=data.summary.below_90?'below_90':'all';filterLinks();
+ }
+ function filterLinks(){
+  page=0;
+  const term=$('search').value.trim().toLowerCase(),f=$('filter').value;
+  filtered=links.filter(([id,t])=>
+   (f==='all'||t.link.status===f||(f==='incomplete_panel'&&t.link.incomplete_panel)||
+    (f==='inherited_low'&&t.link.status==='below_90'&&t.link.inherited))&&
+   [id,t.representative,t.species,t.genotype].join(' ').toLowerCase().includes(term));
+  renderLinks();
+ }
+ function renderLinks(){
+  $('links').replaceChildren();
+  for(const [id,t] of filtered.slice(page,page+100)){
+   const link=t.link,pct=link.identity_pct;
+   const cells=addRow('links',[tipButton(id),tipButton(t.representative),pct==null?'Unknown':pct.toFixed(2)+'%',
+    short(t.species),t.genotype,link.inherited||'–',link.incomplete_panel?'Incomplete':'–']);
+   if(link.status==='below_90')cells[2].className='warning';
+  }
+  put('result',filtered.length?(page+1)+'–'+Math.min(filtered.length,page+100)+' of '+filtered.length+' links':'No matching links.');
+  $('prev').disabled=page===0;$('next').disabled=page+100>=filtered.length;$('downloadLinks').disabled=!filtered.length;
+ }
+ $('filter').onchange=$('search').oninput=filterLinks;
+ $('prev').onclick=()=>{page-=100;renderLinks()};$('next').onclick=()=>{page+=100;renderLinks()};
+ $('downloadLinks').onclick=()=>tsv('links',[['genus','candidate','generation','member','representative','identity_pct','status','species','genotype','inherited','incomplete_panel'],
+  ...filtered.map(([id,t])=>[data.genus,data.target_version,data.generation,id,t.representative,t.link.identity_pct,t.link.status,t.species,t.genotype,t.link.inherited,t.link.incomplete_panel])]);
+ $('edit').onsubmit=e=>{
+  e.preventDefault();
+  if(busy||$('stage').disabled)return;
+  let sp=$('species').value.trim();
+  const gt=$('genotype').value.trim(),note=$('note').value.trim();
+  if(!note||(!gt&&!sp))return feedback('Enter a species or genotype and a reason.');
+  if(sp&&!sp.startsWith(data.genus+'_')&&!sp.startsWith('Unclassified-')){
+   if(sp.includes('_'))return feedback('Choose a species in this genus.');
+   sp=data.genus+'_'+sp;
+  }
+  if((gt&&!taxonomy.genotype(gt))||(sp&&!taxonomy.species(sp)))return feedback('Check the species and genotype formats.');
+  const next=new Map(edits);
+  for(const id of selected){
+   if(!pair.matched.has(id))return feedback('The selection contains read-only tips.');
+   const tip=data.tips[id],old=next.get(id);
+   const row={accession:id,sequence_sha256:tip.sequence_sha256,from_species:tip.species,from_genotype:tip.genotype,
+    species:sp||old?.species||tip.species,genotype:gt||old?.genotype||tip.genotype,view:mode,note};
+   if(row.species===tip.species&&row.genotype===tip.genotype)next.delete(id);else next.set(id,row);
+  }
+  if(next.size>5000)return feedback('Save up to 5000 decisions in one draft.');
+  edits=next;remember();$('edit').reset();selection();feedback(edits.size+' changes in this draft. Open Decisions to review or export.');
+ };
+ const change=(a,b)=>a===b?a:a+' → '+b;
+ const current=()=>taxonomy.proposal(data,pair,edits,requestId);
+ function decisions(){
+  $('history').replaceChildren();$('draft').replaceChildren();
+  for(const saved of data.history)for(const r of saved.edits){
+   addRow('history',[saved.release+' / '+r.view.toUpperCase()+' / '+saved.request_id.slice(0,8),tipButton(r.accession),
+    change(short(r.from_species),short(r.species)),change(r.from_genotype,r.genotype),r.note,taxonomy.status(data.tips[r.accession],r)]);
+  }
+  if(!data.history.length)addRow('history',['No saved proposals yet.']);
+  for(const [id,r] of edits){
+   const remove=button('Remove',()=>{edits.delete(id);remember();decisions();selection();feedback('')});
+   remove.disabled=busy;
+   addRow('draft',[tipButton(id),change(short(r.from_species),short(r.species)),change(r.from_genotype,r.genotype),
+    r.view.toUpperCase(),r.note,remove]);
+  }
+  for(const id of ['clear','exportJSON','exportTSV','save','apply'])$(id).disabled=!edits.size||busy;
+  $('save').hidden=$('apply').hidden=offline||!client;
+  let note='Select tips in a verified public tree to start a draft.';
+  if(edits.size){
+   try{
+    const groups=taxonomy.batch(data,edits);
+    note=groups.length+' complete candidate clusters eligible for a separate genotype request. Saving a proposal alone leaves all labels unchanged.';
+   }catch(error){note=error.message;$('apply').disabled=true}
+  }
+  if(offline)note+=' GitHub actions are disabled in this preview.';
+  put('eligibility',note);
+ }
+ $('clear').onclick=()=>{if(confirm('Clear all local decisions for this tree pair?')){edits.clear();remember();decisions();selection();feedback('')}};
+ $('exportJSON').onclick=()=>download('proposal.json',JSON.stringify(current(),null,2)+'\n','application/json');
+ $('exportTSV').onclick=()=>{
+  const p=current(),keys=Object.keys(p.edits[0]);
+  tsv('decisions',[['genus','candidate','state_sha256','release','revision','nt_sha256','aa_sha256',...keys],
+   ...p.edits.map(row=>[p.genus,data.target_version,p.state_sha256,p.release,p.revision,p.trees.nt,p.trees.aa,...keys.map(k=>row[k])])]);
+ };
+ async function submit(apply){
+  if(busy||!client||!edits.size)return;
+  try{
+   const p=current(),groups=apply?taxonomy.batch(data,edits):[];
+   if(!confirm(apply?'Request genotype updates for '+groups.length+' complete clusters ('+edits.size+
+    ' accessions) in '+data.genus+' on dev? This submits a candidate annotation request.':
+    'Commit '+edits.size+' proposed changes with your notes to the public dev branch for review? No assignment will change.'))return;
+   busy=true;$('genus').disabled=true;decisions();selection();feedback('Checking the current candidate on dev...');
+   const result=apply?await client.submit(groups):await client.submitTaxonomy(p);
+   feedback((apply?'Genotype request submitted for processing. ':'Proposal saved for review. ')+result.request_id);
+  }catch(error){feedback(error.message)}
+  finally{busy=false;$('genus').disabled=false;decisions();selection()}
+ }
+ $('apply').onclick=()=>submit(true);$('save').onclick=()=>submit(false);
+ load();
+})();
+</script>
+</html>

@@ -128,21 +128,31 @@ a.tile:focus-visible{transform:scale(1.1)}
 .candidateLegend .newDot{stroke-width:2.3}
 .candidateLegend .separator{stroke:#fff;stroke-width:.85}
 .candidateLegend circle.separator{stroke-width:.65}
-:is(#annotationDialog,#curationDialog) label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
-:is(#annotationDialog,#curationDialog) :is(input,select,textarea){box-sizing:border-box;width:100%;font:16px/1.4 system-ui,sans-serif;padding:8px;border:1px solid #9bb3bd;border-radius:5px}
+:is(#annotationDialog,#curationDialog,#targetIQDialog) label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+:is(#annotationDialog,#curationDialog,#targetIQDialog) :is(input,select,textarea){box-sizing:border-box;width:100%;font:16px/1.4 system-ui,sans-serif;padding:8px;border:1px solid #9bb3bd;border-radius:5px}
 #annotationDialog .members{max-height:190px;overflow:auto}
 #annotationPending li{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:7px 0}
 :is(#annotationStatus,#curationStatus){min-height:1.5em;padding:10px;background:#e8f1f3;border-radius:5px}
 #curationOpen{background:#175e60;color:white;padding:6px 12px;border-radius:6px;align-self:center}
 #curationOpen:hover{background:#134346}
-#curationDialog{max-width:620px}
+#curationDialog,#targetIQDialog{max-width:620px}
+#targetIQOpen{background:#fff7e8;color:#165775;box-shadow:inset 0 0 0 1px #c5ad78;padding:6px 10px;align-self:center;border-radius:6px}
+#targetIQOpen:hover{background:#fffbf2}
+#targetIQDialog #targetIQConfirm{width:auto;margin:0 6px 0 0}
+#targetIQDialog textarea{resize:vertical}
+#targetIQDialog #targetIQIds{font:14px/1.45 ui-monospace,monospace}
+#targetIQDialog #targetIQSend{background:#175e60;color:white}
+#targetIQMeta,#targetIQStatus,#targetIQResult{overflow-wrap:anywhere}
+#targetIQStatus{background:#e8f1f3;padding:8px 12px;border-radius:6px;font-size:14px}
+#targetIQStatus[data-error=true]{color:#8d3614;background:#fff0e6}
+#targetIQDialog .iqCounts{float:right;color:#4a6173;font-weight:400}
 :is(#annotationDialog,#curationDialog) select{min-height:42px;max-width:100%;background:white;color:inherit;font:16px/1.4 Arial,sans-serif}
 #curationDialog ul{max-height:150px;overflow-y:auto;padding:0;list-style:none}
 #curationDialog li{padding:3px 0}
 #curationDialog #curationConfirm{width:auto;margin:0 6px 0 0}
 #curationDialog #curationNote{white-space:pre-line;overflow-wrap:anywhere}
 #curationDialog #curationSave{background:#175e60;color:white}
-:is(#annotationDialog,#curationDialog) button:disabled{opacity:.55;cursor:not-allowed}
+:is(#annotationDialog,#curationDialog,#targetIQDialog) button:disabled{opacity:.55;cursor:not-allowed}
 #opening{position:absolute;z-index:4;inset:0;background:white}
 #method p{font-size:14px}
 #home{cursor:pointer}
@@ -192,6 +202,8 @@ a.tile:focus-visible{transform:scale(1.1)}
 .candidateInfo>strong{flex-basis:100%;font-size:14px}
 @media(max-width:1060px){
  #previewNotice{flex-basis:100%;padding-inline:9px}
+ #previewNotice:has(#targetIQOpen){flex-wrap:wrap}
+ #previewNotice:has(#targetIQOpen) #candidateDetails{min-width:120px}
  #detailInfo{font-size:12px;padding:4px 9px}
 }
 @media(max-width:670px){
@@ -217,6 +229,8 @@ a.tile:focus-visible{transform:scale(1.1)}
 }
 @media(max-width:510px){
  #curationOpen{font-size:0;max-width:none;min-height:30px;padding-inline:10px}
+ #targetIQOpen{font-size:0;padding:7px}
+ #targetIQOpen::before{content:"IQ-TREE";font-size:12px}
  #curationOpen::before{content:"Curate";font-size:12px}
  #groupNavigation #fullGenus{font-size:0}
  #groupNavigation #fullGenus::before{content:"Clear";font-size:12px}
@@ -733,6 +747,20 @@ function createCandidateAnnotationClient(context, options={}){
   const receipt=context.receipts[file.value?.request_id];
   return receipt&&['applied','rejected'].includes(receipt.status)&&receipt.request_sha256===file.digest;
  }
+ async function saveRequest(item,action,epoch){
+   const {id,file,digest:expected,content}=item;
+   const found=await readFile(file,true);
+   if(found){
+    if(found.digest!==expected)throw new Error('GitHub returned a conflicting request. Reload the candidate.');
+    return {request_id:id,recovered:true,url:'https://github.com/Laubscher/Anelloviruses/blob/dev/'+file};
+   }
+   await currentState();
+   if(epoch!==session||!token)throw new Error('GitHub was disconnected.');
+   const body={message:'Request '+action+' for '+context.genus+' candidate',branch:'dev',content};
+   const saved=await call(api+'/contents/'+file,{method:'PUT',body:JSON.stringify(body)});
+   if(!/^[a-f0-9]{40}$/.test(saved?.commit?.sha))throw new Error('GitHub did not confirm the commit. Retry to check your request.');
+   return {request_id:id,url:'https://github.com/Laubscher/Anelloviruses/commit/'+saved.commit.sha};
+ }
  return {
   normalize:normalized,
   account:()=>{syncAuth();return login},
@@ -751,6 +779,29 @@ function createCandidateAnnotationClient(context, options={}){
     login=user.login;return login;
    }catch(error){if(epoch===session)token='';throw error}
   },
+  async submitTaxonomy(value){
+   syncAuth();
+   if(!genotype||!token||!login)throw new Error('Connect to GitHub before saving.');
+   const id=value?.request_id,epoch=session;
+   if(value?.schema!=='scanellome-taxonomy-proposal-v1'||value.genus!==context.genus||
+      value.state_sha256!==context.state_sha256||typeof id!=='string'||
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id)||
+      !Array.isArray(value.edits)||!value.edits.length||value.edits.length>5000)throw new Error('Invalid proposal for this candidate.');
+   const raw=JSON.stringify(value)+'\n';
+   if(bytes(raw).length>1024*1024)throw new Error('Save a smaller proposal.');
+   const file='.github/requests/taxonomy/'+context.genus+'/'+id+'.json';
+   return saveRequest({id,file,content:base64(raw),digest:await digest(bytes(raw))},'taxonomy review',epoch);
+  },
+  async submitTargetIQ(ids,reason,id){
+   syncAuth();
+   if(!curation||!token||!login)throw new Error('Connect to GitHub before saving.');
+   const record=options.targetRecord,epoch=session;
+   if(record?.curation_context!==curation)throw new Error('Reload the current candidate tree.');
+   const value=targetIQRequest(record,ids,reason,id);
+   const file='.github/requests/target-iq/'+context.genus+'/'+value.request_id+'.json';
+   const raw=JSON.stringify(value,null,2)+'\n';
+   return saveRequest({id,file,content:base64(raw),digest:await digest(bytes(raw))},'targeted IQ-TREE',epoch);
+  },
   async submitCuration(selection){
    syncAuth();
    if(!curation||!token||!login)throw new Error('Connect to GitHub before saving.');
@@ -764,18 +815,7 @@ function createCandidateAnnotationClient(context, options={}){
     const raw=JSON.stringify(value,null,2)+'\n';
     curating={signature,id,file,content:base64(raw),digest:await digest(bytes(raw))};
    }
-   const {id,file,digest:expected,content}=curating;
-   const found=await readFile(file,true);
-   if(found){
-    if(found.digest!==expected)throw new Error('GitHub returned a conflicting request. Reload the candidate.');
-    return {request_id:id,recovered:true,url:'https://github.com/Laubscher/Anelloviruses/blob/dev/'+file};
-   }
-   await currentState();
-   if(epoch!==session||!token)throw new Error('GitHub was disconnected.');
-   const body={message:'Request '+change.action+' for '+context.genus+' candidate',branch:'dev',content};
-   const saved=await call(api+'/contents/'+file,{method:'PUT',body:JSON.stringify(body)});
-   if(!/^[a-f0-9]{40}$/.test(saved?.commit?.sha))throw new Error('GitHub did not confirm the commit. Retry to check your request.');
-   return {request_id:id,url:'https://github.com/Laubscher/Anelloviruses/commit/'+saved.commit.sha};
+   return saveRequest(curating,change.action,epoch);
   },
   async submit(edits){
    syncAuth();
@@ -1790,6 +1830,7 @@ function mountCandidateCuration(options,annotations){
  return {available,open,initStartAlerts};
 }
 
+
 'use strict';
 const el=id=>document.getElementById(id);
 const {mode,initial,sets,public:publicPage,latestPrimates}=JSON.parse(el('payload').textContent);
@@ -1805,6 +1846,7 @@ const editorOptions={auth:githubSession,el,reader,getRecord:()=>view,getTicket:(
 const annotationEditor=typeof mountCandidateAnnotations==='function'?mountCandidateAnnotations(editorOptions):null;
 const curator=typeof mountCandidateCuration==='function'?mountCandidateCuration(editorOptions,annotationEditor):null;
 const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const targetIQ=typeof mountTargetIQ==='function'?mountTargetIQ({...editorOptions,record:sets[initial]}):null;
 // Keep the source record and its curation contexts intact across tree changes.
 function topologyRecord(record){
  if(!protein)return record;
@@ -1865,7 +1907,7 @@ function branchSupport(win){
 function displayDataset(record){
  const dataset=JSON.parse(JSON.stringify(record.json));
  // Auspice treats the literal "Unassigned" as missing and drops it from filters.
- const showNoHits=record.preview?.whole_tree&&record.preview.no_hit_accessions?.length;
+ const showNoHits=(record.preview?.whole_tree||record.preview?.targeted)&&record.preview.no_hit_accessions?.length;
  const displayLabel=value=>showNoHits&&value==='Unassigned'?'Unclassified (no hit)':value;
  const short=value=>{
   const prefix=record.name;
@@ -2008,11 +2050,11 @@ function followTreeScroll(doc){
 }
 function noHitAccessions(v){
  const p=v?.preview;
- return preview&&p?.whole_tree&&Array.isArray(p.no_hit_accessions)?p.no_hit_accessions:[];
+ return preview&&(p?.whole_tree||p?.targeted)&&Array.isArray(p.no_hit_accessions)?p.no_hit_accessions:[];
 }
 function multipleAccessions(v){
  const p=v?.preview;
- return preview&&p?.whole_tree&&Array.isArray(p.multiple_species_accessions)?p.multiple_species_accessions:[];
+ return preview&&(p?.whole_tree||p?.targeted)&&Array.isArray(p.multiple_species_accessions)?p.multiple_species_accessions:[];
 }
 function pairMethods(v){
  const iq=v.iqtree,unit=v.molecule==='aa'?'amino acid':'nucleotide';
@@ -2045,6 +2087,14 @@ function setPreviewInfo(v){
  const allSequences=p.input_kind==='candidate_sequences',group=p.group?' - group '+escapeHTML(p.group):'';
  el('mt').textContent=v.name+(p.group?' - group '+p.group:'')+' - Provisional tree'+(snapshot?' - generation '+snapshot.generation:'');
  el('summary').innerHTML='<b>'+Number(v.r)+' candidate representatives</b><span class="speciesCount">'+Number(v.n)+' sequences - '+species+' species labels</span><span class="revision">'+title+group+' - '+escapeHTML(v.version)+'</span>';
+ if(p.targeted){
+  el('mt').textContent=v.name+' - Targeted IQ-TREE review - generation '+p.generation;
+  el('genusMethods').innerHTML='<h3>Selected tips only</h3><p>This review covers '+Number(v.n)+' selected tips, including '+pending+' awaiting review. It does not alter assignments or publish a release.</p>'+
+   '<h3>Reason for review</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHTML(p.reason)+'</p>'+
+   (pending?'<p>Pink diamonds mark tips with no hit. Orange triangles mark matches to multiple species. Use the review selector to locate these tips.</p>':'')+
+   '<h3>Tree construction</h3>'+pairMethods(v);
+  return;
+ }
  if(p.whole_tree){
   el('mt').textContent=v.name+' - Full candidate tree '+v.version;
   el('genusMethods').innerHTML='<h3>Full candidate tree</h3><p>This view uses the whole-genus tree from the candidate report. The midpoint root is for display. Filters keep the original branches and group labels.</p><p>Stars identify the '+Number(v.r)+' representatives in this tree. Group review highlights tips reported by the whole-genus check. The check covers whole species nested in a different group. The placement alone does not establish misclassification or recombination.</p>'+
@@ -2235,7 +2285,7 @@ async function display(id,navigation={}){
  el('home').setAttribute('aria-pressed','false');el('picker').value=id;
  el('picker').hidden=el('reset').hidden=el('about').hidden=false;controls(true);
  if(preview)el('picker').hidden=true;
- document.title=view.json.meta.title+(preview?' - Provisional tree':'')+' - SCANellome Database';reader.title=view.json.meta.title+' in Auspice';
+ document.title=view.json.meta.title+(preview&&!view.preview.targeted?' - Provisional tree':'')+' - SCANellome Database';reader.title=view.json.meta.title+' in Auspice';
  setInfo(view);
  el('alignmentStatus').hidden=true;
  try{
@@ -2267,6 +2317,7 @@ reader.addEventListener('load',()=>{
  if(protein){
   if(JSON.parse(doc.getElementById('scan-navigation').textContent).ticket!==serial)return;
   branchSupport(reader.contentWindow);
+  targetIQ?.attach(reader.contentWindow);
  }
  followTreeScroll(doc);
  el('terms').textContent=doc.getElementById('auspice-licenses').textContent;
@@ -2288,7 +2339,7 @@ addEventListener('message',event=>{
  const query=new URLSearchParams(event.data.query);
  setGroupControls(query.get('f_group')||'',query.get('f_species')||'');
 });
-const filename=()=>'SCANellome-'+view.name+(preview&&view.preview.group?'-group-'+view.preview.group:'')+'-'+view.version+(view.preview?.whole_tree?'-full-tree':preview?'-preview':'');
+const filename=()=>'SCANellome-'+view.name+(preview&&view.preview.group?'-group-'+view.preview.group:'')+'-'+view.version+(view.preview?.whole_tree?'-full-tree':view.preview?.targeted?'-targeted':preview?'-preview':'');
 const treeFilename=()=>filename()+(view.molecule?'-'+treeEngine+'-'+view.molecule.toUpperCase():'');
 el('json').onclick=()=>save(treeFilename()+'.json',JSON.stringify(view.json),'application/json');
 el('nwk').onclick=()=>save(treeFilename()+'.nwk',view.newick);
