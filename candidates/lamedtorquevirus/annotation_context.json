@@ -1,8 +1,8 @@
 {
   "clusters": {
     "MN774989": {
-      "cluster_sha256": "cce912b17b3f1669e830543e04989c0b5ae0f6dbc25eb1566e879d7ba014d6e4",
-      "count": 7,
+      "cluster_sha256": "32e2b010be3d7ba1ed8c7073c9ce9bb5e26ae0bbfee2ab054e1c6b62e358208f",
+      "count": 8,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
@@ -15,7 +15,8 @@
         "MN780446",
         "MN780447",
         "MN780448",
-        "MN780457"
+        "MN780457",
+        "PZ726460"
       ],
       "representative": "MN774989",
       "sequence_sha256": "c9cd4f4dca2e122cf130fb426ed7e53d460cde9af30cf089a7efbe5c2ffef35c",
@@ -27,7 +28,8 @@
         "MN780446": "n/a",
         "MN780447": "n/a",
         "MN780448": "n/a",
-        "MN780457": "n/a"
+        "MN780457": "n/a",
+        "PZ726460": "n/a"
       }
     },
     "MN780433": {
@@ -69,8 +71,8 @@
       }
     },
     "MN780435": {
-      "cluster_sha256": "4ac1b697e019abbbb0ad6d762c64adc33085c13b6066dc2eef91ef29379464a2",
-      "count": 9,
+      "cluster_sha256": "eddf9f1d2cc078cd5c9e7d10d77a365baebd82393ca9db2fd24aad51106f90d7",
+      "count": 10,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
@@ -85,7 +87,8 @@
         "OL694780",
         "PP728778",
         "PV858772",
-        "PV859358"
+        "PV859358",
+        "PZ726633"
       ],
       "representative": "MN780435",
       "sequence_sha256": "299a629bb852471c29fbbaa23c4657d4841867d2b06225f3e096e77c301d83c5",
@@ -99,25 +102,30 @@
         "OL694780": "n/a",
         "PP728778": "n/a",
         "PV858772": "n/a",
-        "PV859358": "n/a"
+        "PV859358": "n/a",
+        "PZ726633": "n/a"
       }
     },
     "MN780450": {
-      "cluster_sha256": "d98933e8bf1d7a58e6ece908904d7e631fcbea7e20254ce848d24da58896447d",
-      "count": 1,
+      "cluster_sha256": "ae9af0ce138e994987a0c1b53a36dcd6b15ed09865e9841b446363085d879c55",
+      "count": 3,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
       ],
       "group": "n/a",
       "members": [
-        "MN780450"
+        "MN780450",
+        "PZ726485",
+        "PZ726634"
       ],
       "representative": "MN780450",
       "sequence_sha256": "1773b7f0c1f0c96081ab9216ab32017875858d0d1ccff0561a7a22512b90d256",
       "species": "Lamedtorquevirus_hominid11",
       "values": {
-        "MN780450": "n/a"
+        "MN780450": "n/a",
+        "PZ726485": "n/a",
+        "PZ726634": "n/a"
       }
     },
     "MN780462": {
@@ -143,8 +151,8 @@
       }
     },
     "PP857193": {
-      "cluster_sha256": "8d698da41b8b2dd45d257bf7e9aa4dbd0aaf00760f0a0cd06f2090a88b12cba3",
-      "count": 10,
+      "cluster_sha256": "391e951ebea8d891ac198bef1854255db579d89fe2f137ab6e2c8a81e475959d",
+      "count": 12,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
@@ -160,7 +168,9 @@
         "MN780476",
         "MN780477",
         "PP857193",
-        "PV679900"
+        "PV679900",
+        "PZ726330",
+        "PZ726664"
       ],
       "representative": "PP857193",
       "sequence_sha256": "31f57d6363ebecbec29eed03a604d877778a7486d3ac2f42d55a3a1f56859149",
@@ -175,12 +185,14 @@
         "MN780476": "n/a",
         "MN780477": "n/a",
         "PP857193": "n/a",
-        "PV679900": "n/a"
+        "PV679900": "n/a",
+        "PZ726330": "n/a",
+        "PZ726664": "n/a"
       }
     }
   },
   "conflicts": {},
-  "generation": 2,
+  "generation": 3,
   "genus": "Lamedtorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -224,11 +236,17 @@
     "PV679900": "Homo_sapiens",
     "PV858772": "Homo_sapiens",
     "PV859358": "Homo_sapiens",
-    "PV860182": "Homo_sapiens"
+    "PV860182": "Homo_sapiens",
+    "PZ726330": "Homo_sapiens",
+    "PZ726460": "Homo_sapiens",
+    "PZ726485": "Homo_sapiens",
+    "PZ726633": "Homo_sapiens",
+    "PZ726634": "Homo_sapiens",
+    "PZ726664": "Homo_sapiens"
   },
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Lamedtorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "f55fb45c92832bdf402fc4021db624660c058aa26bc764d59db5d7d0e7358237",
-  "target_version": "2025.4"
+  "state_sha256": "301647a3a95cb644ebccdbd2969733c7866ad9187257e7734e172fbcf57a1b08",
+  "target_version": "2026.2"
 }
