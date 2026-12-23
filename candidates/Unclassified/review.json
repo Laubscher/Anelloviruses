@@ -227,6 +227,35 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 1936,
+            "genus": "Thetatorquevirus",
+            "identity": 55.84,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1081,
+            "reference": "JN704611"
+          },
+          {
+            "denominator": 1982,
+            "genus": "Thetatorquevirus",
+            "identity": 55.7,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1104,
+            "reference": "MK012439"
+          },
+          {
+            "denominator": 1770,
+            "genus": "Thetatorquevirus",
+            "identity": 48.02,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 850,
+            "reference": "MK012446"
+          }
+        ],
+        "placement_sha256": "bf06d69c47806fba5819d5ce4a1970bee271d41c5c5e499666edeea98a8fd0f4"
+      },
       "reasons": [
         "no_hit"
       ],
@@ -246,6 +275,89 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 2326,
+            "genus": "Alphatorquevirus",
+            "identity": 67.97,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1581,
+            "reference": "AF435014"
+          },
+          {
+            "denominator": 2398,
+            "genus": "Alphatorquevirus",
+            "identity": 62.64,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1502,
+            "reference": "KJ082064"
+          },
+          {
+            "denominator": 2379,
+            "genus": "Alphatorquevirus",
+            "identity": 62.55,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1488,
+            "reference": "AB049608"
+          },
+          {
+            "denominator": 2403,
+            "genus": "Alphatorquevirus",
+            "identity": 62.21,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1495,
+            "reference": "AB041957"
+          },
+          {
+            "denominator": 2417,
+            "genus": "Alphatorquevirus",
+            "identity": 61.56,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1488,
+            "reference": "AB064607"
+          },
+          {
+            "denominator": 2406,
+            "genus": "Alphatorquevirus",
+            "identity": 61.18,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1472,
+            "reference": "AY666122"
+          },
+          {
+            "denominator": 2489,
+            "genus": "Alphatorquevirus",
+            "identity": 60.79,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1513,
+            "reference": "AB041007"
+          }
+        ],
+        "placement_sha256": "b1876f5a8314fcbb9dc4686ab741b7dcdf59e23f78c10dffc837f10de4f7c50a",
+        "species_review": {
+          "compared": 6801,
+          "genus": "Alphatorquevirus",
+          "hits": [
+            {
+              "above": 48,
+              "denominator": 2337,
+              "identity": 70.38939,
+              "matches": 1645,
+              "reference": "MN767611",
+              "species": "Alphatorquevirus_homin7",
+              "total": 220
+            }
+          ],
+          "method": "2026-12-23-nt-direct1",
+          "method_sha256": "992a4080b920a84fa205414b2c94509cf466a5594dc1b9b064df2ee6c2697d97",
+          "references_sha256": "a602b4393a73541946500487b35fd25af94ebe433c7fd786cd174ed4f2ba4388",
+          "sequence_sha256": "c5ee76f27bbbd1ff9536bca0f4c0bd3e36e9ce785fb857c7274499305bcc7cf8",
+          "status": "single_species",
+          "total": 6801,
+          "version": "PZ726337.1"
+        }
+      },
       "reasons": [
         "no_hit"
       ],
@@ -368,6 +480,71 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 2367,
+            "genus": "Alphatorquevirus",
+            "identity": 62.15,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1471,
+            "reference": "KP296857"
+          },
+          {
+            "denominator": 2488,
+            "genus": "Alphatorquevirus",
+            "identity": 59.45,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1479,
+            "reference": "KP296853"
+          },
+          {
+            "denominator": 2398,
+            "genus": "Alphatorquevirus",
+            "identity": 59.42,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1425,
+            "reference": "KP296856"
+          },
+          {
+            "denominator": 2473,
+            "genus": "Alphatorquevirus",
+            "identity": 58.59,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1449,
+            "reference": "KP296854"
+          },
+          {
+            "denominator": 2402,
+            "genus": "Alphatorquevirus",
+            "identity": 58.41,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1403,
+            "reference": "AB041959"
+          },
+          {
+            "denominator": 2410,
+            "genus": "Alphatorquevirus",
+            "identity": 58.26,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1404,
+            "reference": "AB041958"
+          }
+        ],
+        "placement_sha256": "f3319cdd370c2246a6bb4104d6b017acbf1a2b1f4b81a13948fc98e21408f1a1",
+        "species_review": {
+          "compared": 6801,
+          "genus": "Alphatorquevirus",
+          "hits": [],
+          "method": "2026-12-23-nt-direct1",
+          "method_sha256": "992a4080b920a84fa205414b2c94509cf466a5594dc1b9b064df2ee6c2697d97",
+          "references_sha256": "a602b4393a73541946500487b35fd25af94ebe433c7fd786cd174ed4f2ba4388",
+          "sequence_sha256": "6928e5f5abc7ea45983bdecc3bc0507e30356252fc411600cde35e942ff48ef9",
+          "status": "no_hit",
+          "total": 6801,
+          "version": "PZ016448.1"
+        }
+      },
       "reasons": [
         "no_hit"
       ],
@@ -387,6 +564,35 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 2078,
+            "genus": "Thetatorquevirus",
+            "identity": 54.19,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1126,
+            "reference": "JN704611"
+          },
+          {
+            "denominator": 2121,
+            "genus": "Thetatorquevirus",
+            "identity": 53.7,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1139,
+            "reference": "MK012439"
+          },
+          {
+            "denominator": 1992,
+            "genus": "Thetatorquevirus",
+            "identity": 44.63,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 889,
+            "reference": "MK012446"
+          }
+        ],
+        "placement_sha256": "fe99fae413ee7e667e5516ef57c5f652711ce11c29dc0d8b3dd75a728afdc964"
+      },
       "reasons": [
         "no_hit"
       ],
@@ -406,6 +612,39 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 2502,
+            "genus": "Alphatorquevirus",
+            "identity": 65.31,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1634,
+            "reference": "KP296853"
+          },
+          {
+            "denominator": 2474,
+            "genus": "Alphatorquevirus",
+            "identity": 65.2,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1613,
+            "reference": "KP296854"
+          }
+        ],
+        "placement_sha256": "ac34ede149f5cf09a069a453b425eff1d78707858f7f9c92cadebed61cc90b68",
+        "species_review": {
+          "compared": 6801,
+          "genus": "Alphatorquevirus",
+          "hits": [],
+          "method": "2026-12-23-nt-direct1",
+          "method_sha256": "992a4080b920a84fa205414b2c94509cf466a5594dc1b9b064df2ee6c2697d97",
+          "references_sha256": "a602b4393a73541946500487b35fd25af94ebe433c7fd786cd174ed4f2ba4388",
+          "sequence_sha256": "6ca7c12f3524ffe161d4f7338819ce6050f6b89167a9bb56ed6dbeb71f3b5773",
+          "status": "no_hit",
+          "total": 6801,
+          "version": "PZ016451.1"
+        }
+      },
       "reasons": [
         "no_hit"
       ],
@@ -425,6 +664,39 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 2504,
+            "genus": "Alphatorquevirus",
+            "identity": 63.18,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1582,
+            "reference": "KP296853"
+          },
+          {
+            "denominator": 2482,
+            "genus": "Alphatorquevirus",
+            "identity": 62.41,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1549,
+            "reference": "KP296854"
+          }
+        ],
+        "placement_sha256": "df359ec7d0d4454b98ed767af78e4c647fa7f6af752e8c9ef790fc0ebec17230",
+        "species_review": {
+          "compared": 6801,
+          "genus": "Alphatorquevirus",
+          "hits": [],
+          "method": "2026-12-23-nt-direct1",
+          "method_sha256": "992a4080b920a84fa205414b2c94509cf466a5594dc1b9b064df2ee6c2697d97",
+          "references_sha256": "a602b4393a73541946500487b35fd25af94ebe433c7fd786cd174ed4f2ba4388",
+          "sequence_sha256": "91389ea9f3f9e2aa3a263384a46e08b6bdc0abe24c9434383d2beabecd899bbb",
+          "status": "no_hit",
+          "total": 6801,
+          "version": "PZ016453.1"
+        }
+      },
       "reasons": [
         "no_hit"
       ],
@@ -464,6 +736,71 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 2368,
+            "genus": "Alphatorquevirus",
+            "identity": 62.2,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1473,
+            "reference": "KP296857"
+          },
+          {
+            "denominator": 2489,
+            "genus": "Alphatorquevirus",
+            "identity": 59.42,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1479,
+            "reference": "KP296853"
+          },
+          {
+            "denominator": 2400,
+            "genus": "Alphatorquevirus",
+            "identity": 59.38,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1425,
+            "reference": "KP296856"
+          },
+          {
+            "denominator": 2475,
+            "genus": "Alphatorquevirus",
+            "identity": 58.51,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1448,
+            "reference": "KP296854"
+          },
+          {
+            "denominator": 2405,
+            "genus": "Alphatorquevirus",
+            "identity": 58.38,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1404,
+            "reference": "AB041959"
+          },
+          {
+            "denominator": 2413,
+            "genus": "Alphatorquevirus",
+            "identity": 58.31,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1407,
+            "reference": "AB041958"
+          }
+        ],
+        "placement_sha256": "1d2ac3f782a37e9fb1f79b7983de88fdaf2e4b28a2f0d121f377189784d5cf16",
+        "species_review": {
+          "compared": 6801,
+          "genus": "Alphatorquevirus",
+          "hits": [],
+          "method": "2026-12-23-nt-direct1",
+          "method_sha256": "992a4080b920a84fa205414b2c94509cf466a5594dc1b9b064df2ee6c2697d97",
+          "references_sha256": "a602b4393a73541946500487b35fd25af94ebe433c7fd786cd174ed4f2ba4388",
+          "sequence_sha256": "3b6f4ad4133e2233c7489cdc6ac60e092621050ca4a2ef610a8aaf3a975a428d",
+          "status": "no_hit",
+          "total": 6801,
+          "version": "PZ016449.1"
+        }
+      },
       "reasons": [
         "no_hit"
       ],
@@ -568,6 +905,39 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 2507,
+            "genus": "Alphatorquevirus",
+            "identity": 63.22,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1585,
+            "reference": "KP296853"
+          },
+          {
+            "denominator": 2482,
+            "genus": "Alphatorquevirus",
+            "identity": 62.41,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1549,
+            "reference": "KP296854"
+          }
+        ],
+        "placement_sha256": "4aaefac839c2e5b4952be0cc62f718cab0981b0e9fa8bbcccdf1bd44a3daeb9f",
+        "species_review": {
+          "compared": 6801,
+          "genus": "Alphatorquevirus",
+          "hits": [],
+          "method": "2026-12-23-nt-direct1",
+          "method_sha256": "992a4080b920a84fa205414b2c94509cf466a5594dc1b9b064df2ee6c2697d97",
+          "references_sha256": "a602b4393a73541946500487b35fd25af94ebe433c7fd786cd174ed4f2ba4388",
+          "sequence_sha256": "9d2eee1628b14875997137d283c0a8ff70653094b1d5fdddfd484b9f0b25afe1",
+          "status": "no_hit",
+          "total": 6801,
+          "version": "PZ016452.1"
+        }
+      },
       "reasons": [
         "no_hit"
       ],
@@ -778,6 +1148,35 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 1935,
+            "genus": "Thetatorquevirus",
+            "identity": 55.97,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1083,
+            "reference": "JN704611"
+          },
+          {
+            "denominator": 1991,
+            "genus": "Thetatorquevirus",
+            "identity": 55.3,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1101,
+            "reference": "MK012439"
+          },
+          {
+            "denominator": 1794,
+            "genus": "Thetatorquevirus",
+            "identity": 47.88,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 859,
+            "reference": "MK012446"
+          }
+        ],
+        "placement_sha256": "2744b066f417b0c0cc5e7a69beea5907379613ec1d2f7d7108a663d655be6704"
+      },
       "reasons": [
         "no_hit"
       ],
@@ -822,6 +1221,58 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 2131,
+            "genus": "Hetorquevirus",
+            "identity": 73.11,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1558,
+            "reference": "MN769899"
+          },
+          {
+            "denominator": 2155,
+            "genus": "Hetorquevirus",
+            "identity": 68.63,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1479,
+            "reference": "MN769225"
+          }
+        ],
+        "placement_sha256": "fe13948cb66f980748a4a02320036420cd48b93d5d4d6850fac16ef2b43d5be1",
+        "species_review": {
+          "compared": 91,
+          "genus": "Hetorquevirus",
+          "hits": [
+            {
+              "above": 17,
+              "denominator": 2132,
+              "identity": 73.26454,
+              "matches": 1562,
+              "reference": "PZ726655",
+              "species": "Hetorquevirus_hominid5",
+              "total": 17
+            },
+            {
+              "above": 9,
+              "denominator": 2165,
+              "identity": 69.65358,
+              "matches": 1508,
+              "reference": "MN772478",
+              "species": "Hetorquevirus_hominid6",
+              "total": 38
+            }
+          ],
+          "method": "2026-12-23-nt-direct1",
+          "method_sha256": "992a4080b920a84fa205414b2c94509cf466a5594dc1b9b064df2ee6c2697d97",
+          "references_sha256": "65bee0290d64978463c201611c46cbee093dcc58a642a399b159dfd729bfdb7d",
+          "sequence_sha256": "2f2a5cbb8c9754c3ddd0a6a92922cd8c79e4fdd5be20271689f6804902f15d19",
+          "status": "multiple_species",
+          "total": 91,
+          "version": "PZ726383.1"
+        }
+      },
       "reasons": [
         "no_hit"
       ],
@@ -886,6 +1337,58 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 2131,
+            "genus": "Hetorquevirus",
+            "identity": 73.11,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1558,
+            "reference": "MN769899"
+          },
+          {
+            "denominator": 2155,
+            "genus": "Hetorquevirus",
+            "identity": 68.63,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1479,
+            "reference": "MN769225"
+          }
+        ],
+        "placement_sha256": "cd3d53424c4b6b5b987b2249007f145114e591d5e0b30257f48b2880a6624641",
+        "species_review": {
+          "compared": 91,
+          "genus": "Hetorquevirus",
+          "hits": [
+            {
+              "above": 17,
+              "denominator": 2132,
+              "identity": 73.26454,
+              "matches": 1562,
+              "reference": "PZ726655",
+              "species": "Hetorquevirus_hominid5",
+              "total": 17
+            },
+            {
+              "above": 9,
+              "denominator": 2165,
+              "identity": 69.65358,
+              "matches": 1508,
+              "reference": "MN772478",
+              "species": "Hetorquevirus_hominid6",
+              "total": 38
+            }
+          ],
+          "method": "2026-12-23-nt-direct1",
+          "method_sha256": "992a4080b920a84fa205414b2c94509cf466a5594dc1b9b064df2ee6c2697d97",
+          "references_sha256": "65bee0290d64978463c201611c46cbee093dcc58a642a399b159dfd729bfdb7d",
+          "sequence_sha256": "3598169f0c7811e7bef44465c824439a7c0d5f335be2dbaeacdc2fc6a8675397",
+          "status": "multiple_species",
+          "total": 91,
+          "version": "PZ726730.1"
+        }
+      },
       "reasons": [
         "no_hit"
       ],
@@ -905,6 +1408,35 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 1981,
+            "genus": "Thetatorquevirus",
+            "identity": 55.88,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1107,
+            "reference": "MK012439"
+          },
+          {
+            "denominator": 1916,
+            "genus": "Thetatorquevirus",
+            "identity": 55.53,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1064,
+            "reference": "JN704611"
+          },
+          {
+            "denominator": 1776,
+            "genus": "Thetatorquevirus",
+            "identity": 48.14,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 855,
+            "reference": "MK012446"
+          }
+        ],
+        "placement_sha256": "1b1517c1f3153d5f08b201519c7bb9405137270a2f79364afe627894b2624475"
+      },
       "reasons": [
         "no_hit"
       ],
@@ -963,6 +1495,35 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 1916,
+            "genus": "Thetatorquevirus",
+            "identity": 56.16,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1076,
+            "reference": "JN704611"
+          },
+          {
+            "denominator": 1969,
+            "genus": "Thetatorquevirus",
+            "identity": 55.76,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1098,
+            "reference": "MK012439"
+          },
+          {
+            "denominator": 1764,
+            "genus": "Thetatorquevirus",
+            "identity": 48.07,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 848,
+            "reference": "MK012446"
+          }
+        ],
+        "placement_sha256": "eb741ff600de4596feb5278cfc82bee84ed3aa6f26d28941129d397db85a5265"
+      },
       "reasons": [
         "no_hit"
       ],
@@ -1002,6 +1563,35 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 1906,
+            "genus": "Thetatorquevirus",
+            "identity": 56.03,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1068,
+            "reference": "JN704611"
+          },
+          {
+            "denominator": 1964,
+            "genus": "Thetatorquevirus",
+            "identity": 55.75,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1095,
+            "reference": "MK012439"
+          },
+          {
+            "denominator": 1730,
+            "genus": "Thetatorquevirus",
+            "identity": 48.73,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 843,
+            "reference": "MK012446"
+          }
+        ],
+        "placement_sha256": "d9396c71e505a90cddbc921c4192dbec1c5dac3b5b84fa1c9fc84f8f26ad4494"
+      },
       "reasons": [
         "no_hit"
       ],
@@ -1061,6 +1651,90 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 2211,
+            "genus": "Betatorquevirus",
+            "identity": 64.41,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1424,
+            "reference": "KY856742"
+          },
+          {
+            "denominator": 2176,
+            "genus": "Betatorquevirus",
+            "identity": 63.65,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1385,
+            "reference": "MH017546"
+          },
+          {
+            "denominator": 2182,
+            "genus": "Betatorquevirus",
+            "identity": 63.11,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1377,
+            "reference": "MH648907"
+          },
+          {
+            "denominator": 2173,
+            "genus": "Betatorquevirus",
+            "identity": 62.86,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1366,
+            "reference": "KM259874"
+          },
+          {
+            "denominator": 2192,
+            "genus": "Betatorquevirus",
+            "identity": 62.64,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1373,
+            "reference": "JX134044"
+          },
+          {
+            "denominator": 2180,
+            "genus": "Betatorquevirus",
+            "identity": 62.16,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1355,
+            "reference": "KF764701"
+          }
+        ],
+        "placement_sha256": "42f5b004527cc7402c68fc616319529852a66edffa78396ba828c6e0da792d00",
+        "species_review": {
+          "compared": 8610,
+          "genus": "Betatorquevirus",
+          "hits": [
+            {
+              "above": 20,
+              "denominator": 2118,
+              "identity": 71.86025,
+              "matches": 1522,
+              "reference": "PZ934668",
+              "species": "Betatorquevirus_homini938",
+              "total": 20
+            },
+            {
+              "above": 1,
+              "denominator": 2148,
+              "identity": 69.18063,
+              "matches": 1486,
+              "reference": "MN772622",
+              "species": "Betatorquevirus_homini927",
+              "total": 7
+            }
+          ],
+          "method": "2026-12-23-nt-direct1",
+          "method_sha256": "992a4080b920a84fa205414b2c94509cf466a5594dc1b9b064df2ee6c2697d97",
+          "references_sha256": "fd786a1fdc99777107543f628320fddee30a7a7f08affc7be6b29de33eb97e07",
+          "sequence_sha256": "fcd04f54d70353bff7b655bc0d0c6d6307f3dd0faa5f45b95b90d1e44a8e977d",
+          "status": "multiple_species",
+          "total": 8610,
+          "version": "PZ726406.1"
+        }
+      },
       "reasons": [
         "no_hit"
       ],
@@ -1080,6 +1754,39 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 2346,
+            "genus": "Alphatorquevirus",
+            "identity": 64.75,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1519,
+            "reference": "AB041959"
+          },
+          {
+            "denominator": 2339,
+            "genus": "Alphatorquevirus",
+            "identity": 64.64,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1512,
+            "reference": "KP296856"
+          }
+        ],
+        "placement_sha256": "9d13eab98ae426536f09b3a1794ddefe06883d4e8b30c9fb1301466ce375b312",
+        "species_review": {
+          "compared": 6801,
+          "genus": "Alphatorquevirus",
+          "hits": [],
+          "method": "2026-12-23-nt-direct1",
+          "method_sha256": "992a4080b920a84fa205414b2c94509cf466a5594dc1b9b064df2ee6c2697d97",
+          "references_sha256": "a602b4393a73541946500487b35fd25af94ebe433c7fd786cd174ed4f2ba4388",
+          "sequence_sha256": "bd2ec8b849bea2c3af15c1fa7aeba8298525ecf7189ebebb6aa2defe0d363068",
+          "status": "no_hit",
+          "total": 6801,
+          "version": "PZ016450.1"
+        }
+      },
       "reasons": [
         "no_hit"
       ],
@@ -1143,6 +1850,35 @@
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
+      "projection_evidence": {
+        "identities": [
+          {
+            "denominator": 1982,
+            "genus": "Thetatorquevirus",
+            "identity": 56.46,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1119,
+            "reference": "MK012439"
+          },
+          {
+            "denominator": 1921,
+            "genus": "Thetatorquevirus",
+            "identity": 55.08,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 1058,
+            "reference": "JN704611"
+          },
+          {
+            "denominator": 1775,
+            "genus": "Thetatorquevirus",
+            "identity": 48.28,
+            "identity_method": "2026-12-23-nt-direct1",
+            "matches": 857,
+            "reference": "MK012446"
+          }
+        ],
+        "placement_sha256": "6f33938aa0b89bd43b736dbe8a8793ece5f689e312739303e51827a19bc687cc"
+      },
       "reasons": [
         "no_hit"
       ],
