@@ -113,8 +113,8 @@
       }
     },
     "MN771248": {
-      "cluster_sha256": "cb273b759b1dbd9b5273748c66f5cceaaf6dcb4491e0cd3f28eee7b4052b0023",
-      "count": 6,
+      "cluster_sha256": "819a9b664081ae31b2ec7dac70183fb7255508322f2b87153f7a1318bd39df5f",
+      "count": 8,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
@@ -126,7 +126,9 @@
         "MN771248",
         "MN771603",
         "MN772257",
-        "MN772912"
+        "MN772912",
+        "PZ726493",
+        "PZ726567"
       ],
       "representative": "MN771248",
       "sequence_sha256": "3ce3135917b31c2a746a8c403b6546d6cd4650597fe1eff224c57f6951770aec",
@@ -137,7 +139,9 @@
         "MN771248": "n/a",
         "MN771603": "n/a",
         "MN772257": "n/a",
-        "MN772912": "n/a"
+        "MN772912": "n/a",
+        "PZ726493": "n/a",
+        "PZ726567": "n/a"
       }
     },
     "MN771373": {
@@ -182,7 +186,7 @@
     }
   },
   "conflicts": {},
-  "generation": 3,
+  "generation": 4,
   "genus": "Sadetorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -227,11 +231,13 @@
     "MN774824": "Homo_sapiens",
     "MN774833": "Homo_sapiens",
     "OK574347": "Homo_sapiens",
-    "PV859901": "Homo_sapiens"
+    "PV859901": "Homo_sapiens",
+    "PZ726493": "Homo_sapiens",
+    "PZ726567": "Homo_sapiens"
   },
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Sadetorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "d6f85daf185b4dec364e68e34062462ad47b3b31981f2c36c12866cadcbdb364",
+  "state_sha256": "a5ba49f9157aff50a9236d0de8df8762a13e1768bc552bdb2b45e9c3920f82f8",
   "target_version": "2026.2"
 }

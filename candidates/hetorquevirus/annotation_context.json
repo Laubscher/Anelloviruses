@@ -31,8 +31,8 @@
       }
     },
     "MN768724": {
-      "cluster_sha256": "413ef3a7b89480e8b2b457c88d6af4acf646276b0b9a83bb85394b8af44fef7a",
-      "count": 4,
+      "cluster_sha256": "f25f0dd1f9a596b45a14082142a3b540f5fc1826f65152cfdace28b240ce83c6",
+      "count": 6,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
@@ -42,7 +42,9 @@
         "MN768724",
         "MN771334",
         "MN772478",
-        "PV860611"
+        "PV860611",
+        "PZ726611",
+        "PZ726648"
       ],
       "representative": "MN768724",
       "sequence_sha256": "5004bdb076ef615f61f091bb13a2738438a0703c635b8cbf668b8435d4ae127b",
@@ -51,12 +53,14 @@
         "MN768724": "n/a",
         "MN771334": "n/a",
         "MN772478": "n/a",
-        "PV860611": "n/a"
+        "PV860611": "n/a",
+        "PZ726611": "n/a",
+        "PZ726648": "n/a"
       }
     },
     "MN769225": {
-      "cluster_sha256": "e06afd5e7f97a22ff8279ca07ea2c986af21672f5db4b2a1420fa89fe8ff29a7",
-      "count": 28,
+      "cluster_sha256": "3df5dbb48894cefd0f3354284311aa3469c02b2d8f37d64a9f1ee1d4e4b8262e",
+      "count": 29,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
@@ -90,7 +94,8 @@
         "OZ258926",
         "PV013364",
         "PV860343",
-        "PV860952"
+        "PV860952",
+        "PZ726462"
       ],
       "representative": "MN769225",
       "sequence_sha256": "fbd6a8e693d589256a76384356fc85b65b5f876515b9b4dec960d1f734dd1861",
@@ -123,7 +128,8 @@
         "OZ258926": "n/a",
         "PV013364": "n/a",
         "PV860343": "n/a",
-        "PV860952": "n/a"
+        "PV860952": "n/a",
+        "PZ726462": "n/a"
       }
     },
     "MN769899": {
@@ -177,8 +183,8 @@
       }
     },
     "MN770270": {
-      "cluster_sha256": "05cf46be8a2bc488ed69cb28cb559774b5c2bd8cc1fb52876da2d59f9008bfe9",
-      "count": 12,
+      "cluster_sha256": "d51369b0f6670defaa119e627e269490e3928466a72c47034e9303f4b719bb73",
+      "count": 13,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
@@ -196,7 +202,8 @@
         "MN772584",
         "OZ258791",
         "OZ259003",
-        "PV858572"
+        "PV858572",
+        "PZ726716"
       ],
       "representative": "MN770270",
       "sequence_sha256": "ff6631d731be447f9f13f796073f53f5e3fcfbf8517c6f714fc99e821ad2f0c4",
@@ -213,7 +220,8 @@
         "MN772584": "n/a",
         "OZ258791": "n/a",
         "OZ259003": "n/a",
-        "PV858572": "n/a"
+        "PV858572": "n/a",
+        "PZ726716": "n/a"
       }
     },
     "MN771204": {
@@ -336,7 +344,7 @@
     }
   },
   "conflicts": {},
-  "generation": 3,
+  "generation": 4,
   "genus": "Hetorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -424,13 +432,17 @@
     "PV860808": "Homo_sapiens",
     "PV860952": "Homo_sapiens",
     "PV861302": "Homo_sapiens",
+    "PZ726462": "Homo_sapiens",
     "PZ726560": "Homo_sapiens",
+    "PZ726611": "Homo_sapiens",
+    "PZ726648": "Homo_sapiens",
     "PZ726655": "Homo_sapiens",
+    "PZ726716": "Homo_sapiens",
     "PZ934725": "Homo_sapiens"
   },
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Hetorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "cdc85a92b1b043b83b59eeaeb7b79fc7dd640102bc1bf2d853f0568526ce2404",
+  "state_sha256": "bf7f927b77b844ea16e7e4d411dae64270f5b0c702914979bcf322178ef9cab7",
   "target_version": "2026.2"
 }

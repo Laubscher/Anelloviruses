@@ -276,27 +276,27 @@
       "tree_status": "current"
     },
     "Hetorquevirus": {
-      "all_sequences_sha256": "11cfb0e053cbd3bd4af3ba5e194d5f42cdb54d7ec241f2d395e1192c9aca387a",
-      "generation": 3,
+      "all_sequences_sha256": "5b79b1ac99ff1dc5fb71faa78a644fe40ad03fba27ceb38416a6dcaf2d5a4467",
+      "generation": 4,
       "open_review": 0,
-      "producer_commit": "ea348766e74d1daed5e5d5b4a83fb4047f97c778",
+      "producer_commit": "c66c83a88ff0e3a93f5fb5cc856fbb2904915399",
       "representative_alignments": {
         "count": 10,
         "omitted": [],
         "representatives_sha256": "5bac7b97204223382861bdd7dc9e0f42b66366580245d177c62916e0be932ffc",
         "sha256": {
-          "aa": "a250af3a4e0c9c6dc09c71779e56aec800c6f650b1c24ac654d35b9a2b00e07e",
-          "nt": "e72072a15008bd5a7eb3956870856e05aefa9c7132b08c2301c61c7779d5c11f"
+          "aa": "f2f20058b2e5cbc774a00331997b80402700088c776f7a5536fd1711f7695f25",
+          "nt": "f021d81b97ab45b39ec8a4cd0c711211f823707f713ef9e5a34edd93884f3610"
         },
-        "state_sha256": "cdc85a92b1b043b83b59eeaeb7b79fc7dd640102bc1bf2d853f0568526ce2404"
+        "state_sha256": "bf7f927b77b844ea16e7e4d411dae64270f5b0c702914979bcf322178ef9cab7"
       },
       "representatives": 10,
       "representatives_sha256": "5bac7b97204223382861bdd7dc9e0f42b66366580245d177c62916e0be932ffc",
-      "sequences": 87,
-      "state_sha256": "cdc85a92b1b043b83b59eeaeb7b79fc7dd640102bc1bf2d853f0568526ce2404",
+      "sequences": 91,
+      "state_sha256": "bf7f927b77b844ea16e7e4d411dae64270f5b0c702914979bcf322178ef9cab7",
       "target_version": "2026.2",
-      "tree_generation": 3,
-      "tree_snapshot_sha256": "e973245e0545d37f9ca209c13a2e65ae1e2ed6dbfbf55b37572d2353ebefa3d4",
+      "tree_generation": 4,
+      "tree_snapshot_sha256": "c75afe0c5507f0c9dd56c524bd192683f83b8bcd2536e179d906d5ee6d50131c",
       "tree_status": "current"
     },
     "Lamedtorquevirus": {
@@ -348,27 +348,27 @@
       "tree_status": "current"
     },
     "Sadetorquevirus": {
-      "all_sequences_sha256": "275577031b8e91dc80755b8368b4923cca7ad8380d3270766894a238f3f499c2",
-      "generation": 3,
+      "all_sequences_sha256": "0af2430791b98437820e64f9605814bac6372c2f3e8bcb572f77c7e795696a0c",
+      "generation": 4,
       "open_review": 0,
-      "producer_commit": "ea348766e74d1daed5e5d5b4a83fb4047f97c778",
+      "producer_commit": "c66c83a88ff0e3a93f5fb5cc856fbb2904915399",
       "representative_alignments": {
         "count": 6,
         "omitted": [],
         "representatives_sha256": "2addba868a1a0b1052e268bfafec5d6882edc713755c82a172f18f3ce90941db",
         "sha256": {
-          "aa": "f14791c79c3726e8b97aad3e65dc2f445175368a277b4e71f3f04eb82bf93eff",
-          "nt": "98ebfd864e4e41fd6697a97bc15a08b40acb7f061a5635535abf133339c24dfc"
+          "aa": "3f386c75592ab12900c993621ceb967c56cfca19eea4c3cef66034c436853e14",
+          "nt": "cfb4f4ee6aa3371cfd18a85922d4cb8a9e25cc2f9fb5fa3edd610fb9bf36afc1"
         },
-        "state_sha256": "d6f85daf185b4dec364e68e34062462ad47b3b31981f2c36c12866cadcbdb364"
+        "state_sha256": "a5ba49f9157aff50a9236d0de8df8762a13e1768bc552bdb2b45e9c3920f82f8"
       },
       "representatives": 6,
       "representatives_sha256": "2addba868a1a0b1052e268bfafec5d6882edc713755c82a172f18f3ce90941db",
-      "sequences": 42,
-      "state_sha256": "d6f85daf185b4dec364e68e34062462ad47b3b31981f2c36c12866cadcbdb364",
+      "sequences": 44,
+      "state_sha256": "a5ba49f9157aff50a9236d0de8df8762a13e1768bc552bdb2b45e9c3920f82f8",
       "target_version": "2026.2",
-      "tree_generation": 3,
-      "tree_snapshot_sha256": "ecbe2ad4b415e3bf2a1bcb6f497ca38d3b5bca636295ae8c22891e90adb9151a",
+      "tree_generation": 4,
+      "tree_snapshot_sha256": "5f0b2418dcf8bdea39d4294b1f042c334c0aaa212c780c3c5d74614b0cf1021c",
       "tree_status": "current"
     },
     "Samektorquevirus": {
