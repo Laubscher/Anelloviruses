@@ -1,0 +1,811 @@
+accession_version	tree_genus	isolate	host	country	collection_date	sample_type	isolation_source	tissue_type	biosample	bioproject	biosample_source	biosample_tissue	reference_ids	genbank_url
+AB028668.1	Alphatorquevirus	TJN01	Homo_sapiens										972d84f9d9b45859d1a40f96 a58b3c274fb15f8241bc36d4	https://www.ncbi.nlm.nih.gov/nuccore/AB028668.1
+AB030486.1	Alphatorquevirus		Homo_sapiens										544911898314063139fa7711 fc307657a7dcb784e9a4d643	https://www.ncbi.nlm.nih.gov/nuccore/AB030486.1
+AB030487.1	Alphatorquevirus		Homo_sapiens										544911898314063139fa7711 fc307657a7dcb784e9a4d643	https://www.ncbi.nlm.nih.gov/nuccore/AB030487.1
+AB037926.1	Alphatorquevirus	s-TTV CH65-1	Pan_troglodytes										9af67d8ecd966a762a5bceff cdd04038c5d52efba2623935	https://www.ncbi.nlm.nih.gov/nuccore/AB037926.1
+AB038619.1	Alphatorquevirus	TTVsan-IR1031	Homo_sapiens										a7fe2f6e377c176f1420fa4e e974c9cb324cb8e6849727a9	https://www.ncbi.nlm.nih.gov/nuccore/AB038619.1
+AB038621.1	Alphatorquevirus	TTVyon-KC009	Homo_sapiens										a7fe2f6e377c176f1420fa4e e974c9cb324cb8e6849727a9	https://www.ncbi.nlm.nih.gov/nuccore/AB038621.1
+AB041007.1	Alphatorquevirus	VT416	Homo_sapiens										9284b2b495b6ec23c239681e eab3ec6f73c0f3bab76c99f4	https://www.ncbi.nlm.nih.gov/nuccore/AB041007.1
+AB041957.1	Alphatorquevirus	Pt-TTV6	Pan_troglodytes				chimpanzee						0618fbaf97e2b696d2217c9d 70c045121c2e3d80b04b31ee	https://www.ncbi.nlm.nih.gov/nuccore/AB041957.1
+AB041958.2	Alphatorquevirus	Mf-TTV3	Macaca_fuscata				Japanese macaque						0618fbaf97e2b696d2217c9d 70c045121c2e3d80b04b31ee	https://www.ncbi.nlm.nih.gov/nuccore/AB041958.2
+AB041959.1	Alphatorquevirus	Mf-TTV9	Macaca_fuscata				Japanese macaque						0618fbaf97e2b696d2217c9d 70c045121c2e3d80b04b31ee	https://www.ncbi.nlm.nih.gov/nuccore/AB041959.1
+AB049608.1	Alphatorquevirus	s-TTV CH71	Pan_troglodytes										63e0f770300c1f269d86418b cc8ef60b7044b0f822848baa	https://www.ncbi.nlm.nih.gov/nuccore/AB049608.1
+AB050448.1	Alphatorquevirus	TYM9	Homo_sapiens										0fcf3de884b7aaa2aabfb064 b916df19e9c6f226a89b4954	https://www.ncbi.nlm.nih.gov/nuccore/AB050448.1
+AB054648.1	Alphatorquevirus	Kt-10F	Homo_sapiens										22d3f02dbfb88a10f4ae79ee 281a080f65b4f6b2d5c174db	https://www.ncbi.nlm.nih.gov/nuccore/AB054648.1
+AB060594.1	Alphatorquevirus		Homo_sapiens										0d5eb63bd7c5569dcd89ea59 4251e462ae3fed39f9325801	https://www.ncbi.nlm.nih.gov/nuccore/AB060594.1
+AB060596.1	Alphatorquevirus		Homo_sapiens										0d5eb63bd7c5569dcd89ea59 4251e462ae3fed39f9325801	https://www.ncbi.nlm.nih.gov/nuccore/AB060596.1
+AB060597.1	Alphatorquevirus		Homo_sapiens										0d5eb63bd7c5569dcd89ea59 4251e462ae3fed39f9325801	https://www.ncbi.nlm.nih.gov/nuccore/AB060597.1
+AB064595.1	Alphatorquevirus	CT23F	Homo_sapiens	China									2165153f0c35c180cd11081d 61c3bac953010dedabfbc624	https://www.ncbi.nlm.nih.gov/nuccore/AB064595.1
+AB064598.1	Alphatorquevirus	CT43F	Homo_sapiens	China									2165153f0c35c180cd11081d 61c3bac953010dedabfbc624	https://www.ncbi.nlm.nih.gov/nuccore/AB064598.1
+AB064603.1	Alphatorquevirus	JT41F	Homo_sapiens	Japan									2165153f0c35c180cd11081d 61c3bac953010dedabfbc624	https://www.ncbi.nlm.nih.gov/nuccore/AB064603.1
+AB064604.1	Alphatorquevirus	CT39F	Homo_sapiens	China									2165153f0c35c180cd11081d 61c3bac953010dedabfbc624	https://www.ncbi.nlm.nih.gov/nuccore/AB064604.1
+AB064607.1	Alphatorquevirus	JT34F	Homo_sapiens	Japan									2165153f0c35c180cd11081d 61c3bac953010dedabfbc624	https://www.ncbi.nlm.nih.gov/nuccore/AB064607.1
+AF122918.1	Alphatorquevirus	JA2B	Homo_sapiens										8ba6114ec8709ae492265986 94264b58185fe622a1992e87	https://www.ncbi.nlm.nih.gov/nuccore/AF122918.1
+AF122920.1	Alphatorquevirus	US35	Homo_sapiens										8ba6114ec8709ae492265986 94264b58185fe622a1992e87	https://www.ncbi.nlm.nih.gov/nuccore/AF122920.1
+AF129887.1	Alphatorquevirus		Homo_sapiens	China									83c8591a85415c6d5d5a5c1a 8756890d78b9b55412b123c5	https://www.ncbi.nlm.nih.gov/nuccore/AF129887.1
+AF315076.1	Alphatorquevirus		Homo_sapiens										266e3c7363c1ce36d9bc1d26 5f88514e083cfbcd1a3bdf9d	https://www.ncbi.nlm.nih.gov/nuccore/AF315076.1
+AF345527.1	Alphatorquevirus	TCHN-C2	Homo_sapiens										234c9faaa788ef5d9059eddc f028225f11e3e1d8561b351d	https://www.ncbi.nlm.nih.gov/nuccore/AF345527.1
+AF345529.1	Alphatorquevirus	TCHN-G2	Homo_sapiens										234c9faaa788ef5d9059eddc f028225f11e3e1d8561b351d	https://www.ncbi.nlm.nih.gov/nuccore/AF345529.1
+AF348409.1	Alphatorquevirus	TCHN-B	Homo_sapiens	China									234c9faaa788ef5d9059eddc dff230afb74ef3273e58740e	https://www.ncbi.nlm.nih.gov/nuccore/AF348409.1
+AF435014.1	Alphatorquevirus	KAV	Homo_sapiens	Germany									04205a61358dfa3c499a3378 7788620e51dcbd6ceac49663	https://www.ncbi.nlm.nih.gov/nuccore/AF435014.1
+AJ620212.1	Alphatorquevirus	tth6	Homo_sapiens										ab5389147a6e2b2cac9565a5 fb78973e32b7166c469250a6	https://www.ncbi.nlm.nih.gov/nuccore/AJ620212.1
+AX025718.1	Alphatorquevirus		Homo_sapiens										14e3ba57212cb168e2307138	https://www.ncbi.nlm.nih.gov/nuccore/AX025718.1
+AX025830.1	Alphatorquevirus		Homo_sapiens										fa2075fc0556fd88f638c318	https://www.ncbi.nlm.nih.gov/nuccore/AX025830.1
+AY666122.2	Alphatorquevirus		Homo_sapiens	Finland									239de0823a5a476b7e9cde7a 5a7ed84672ecc4a13e6e2f31 75ece4290edaa2adfac6b153 807bae43adf39f90dab275fa 8faffdcc3dfa22d3d35847e6 e901dd17d10d079aaa2001d8 eb1bbccb0fb7d9179774d43b	https://www.ncbi.nlm.nih.gov/nuccore/AY666122.2
+AY823989.1	Alphatorquevirus	3h	Homo_sapiens	Brazil									8f45377d0f83a968d54c9ce5 dec56c2aa8022864a4067b1e	https://www.ncbi.nlm.nih.gov/nuccore/AY823989.1
+BK069050.1	Alphatorquevirus	SRR10951765_NODE_1335	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069050.1
+BK069062.1	Alphatorquevirus	SRR2037083_NODE_1225	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069062.1
+BK069066.1	Alphatorquevirus	SRR2037083_NODE_1247	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069066.1
+BK069071.1	Alphatorquevirus	SRR2037083_NODE_1286	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069071.1
+BK069074.1	Alphatorquevirus	SRR2037083_NODE_1299	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069074.1
+BK069076.1	Alphatorquevirus	SRR2037083_NODE_1336	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069076.1
+BK069077.1	Alphatorquevirus	SRR2037083_NODE_1340	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069077.1
+BK069079.1	Alphatorquevirus	SRR2037083_NODE_1351	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069079.1
+BK069088.1	Alphatorquevirus	SRR2037083_NODE_1418	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069088.1
+BK069096.1	Alphatorquevirus	SRR2037083_NODE_1542	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069096.1
+BK069149.1	Alphatorquevirus	SRR2037084_NODE_664	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069149.1
+BK069151.1	Alphatorquevirus	SRR2037084_NODE_680	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069151.1
+BK069155.1	Alphatorquevirus	SRR2037084_NODE_720	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069155.1
+BK069156.1	Alphatorquevirus	SRR2037084_NODE_721	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069156.1
+BK069181.1	Alphatorquevirus	SRR2037085_NODE_4450	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069181.1
+BK069183.1	Alphatorquevirus	SRR2037085_NODE_4574	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069183.1
+BK069184.1	Alphatorquevirus	SRR2037085_NODE_4606	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069184.1
+BK069188.1	Alphatorquevirus	SRR2037085_NODE_4750	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069188.1
+BK069195.1	Alphatorquevirus	SRR2037085_NODE_5010	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069195.1
+BK069198.1	Alphatorquevirus	SRR2037085_NODE_5063	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069198.1
+BK069213.1	Alphatorquevirus	SRR2037085_NODE_5233	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069213.1
+BK069214.1	Alphatorquevirus	SRR2037085_NODE_5249	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069214.1
+BK069233.1	Alphatorquevirus	SRR2037085_NODE_5468	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069233.1
+BK069240.1	Alphatorquevirus	SRR2037085_NODE_5570	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069240.1
+BK069246.1	Alphatorquevirus	SRR2037085_NODE_5740	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069246.1
+BK069260.1	Samektorquevirus	SRR2037085_NODE_6154	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069260.1
+BK069279.1	Alphatorquevirus	SRR2037085_NODE_6425	Homo_sapiens			Oral specimen	oral						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069279.1
+BK069470.1	Alphatorquevirus	SRR6316221_NODE_5	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069470.1
+BK069471.1	Alphatorquevirus	SRR6316221_NODE_6	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069471.1
+BK069483.1	Alphatorquevirus	SRR6316231_NODE_5	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069483.1
+BK069550.1	Alphatorquevirus	SRR6316256_NODE_10	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069550.1
+BK069556.1	Alphatorquevirus	SRR6316257_NODE_17	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069556.1
+BK069576.1	Alphatorquevirus	SRR6316270_NODE_6	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069576.1
+BK069601.1	Alphatorquevirus	SRR6316294_NODE_2	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069601.1
+BK069608.1	Alphatorquevirus	SRR6316298_NODE_12	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069608.1
+BK069611.1	Alphatorquevirus	SRR6316298_NODE_17	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069611.1
+BK069627.1	Alphatorquevirus	SRR6316298_NODE_7	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069627.1
+BK069630.1	Alphatorquevirus	SRR6316299_NODE_14	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069630.1
+BK069631.1	Alphatorquevirus	SRR6316302_NODE_1	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069631.1
+BK069668.1	Alphatorquevirus	SRR6316316_NODE_10	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069668.1
+BK069669.1	Alphatorquevirus	SRR6316316_NODE_12	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069669.1
+BK069688.1	Alphatorquevirus	SRR7166762_NODE_22	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069688.1
+BK069716.1	Samektorquevirus	SRR7166865_NODE_11	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069716.1
+BK069746.1	Alphatorquevirus	SRR7167018_NODE_56	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069746.1
+BK069759.1	Alphatorquevirus	SRR7167078_NODE_100	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069759.1
+BK069807.1	Alphatorquevirus	SRR8862010_NODE_21	Homo_sapiens			Blood	blood						603b4cd75ff3da6157e4129f bf61f90cfe4bb5fec1c0b8b3	https://www.ncbi.nlm.nih.gov/nuccore/BK069807.1
+FJ392105.1	Alphatorquevirus	TW53A25	Homo_sapiens	Taiwan									83a8994638195e96c108ecb3 afa7821097d03f5681419a0b	https://www.ncbi.nlm.nih.gov/nuccore/FJ392105.1
+FJ392117.1	Alphatorquevirus	TW53A37	Homo_sapiens	Taiwan									787d018f63bcce6d386dbfb5 afa7821097d03f5681419a0b	https://www.ncbi.nlm.nih.gov/nuccore/FJ392117.1
+FJ426280.1	Alphatorquevirus		Homo_sapiens	United Kingdom	05-Jan-2004								53f400ad80f2a2616b513db4 6dfbe0398f04b563270aaf10	https://www.ncbi.nlm.nih.gov/nuccore/FJ426280.1
+FR751476.1	Alphatorquevirus	TTV-HD16a (gbCsCt43.2)	Homo_sapiens										af8365a30ad22b82018818ec f9cc64ca110175d2287c8663	https://www.ncbi.nlm.nih.gov/nuccore/FR751476.1
+GU797360.1	Alphatorquevirus	BIS8-17	Homo_sapiens	USA	26-Jun-2006	Plasma	plasma from patient with polycythemia vera and chronic lymphocytic leukemia						460f6f05e465a827b77d6ccb 5fe5bfb660e1ad1c47eea124	https://www.ncbi.nlm.nih.gov/nuccore/GU797360.1
+KJ082064.1	Alphatorquevirus	TTV-Hebei-1	Homo_sapiens	China	23-Oct-2013	Serum	serum						7826ba685f58cbdd72f09bb0	https://www.ncbi.nlm.nih.gov/nuccore/KJ082064.1
+KP296853.1	Alphatorquevirus	VGA00123.3	Chlorocebus_sabaeus	Gambia	2011	Plasma	plasma						70cd7ef0a6bfe00d9d8466c0 a138a03cb504efd5c17233fb	https://www.ncbi.nlm.nih.gov/nuccore/KP296853.1
+KP296854.1	Alphatorquevirus	VGA00154.2	Chlorocebus_sabaeus	Gambia	2011	Plasma	plasma						70cd7ef0a6bfe00d9d8466c0 a138a03cb504efd5c17233fb	https://www.ncbi.nlm.nih.gov/nuccore/KP296854.1
+KP296855.1	Alphatorquevirus	VWP00522.11	Chlorocebus_sabaeus	Saint Kitts and Nevis	2011	Plasma	plasma						70cd7ef0a6bfe00d9d8466c0 a138a03cb504efd5c17233fb	https://www.ncbi.nlm.nih.gov/nuccore/KP296855.1
+KP296856.1	Alphatorquevirus	VGA00120.1	Chlorocebus_sabaeus	Gambia	2011	Plasma	plasma						70cd7ef0a6bfe00d9d8466c0 a138a03cb504efd5c17233fb	https://www.ncbi.nlm.nih.gov/nuccore/KP296856.1
+KP296857.1	Alphatorquevirus	VWP00522.2	Chlorocebus_sabaeus	Saint Kitts and Nevis	2011	Plasma	plasma						70cd7ef0a6bfe00d9d8466c0 a138a03cb504efd5c17233fb	https://www.ncbi.nlm.nih.gov/nuccore/KP296857.1
+KP343820.1	Samektorquevirus	S53	Homo_sapiens	Sweden	2014								1016975e178267ddf24d404e c5e8737cd7b9c4aa8903108d	https://www.ncbi.nlm.nih.gov/nuccore/KP343820.1
+KP343839.1	Alphatorquevirus	S72	Homo_sapiens	Sweden	2014								1016975e178267ddf24d404e c5e8737cd7b9c4aa8903108d	https://www.ncbi.nlm.nih.gov/nuccore/KP343839.1
+KP343843.1	Alphatorquevirus	S76	Homo_sapiens	Sweden	2014								1016975e178267ddf24d404e c5e8737cd7b9c4aa8903108d	https://www.ncbi.nlm.nih.gov/nuccore/KP343843.1
+KP343846.1	Alphatorquevirus	S79	Homo_sapiens	Sweden	2014								1016975e178267ddf24d404e c5e8737cd7b9c4aa8903108d	https://www.ncbi.nlm.nih.gov/nuccore/KP343846.1
+KT163885.1	Alphatorquevirus	P8	Homo_sapiens			Plasma	plasma						27e8fa43e358f046d0f6f612 7b9149f426ce872fc9427ed1	https://www.ncbi.nlm.nih.gov/nuccore/KT163885.1
+KT163887.1	Alphatorquevirus	P9-2	Homo_sapiens			Plasma	plasma						27e8fa43e358f046d0f6f612 7b9149f426ce872fc9427ed1	https://www.ncbi.nlm.nih.gov/nuccore/KT163887.1
+KT163896.1	Alphatorquevirus	P13-1	Homo_sapiens			Plasma	plasma						27e8fa43e358f046d0f6f612 7b9149f426ce872fc9427ed1	https://www.ncbi.nlm.nih.gov/nuccore/KT163896.1
+KT163906.1	Alphatorquevirus	P15-4	Homo_sapiens			Plasma	plasma						27e8fa43e358f046d0f6f612 7b9149f426ce872fc9427ed1	https://www.ncbi.nlm.nih.gov/nuccore/KT163906.1
+LC385662.1	Alphatorquevirus		Homo_sapiens	Japan									741177f60a7a5614c85a7590 f0b3ee59a826e9bb88e0918c	https://www.ncbi.nlm.nih.gov/nuccore/LC385662.1
+MH648925.1	Alphatorquevirus	ctci019	Homo_sapiens	USA	01-Jun-2017	Blood	blood		SAMN08296116	PRJNA396064	Blood from W08		7b1cd1e37c26a9cb980483f1 898f0f189e1823f937c1e3db	https://www.ncbi.nlm.nih.gov/nuccore/MH648925.1
+MH649210.1	Alphatorquevirus	ctda001	Homo_sapiens	USA	01-Jun-2017	Blood	blood		SAMN08296125	PRJNA396064	Blood from W18		7b1cd1e37c26a9cb980483f1 898f0f189e1823f937c1e3db	https://www.ncbi.nlm.nih.gov/nuccore/MH649210.1
+MK212032.1	Hetorquevirus		Homo_sapiens	Viet Nam	07-Mar-2014		NT swab						6ca48adaabc096c063eb57d5 a122472816a430b775f82d0b	https://www.ncbi.nlm.nih.gov/nuccore/MK212032.1
+MK452766.1	Alphatorquevirus	M265	Sus_scrofa	South Korea	05-Sep-2017								062005345f878059265a8277 f251d4a292135bafdd483adf	https://www.ncbi.nlm.nih.gov/nuccore/MK452766.1
+MN116509.1	Alphatorquevirus	TTVMY02	Homo_sapiens	Malaysia	2018	Plasma	Hepatitis-infected plasma						9e6ee816fb2b5f3728396e9c	https://www.ncbi.nlm.nih.gov/nuccore/MN116509.1
+MN765195.1	Alphatorquevirus	SAfiA-361-13	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765195.1
+MN765197.1	Alphatorquevirus	SAfiA-822-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765197.1
+MN765198.1	Alphatorquevirus	SAfiA-572-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765198.1
+MN765200.1	Alphatorquevirus	SAfiA-577-38	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765200.1
+MN765202.1	Alphatorquevirus	SAfiA-802-2	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765202.1
+MN765205.1	Alphatorquevirus	SAfiA-374-2	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765205.1
+MN765208.1	Alphatorquevirus	SAfiA-389-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765208.1
+MN765232.1	Alphatorquevirus	SAfiA-656-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765232.1
+MN765238.1	Alphatorquevirus	SAfiA-69B-75	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765238.1
+MN765247.1	Alphatorquevirus	SAfiA-313A-1	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765247.1
+MN765263.1	Alphatorquevirus	SAfiA-10-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765263.1
+MN765279.1	Alphatorquevirus	SAfiA-341-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765279.1
+MN765285.1	Alphatorquevirus	SAfiA-403-8	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765285.1
+MN765322.1	Alphatorquevirus	SAfiA-122-15	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765322.1
+MN765326.1	Alphatorquevirus	SAfiA-124-16	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765326.1
+MN765328.1	Alphatorquevirus	SAfiA-124-6	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765328.1
+MN765331.1	Alphatorquevirus	SAfiA-128A-17	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765331.1
+MN765333.1	Alphatorquevirus	SAfiA-12B-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765333.1
+MN765336.1	Alphatorquevirus	SAfiA-224-6	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765336.1
+MN765342.1	Alphatorquevirus	SAfiA-245-23	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765342.1
+MN765351.1	Alphatorquevirus	SAfiA-274-21	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765351.1
+MN765352.1	Alphatorquevirus	SAfiA-277-27	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765352.1
+MN765358.1	Alphatorquevirus	SAfiA-307-1	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765358.1
+MN765366.1	Alphatorquevirus	SAfiA-316-32	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765366.1
+MN765375.1	Alphatorquevirus	SAfiA-33-6	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765375.1
+MN765388.1	Alphatorquevirus	SAfiA-366-1	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765388.1
+MN765390.1	Alphatorquevirus	SAfiA-367-23	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765390.1
+MN765400.1	Alphatorquevirus	SAfiA-385-11	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765400.1
+MN765401.1	Alphatorquevirus	SAfiA-388-10	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765401.1
+MN765406.1	Alphatorquevirus	SAfiA-390-15	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765406.1
+MN765470.1	Alphatorquevirus	SAfiA-577-87	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765470.1
+MN765489.1	Alphatorquevirus	SAfiA-640-9	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765489.1
+MN765511.1	Alphatorquevirus	SAfiA-721-17	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765511.1
+MN765542.1	Alphatorquevirus	SAfiA-10-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765542.1
+MN765560.1	Alphatorquevirus	SAfiA-245-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765560.1
+MN765571.1	Alphatorquevirus	SAfiA-306B-14	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765571.1
+MN765588.1	Alphatorquevirus	SAfiA-359-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765588.1
+MN765589.1	Alphatorquevirus	SAfiA-361-14	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765589.1
+MN765591.1	Alphatorquevirus	SAfiA-365-2	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765591.1
+MN765594.1	Alphatorquevirus	SAfiA-367-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765594.1
+MN765600.1	Alphatorquevirus	SAfiA-404-2	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765600.1
+MN765669.1	Alphatorquevirus	SAfiA-9-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765669.1
+MN765683.1	Alphatorquevirus	SAfiA-253-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765683.1
+MN765716.1	Alphatorquevirus	SAfiA-504-6	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765716.1
+MN765724.1	Alphatorquevirus	SAfiA-547-9	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765724.1
+MN765731.1	Alphatorquevirus	SAfiA-569-136	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765731.1
+MN765733.1	Alphatorquevirus	SAfiA-587-70	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765733.1
+MN765777.1	Alphatorquevirus	SAfiA-128B-2	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765777.1
+MN765781.1	Alphatorquevirus	SAfiA-241-12	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765781.1
+MN765782.1	Alphatorquevirus	SAfiA-242-32	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765782.1
+MN765789.1	Alphatorquevirus	SAfiA-301-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765789.1
+MN765792.1	Alphatorquevirus	SAfiA-317-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765792.1
+MN765800.1	Alphatorquevirus	SAfiA-367-41	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765800.1
+MN765807.1	Alphatorquevirus	SAfiA-389-9	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765807.1
+MN765809.1	Alphatorquevirus	SAfiA-392-20	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765809.1
+MN765855.1	Alphatorquevirus	SAfiA-679-6	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765855.1
+MN765860.1	Alphatorquevirus	SAfiA-123-18	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765860.1
+MN765861.1	Alphatorquevirus	SAfiA-128A-22	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765861.1
+MN765925.1	Alphatorquevirus	SAfiA-61-8	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765925.1
+MN765936.1	Alphatorquevirus	SAfiA-69B-10	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765936.1
+MN765949.1	Alphatorquevirus	SAfiA-96-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765949.1
+MN765952.1	Alphatorquevirus	SAfiA-704-21	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765952.1
+MN765954.1	Alphatorquevirus	SAfiA-230-10	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765954.1
+MN765955.1	Alphatorquevirus	SAfiA-234-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765955.1
+MN765960.1	Alphatorquevirus	SAfiA-314-15	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765960.1
+MN765975.1	Alphatorquevirus	SAfiA-102-34	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765975.1
+MN765984.1	Alphatorquevirus	SAfiA-127-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765984.1
+MN765994.1	Alphatorquevirus	SAfiA-264-8	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN765994.1
+MN766095.1	Alphatorquevirus	SAfiA-807-10	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766095.1
+MN766108.1	Alphatorquevirus	SAfiA-303-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766108.1
+MN766119.1	Alphatorquevirus	SAfiA-520-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766119.1
+MN766131.1	Alphatorquevirus	SAfiA-230-16	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766131.1
+MN766135.1	Alphatorquevirus	SAfiA-252-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766135.1
+MN766152.1	Alphatorquevirus	SAfiA-107-12	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766152.1
+MN766169.1	Alphatorquevirus	SAfiA-251-15	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766169.1
+MN766174.1	Alphatorquevirus	SAfiA-256-22	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766174.1
+MN766177.1	Alphatorquevirus	SAfiA-272-9	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766177.1
+MN766188.1	Alphatorquevirus	SAfiA-306A-13	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766188.1
+MN766189.1	Alphatorquevirus	SAfiA-306A-16	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766189.1
+MN766270.1	Alphatorquevirus	SAfiA-566-11	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766270.1
+MN766287.1	Alphatorquevirus	SAfiA-621-1	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766287.1
+MN766382.1	Alphatorquevirus	SAfiA-246-2	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766382.1
+MN766383.1	Alphatorquevirus	SAfiA-251-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766383.1
+MN766384.1	Alphatorquevirus	SAfiA-270-9	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766384.1
+MN766389.1	Alphatorquevirus	SAfiA-313B-14	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766389.1
+MN766394.1	Alphatorquevirus	SAfiA-358-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766394.1
+MN766406.1	Alphatorquevirus	SAfiA-642-17	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766406.1
+MN766421.1	Alphatorquevirus	SAfiA-127-15	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766421.1
+MN766486.1	Alphatorquevirus	SAfiA-469-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766486.1
+MN766495.1	Alphatorquevirus	SAfiA-111-6	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766495.1
+MN766500.1	Alphatorquevirus	SAfiA-128A-12	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766500.1
+MN766506.1	Alphatorquevirus	SAfiA-241-10	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766506.1
+MN766509.1	Alphatorquevirus	SAfiA-242-20	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766509.1
+MN766517.1	Alphatorquevirus	SAfiA-306A-12	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766517.1
+MN766522.1	Alphatorquevirus	SAfiA-313A-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766522.1
+MN766535.1	Alphatorquevirus	SAfiA-346-24	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766535.1
+MN766569.1	Alphatorquevirus	SAfiA-487-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766569.1
+MN766583.1	Alphatorquevirus	SAfiA-543-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766583.1
+MN766587.1	Alphatorquevirus	SAfiA-577-69	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766587.1
+MN766595.1	Alphatorquevirus	SAfiA-598-1	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766595.1
+MN766621.1	Alphatorquevirus	SAfiA-773-2	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766621.1
+MN766644.1	Alphatorquevirus	SAfiA-95A-11	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766644.1
+MN766654.1	Alphatorquevirus	SAfiA-233-9	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766654.1
+MN766662.1	Alphatorquevirus	SAfiA-265-25	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766662.1
+MN766663.1	Alphatorquevirus	SAfiA-270-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766663.1
+MN766670.1	Alphatorquevirus	SAfiA-31-24	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766670.1
+MN766671.1	Alphatorquevirus	SAfiA-313A-17	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766671.1
+MN766678.1	Alphatorquevirus	SAfiA-339-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766678.1
+MN766697.1	Alphatorquevirus	SAfiA-47-20	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766697.1
+MN766759.1	Alphatorquevirus	SAfiA-130-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766759.1
+MN766763.1	Alphatorquevirus	SAfiA-235-47	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766763.1
+MN766767.1	Alphatorquevirus	SAfiA-251-2	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766767.1
+MN766768.1	Alphatorquevirus	SAfiA-252-9	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766768.1
+MN766782.1	Alphatorquevirus	SAfiA-350-26	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766782.1
+MN766793.1	Alphatorquevirus	SAfiA-414-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766793.1
+MN766849.1	Alphatorquevirus	SAfiA-273-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766849.1
+MN766885.1	Alphatorquevirus	SAfiA-369-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766885.1
+MN766931.1	Alphatorquevirus	SAfiA-650-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766931.1
+MN766947.1	Alphatorquevirus	SAfiA-761-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766947.1
+MN766980.1	Alphatorquevirus	SAfiA-338-2	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN766980.1
+MN767000.1	Alphatorquevirus	SAfiA-278-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767000.1
+MN767003.1	Alphatorquevirus	SAfiA-300-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767003.1
+MN767058.1	Alphatorquevirus	SAfiA-642-15	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767058.1
+MN767069.1	Alphatorquevirus	SAfiA-770-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767069.1
+MN767089.1	Alphatorquevirus	SAfiA-892-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767089.1
+MN767090.1	Alphatorquevirus	SAfiA-895-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767090.1
+MN767091.1	Alphatorquevirus	SAfiA-899-10	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767091.1
+MN767096.1	Alphatorquevirus	SAfiA-96-8	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767096.1
+MN767097.1	Alphatorquevirus	SAfiA-98-10	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767097.1
+MN767102.1	Alphatorquevirus	SAfiA-239-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767102.1
+MN767104.1	Alphatorquevirus	SAfiA-27-14	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767104.1
+MN767106.1	Alphatorquevirus	SAfiA-346-17	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767106.1
+MN767107.1	Alphatorquevirus	SAfiA-348-1	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767107.1
+MN767110.1	Alphatorquevirus	SAfiA-352-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767110.1
+MN767122.1	Alphatorquevirus	SAfiA-626-17	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767122.1
+MN767123.1	Alphatorquevirus	SAfiA-642-1	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767123.1
+MN767135.1	Alphatorquevirus	SAfiA-899-1	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767135.1
+MN767136.1	Alphatorquevirus	SAfiA-92-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767136.1
+MN767139.1	Alphatorquevirus	SAfiA-102-55	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767139.1
+MN767156.1	Alphatorquevirus	SAfiA-106B-13	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767156.1
+MN767160.1	Alphatorquevirus	SAfiA-267-12	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767160.1
+MN767173.1	Alphatorquevirus	SAfiA-469-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767173.1
+MN767175.1	Alphatorquevirus	SAfiA-487-1	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767175.1
+MN767185.1	Alphatorquevirus	SAfiA-651-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767185.1
+MN767199.1	Alphatorquevirus	SAfiA-313A-2	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767199.1
+MN767221.1	Alphatorquevirus	SAfiA-77-25	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767221.1
+MN767242.1	Alphatorquevirus	SAfiA-116-20	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767242.1
+MN767245.1	Alphatorquevirus	SAfiA-123-11	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767245.1
+MN767247.1	Alphatorquevirus	SAfiA-128B-20	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767247.1
+MN767248.1	Alphatorquevirus	SAfiA-224-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767248.1
+MN767252.1	Alphatorquevirus	SAfiA-242-9	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767252.1
+MN767258.1	Alphatorquevirus	SAfiA-316-42	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767258.1
+MN767271.1	Alphatorquevirus	SAfiA-555-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767271.1
+MN767282.1	Alphatorquevirus	SAfiA-335-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767282.1
+MN767284.1	Alphatorquevirus	SAfiA-447-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767284.1
+MN767287.1	Alphatorquevirus	SAfiA-114-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767287.1
+MN767296.1	Alphatorquevirus	SAfiA-491-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767296.1
+MN767314.1	Alphatorquevirus	SAfiA-11-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767314.1
+MN767321.1	Alphatorquevirus	SAfiA-128A-27	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767321.1
+MN767323.1	Alphatorquevirus	SAfiA-128A-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767323.1
+MN767326.1	Alphatorquevirus	SAfiA-232-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767326.1
+MN767327.1	Alphatorquevirus	SAfiA-235-11	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767327.1
+MN767331.1	Alphatorquevirus	SAfiA-241-16	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767331.1
+MN767334.1	Alphatorquevirus	SAfiA-242-17	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767334.1
+MN767337.1	Alphatorquevirus	SAfiA-35-55	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767337.1
+MN767339.1	Alphatorquevirus	SAfiA-35-8	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767339.1
+MN767342.1	Alphatorquevirus	SAfiA-361-10	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767342.1
+MN767343.1	Alphatorquevirus	SAfiA-361-16	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767343.1
+MN767344.1	Alphatorquevirus	SAfiA-364-18	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767344.1
+MN767349.1	Alphatorquevirus	SAfiA-380-134	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767349.1
+MN767350.1	Alphatorquevirus	SAfiA-380-137	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767350.1
+MN767366.1	Alphatorquevirus	SAfiA-462-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767366.1
+MN767374.1	Alphatorquevirus	SAfiA-502-9	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767374.1
+MN767375.1	Alphatorquevirus	SAfiA-51-12	Homo_sapiens	Tanzania	2016								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767375.1
+MN767382.1	Alphatorquevirus	SAfiA-552-35	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767382.1
+MN767384.1	Alphatorquevirus	SAfiA-565-19	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767384.1
+MN767399.1	Alphatorquevirus	SAfiA-603-29	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767399.1
+MN767404.1	Alphatorquevirus	SAfiA-625-11	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767404.1
+MN767406.1	Alphatorquevirus	SAfiA-634-6	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767406.1
+MN767427.1	Alphatorquevirus	SAfiA-716-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767427.1
+MN767434.1	Alphatorquevirus	SAfiA-81-25	Homo_sapiens	Tanzania	2016								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767434.1
+MN767441.1	Alphatorquevirus	SAfiA-87-25	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767441.1
+MN767449.1	Alphatorquevirus	SAfiA-128A-2	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767449.1
+MN767450.1	Alphatorquevirus	SAfiA-13-2	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767450.1
+MN767464.1	Alphatorquevirus	SAfiA-275-18	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767464.1
+MN767473.1	Alphatorquevirus	SAfiA-487-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767473.1
+MN767481.1	Alphatorquevirus	SAfiA-615-616	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767481.1
+MN767490.1	Alphatorquevirus	SAfiA-87-78	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767490.1
+MN767494.1	Alphatorquevirus	SAfiA-278-1	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767494.1
+MN767496.1	Alphatorquevirus	SAfiA-324-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767496.1
+MN767513.1	Alphatorquevirus	SAfiA-31-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767513.1
+MN767521.1	Alphatorquevirus	SAfiA-33-9	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767521.1
+MN767525.1	Alphatorquevirus	SAfiA-346-47	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767525.1
+MN767528.1	Alphatorquevirus	SAfiA-802-1	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767528.1
+MN767534.1	Alphatorquevirus	SAfiA-721-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767534.1
+MN767540.1	Alphatorquevirus	SAfiA-898-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767540.1
+MN767541.1	Alphatorquevirus	SAfiA-235-50	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767541.1
+MN767642.1	Alphatorquevirus	SAfiA-705-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767642.1
+MN767676.1	Alphatorquevirus	SAfiA-440-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767676.1
+MN767679.1	Alphatorquevirus	SAfiA-595-35	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767679.1
+MN767689.1	Alphatorquevirus	SAfiA-535-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767689.1
+MN767719.1	Alphatorquevirus	SAfiA-458B-1	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767719.1
+MN767723.1	Alphatorquevirus	SAfiA-446-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767723.1
+MN767724.1	Alphatorquevirus	SAfiA-469-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767724.1
+MN767726.1	Alphatorquevirus	SAfiA-469-13	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767726.1
+MN767727.1	Alphatorquevirus	SAfiA-4-31	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767727.1
+MN767728.1	Alphatorquevirus	SAfiA-428-6	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767728.1
+MN767730.1	Alphatorquevirus	SAfiA-4-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767730.1
+MN767744.1	Alphatorquevirus	SAfiA-414-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767744.1
+MN767748.1	Alphatorquevirus	SAfiA-373-13	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767748.1
+MN767751.1	Alphatorquevirus	SAfiA-401-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767751.1
+MN767769.1	Alphatorquevirus	SAfiA-316-37	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767769.1
+MN767782.1	Alphatorquevirus	SAfiA-299A-2	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767782.1
+MN767816.1	Alphatorquevirus	SAfiA-332-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767816.1
+MN767827.1	Alphatorquevirus	SAfiA-108-8	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767827.1
+MN767833.1	Alphatorquevirus	SAfiA-350-29	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767833.1
+MN767850.1	Alphatorquevirus	SAfiA-582-13	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767850.1
+MN767858.1	Alphatorquevirus	SAfiA-634-16	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767858.1
+MN767877.1	Alphatorquevirus	SAfiA-604-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767877.1
+MN767934.1	Alphatorquevirus	SAfiA-726-6	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767934.1
+MN767941.1	Alphatorquevirus	SAfiA-879-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767941.1
+MN767950.1	Alphatorquevirus	SAfiA-587-192	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767950.1
+MN767974.1	Alphatorquevirus	SAfiA-657-21	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN767974.1
+MN768022.1	Alphatorquevirus	SAfiA-504-15	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768022.1
+MN768044.1	Alphatorquevirus	SAfiA-551-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768044.1
+MN768074.1	Alphatorquevirus	SAfiA-588-89	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN768074.1
+MN768111.1	Alphatorquevirus	SAfiA-678-1	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768111.1
+MN768122.1	Alphatorquevirus	SAfiA-710-0	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768122.1
+MN768160.1	Alphatorquevirus	SAfiA-868-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768160.1
+MN768172.1	Alphatorquevirus	SAfiA-4-24	Homo_sapiens	Tanzania	2015	Serum			SAMN16295779	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768172.1
+MN768176.1	Alphatorquevirus	SAfiA-124-43	Homo_sapiens	Tanzania	2015	Serum			SAMN16295905	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768176.1
+MN768181.1	Alphatorquevirus	SAfiA-275-44	Homo_sapiens	Tanzania	2015	Serum			SAMN16295991	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768181.1
+MN768185.1	Alphatorquevirus	SAfiA-333-29	Homo_sapiens	Tanzania	2015	Serum			SAMN16296049	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768185.1
+MN768186.1	Alphatorquevirus	SAfiA-341-3	Homo_sapiens	Tanzania	2015	Serum			SAMN16296057	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768186.1
+MN768192.1	Alphatorquevirus	SAfiA-391-0	Homo_sapiens	Tanzania	2015	Serum			SAMN16296107	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768192.1
+MN768194.1	Alphatorquevirus	SAfiA-397-3	Homo_sapiens	Tanzania	2015	Serum			SAMN16296113	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768194.1
+MN768195.1	Alphatorquevirus	SAfiA-417-13	Homo_sapiens	Tanzania	2015	Serum			SAMN16296133	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768195.1
+MN768202.1	Alphatorquevirus	SAfiA-523-31	Homo_sapiens	Tanzania	2015	Serum			SAMN16296236	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768202.1
+MN768217.1	Alphatorquevirus	SAfiA-595-4	Homo_sapiens	Tanzania	2015	Serum			SAMN16296307	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768217.1
+MN768238.1	Alphatorquevirus	SAfiA-131-2	Homo_sapiens	Tanzania	2015	Serum			SAMN16295912	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768238.1
+MN768245.1	Alphatorquevirus	SAfiA-35-0	Homo_sapiens	Tanzania	2015	Serum			SAMN16295810	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768245.1
+MN768249.1	Alphatorquevirus	SAfiA-369-4	Homo_sapiens	Tanzania	2015	Serum			SAMN16296085	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768249.1
+MN768269.1	Alphatorquevirus	SAfiA-611-141	Homo_sapiens	Tanzania	2015	Serum			SAMN16296323	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768269.1
+MN768278.1	Alphatorquevirus	SAfiA-81-3	Homo_sapiens	Tanzania	2016	Serum			SAMN16295860	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768278.1
+MN768284.1	Alphatorquevirus	SAfiA-10-2	Homo_sapiens	Tanzania	2015	Serum			SAMN16295785	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768284.1
+MN768288.1	Alphatorquevirus	SAfiA-112-1	Homo_sapiens	Tanzania	2015	Serum			SAMN16295895	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768288.1
+MN768289.1	Alphatorquevirus	SAfiA-112-8	Homo_sapiens	Tanzania	2015	Serum			SAMN16295895	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768289.1
+MN768292.1	Alphatorquevirus	SAfiA-116-1	Homo_sapiens	Tanzania	2015	Serum			SAMN16295898	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768292.1
+MN768302.1	Alphatorquevirus	SAfiA-126-6	Homo_sapiens	Tanzania	2015	Serum			SAMN16295907	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768302.1
+MN768303.1	Alphatorquevirus	SAfiA-128A-10	Homo_sapiens	Tanzania	2015	Serum			SAMN16295909	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768303.1
+MN768324.1	Alphatorquevirus	SAfiA-275-47	Homo_sapiens	Tanzania	2015	Serum			SAMN16295991	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768324.1
+MN768327.1	Alphatorquevirus	SAfiA-279-3	Homo_sapiens	Tanzania	2015	Serum			SAMN16295995	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768327.1
+MN768328.1	Alphatorquevirus	SAfiA-297-76	Homo_sapiens	Tanzania	2015	Serum			SAMN16296013	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768328.1
+MN768376.1	Alphatorquevirus	SAfiA-417-8	Homo_sapiens	Tanzania	2015	Serum			SAMN16296133	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768376.1
+MN768389.1	Alphatorquevirus	SAfiA-454-0	Homo_sapiens	Tanzania	2015	Serum			SAMN16296169	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768389.1
+MN768427.1	Alphatorquevirus	SAfiA-568-1	Homo_sapiens	Tanzania	2015	Serum			SAMN16296281	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768427.1
+MN768439.1	Alphatorquevirus	SAfiA-589-27	Homo_sapiens	Tanzania	2015	Serum			SAMN16296301	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768439.1
+MN768541.1	Alphatorquevirus	SAfiA-346-32	Homo_sapiens	Tanzania	2015	Serum			SAMN16296062	PRJNA666535	serum		6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768541.1
+MN768709.1	Sadetorquevirus	SAfiA-831-14	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768709.1
+MN768724.1	Hetorquevirus	SAfiA-844-6	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768724.1
+MN768947.1	Sadetorquevirus	SAfiA-271-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN768947.1
+MN769225.1	Hetorquevirus	SAfiA-346-21	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN769225.1
+MN769236.1	Sadetorquevirus	SAfiA-349-9	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN769236.1
+MN769899.1	Hetorquevirus	SAfiA-326-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN769899.1
+MN770091.1	Yodtorquevirus	SAfiA-574-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN770091.1
+MN770270.1	Hetorquevirus	SAfiA-628-47	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN770270.1
+MN771204.1	Hetorquevirus	SAfiA-393-16	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN771204.1
+MN771248.1	Sadetorquevirus	SAfiA-410-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN771248.1
+MN771277.1	Hetorquevirus	SAfiA-6-11	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN771277.1
+MN771373.1	Sadetorquevirus	SAfiA-61-11	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN771373.1
+MN771617.1	Hetorquevirus	SAfiA-234-16	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN771617.1
+MN773512.1	Hetorquevirus	SAfiA-884-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN773512.1
+MN773812.1	Yodtorquevirus	SAfiA-77-135	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN773812.1
+MN774387.1	Sadetorquevirus	SAfiA-403-17	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 a6fb8a94668faeb60d3fc60e	https://www.ncbi.nlm.nih.gov/nuccore/MN774387.1
+MN774927.1	Memtorquevirus	SAfiA-350-6	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN774927.1
+MN774929.1	Samektorquevirus	SAfiA-361-6	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN774929.1
+MN774930.1	Memtorquevirus	SAfiA-542-8	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN774930.1
+MN774932.1	Samektorquevirus	SAfiA-376-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN774932.1
+MN774933.1	Samektorquevirus	SAfiA-398-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN774933.1
+MN774934.1	Samektorquevirus	SAfiA-521-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN774934.1
+MN774938.1	Memtorquevirus	SAfiA-355-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN774938.1
+MN774939.1	Memtorquevirus	SAfiA-573-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN774939.1
+MN774956.1	Samektorquevirus	SAfiA-610-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN774956.1
+MN774959.1	Samektorquevirus	SAfiA-569-59	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN774959.1
+MN774988.1	Samektorquevirus	SAfiA-353-59	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN774988.1
+MN774989.1	Lamedtorquevirus	SAfiA-405-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN774989.1
+MN774992.1	Memtorquevirus	SAfiA-234-7	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN774992.1
+MN775059.1	Memtorquevirus	SAfiA-247-10	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN775059.1
+MN775060.1	Memtorquevirus	SAfiA-296-23	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN775060.1
+MN775061.1	Memtorquevirus	SAfiA-342-22	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN775061.1
+MN775063.1	Memtorquevirus	SAfiA-350-83	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN775063.1
+MN775064.1	Memtorquevirus	SAfiA-360-29	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN775064.1
+MN775068.1	Memtorquevirus	SAfiA-454-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN775068.1
+MN775069.1	Memtorquevirus	SAfiA-500-48	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN775069.1
+MN775076.1	Memtorquevirus	SAfiA-595-40	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN775076.1
+MN775077.1	Memtorquevirus	SAfiA-87-10	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN775077.1
+MN776113.1	Samektorquevirus	SAfiA-224-38	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN776113.1
+MN776114.1	Samektorquevirus	SAfiA-226-8	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN776114.1
+MN776116.1	Samektorquevirus	SAfiA-314-31	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN776116.1
+MN776118.1	Samektorquevirus	SAfiA-319-9	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN776118.1
+MN776120.1	Samektorquevirus	SAfiA-334-31	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN776120.1
+MN776121.1	Samektorquevirus	SAfiA-334-32	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN776121.1
+MN776128.1	Samektorquevirus	SAfiA-478-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN776128.1
+MN776131.1	Samektorquevirus	SAfiA-571-4	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN776131.1
+MN776877.1	Samektorquevirus	SAfiA-270-22	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN776877.1
+MN778903.1	Memtorquevirus	SAfiA-250-12	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN778903.1
+MN778904.1	Memtorquevirus	SAfiA-257-5	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN778904.1
+MN778905.1	Memtorquevirus	SAfiA-275-21	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN778905.1
+MN778910.1	Memtorquevirus	SAfiA-388-13	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN778910.1
+MN778911.1	Memtorquevirus	SAfiA-388-162	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN778911.1
+MN778915.1	Memtorquevirus	SAfiA-577-116	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN778915.1
+MN778918.1	Memtorquevirus	SAfiA-611-118	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN778918.1
+MN778921.1	Memtorquevirus	SAfiA-628-6	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN778921.1
+MN779237.1	Samektorquevirus	SAfiA-242-84	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN779237.1
+MN779243.1	Samektorquevirus	SAfiA-442-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN779243.1
+MN779249.1	Samektorquevirus	SAfiA-610-42	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN779249.1
+MN779252.1	Samektorquevirus	SAfiA-628-82	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN779252.1
+MN779276.1	Samektorquevirus	SAfiA-102-52	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN779276.1
+MN779281.1	Samektorquevirus	SAfiA-234-26	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN779281.1
+MN779282.1	Samektorquevirus	SAfiA-242-39	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN779282.1
+MN779286.1	Samektorquevirus	SAfiA-254-84	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN779286.1
+MN779293.1	Samektorquevirus	SAfiA-346-99	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN779293.1
+MN779299.1	Samektorquevirus	SAfiA-4-38	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN779299.1
+MN779300.1	Samektorquevirus	SAfiA-444-1	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN779300.1
+MN779304.1	Samektorquevirus	SAfiA-502-26	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN779304.1
+MN779306.1	Samektorquevirus	SAfiA-517-9	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN779306.1
+MN779310.1	Samektorquevirus	SAfiA-577-123	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN779310.1
+MN779316.1	Samektorquevirus	SAfiA-60-6	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN779316.1
+MN780433.1	Lamedtorquevirus	SAfiA-679-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN780433.1
+MN780435.1	Lamedtorquevirus	SAfiA-581-6	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN780435.1
+MN780450.1	Lamedtorquevirus	SAfiA-353-12	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN780450.1
+MN780462.1	Lamedtorquevirus	SAfiA-70-3	Homo_sapiens	Tanzania	2015								6230befd6a82e477da5d0e94 aa94da03ca3a9ca92f7683b3	https://www.ncbi.nlm.nih.gov/nuccore/MN780462.1
+MW455345.1	Alphatorquevirus	P1-c1	Homo_sapiens	Spain	2019	Blood	blood						a8102213a467946015e17487 b1a563d0559b0b3308b21ec1	https://www.ncbi.nlm.nih.gov/nuccore/MW455345.1
+MW455348.1	Alphatorquevirus	P1-c4	Homo_sapiens	Spain	2019	Blood	blood						a8102213a467946015e17487 b1a563d0559b0b3308b21ec1	https://www.ncbi.nlm.nih.gov/nuccore/MW455348.1
+MW455351.1	Alphatorquevirus	P1-c7	Homo_sapiens	Spain	2019	Blood	blood						a8102213a467946015e17487 b1a563d0559b0b3308b21ec1	https://www.ncbi.nlm.nih.gov/nuccore/MW455351.1
+MW455369.1	Alphatorquevirus	P2-c4	Homo_sapiens	Spain	2019	Blood	blood						a8102213a467946015e17487 b1a563d0559b0b3308b21ec1	https://www.ncbi.nlm.nih.gov/nuccore/MW455369.1
+MW455392.1	Alphatorquevirus	P7-c1	Homo_sapiens	Spain	2019	Blood	blood						a8102213a467946015e17487 b1a563d0559b0b3308b21ec1	https://www.ncbi.nlm.nih.gov/nuccore/MW455392.1
+MW455423.1	Alphatorquevirus	P8-c13	Homo_sapiens	Spain	2019	Blood	blood						a8102213a467946015e17487 b1a563d0559b0b3308b21ec1	https://www.ncbi.nlm.nih.gov/nuccore/MW455423.1
+MW455432.1	Alphatorquevirus	P9-c1	Homo_sapiens	Spain	2019	Blood	blood						a8102213a467946015e17487 b1a563d0559b0b3308b21ec1	https://www.ncbi.nlm.nih.gov/nuccore/MW455432.1
+MW660796.1	Alphatorquevirus	VC09N93	Homo_sapiens	Taiwan	2003	Serum	serum						09ea01bd347aecd04f743a88 c493b5b59d348fb83954a1ad	https://www.ncbi.nlm.nih.gov/nuccore/MW660796.1
+MW660797.1	Alphatorquevirus	VC09N27	Homo_sapiens	Taiwan	2003	Serum	serum						09ea01bd347aecd04f743a88 c493b5b59d348fb83954a1ad	https://www.ncbi.nlm.nih.gov/nuccore/MW660797.1
+MW660799.1	Alphatorquevirus	VC99B11	Homo_sapiens	Taiwan	2003	Serum	serum						09ea01bd347aecd04f743a88 c493b5b59d348fb83954a1ad	https://www.ncbi.nlm.nih.gov/nuccore/MW660799.1
+MW660800.1	Alphatorquevirus	VC99B03	Homo_sapiens	Taiwan	2003	Serum	serum						09ea01bd347aecd04f743a88 c493b5b59d348fb83954a1ad	https://www.ncbi.nlm.nih.gov/nuccore/MW660800.1
+MW679003.1	Alphatorquevirus	AZ1_2	Homo_sapiens	USA	06-Feb-2020	Nasopharyngeal swab	nasal pharyngeal swab		SAMN17914668	PRJNA701833	nasopharyngeal swab		a0af035a2b7f07c1ccc16f85 c2c58118ce65553d453cf79e	https://www.ncbi.nlm.nih.gov/nuccore/MW679003.1
+MW857571.1	Alphatorquevirus		Homo_sapiens	China	25-Feb-2021								2904abbdb65e09f6654ee141	https://www.ncbi.nlm.nih.gov/nuccore/MW857571.1
+MZ285970.1	Alphatorquevirus	SP2_C3	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ285970.1
+MZ285974.1	Alphatorquevirus	SP3_C2	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ285974.1
+MZ285981.1	Alphatorquevirus	SP3_C9	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ285981.1
+MZ285982.1	Alphatorquevirus	SP3_C10	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ285982.1
+MZ285985.1	Alphatorquevirus	SP3_C13	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ285985.1
+MZ285987.1	Alphatorquevirus	SP3_C16	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ285987.1
+MZ285989.1	Alphatorquevirus	SP3_C18	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ285989.1
+MZ286017.1	Alphatorquevirus	SP15_C2	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286017.1
+MZ286062.1	Alphatorquevirus	SP24_C4	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286062.1
+MZ286063.1	Alphatorquevirus	SP24_C5	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286063.1
+MZ286074.1	Alphatorquevirus	SP27_C3	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286074.1
+MZ286093.1	Alphatorquevirus	SP31_C2	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286093.1
+MZ286101.1	Alphatorquevirus	SP33_C4	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286101.1
+MZ286102.1	Alphatorquevirus	SP33_C5	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286102.1
+MZ286105.1	Alphatorquevirus	SP35_C1	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286105.1
+MZ286107.1	Alphatorquevirus	SP35_C5	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286107.1
+MZ286114.1	Alphatorquevirus	SP37_C2	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286114.1
+MZ286123.1	Alphatorquevirus	SP39_C3	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286123.1
+MZ286129.1	Alphatorquevirus	SP41_C3	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286129.1
+MZ286135.1	Alphatorquevirus	SP43_C7	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286135.1
+MZ286161.1	Alphatorquevirus	SP47_C6	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286161.1
+MZ286181.1	Alphatorquevirus	SP51_C1	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286181.1
+MZ286186.1	Alphatorquevirus	SP51_C10	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286186.1
+MZ286215.1	Alphatorquevirus	SP57_C1	Homo_sapiens	Spain	2019	Blood	blood						682000c653d26e9827683eff 79647bd85439d9be2da6820e	https://www.ncbi.nlm.nih.gov/nuccore/MZ286215.1
+MZ824777.1	Alphatorquevirus	SPI11_C1	Homo_sapiens	Spain	2020	Blood	blood		SAMN20847286	PRJNA763062	blood		a73fd58031e87e21ea06ae59	https://www.ncbi.nlm.nih.gov/nuccore/MZ824777.1
+MZ824794.1	Alphatorquevirus	SPI15_C3	Homo_sapiens	Spain	2020	Blood	blood		SAMN20847286	PRJNA763062	blood		a73fd58031e87e21ea06ae59	https://www.ncbi.nlm.nih.gov/nuccore/MZ824794.1
+MZ824802.1	Alphatorquevirus	SPI17_C3	Homo_sapiens	Spain	2020	Blood	blood		SAMN20847286	PRJNA763062	blood		a73fd58031e87e21ea06ae59	https://www.ncbi.nlm.nih.gov/nuccore/MZ824802.1
+MZ824803.1	Alphatorquevirus	SPI17_C4	Homo_sapiens	Spain	2020	Blood	blood		SAMN20847286	PRJNA763062	blood		a73fd58031e87e21ea06ae59	https://www.ncbi.nlm.nih.gov/nuccore/MZ824803.1
+MZ824811.1	Alphatorquevirus	SPI17_C14	Homo_sapiens	Spain	2020	Blood	blood		SAMN20847286	PRJNA763062	blood		a73fd58031e87e21ea06ae59	https://www.ncbi.nlm.nih.gov/nuccore/MZ824811.1
+MZ824822.1	Alphatorquevirus	SPI17_C29	Homo_sapiens	Spain	2020	Blood	blood		SAMN20847286	PRJNA763062	blood		a73fd58031e87e21ea06ae59	https://www.ncbi.nlm.nih.gov/nuccore/MZ824822.1
+MZ824850.1	Alphatorquevirus	SPI18_C2	Homo_sapiens	Spain	2020	Blood	blood		SAMN20847286	PRJNA763062	blood		a73fd58031e87e21ea06ae59	https://www.ncbi.nlm.nih.gov/nuccore/MZ824850.1
+MZ824892.1	Alphatorquevirus	SPI23_C10	Homo_sapiens	Spain	2020	Blood	blood		SAMN20847286	PRJNA763062	blood		a73fd58031e87e21ea06ae59	https://www.ncbi.nlm.nih.gov/nuccore/MZ824892.1
+MZ824918.1	Alphatorquevirus	SPI25_C5	Homo_sapiens	Spain	2020	Blood	blood		SAMN20847286	PRJNA763062	blood		a73fd58031e87e21ea06ae59	https://www.ncbi.nlm.nih.gov/nuccore/MZ824918.1
+MZ824935.1	Alphatorquevirus	SPI32_C7	Homo_sapiens	Spain	2020	Blood	blood		SAMN20847286	PRJNA763062	blood		a73fd58031e87e21ea06ae59	https://www.ncbi.nlm.nih.gov/nuccore/MZ824935.1
+MZ824948.1	Alphatorquevirus	SPI35_C2	Homo_sapiens	Spain	2020	Blood	blood		SAMN20847286	PRJNA763062	blood		a73fd58031e87e21ea06ae59	https://www.ncbi.nlm.nih.gov/nuccore/MZ824948.1
+MZ824996.1	Alphatorquevirus	SPI50_C5	Homo_sapiens	Spain	2020	Blood	blood		SAMN20847286	PRJNA763062	blood		a73fd58031e87e21ea06ae59	https://www.ncbi.nlm.nih.gov/nuccore/MZ824996.1
+MZ825018.1	Alphatorquevirus	SPI9_C3	Homo_sapiens	Spain	2020	Blood	blood		SAMN20847286	PRJNA763062	blood		a73fd58031e87e21ea06ae59	https://www.ncbi.nlm.nih.gov/nuccore/MZ825018.1
+MZ969084.1	Alphatorquevirus	P15003_1002	Homo_sapiens	Sweden	2019	Blood	blood from children with newly diagnosed pre-B acute lymphoblastic leukaemia		SAMN21025330	PRJNA758416	serum		6028585ac1aa2369550942b3	https://www.ncbi.nlm.nih.gov/nuccore/MZ969084.1
+MZ969114.1	Alphatorquevirus	P15003_1006	Homo_sapiens	Sweden	2019	Blood	blood from children with newly diagnosed pre-B acute lymphoblastic leukaemia		SAMN21025330	PRJNA758416	serum		6028585ac1aa2369550942b3	https://www.ncbi.nlm.nih.gov/nuccore/MZ969114.1
+MZ969127.1	Alphatorquevirus	P15003_1008	Homo_sapiens	Sweden	2019	Blood	blood from children with newly diagnosed pre-B acute lymphoblastic leukaemia		SAMN21025330	PRJNA758416	serum		6028585ac1aa2369550942b3	https://www.ncbi.nlm.nih.gov/nuccore/MZ969127.1
+MZ969144.1	Alphatorquevirus	P15003_1012	Homo_sapiens	Sweden	2019	Blood	blood from children with newly diagnosed pre-B acute lymphoblastic leukaemia		SAMN21025330	PRJNA758416	serum		6028585ac1aa2369550942b3	https://www.ncbi.nlm.nih.gov/nuccore/MZ969144.1
+MZ969176.1	Alphatorquevirus	P15003_1016	Homo_sapiens	Sweden	2019	Blood	blood from children with newly diagnosed pre-B acute lymphoblastic leukaemia		SAMN21025330	PRJNA758416	serum		6028585ac1aa2369550942b3	https://www.ncbi.nlm.nih.gov/nuccore/MZ969176.1
+MZ969200.1	Alphatorquevirus	P15003_1018	Homo_sapiens	Sweden	2019	Blood	blood from children with newly diagnosed pre-B acute lymphoblastic leukaemia		SAMN21025330	PRJNA758416	serum		6028585ac1aa2369550942b3	https://www.ncbi.nlm.nih.gov/nuccore/MZ969200.1
+MZ969480.1	Alphatorquevirus	P15003_1044	Homo_sapiens	Sweden	2019	Blood	blood from children with newly diagnosed pre-B acute lymphoblastic leukaemia		SAMN21025330	PRJNA758416	serum		6028585ac1aa2369550942b3	https://www.ncbi.nlm.nih.gov/nuccore/MZ969480.1
+OK574378.1	Alphatorquevirus	TF1YBNG9S	Homo_sapiens	USA		Serum	serum		SAMN18527521	PRJNA679286			d2d8ff9ec3c93f6f4375ebb4 f92b4e5fa08ec6dde956144b	https://www.ncbi.nlm.nih.gov/nuccore/OK574378.1
+OK574416.1	Alphatorquevirus	TF1YBNR9A	Homo_sapiens	USA		Serum	serum		SAMN18527542	PRJNA679286			d2d8ff9ec3c93f6f4375ebb4 f92b4e5fa08ec6dde956144b	https://www.ncbi.nlm.nih.gov/nuccore/OK574416.1
+OL548866.1	Alphatorquevirus	SAfiA-610-22	Homo_sapiens	Tanzania	2015	Serum	serum						6a183b685df4624ed7697f1f	https://www.ncbi.nlm.nih.gov/nuccore/OL548866.1
+OL548867.1	Alphatorquevirus	SAfiA-478-17	Homo_sapiens	Tanzania	2015	Serum	serum						6a183b685df4624ed7697f1f	https://www.ncbi.nlm.nih.gov/nuccore/OL548867.1
+OL548868.1	Alphatorquevirus	SAfiA-569-41	Homo_sapiens	Tanzania	2015	Serum	serum						6a183b685df4624ed7697f1f	https://www.ncbi.nlm.nih.gov/nuccore/OL548868.1
+OL694805.1	Alphatorquevirus	TTV-AMS-S1-05	Homo_sapiens	Netherlands		Blood	blood						6c6d812c5470baa207406113 956d514980ca978f75291ee1	https://www.ncbi.nlm.nih.gov/nuccore/OL694805.1
+OL694810.1	Alphatorquevirus	TTV-AMS-S1-10	Homo_sapiens	Netherlands		Blood	blood						6c6d812c5470baa207406113 956d514980ca978f75291ee1	https://www.ncbi.nlm.nih.gov/nuccore/OL694810.1
+OL694823.1	Alphatorquevirus	TTV-AMS-S1-23	Homo_sapiens	Netherlands		Blood	blood						6c6d812c5470baa207406113 956d514980ca978f75291ee1	https://www.ncbi.nlm.nih.gov/nuccore/OL694823.1
+OL694824.1	Alphatorquevirus	TTV-AMS-S1-24	Homo_sapiens	Netherlands		Blood	blood						6c6d812c5470baa207406113 956d514980ca978f75291ee1	https://www.ncbi.nlm.nih.gov/nuccore/OL694824.1
+OL694830.1	Alphatorquevirus	TTV-AMS-S1-31	Homo_sapiens	Netherlands		Blood	blood						6c6d812c5470baa207406113 956d514980ca978f75291ee1	https://www.ncbi.nlm.nih.gov/nuccore/OL694830.1
+OL694836.1	Alphatorquevirus	TTV-AMS-S2-01	Homo_sapiens	Netherlands		Blood	blood						6c6d812c5470baa207406113 956d514980ca978f75291ee1	https://www.ncbi.nlm.nih.gov/nuccore/OL694836.1
+OM030360.1	Alphatorquevirus	HumanAV1	Homo_sapiens	China	2021-03	Serum	serum		SAMN24431927	PRJNA792496	serum		f285aec975d96e5803133c9c	https://www.ncbi.nlm.nih.gov/nuccore/OM030360.1
+OM030361.1	Alphatorquevirus	HumanAV2	Homo_sapiens	China	2021-03	Serum	serum		SAMN24431927	PRJNA792496	serum		f285aec975d96e5803133c9c	https://www.ncbi.nlm.nih.gov/nuccore/OM030361.1
+OM030362.1	Alphatorquevirus	HumanAV3	Homo_sapiens	China	2021-03	Serum	serum		SAMN24431927	PRJNA792496	serum		f285aec975d96e5803133c9c	https://www.ncbi.nlm.nih.gov/nuccore/OM030362.1
+ON706339.1	Alphatorquevirus	UGA04-5	Pan_troglodytes	Uganda	2016	Plasma	plasma						34946bbe847dc1d2141d5688 addd3087d29bb158c5bff69b	https://www.ncbi.nlm.nih.gov/nuccore/ON706339.1
+OP721121.1	Alphatorquevirus	CC7_seq1	Homo_sapiens	China	2021-06-01		vagina		SAMN30247171	PRJNA868474	Vagina		686fe24d6f1c69033be8bf5e	https://www.ncbi.nlm.nih.gov/nuccore/OP721121.1
+OP721143.1	Alphatorquevirus	NT020_seq15	Homo_sapiens	China	2021-06-01		vagina		SAMN30247051	PRJNA868474	Vagina		686fe24d6f1c69033be8bf5e	https://www.ncbi.nlm.nih.gov/nuccore/OP721143.1
+OP882566.1	Alphatorquevirus	AF020	Homo_sapiens	Brazil	2022	Amniotic fluid	amniotic fluid from children with spina bifida						ab7d8ee7d66ca50708421ae8	https://www.ncbi.nlm.nih.gov/nuccore/OP882566.1
+OP985293.1	Alphatorquevirus	TTV/hb036-anello-2	Homo_sapiens	China	2018	Blood	blood						3d5324c687ed1d25240b5d52	https://www.ncbi.nlm.nih.gov/nuccore/OP985293.1
+OP985294.1	Alphatorquevirus	TTV/hb036-anello-1	Homo_sapiens	China	2018	Blood	blood						3d5324c687ed1d25240b5d52	https://www.ncbi.nlm.nih.gov/nuccore/OP985294.1
+OQ064581.1	Alphatorquevirus	TTV_SB_19	Homo_sapiens			Blood	blood						1dbec6356ca6c1eb6b5649b4 cd0c84d0a2e88e9241f7edd9	https://www.ncbi.nlm.nih.gov/nuccore/OQ064581.1
+OQ064587.1	Alphatorquevirus	TTV_SB_3	Homo_sapiens			Blood	blood						1dbec6356ca6c1eb6b5649b4 cd0c84d0a2e88e9241f7edd9	https://www.ncbi.nlm.nih.gov/nuccore/OQ064587.1
+OQ064593.1	Alphatorquevirus	TTV_SA_13	Homo_sapiens			Blood	blood						1dbec6356ca6c1eb6b5649b4 cd0c84d0a2e88e9241f7edd9	https://www.ncbi.nlm.nih.gov/nuccore/OQ064593.1
+OQ064596.1	Alphatorquevirus	TTV_SA_18	Homo_sapiens			Blood	blood						1dbec6356ca6c1eb6b5649b4 cd0c84d0a2e88e9241f7edd9	https://www.ncbi.nlm.nih.gov/nuccore/OQ064596.1
+OQ064601.1	Alphatorquevirus	TTV_SA_5	Homo_sapiens			Blood	blood						1dbec6356ca6c1eb6b5649b4 cd0c84d0a2e88e9241f7edd9	https://www.ncbi.nlm.nih.gov/nuccore/OQ064601.1
+OZ258632.1	Alphatorquevirus		Homo_sapiens	Thailand					SAMEA118254624	PRJEB89271			1d9d79b26e469f101f60bb02	https://www.ncbi.nlm.nih.gov/nuccore/OZ258632.1
+OZ258652.1	Alphatorquevirus		Homo_sapiens	Thailand					SAMEA118254624	PRJEB89271			1d9d79b26e469f101f60bb02	https://www.ncbi.nlm.nih.gov/nuccore/OZ258652.1
+OZ258655.1	Alphatorquevirus		Homo_sapiens	Thailand					SAMEA118254625	PRJEB89271			1d9d79b26e469f101f60bb02	https://www.ncbi.nlm.nih.gov/nuccore/OZ258655.1
+OZ258665.1	Alphatorquevirus		Homo_sapiens	Thailand					SAMEA118254625	PRJEB89271			1d9d79b26e469f101f60bb02	https://www.ncbi.nlm.nih.gov/nuccore/OZ258665.1
+OZ258678.1	Alphatorquevirus		Homo_sapiens	Thailand					SAMEA118254633	PRJEB89271			1d9d79b26e469f101f60bb02	https://www.ncbi.nlm.nih.gov/nuccore/OZ258678.1
+OZ258692.1	Alphatorquevirus		Homo_sapiens	Thailand					SAMEA118254640	PRJEB89271			1d9d79b26e469f101f60bb02	https://www.ncbi.nlm.nih.gov/nuccore/OZ258692.1
+OZ258693.1	Alphatorquevirus		Homo_sapiens	Thailand					SAMEA118254640	PRJEB89271			1d9d79b26e469f101f60bb02	https://www.ncbi.nlm.nih.gov/nuccore/OZ258693.1
+OZ258710.1	Alphatorquevirus		Homo_sapiens	Thailand					SAMEA118254649	PRJEB89271			1d9d79b26e469f101f60bb02	https://www.ncbi.nlm.nih.gov/nuccore/OZ258710.1
+OZ258766.1	Alphatorquevirus		Homo_sapiens	Thailand					SAMEA118254677	PRJEB89271			1d9d79b26e469f101f60bb02	https://www.ncbi.nlm.nih.gov/nuccore/OZ258766.1
+OZ258800.1	Alphatorquevirus		Homo_sapiens	Thailand					SAMEA118254693	PRJEB89271			1d9d79b26e469f101f60bb02	https://www.ncbi.nlm.nih.gov/nuccore/OZ258800.1
+OZ258816.1	Alphatorquevirus		Homo_sapiens	Thailand					SAMEA118254701	PRJEB89271			1d9d79b26e469f101f60bb02	https://www.ncbi.nlm.nih.gov/nuccore/OZ258816.1
+PP255570.1	Alphatorquevirus	67251	Homo_sapiens	Brazil	11-Mar-2020	Saliva	saliva		SAMN39611788	PRJNA1069105			d800117df9e0abd4251cf396	https://www.ncbi.nlm.nih.gov/nuccore/PP255570.1
+PP255571.1	Alphatorquevirus	67251	Homo_sapiens	Brazil	11-Mar-2020	Saliva	saliva		SAMN39611788	PRJNA1069105			d800117df9e0abd4251cf396	https://www.ncbi.nlm.nih.gov/nuccore/PP255571.1
+PP255578.1	Alphatorquevirus	67277	Homo_sapiens	Brazil	07-May-2020	Saliva	saliva		SAMN39611790	PRJNA1069105			7e90ee122231a5e6f4b0b498	https://www.ncbi.nlm.nih.gov/nuccore/PP255578.1
+PP255582.1	Alphatorquevirus	67277	Homo_sapiens	Brazil	07-May-2020	Saliva	saliva		SAMN39611790	PRJNA1069105			7e90ee122231a5e6f4b0b498	https://www.ncbi.nlm.nih.gov/nuccore/PP255582.1
+PP255583.1	Alphatorquevirus	67287	Homo_sapiens	Brazil	07-May-2020	Saliva	saliva		SAMN39611791	PRJNA1069105			7e90ee122231a5e6f4b0b498	https://www.ncbi.nlm.nih.gov/nuccore/PP255583.1
+PP255584.1	Alphatorquevirus	67287	Homo_sapiens	Brazil	07-May-2020	Saliva	saliva		SAMN39611791	PRJNA1069105			7e90ee122231a5e6f4b0b498	https://www.ncbi.nlm.nih.gov/nuccore/PP255584.1
+PP255587.1	Alphatorquevirus	67287	Homo_sapiens	Brazil	07-May-2020	Saliva	saliva		SAMN39611791	PRJNA1069105			7e90ee122231a5e6f4b0b498	https://www.ncbi.nlm.nih.gov/nuccore/PP255587.1
+PP255594.1	Alphatorquevirus	67343	Homo_sapiens	Brazil	07-May-2020	Saliva	saliva		SAMN39611794	PRJNA1069105			7e90ee122231a5e6f4b0b498	https://www.ncbi.nlm.nih.gov/nuccore/PP255594.1
+PP255607.1	Alphatorquevirus	67417	Homo_sapiens	Brazil	08-May-2020	Saliva	saliva		SAMN39611798	PRJNA1069105			f50f1379ad1088ac47b9d55e	https://www.ncbi.nlm.nih.gov/nuccore/PP255607.1
+PP255608.1	Alphatorquevirus	67417	Homo_sapiens	Brazil	08-May-2020	Saliva	saliva		SAMN39611798	PRJNA1069105			f50f1379ad1088ac47b9d55e	https://www.ncbi.nlm.nih.gov/nuccore/PP255608.1
+PP255613.1	Alphatorquevirus	67427	Homo_sapiens	Brazil	08-May-2020	Saliva	saliva		SAMN39611802	PRJNA1069105			f50f1379ad1088ac47b9d55e	https://www.ncbi.nlm.nih.gov/nuccore/PP255613.1
+PP255622.1	Alphatorquevirus	67557	Homo_sapiens	Brazil	11-May-2020	Saliva	saliva		SAMN39611805	PRJNA1069105			f50f1379ad1088ac47b9d55e	https://www.ncbi.nlm.nih.gov/nuccore/PP255622.1
+PP255623.1	Alphatorquevirus	67557	Homo_sapiens	Brazil	11-May-2020	Saliva	saliva		SAMN39611805	PRJNA1069105			f50f1379ad1088ac47b9d55e	https://www.ncbi.nlm.nih.gov/nuccore/PP255623.1
+PP255624.1	Alphatorquevirus	67557	Homo_sapiens	Brazil	11-May-2020	Saliva	saliva		SAMN39611805	PRJNA1069105			f50f1379ad1088ac47b9d55e	https://www.ncbi.nlm.nih.gov/nuccore/PP255624.1
+PP255627.1	Alphatorquevirus	67557	Homo_sapiens	Brazil	11-May-2020	Saliva	saliva		SAMN39611805	PRJNA1069105			f50f1379ad1088ac47b9d55e	https://www.ncbi.nlm.nih.gov/nuccore/PP255627.1
+PP255640.1	Alphatorquevirus	67596	Homo_sapiens	Brazil	11-May-2020	Saliva	saliva		SAMN39611813	PRJNA1069105			f50f1379ad1088ac47b9d55e	https://www.ncbi.nlm.nih.gov/nuccore/PP255640.1
+PP255647.1	Alphatorquevirus	67601	Homo_sapiens	Brazil	11-May-2020	Saliva	saliva		SAMN39611814	PRJNA1069105			f50f1379ad1088ac47b9d55e	https://www.ncbi.nlm.nih.gov/nuccore/PP255647.1
+PP255648.1	Alphatorquevirus	67601	Homo_sapiens	Brazil	11-May-2020	Saliva	saliva		SAMN39611814	PRJNA1069105			f50f1379ad1088ac47b9d55e	https://www.ncbi.nlm.nih.gov/nuccore/PP255648.1
+PP255651.1	Alphatorquevirus	67601	Homo_sapiens	Brazil	11-May-2020	Saliva	saliva		SAMN39611814	PRJNA1069105			f50f1379ad1088ac47b9d55e	https://www.ncbi.nlm.nih.gov/nuccore/PP255651.1
+PP255652.1	Alphatorquevirus	67601	Homo_sapiens	Brazil	11-May-2020	Saliva	saliva		SAMN39611814	PRJNA1069105			f50f1379ad1088ac47b9d55e	https://www.ncbi.nlm.nih.gov/nuccore/PP255652.1
+PP255655.1	Alphatorquevirus	67616-1	Homo_sapiens	Brazil	08-May-2020	Saliva	saliva		SAMN39611817	PRJNA1069105			7198cb335350b8cc05e67d23	https://www.ncbi.nlm.nih.gov/nuccore/PP255655.1
+PP255659.1	Alphatorquevirus	67617-2	Homo_sapiens	Brazil	15-May-2020	Saliva	saliva		SAMN39611818	PRJNA1069105			7198cb335350b8cc05e67d23	https://www.ncbi.nlm.nih.gov/nuccore/PP255659.1
+PP255666.1	Alphatorquevirus	67617-2	Homo_sapiens	Brazil	15-May-2020	Saliva	saliva		SAMN39611818	PRJNA1069105			7198cb335350b8cc05e67d23	https://www.ncbi.nlm.nih.gov/nuccore/PP255666.1
+PP255667.1	Alphatorquevirus	67617-2	Homo_sapiens	Brazil	15-May-2020	Saliva	saliva		SAMN39611818	PRJNA1069105			7198cb335350b8cc05e67d23	https://www.ncbi.nlm.nih.gov/nuccore/PP255667.1
+PP255672.1	Alphatorquevirus	67626-5	Homo_sapiens	Brazil	05-Jun-2020	Saliva	saliva		SAMN39611820	PRJNA1069105			7198cb335350b8cc05e67d23	https://www.ncbi.nlm.nih.gov/nuccore/PP255672.1
+PP255685.1	Alphatorquevirus	67631-1	Homo_sapiens	Brazil	11-May-2020	Saliva	saliva		SAMN39611823	PRJNA1069105			7198cb335350b8cc05e67d23	https://www.ncbi.nlm.nih.gov/nuccore/PP255685.1
+PP255686.1	Alphatorquevirus	68014-1	Homo_sapiens	Brazil	13-May-2020	Saliva	saliva		SAMN39611825	PRJNA1069105			7198cb335350b8cc05e67d23	https://www.ncbi.nlm.nih.gov/nuccore/PP255686.1
+PP255688.1	Alphatorquevirus	68016-1	Homo_sapiens	Brazil	13-May-2020	Saliva	saliva		SAMN39611826	PRJNA1069105			7198cb335350b8cc05e67d23	https://www.ncbi.nlm.nih.gov/nuccore/PP255688.1
+PP255689.1	Alphatorquevirus	68016-1	Homo_sapiens	Brazil	13-May-2020	Saliva	saliva		SAMN39611826	PRJNA1069105			7198cb335350b8cc05e67d23	https://www.ncbi.nlm.nih.gov/nuccore/PP255689.1
+PP255690.1	Alphatorquevirus	68016-1	Homo_sapiens	Brazil	13-May-2020	Saliva	saliva		SAMN39611826	PRJNA1069105			7198cb335350b8cc05e67d23	https://www.ncbi.nlm.nih.gov/nuccore/PP255690.1
+PP255694.1	Alphatorquevirus	68179-4	Homo_sapiens	Brazil	05-Jun-2020	Saliva	saliva		SAMN39611828	PRJNA1069105			7198cb335350b8cc05e67d23	https://www.ncbi.nlm.nih.gov/nuccore/PP255694.1
+PP255709.1	Alphatorquevirus	68674-3	Homo_sapiens	Brazil	03-Jun-2020	Saliva	saliva		SAMN39611833	PRJNA1069105			7198cb335350b8cc05e67d23	https://www.ncbi.nlm.nih.gov/nuccore/PP255709.1
+PP255718.1	Alphatorquevirus	71961-3	Homo_sapiens	Brazil	03-Jul-2020	Saliva	saliva		SAMN39611836	PRJNA1069105			7198cb335350b8cc05e67d23	https://www.ncbi.nlm.nih.gov/nuccore/PP255718.1
+PP255722.1	Alphatorquevirus	81676-2	Homo_sapiens	Brazil	17-Jul-2020	Saliva	saliva		SAMN39611837	PRJNA1069105			7198cb335350b8cc05e67d23	https://www.ncbi.nlm.nih.gov/nuccore/PP255722.1
+PP255730.1	Alphatorquevirus	87329-3	Homo_sapiens	Brazil	04-Feb-2021	Saliva	saliva		SAMN39611840	PRJNA1069105			43d1db0ae3ceef448a9e182d	https://www.ncbi.nlm.nih.gov/nuccore/PP255730.1
+PP255736.1	Alphatorquevirus	87329-3	Homo_sapiens	Brazil	04-Feb-2021	Saliva	saliva		SAMN39611840	PRJNA1069105			43d1db0ae3ceef448a9e182d	https://www.ncbi.nlm.nih.gov/nuccore/PP255736.1
+PP255751.1	Alphatorquevirus	89624-1	Homo_sapiens	Brazil	19-Apr-2021	Saliva	saliva		SAMN39611844	PRJNA1069105			43d1db0ae3ceef448a9e182d	https://www.ncbi.nlm.nih.gov/nuccore/PP255751.1
+PP255758.1	Alphatorquevirus	89625-1	Homo_sapiens	Brazil	19-Apr-2021	Saliva	saliva		SAMN39611845	PRJNA1069105			43d1db0ae3ceef448a9e182d	https://www.ncbi.nlm.nih.gov/nuccore/PP255758.1
+PP255771.1	Alphatorquevirus	91291-3	Homo_sapiens	Brazil	15-Jul-2021	Saliva	saliva		SAMN39611853	PRJNA1069105			43d1db0ae3ceef448a9e182d	https://www.ncbi.nlm.nih.gov/nuccore/PP255771.1
+PP255773.1	Alphatorquevirus	91291-3	Homo_sapiens	Brazil	15-Jul-2021	Saliva	saliva		SAMN39611853	PRJNA1069105			43d1db0ae3ceef448a9e182d	https://www.ncbi.nlm.nih.gov/nuccore/PP255773.1
+PP255774.1	Alphatorquevirus	91291-3	Homo_sapiens	Brazil	15-Jul-2021	Saliva	saliva		SAMN39611853	PRJNA1069105			43d1db0ae3ceef448a9e182d	https://www.ncbi.nlm.nih.gov/nuccore/PP255774.1
+PP255775.1	Alphatorquevirus	91291-3	Homo_sapiens	Brazil	15-Jul-2021	Saliva	saliva		SAMN39611853	PRJNA1069105			43d1db0ae3ceef448a9e182d	https://www.ncbi.nlm.nih.gov/nuccore/PP255775.1
+PP255784.1	Alphatorquevirus	67222	Homo_sapiens	Brazil	11-May-2020	Saliva	saliva		SAMN39611789	PRJNA1069105			43d1db0ae3ceef448a9e182d	https://www.ncbi.nlm.nih.gov/nuccore/PP255784.1
+PP255793.1	Alphatorquevirus	68180-1	Homo_sapiens	Brazil	15-May-2020	Saliva	saliva		SAMN39611829	PRJNA1069105			43d1db0ae3ceef448a9e182d	https://www.ncbi.nlm.nih.gov/nuccore/PP255793.1
+PP255795.1	Alphatorquevirus	89688-1	Homo_sapiens	Brazil	23-Apr-2021	Saliva	saliva		SAMN39611849	PRJNA1069105			43d1db0ae3ceef448a9e182d	https://www.ncbi.nlm.nih.gov/nuccore/PP255795.1
+PP374828.1	Alphatorquevirus	HNPP1	Homo_sapiens	China	2019/2021	Alveolar lavage	alveolar lavage fluids						17c21b7cd18d740b145a6b7c ae84141678c97ba44d588f97	https://www.ncbi.nlm.nih.gov/nuccore/PP374828.1
+PP374829.1	Alphatorquevirus	HNPP2	Homo_sapiens	China	2019/2021	Alveolar lavage	alveolar lavage fluids						17c21b7cd18d740b145a6b7c ae84141678c97ba44d588f97	https://www.ncbi.nlm.nih.gov/nuccore/PP374829.1
+PP374831.1	Alphatorquevirus	HNPP4	Homo_sapiens	China	2019/2021	Alveolar lavage	alveolar lavage fluids						17c21b7cd18d740b145a6b7c ae84141678c97ba44d588f97	https://www.ncbi.nlm.nih.gov/nuccore/PP374831.1
+PP374832.1	Alphatorquevirus	HNPP5	Homo_sapiens	China	2019/2021	Alveolar lavage	alveolar lavage fluids						17c21b7cd18d740b145a6b7c ae84141678c97ba44d588f97	https://www.ncbi.nlm.nih.gov/nuccore/PP374832.1
+PP374833.1	Alphatorquevirus	HNPP6-1	Homo_sapiens	China	2019/2021	Alveolar lavage	alveolar lavage fluids						17c21b7cd18d740b145a6b7c ae84141678c97ba44d588f97	https://www.ncbi.nlm.nih.gov/nuccore/PP374833.1
+PP728776.1	Samektorquevirus	ASU71878	Homo_sapiens	Peru	08-Nov-2007	Cervicovaginal specimen	human cervicovaginal specimen		SAMN39987374	PRJNA1077994	Human cervicovaginal specimen		50892d226185dba4d57d8160 7b732677419f78e3a3ea7d99	https://www.ncbi.nlm.nih.gov/nuccore/PP728776.1
+PP728779.1	Samektorquevirus	ASU82758a	Homo_sapiens	Peru	19-Oct-2007	Cervicovaginal specimen	human cervicovaginal specimen		SAMN39987296	PRJNA1077994	Human cervicovaginal specimen		50892d226185dba4d57d8160 7b732677419f78e3a3ea7d99	https://www.ncbi.nlm.nih.gov/nuccore/PP728779.1
+PP728780.2	Samektorquevirus	ASU82758b	Homo_sapiens	Peru	19-Oct-2007	Cervicovaginal specimen	human cervicovaginal specimen		SAMN39987296	PRJNA1077994	Human cervicovaginal specimen		50892d226185dba4d57d8160 7b732677419f78e3a3ea7d99	https://www.ncbi.nlm.nih.gov/nuccore/PP728780.2
+PP728782.1	Memtorquevirus	ASU82836	Homo_sapiens	Peru	28-Sep-2007	Cervicovaginal specimen	human cervicovaginal specimen		SAMN39987369	PRJNA1077994	Human cervicovaginal specimen		50892d226185dba4d57d8160 7b732677419f78e3a3ea7d99	https://www.ncbi.nlm.nih.gov/nuccore/PP728782.1
+PP816328.1	Alphatorquevirus	GE-0792-24-008	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381336	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816328.1
+PP816366.1	Alphatorquevirus	GE-0840-24-105	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381361	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816366.1
+PP816375.1	Alphatorquevirus	GE-0844-24-041	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381365	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816375.1
+PP816381.1	Alphatorquevirus	GE-0846-24-002	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381366	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816381.1
+PP816397.1	Alphatorquevirus	GE-0860-24-059	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381375	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816397.1
+PP816400.1	Alphatorquevirus	GE-0881-24-315	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381381	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816400.1
+PP816404.1	Alphatorquevirus	GE-0890-24-246	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381384	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816404.1
+PP816405.1	Alphatorquevirus	GE-0894-24-179	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381385	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816405.1
+PP816412.1	Alphatorquevirus	GE-0895-24-210	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381386	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816412.1
+PP816431.1	Alphatorquevirus	GE-0909-24-355	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381398	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816431.1
+PP816434.1	Alphatorquevirus	GE-0909-24-361	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381398	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816434.1
+PP816440.1	Alphatorquevirus	GE-0910-24-095	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381399	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816440.1
+PP816443.1	Alphatorquevirus	GE-0919-24-002	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381403	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816443.1
+PP816450.1	Alphatorquevirus	GE-0925-24-261	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381407	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816450.1
+PP816463.1	Alphatorquevirus	GE-0945-24-002	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381418	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816463.1
+PP816486.1	Alphatorquevirus	GE-0966-24-290	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381430	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816486.1
+PP816488.1	Alphatorquevirus	GE-0968-24-091	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381432	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816488.1
+PP816522.1	Alphatorquevirus	GE-0820-24-001	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381351	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816522.1
+PP816531.1	Alphatorquevirus	GE-0843-24-259	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381364	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816531.1
+PP816537.1	Alphatorquevirus	GE-0844-24-086	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381365	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816537.1
+PP816541.1	Alphatorquevirus	GE-0846-24-013	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381366	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816541.1
+PP816553.1	Alphatorquevirus	GE-0880-24-023	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381380	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816553.1
+PP816561.1	Alphatorquevirus	GE-0895-24-223	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381386	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816561.1
+PP816566.1	Alphatorquevirus	GE-0899-24-129	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381389	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816566.1
+PP816580.1	Alphatorquevirus	GE-0909-24-334	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381398	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816580.1
+PP816719.1	Memtorquevirus	GE-0958-24-085	Homo_sapiens	Switzerland		Serum	human serum		SAMN41381427	PRJNA1111075	blood		02e3d559ad61cd2cd2f8c2ac	https://www.ncbi.nlm.nih.gov/nuccore/PP816719.1
+PP856745.1	Alphatorquevirus	976D4-186	Homo_sapiens	Switzerland		Blood	blood		SAMN41509737	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856745.1
+PP856747.1	Alphatorquevirus	987D4-6	Homo_sapiens	Switzerland		Blood	blood		SAMN41509741	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856747.1
+PP856754.1	Alphatorquevirus	1011D4-112	Homo_sapiens	Switzerland		Blood	blood		SAMN41520755	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856754.1
+PP856755.1	Alphatorquevirus	1011D4-94	Homo_sapiens	Switzerland		Blood	blood		SAMN41520755	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856755.1
+PP856757.1	Alphatorquevirus	1110D4-94	Homo_sapiens	Switzerland		Blood	blood		SAMN41597559	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856757.1
+PP856783.1	Alphatorquevirus	957D3-26	Homo_sapiens	Switzerland		Blood	blood		SAMN41509724	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856783.1
+PP856800.1	Alphatorquevirus	908D2-2	Homo_sapiens	Switzerland		Blood	blood		SAMN41509681	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856800.1
+PP856810.1	Alphatorquevirus	938D2-3	Homo_sapiens	Switzerland		Blood	blood		SAMN41509705	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856810.1
+PP856814.1	Alphatorquevirus	938D3-7	Homo_sapiens	Switzerland		Blood	blood		SAMN41509706	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856814.1
+PP856833.1	Alphatorquevirus	1011D4-100	Homo_sapiens	Switzerland		Blood	blood		SAMN41520755	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856833.1
+PP856836.1	Alphatorquevirus	1011D4-131	Homo_sapiens	Switzerland		Blood	blood		SAMN41520755	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856836.1
+PP856838.1	Alphatorquevirus	1038D3-0	Homo_sapiens	Switzerland		Blood	blood		SAMN41520765	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856838.1
+PP856841.1	Alphatorquevirus	1055D3-11	Homo_sapiens	Switzerland		Blood	blood		SAMN41520777	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856841.1
+PP856855.1	Alphatorquevirus	933D4-4	Homo_sapiens	Switzerland		Blood	blood		SAMN41509703	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856855.1
+PP856858.1	Alphatorquevirus	976D1-1	Homo_sapiens	Switzerland		Blood	blood		SAMN41509734	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856858.1
+PP856861.1	Alphatorquevirus	976D4-114	Homo_sapiens	Switzerland		Blood	blood		SAMN41509737	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856861.1
+PP856887.1	Alphatorquevirus	895D3-3	Homo_sapiens	Switzerland		Blood	blood		SAMN41503490	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856887.1
+PP856892.1	Alphatorquevirus	1011D3-2	Homo_sapiens	Switzerland		Blood	blood		SAMN41520754	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856892.1
+PP856899.1	Alphatorquevirus	994D3-117	Homo_sapiens	Switzerland		Blood	blood		SAMN41509748	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856899.1
+PP856903.1	Alphatorquevirus	895D3-7	Homo_sapiens	Switzerland		Blood	blood		SAMN41503490	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856903.1
+PP856905.1	Alphatorquevirus	976D4-150	Homo_sapiens	Switzerland		Blood	blood		SAMN41509737	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856905.1
+PP856922.1	Alphatorquevirus	1221D3-7	Homo_sapiens	Switzerland		Blood	blood		SAMN41523596	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856922.1
+PP856925.1	Alphatorquevirus	1047D3-3	Homo_sapiens	Switzerland		Blood	blood		SAMN41520773	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856925.1
+PP856937.1	Alphatorquevirus	1151D4-1	Homo_sapiens	Switzerland		Blood	blood		SAMN41597576	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856937.1
+PP856945.1	Alphatorquevirus	1204D3-3	Homo_sapiens	Switzerland		Blood	blood		SAMN41553011	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856945.1
+PP856956.1	Alphatorquevirus	1136D4-3	Homo_sapiens	Switzerland		Blood	blood		SAMN41597566	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856956.1
+PP856957.1	Alphatorquevirus	1167D4-1	Homo_sapiens	Switzerland		Blood	blood		SAMN41597583	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856957.1
+PP856972.1	Alphatorquevirus	1047D3-1	Homo_sapiens	Switzerland		Blood	blood		SAMN41520773	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856972.1
+PP856987.1	Alphatorquevirus	1194D3-241	Homo_sapiens	Switzerland		Blood	blood		SAMN41597595	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856987.1
+PP856991.1	Alphatorquevirus	1203D3-166	Homo_sapiens	Switzerland		Blood	blood		SAMN41553009	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856991.1
+PP856992.1	Alphatorquevirus	1203D4-260	Homo_sapiens	Switzerland		Blood	blood		SAMN41553010	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856992.1
+PP856995.1	Alphatorquevirus	1217D2-1	Homo_sapiens	Switzerland		Blood	blood		SAMN41523593	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP856995.1
+PP857033.1	Alphatorquevirus	1106D3-9	Homo_sapiens	Switzerland		Blood	blood		SAMN41597554	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP857033.1
+PP857047.1	Alphatorquevirus	1106D3-8	Homo_sapiens	Switzerland		Blood	blood		SAMN41597554	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP857047.1
+PP857049.1	Alphatorquevirus	1160D1-1	Homo_sapiens	Switzerland		Blood	blood		SAMN41597577	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP857049.1
+PP857056.1	Alphatorquevirus	1194D4-2	Homo_sapiens	Switzerland		Blood	blood		SAMN41597596	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP857056.1
+PP857061.1	Alphatorquevirus	1215D3-0	Homo_sapiens	Switzerland		Blood	blood		SAMN41523590	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP857061.1
+PP857063.1	Alphatorquevirus	1217D3-7	Homo_sapiens	Switzerland		Blood	blood		SAMN41553015	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP857063.1
+PP857193.1	Lamedtorquevirus	1047D4-0	Homo_sapiens	Switzerland		Blood	blood		SAMN41520774	PRJNA1114927	blood		0fbf0c348e95835cfb6b8bfa	https://www.ncbi.nlm.nih.gov/nuccore/PP857193.1
+PP857194.1	Hetorquevirus	1222D4-He6	Homo_sapiens	Switzerland		Blood	blood		SAMN41523601	PRJNA1114927	blood		3950c338d3770057c137515d	https://www.ncbi.nlm.nih.gov/nuccore/PP857194.1
+PQ580911.1	Alphatorquevirus	DZY02_k141_5426	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092166	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ580911.1
+PQ580919.1	Alphatorquevirus	DZY07_k141_1520	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092170	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ580919.1
+PQ580923.1	Alphatorquevirus	DZY07_k141_4196	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092170	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ580923.1
+PQ580924.1	Alphatorquevirus	DZY07_k141_4271	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092170	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ580924.1
+PQ580943.1	Alphatorquevirus	DZY10_k141_4417	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092171	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ580943.1
+PQ580946.1	Alphatorquevirus	DZY10_k141_5992	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092171	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ580946.1
+PQ580954.1	Alphatorquevirus	DZY10_k141_22400	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092171	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ580954.1
+PQ580956.1	Alphatorquevirus	DZY12_k141_1971	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092177	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ580956.1
+PQ580961.1	Alphatorquevirus	DZY12_k141_3437	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092177	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ580961.1
+PQ580965.1	Alphatorquevirus	DZY12_k141_6607	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092177	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ580965.1
+PQ580980.1	Alphatorquevirus	DZY13_k141_5223	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092178	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ580980.1
+PQ580982.1	Alphatorquevirus	DZY13_k141_7746	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092178	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ580982.1
+PQ580992.1	Alphatorquevirus	DZY13_k141_10684	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092178	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ580992.1
+PQ580994.1	Alphatorquevirus	DZY13_k141_12287	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092178	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ580994.1
+PQ581001.1	Alphatorquevirus	DZY13_k141_18835	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092178	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ581001.1
+PQ581005.1	Alphatorquevirus	DZY13_k141_22871	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092178	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ581005.1
+PQ581008.1	Alphatorquevirus	DZY17_k141_6212	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092181	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ581008.1
+PQ581020.1	Alphatorquevirus	DZY20_k141_25692	Homo_sapiens	China	Jan-2024	Vaginal specimen	vaginal sample		SAMN44092182	PRJNA1170175			be9c2c53b4aaa7fdb499512f	https://www.ncbi.nlm.nih.gov/nuccore/PQ581020.1
+PQ753971.1	Alphatorquevirus	BCa02_92586	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223792	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ753971.1
+PQ753973.1	Alphatorquevirus	BCa02_98055	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223792	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ753973.1
+PQ753982.1	Alphatorquevirus	BCa03_32531	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223793	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ753982.1
+PQ753985.1	Alphatorquevirus	BCa03_38829	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223793	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ753985.1
+PQ753989.1	Alphatorquevirus	BCa03_48136	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223793	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ753989.1
+PQ754009.1	Alphatorquevirus	BCa06_1166	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223796	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ754009.1
+PQ754040.1	Alphatorquevirus	BCa12_56507	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223802	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ754040.1
+PQ754043.1	Alphatorquevirus	BCa13_30392	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223803	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ754043.1
+PQ754048.1	Alphatorquevirus	BCa14_57154	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223804	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ754048.1
+PQ754066.1	Alphatorquevirus	BCa18_65955	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223808	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ754066.1
+PQ754084.1	Alphatorquevirus	BCa19_39046	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223809	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ754084.1
+PQ754110.1	Alphatorquevirus	BCa19_90345	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223809	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ754110.1
+PQ754120.1	Alphatorquevirus	BCa21_3315	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223811	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ754120.1
+PQ754143.1	Alphatorquevirus	BCa31_299	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223821	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ754143.1
+PQ754146.1	Alphatorquevirus	BCa31_431	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223821	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ754146.1
+PQ754151.1	Alphatorquevirus	BCa31_560	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN45223821	PRJNA1195614	serum		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ754151.1
+PQ754183.1	Alphatorquevirus	FCa31_2044	Homo_sapiens	China	31-Jan-2024	Stool	feces		SAMN45223917	PRJNA1195614	feces		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ754183.1
+PQ754194.1	Alphatorquevirus	FCa31_11672	Homo_sapiens	China	31-Jan-2024	Stool	feces		SAMN45223917	PRJNA1195614	feces		7eb136cfa3c103a7a431e8d1	https://www.ncbi.nlm.nih.gov/nuccore/PQ754194.1
+PV013035.1	Alphatorquevirus	GE-2116-24-0016	Homo_sapiens	Switzerland		Blood	blood						274ee956c0ad8851fee836b3	https://www.ncbi.nlm.nih.gov/nuccore/PV013035.1
+PV013041.1	Alphatorquevirus	GE-2116-24-0022	Homo_sapiens	Switzerland		Blood	blood						274ee956c0ad8851fee836b3	https://www.ncbi.nlm.nih.gov/nuccore/PV013041.1
+PV013051.1	Alphatorquevirus	GE-2099-24-0003	Homo_sapiens	Switzerland		Blood	blood						274ee956c0ad8851fee836b3	https://www.ncbi.nlm.nih.gov/nuccore/PV013051.1
+PV013054.1	Alphatorquevirus	GE-2140-24-0030	Homo_sapiens	Switzerland		Blood	blood						274ee956c0ad8851fee836b3	https://www.ncbi.nlm.nih.gov/nuccore/PV013054.1
+PV013084.1	Alphatorquevirus	GE-2083-24-0012	Homo_sapiens	Switzerland		Blood	blood						274ee956c0ad8851fee836b3	https://www.ncbi.nlm.nih.gov/nuccore/PV013084.1
+PV013088.1	Alphatorquevirus	GE-2111-24-046	Homo_sapiens	Switzerland		Blood	blood						274ee956c0ad8851fee836b3	https://www.ncbi.nlm.nih.gov/nuccore/PV013088.1
+PV013096.1	Alphatorquevirus	GE-2077-24-0010	Homo_sapiens	Switzerland		Blood	blood						274ee956c0ad8851fee836b3	https://www.ncbi.nlm.nih.gov/nuccore/PV013096.1
+PV013098.1	Alphatorquevirus	GE-2099-24-0001	Homo_sapiens	Switzerland		Blood	blood						274ee956c0ad8851fee836b3	https://www.ncbi.nlm.nih.gov/nuccore/PV013098.1
+PV013104.1	Alphatorquevirus	GE-2140-24-0025	Homo_sapiens	Switzerland		Blood	blood						274ee956c0ad8851fee836b3	https://www.ncbi.nlm.nih.gov/nuccore/PV013104.1
+PV013107.1	Alphatorquevirus	GE-2120-24-0005	Homo_sapiens	Switzerland		Blood	blood						274ee956c0ad8851fee836b3	https://www.ncbi.nlm.nih.gov/nuccore/PV013107.1
+PV013109.1	Alphatorquevirus	GE-2116-24-0007	Homo_sapiens	Switzerland		Blood	blood						274ee956c0ad8851fee836b3	https://www.ncbi.nlm.nih.gov/nuccore/PV013109.1
+PV013172.1	Alphatorquevirus	GE-2080-24-0002	Homo_sapiens	Switzerland		Blood	blood						274ee956c0ad8851fee836b3	https://www.ncbi.nlm.nih.gov/nuccore/PV013172.1
+PV013187.1	Alphatorquevirus	GE-2071-24-0017	Homo_sapiens	Switzerland		Blood	blood						274ee956c0ad8851fee836b3	https://www.ncbi.nlm.nih.gov/nuccore/PV013187.1
+PV013193.1	Alphatorquevirus	GE-2140-24-0037	Homo_sapiens	Switzerland		Blood	blood						274ee956c0ad8851fee836b3	https://www.ncbi.nlm.nih.gov/nuccore/PV013193.1
+PV013198.1	Alphatorquevirus	GE-2120-24-0003	Homo_sapiens	Switzerland		Blood	blood						274ee956c0ad8851fee836b3	https://www.ncbi.nlm.nih.gov/nuccore/PV013198.1
+PV013224.1	Alphatorquevirus	GE-1990-24-0313	Homo_sapiens	Switzerland		Blood	blood						563d8f64fd6cf88a3889e4b9	https://www.ncbi.nlm.nih.gov/nuccore/PV013224.1
+PV013229.1	Alphatorquevirus	GE-1977-24-0154	Homo_sapiens	Switzerland		Blood	blood						563d8f64fd6cf88a3889e4b9	https://www.ncbi.nlm.nih.gov/nuccore/PV013229.1
+PV113254.1	Alphatorquevirus	BCL01_1421	Homo_sapiens	China	25-Jul-2016	Serum	human serum						a97a2e53d19e4b4049cde492	https://www.ncbi.nlm.nih.gov/nuccore/PV113254.1
+PV113273.1	Alphatorquevirus	BCL18_4749	Homo_sapiens	China	25-Jul-2016	Serum	human serum						a97a2e53d19e4b4049cde492	https://www.ncbi.nlm.nih.gov/nuccore/PV113273.1
+PV113289.1	Alphatorquevirus	BCL39_18357	Homo_sapiens	China	25-Jul-2016	Serum	human serum						a97a2e53d19e4b4049cde492	https://www.ncbi.nlm.nih.gov/nuccore/PV113289.1
+PV555140.1	Alphatorquevirus	BH03TTV02	Homo_sapiens	China	01-Sep-2019	Serum	human serum						aea89cf9878731799a9e38e3	https://www.ncbi.nlm.nih.gov/nuccore/PV555140.1
+PV555146.1	Alphatorquevirus	BH19TTV01	Homo_sapiens	China	01-Sep-2019	Serum	human serum						aea89cf9878731799a9e38e3	https://www.ncbi.nlm.nih.gov/nuccore/PV555146.1
+PV679853.1	Alphatorquevirus	GE-2556-25-0008	Homo_sapiens	Switzerland		Blood	blood						35509a7308ebcf4cdbfee24d	https://www.ncbi.nlm.nih.gov/nuccore/PV679853.1
+PV679871.1	Alphatorquevirus	GE-2572-25-0142	Homo_sapiens	Switzerland		Blood	blood						35509a7308ebcf4cdbfee24d	https://www.ncbi.nlm.nih.gov/nuccore/PV679871.1
+PV679874.1	Alphatorquevirus	GE-2582-25-0223	Homo_sapiens	Switzerland		Blood	blood						35509a7308ebcf4cdbfee24d	https://www.ncbi.nlm.nih.gov/nuccore/PV679874.1
+PV857830.1	Alphatorquevirus	Alpha_L325_35	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553768	PRJNA1240012	human blood sample b4-1065		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV857830.1
+PV857833.1	Alphatorquevirus	Alpha_L6980_73	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553768	PRJNA1240012	human blood sample b4-1065		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV857833.1
+PV857836.1	Alphatorquevirus	Alpha_L8009_76	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553768	PRJNA1240012	human blood sample b4-1065		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV857836.1
+PV857837.1	Alphatorquevirus	Alpha_L15_77	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553768	PRJNA1240012	human blood sample b4-1065		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV857837.1
+PV857847.1	Alphatorquevirus	Alpha_L6065_87	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553768	PRJNA1240012	human blood sample b4-1065		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV857847.1
+PV857861.1	Alphatorquevirus	Alpha_L5888_46	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553768	PRJNA1240012	human blood sample b4-1065		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV857861.1
+PV857896.1	Alphatorquevirus	Alpha_L765_110	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553784	PRJNA1240012	human blood sample b4-1081		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV857896.1
+PV857911.1	Alphatorquevirus	Alpha_L462_125	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553792	PRJNA1240012	human blood sample b4-1091		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV857911.1
+PV857916.1	Alphatorquevirus	Alpha_L5790_178	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553793	PRJNA1240012	human blood sample b4-1092		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV857916.1
+PV857946.1	Alphatorquevirus	Alpha_L3573_157	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553793	PRJNA1240012	human blood sample b4-1092		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV857946.1
+PV858004.1	Alphatorquevirus	Alpha_L509_218	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553812	PRJNA1240012	human blood sample b4-1113		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858004.1
+PV858017.1	Alphatorquevirus	Alpha_L456_232	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553817	PRJNA1240012	human blood sample b4-1118		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858017.1
+PV858108.1	Alphatorquevirus	Alpha_L2352_315	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553849	PRJNA1240012	human blood sample b4-1156		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858108.1
+PV858131.1	Alphatorquevirus	Alpha_L246_350	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553853	PRJNA1240012	human blood sample b4-1160		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858131.1
+PV858193.1	Alphatorquevirus	Alpha_L7104_410	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553873	PRJNA1240012	human blood sample b4-1180		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858193.1
+PV858208.1	Alphatorquevirus	Alpha_L245_422	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553878	PRJNA1240012	human blood sample b4-1187		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858208.1
+PV858221.1	Alphatorquevirus	Alpha_L979_436	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553880	PRJNA1240012	human blood sample b4-1189		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858221.1
+PV858260.1	Alphatorquevirus	Alpha_L2345_531	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553899	PRJNA1240012	human blood sample b4-1207		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858260.1
+PV858291.1	Alphatorquevirus	Alpha_L508_558	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553899	PRJNA1240012	human blood sample b4-1207		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858291.1
+PV858295.1	Alphatorquevirus	Alpha_L678_562	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553899	PRJNA1240012	human blood sample b4-1207		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858295.1
+PV858306.1	Alphatorquevirus	Alpha_L976_475	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47553899	PRJNA1240012	human blood sample b4-1207		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858306.1
+PV858345.1	Samektorquevirus	Samek_L9000_511	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47553899	PRJNA1240012	human blood sample b4-1207		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858345.1
+PV858355.1	Alphatorquevirus	Alpha_L8424_521	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47553899	PRJNA1240012	human blood sample b4-1207		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858355.1
+PV858358.1	Alphatorquevirus	Alpha_L8008_578	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47553913	PRJNA1240012	human blood sample b4-1221		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858358.1
+PV858361.1	Alphatorquevirus	Alpha_L677_571	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47553913	PRJNA1240012	human blood sample b4-1221		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858361.1
+PV858362.1	Alphatorquevirus	Alpha_L6547_581	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47553913	PRJNA1240012	human blood sample b4-1221		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858362.1
+PV858365.1	Alphatorquevirus	Alpha_L327_574	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47553913	PRJNA1240012	human blood sample b4-1221		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858365.1
+PV858382.1	Alphatorquevirus	Alpha_L2673_596	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47553931	PRJNA1240012	human blood sample b4-1239		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858382.1
+PV858397.1	Alphatorquevirus	Alpha_L461_607	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47553936	PRJNA1240012	human blood sample b4-1244		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858397.1
+PV858409.1	Alphatorquevirus	Alpha_L873_627	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47553937	PRJNA1240012	human blood sample b4-1245		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858409.1
+PV858440.1	Alphatorquevirus	Alpha_L673_649	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47553939	PRJNA1240012	human blood sample b4-1247		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858440.1
+PV858445.1	Alphatorquevirus	Alpha_L5793_663	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47553940	PRJNA1240012	human blood sample b4-1248		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858445.1
+PV858466.1	Alphatorquevirus	Alpha_L332_679	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47553947	PRJNA1240012	human blood sample b4-1255		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858466.1
+PV858539.1	Alphatorquevirus	Alpha_L679_753	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47553978	PRJNA1240012	human blood sample b4-1287		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858539.1
+PV858575.1	Alphatorquevirus	Alpha_L455_807	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47553983	PRJNA1240012	human blood sample b4-1293		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858575.1
+PV858949.1	Alphatorquevirus	Alpha_L7633_987	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47541525	PRJNA1240009	"'=""healthy plasma ""&A42"		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV858949.1
+PV859173.1	Samektorquevirus	Samek_L9006_1378	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47541714	PRJNA1240009	"'=""healthy plasma ""&A231"		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV859173.1
+PV859296.1	Alphatorquevirus	Alpha_L6898_1509	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47541765	PRJNA1240009	"'=""healthy plasma ""&A282"		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV859296.1
+PV859426.1	Alphatorquevirus	Alpha_L8731_1640	Homo_sapiens	China	01-Jan-2017	Plasma	healthy plasma		SAMN47541810	PRJNA1240009	"'=""healthy plasma ""&A327"		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV859426.1
+PV859509.1	Alphatorquevirus	Alpha_L988_1947	Homo_sapiens	China	01-Jan-2019	Throat swab	throat swab		SAMN47556679	PRJNA1240017	"'=""human sample ""&A139"		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV859509.1
+PV859669.1	Alphatorquevirus	Alpha_L988_2081	Homo_sapiens	China	01-Jan-2019	Plasma	healthy plasma		SAMN47556638	PRJNA1240017	"'=""human sample ""&A98"		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV859669.1
+PV859862.1	Alphatorquevirus	Alpha_L335_1881	Homo_sapiens	China	01-Jan-2019	Plasma	healthy plasma		SAMN47556639	PRJNA1240017	"'=""human sample ""&A99"		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV859862.1
+PV859916.1	Alphatorquevirus	Alpha_L127_2261	Homo_sapiens	China	01-Jan-2021	Throat swab	throat swab		SAMN47556372	PRJNA1240021	"'=""human sample ""&A39"		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV859916.1
+PV860003.1	Yodtorquevirus	Yod_L9061_2346	Homo_sapiens	China	01-Sep-2021/30-Nov-2021	Nasopharyngeal swab	nasopharyngeal swab		SAMN34208524	PRJNA956297	nasopharyngeal swab		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV860003.1
+PV860014.1	Alphatorquevirus	Alpha_L7628_2411	Homo_sapiens	China	25-Apr-2014	Throat swab	throat swab		SAMN36746650	PRJNA999684	throat swab		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV860014.1
+PV860034.1	Samektorquevirus	Samek_L8998_2427	Homo_sapiens	China	01-Jan-2018				SAMN47554986	PRJNA1240018	human sample H16		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV860034.1
+PV860054.1	Alphatorquevirus	Alpha_L6073_2439	Homo_sapiens	China	07-May-2014	Throat swab	throat swab		SAMN36746672	PRJNA999684	throat swab		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV860054.1
+PV860383.1	Alphatorquevirus	Alpha_L667_2764	Homo_sapiens	China	01-Nov-2014	Throat swab	throat swab		SAMN36746647	PRJNA999684	throat swab		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV860383.1
+PV860497.1	Alphatorquevirus	Alpha_L114_2847	Homo_sapiens	China	01-Jan-2018				SAMN47555041	PRJNA1240018	human sample H66		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV860497.1
+PV860763.1	Alphatorquevirus	Alpha_L879_3119	Homo_sapiens	China	01-Jan-2018				SAMN47555090	PRJNA1240018	human sample P36		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV860763.1
+PV860764.1	Alphatorquevirus	Alpha_L264_3120	Homo_sapiens	China	01-Jan-2018				SAMN47555090	PRJNA1240018	human sample P36		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV860764.1
+PV860969.1	Samektorquevirus	Samek_L6891_3846	Homo_sapiens	China	01-Jan-2018				SAMN47555144	PRJNA1240018	human sample R107		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV860969.1
+PV861051.1	Alphatorquevirus	Alpha_L6069_3309	Homo_sapiens	China	01-Jan-2018				SAMN47555176	PRJNA1240018	human sample R14		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV861051.1
+PV861086.1	Alphatorquevirus	Alpha_L232_3218	Homo_sapiens	China	01-Jan-2018				SAMN47555193	PRJNA1240018	human sample R2		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV861086.1
+PV861088.1	Alphatorquevirus	Alpha_L7622_3220	Homo_sapiens	China	01-Jan-2018				SAMN47555193	PRJNA1240018	human sample R2		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV861088.1
+PV861188.1	Alphatorquevirus	Alpha_L7624_3388	Homo_sapiens	China	30-Jan-2018	Throat swab	throat swab		SAMN36746673	PRJNA999684	throat swab		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV861188.1
+PV861193.1	Alphatorquevirus	Alpha_L109_3440	Homo_sapiens	China	30-Jan-2018	Throat swab	throat swab		SAMN36746673	PRJNA999684	throat swab		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV861193.1
+PV861341.1	Alphatorquevirus	Alpha_L743_3259	Homo_sapiens	China	29-Jan-2017	Throat swab	throat swab		SAMN36746689	PRJNA999684	throat swab		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV861341.1
+PV861401.1	Alphatorquevirus	Alpha_L270_3613	Homo_sapiens	China	01-Jan-2018				SAMN47555223	PRJNA1240018	human sample R57		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV861401.1
+PV861508.1	Memtorquevirus	Mem_L2301_3281	Homo_sapiens	China	01-Jan-2018				SAMN47555270	PRJNA1240018	human sample R9		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV861508.1
+PV861564.1	Samektorquevirus	Samek_L7151_3756	Homo_sapiens	China	01-Jan-2018				SAMN47555267	PRJNA1240018	human sample R97		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV861564.1
+PV861622.1	Alphatorquevirus	Alpha_L8760_3927	Homo_sapiens	China	01-Jan-2017	Blood	blood		SAMN47554803	PRJNA1240015	human blood sample b5-S7		6048ec4c74bb03511d4e019e 9057dd45055d6a0c0758abe2	https://www.ncbi.nlm.nih.gov/nuccore/PV861622.1
+PX206647.1	Alphatorquevirus	BCa02-989	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN50639251	PRJNA1306551	serum		7d2db13d0e5fca90349edbcf	https://www.ncbi.nlm.nih.gov/nuccore/PX206647.1
+PX206669.1	Alphatorquevirus	BCa03-2881	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN50639252	PRJNA1306551	serum		7d2db13d0e5fca90349edbcf	https://www.ncbi.nlm.nih.gov/nuccore/PX206669.1
+PX206678.1	Alphatorquevirus	BCa08-2156	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN50639257	PRJNA1306551	serum		7d2db13d0e5fca90349edbcf	https://www.ncbi.nlm.nih.gov/nuccore/PX206678.1
+PX206685.1	Alphatorquevirus	BCa08-3511	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN50639257	PRJNA1306551	serum		7d2db13d0e5fca90349edbcf	https://www.ncbi.nlm.nih.gov/nuccore/PX206685.1
+PX206701.1	Alphatorquevirus	BCa09-4104	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN50639258	PRJNA1306551	serum		7d2db13d0e5fca90349edbcf	https://www.ncbi.nlm.nih.gov/nuccore/PX206701.1
+PX206731.1	Alphatorquevirus	BCa11-3489	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN50639260	PRJNA1306551	serum		7d2db13d0e5fca90349edbcf	https://www.ncbi.nlm.nih.gov/nuccore/PX206731.1
+PX206767.1	Alphatorquevirus	BCa15-281	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN50639264	PRJNA1306551	serum		7d2db13d0e5fca90349edbcf	https://www.ncbi.nlm.nih.gov/nuccore/PX206767.1
+PX206792.1	Alphatorquevirus	BCa20-2051	Homo_sapiens	China	31-Jan-2024	Serum	serum		SAMN50639269	PRJNA1306551	serum		7d2db13d0e5fca90349edbcf	https://www.ncbi.nlm.nih.gov/nuccore/PX206792.1
+PX374564.1	Unclassified	MNB22_052_2739	Avahi sp.	Madagascar	25-Oct-2022	Oral swab	oral swab		SAMN49916492	PRJNA1290322	oral swab		1d32d4f6a386c58c3f1ef126 3434868b93d657a3071e4b36	https://www.ncbi.nlm.nih.gov/nuccore/PX374564.1
+PX374565.1	Unclassified	MNB23_176_771	Microcebus sp.	Madagascar	10-Jul-2023	Oral swab	oral swab		SAMN49916576	PRJNA1290322	oral swab		1d32d4f6a386c58c3f1ef126 3434868b93d657a3071e4b36	https://www.ncbi.nlm.nih.gov/nuccore/PX374565.1
+PX374566.1	Unclassified	MNB23_200_2192	Microcebus sp.	Madagascar	12-Jul-2023	Oral swab	oral swab		SAMN49916598	PRJNA1290322	oral swab		1d32d4f6a386c58c3f1ef126 3434868b93d657a3071e4b36	https://www.ncbi.nlm.nih.gov/nuccore/PX374566.1
+PX374567.1	Unclassified	MNB23_191_896	Microcebus sp.	Madagascar	11-Jul-2023	Oral swab	oral swab		SAMN49916591	PRJNA1290322	oral swab		1d32d4f6a386c58c3f1ef126 3434868b93d657a3071e4b36	https://www.ncbi.nlm.nih.gov/nuccore/PX374567.1
+PX374568.1	Unclassified	MNB22_040_2906	Microcebus sp.	Madagascar	24-Oct-2022	Oral swab	oral swab		SAMN49916480	PRJNA1290322	oral swab		1d32d4f6a386c58c3f1ef126 3434868b93d657a3071e4b36	https://www.ncbi.nlm.nih.gov/nuccore/PX374568.1
+PX620727.1	Unclassified	DLC_MED	Daubentonia madagascariensis	USA	05-Dec-2024	Skin swab	skin swab		SAMN53213548	PRJNA956591	Daubentonia madagascariensis skin swab		111462062163580cb50eae0d ef79639ef292bfcb7414e5c8	https://www.ncbi.nlm.nih.gov/nuccore/PX620727.1
+PX620728.1	Unclassified	Duke_64AS	Eulemur coronatus	USA	01-Jun-2023	Anal swab	anal swab		SAMN50457479	PRJNA956591	anal swab		111462062163580cb50eae0d ef79639ef292bfcb7414e5c8	https://www.ncbi.nlm.nih.gov/nuccore/PX620728.1
+PX693050.1	Alphatorquevirus	Ge-2808-25-0048	Homo_sapiens	Switzerland	2025	Blood	blood						6a9a11cef05eebc41baa4b79	https://www.ncbi.nlm.nih.gov/nuccore/PX693050.1
+PX693055.1	Alphatorquevirus	Ge-2775-25-0214	Homo_sapiens	Switzerland	2025	Blood	blood						6a9a11cef05eebc41baa4b79	https://www.ncbi.nlm.nih.gov/nuccore/PX693055.1
+PX693071.1	Alphatorquevirus	Ge-2803-25-0000	Homo_sapiens	Switzerland	2025	Blood	blood						6a9a11cef05eebc41baa4b79	https://www.ncbi.nlm.nih.gov/nuccore/PX693071.1
+PX693101.1	Alphatorquevirus	Ge-2811-25-0015	Homo_sapiens	Switzerland	2025	Blood	blood						6a9a11cef05eebc41baa4b79	https://www.ncbi.nlm.nih.gov/nuccore/PX693101.1
+PZ016448.1	Unclassified	B_17_gttv4	Theropithecus gelada	Ethiopia	19-Nov-2017	Blood	blood						2f1c6e3317e3736678db5e84 9704ab44b72085cc194d475b	https://www.ncbi.nlm.nih.gov/nuccore/PZ016448.1
+PZ016449.1	Unclassified	DEL_gttv4	Theropithecus gelada	Ethiopia	20-Nov-2017	Blood	blood						2f1c6e3317e3736678db5e84 9704ab44b72085cc194d475b	https://www.ncbi.nlm.nih.gov/nuccore/PZ016449.1
+PZ016450.1	Unclassified	B_17_gttv3	Theropithecus gelada	Ethiopia	19-Nov-2017	Blood	blood						2f1c6e3317e3736678db5e84 9704ab44b72085cc194d475b	https://www.ncbi.nlm.nih.gov/nuccore/PZ016450.1
+PZ016451.1	Unclassified	B_17_gttv1	Theropithecus gelada	Ethiopia	19-Nov-2017	Blood	blood						2f1c6e3317e3736678db5e84 9704ab44b72085cc194d475b	https://www.ncbi.nlm.nih.gov/nuccore/PZ016451.1
+PZ016452.1	Unclassified	B_17_gttv2	Theropithecus gelada	Ethiopia	19-Nov-2017	Blood	blood						2f1c6e3317e3736678db5e84 9704ab44b72085cc194d475b	https://www.ncbi.nlm.nih.gov/nuccore/PZ016452.1
+PZ016453.1	Unclassified	JOO_gttv2	Theropithecus gelada	Ethiopia	17-Nov-2017	Blood	blood						2f1c6e3317e3736678db5e84 9704ab44b72085cc194d475b	https://www.ncbi.nlm.nih.gov/nuccore/PZ016453.1
+PZ726337.1	Unclassified	ANIV24_4S_DNA_334	Homo sapiens	Madagascar	2024-09	Oral and nasal swab	oral and nasal swab		SAMN61476804	PRJNA1290322	Homo sapiens oral and nasal swab		4241b7b72e509a5e8b559339 88d4d9a6747085a7269eda44 d0f97346f127a56d8cf67bfe	https://www.ncbi.nlm.nih.gov/nuccore/PZ726337.1
+PZ726383.1	Hetorquevirus | Unclassified	ANIV24_9S_DNA_724	Homo sapiens | Homo_sapiens	Madagascar	2024-09	Oral and nasal swab	oral and nasal swab		SAMN61476809	PRJNA1290322	Homo sapiens oral and nasal swab		4241b7b72e509a5e8b559339 88d4d9a6747085a7269eda44 d0f97346f127a56d8cf67bfe	https://www.ncbi.nlm.nih.gov/nuccore/PZ726383.1
+PZ726406.1	Unclassified	ANIV24_19S_DNA_1609	Homo sapiens	Madagascar	2024-09	Oral and nasal swab	oral and nasal swab		SAMN61476799	PRJNA1290322	Homo sapiens oral and nasal swab		4241b7b72e509a5e8b559339 88d4d9a6747085a7269eda44 d0f97346f127a56d8cf67bfe	https://www.ncbi.nlm.nih.gov/nuccore/PZ726406.1
+PZ726528.1	Alphatorquevirus	MFEN24_4S_DNA_480	Homo_sapiens	Madagascar	2024-09	Oral and nasal swab	oral and nasal swab		SAMN61476904	PRJNA1290322	Homo sapiens oral and nasal swab		4241b7b72e509a5e8b559339 88d4d9a6747085a7269eda44	https://www.ncbi.nlm.nih.gov/nuccore/PZ726528.1
+PZ726606.1	Memtorquevirus	MFEN24_19S_DNA_1536	Homo_sapiens	Madagascar	2024-09	Oral and nasal swab	oral and nasal swab		SAMN61476899	PRJNA1290322	Homo sapiens oral and nasal swab		4241b7b72e509a5e8b559339 88d4d9a6747085a7269eda44	https://www.ncbi.nlm.nih.gov/nuccore/PZ726606.1
+PZ726730.1	Hetorquevirus | Unclassified	NAMO24_15S_DNA_842	Homo sapiens | Homo_sapiens	Madagascar	2024-09	Oral and nasal swab	oral and nasal swab		SAMN61476975	PRJNA1290322	Homo sapiens oral and nasal swab		4241b7b72e509a5e8b559339 88d4d9a6747085a7269eda44 d0f97346f127a56d8cf67bfe	https://www.ncbi.nlm.nih.gov/nuccore/PZ726730.1
+PZ726753.1	Memtorquevirus	SAHA24_12S_DNA_553	Homo_sapiens	Madagascar	2024-09	Oral and nasal swab	oral and nasal swab		SAMN61476992	PRJNA1290322	Homo sapiens oral and nasal swab		4241b7b72e509a5e8b559339 88d4d9a6747085a7269eda44	https://www.ncbi.nlm.nih.gov/nuccore/PZ726753.1
+PZ726811.1	Memtorquevirus	SAHA24_20S_DNA_419	Homo_sapiens	Madagascar	2024-09	Oral and nasal swab	oral and nasal swab		SAMN61477001	PRJNA1290322	Homo sapiens oral and nasal swab		4241b7b72e509a5e8b559339 88d4d9a6747085a7269eda44	https://www.ncbi.nlm.nih.gov/nuccore/PZ726811.1
+PZ934658.1	Alphatorquevirus	AERISVIR064_qm	Homo_sapiens	United Kingdom	01-Feb-2012		Human lungs of adults with COPD (sputum)		SAMN56502649	PRJNA1437287			253bcf6d13c6f621d355e3d7 38a816a73f53104ff9ca742c	https://www.ncbi.nlm.nih.gov/nuccore/PZ934658.1
+PZ934676.1	Alphatorquevirus	AERISVIR091_hd	Homo_sapiens	United Kingdom	22-Feb-2012		Human lungs of adults with COPD (sputum)		SAMN56502675	PRJNA1437287			253bcf6d13c6f621d355e3d7 38a816a73f53104ff9ca742c	https://www.ncbi.nlm.nih.gov/nuccore/PZ934676.1
+PZ934724.1	Alphatorquevirus	AERISVIR261_pv	Homo_sapiens	United Kingdom	29-Mar-2012		Human lungs of adults with COPD (sputum)		SAMN56502839	PRJNA1437287			253bcf6d13c6f621d355e3d7 38a816a73f53104ff9ca742c	https://www.ncbi.nlm.nih.gov/nuccore/PZ934724.1
+PZ934791.1	Alphatorquevirus	AERISVIR479_lz	Homo_sapiens	United Kingdom	22-Oct-2012		Human lungs of adults with COPD (sputum)		SAMN56503054	PRJNA1437287			253bcf6d13c6f621d355e3d7 38a816a73f53104ff9ca742c	https://www.ncbi.nlm.nih.gov/nuccore/PZ934791.1
