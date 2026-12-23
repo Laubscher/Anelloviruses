@@ -27,6 +27,17 @@ def run():
     if env.get("GITHUB_STEP_SUMMARY"):
         with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
             stream.write(f"### Candidate annotations\n\n{totals}.\n\n")
+            for row in result.get("requests", []):
+                change = row.get("swap")
+                if change:
+                    added = ", ".join(change["additional"]) or "none"
+                    stream.write(
+                        f'#### {row["genus"]} - {change["old"]} → {change["new"]}\n\n'
+                        f'All {change["checked"]} cluster members have a direct link at or above 91% NT. '
+                        f'{change["redirected"]} moved to other existing representatives.\n\n'
+                        f'Additional representatives - {added}. '
+                        f'The candidate FASTA now contains {change["representatives"]} representatives.\n\n'
+                    )
             if needs_review:
                 stream.write("Inspect cycle.json for the requests that need review.\n\n")
     if counts["failed"] and not result["exports"] and not result["changed_files"]:

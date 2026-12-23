@@ -589,6 +589,7 @@ def apply_requests(repo, output, genera=None):
                 checksum = sha(raw)
                 ledger = ledger_for(genus, bundle)
                 receipt = ledger["requests"].get(request["request_id"])
+                replacement = None
                 if receipt:
                     require(receipt["request_sha256"] == checksum, "Request ID was reused with different contents")
                     if not explicit:
@@ -597,7 +598,6 @@ def apply_requests(repo, output, genera=None):
                     status, reason = receipt["status"], receipt["reason"]
                 else:
                     status, reason = "applied", ""
-                    replacement = None
                     receipt = dict(request_sha256=checksum, status=status, reason=reason,
                                    base_state_sha256=request["base_state_sha256"])
                     try:
@@ -649,7 +649,17 @@ def apply_requests(repo, output, genera=None):
                 export = export_snapshot(repo, genus, bundle, destination, prior=before)
                 result["exports"].append(dict(genus=genus, version=bundle["state"]["target_version"], status="ready",
                     annotation_status=status, generation=bundle["state"]["generation"], state_sha256=bundle["state_sha256"], export=export))
-                result["requests"].append(dict(genus=genus, request_id=request["request_id"], status=status, reason=reason))
+                report = dict(genus=genus, request_id=request["request_id"], status=status, reason=reason)
+                if replacement is not None and status == "applied":
+                    change = json.loads(bundle["files"]["review.json"])["representative_swaps"][-1]
+                    added = change["additional_representatives"]
+                    promoted = {change["new"], *added}
+                    links = change["assignments"]
+                    report["swap"] = dict(
+                        old=change["old"], new=change["new"], checked=len(links), additional=added,
+                        redirected=sum(v["representative"] not in promoted for v in links.values()),
+                        representatives=bundle["state"]["counts"]["representatives"])
+                result["requests"].append(report)
             except (ValueError, OSError, KeyError, UnicodeError) as exc:
                 result["status"] = "incomplete"
                 result["requests"].append(dict(genus=genus, status="failed", reason=str(exc)))

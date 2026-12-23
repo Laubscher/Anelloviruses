@@ -103,7 +103,12 @@ function mountClusterView(options,editor){
    const pct=cell(id===rep&&state.cluster?'Reference':pair?(100*pair[0]/pair[1]).toFixed(2)+'%':'—');
    if(pair)pct.title=pair[0]+' / '+pair[1]+' direct NT alignment columns';
    const downloads=cell('');
-   for(const unit of ['NT','AA'])button(downloads,unit,()=>output([id],unit));
+   for(const unit of ['NT','AA']){
+    const b=button(downloads,unit,()=>output([id],unit));
+    b.className='orfDownload';
+    b.title='Download '+id+' ORF1 '+unit+' FASTA';
+    b.setAttribute('aria-label',b.title);
+   }
    if(other){
     const pick=cell('');
     if(id===rep)pick.textContent='Current';
@@ -191,10 +196,15 @@ function mountClusterView(options,editor){
   el('orfConfirm').checked=false;el('orfReason').value='';
   const lock=record.cluster_orf1[rep].exemplar;
   el('orfForm').hidden=!!lock;
-  put('orfSummary',lock?'Protected ICTV exemplar':'Change representative');
+  el('orfChange').toggleAttribute('data-locked',!!lock);
+  el('orfSelectionHint').hidden=!!lock||state.ids.length<3;
+  put('orfActionLabel',lock?'Protected ICTV exemplar':'Change representative');
+  put('orfTarget',lock?rep:rep+' → '+id);
   put('orfEffect',lock?'The current representative is fixed by the ICTV reference policy.':
-    rep+' will stay in this cluster as a member. The change applies to '+record.name+' '+record.version+' on dev. Published releases stay unchanged.');
-  put('orfDecision','Replace '+rep+' with '+id+' as representative of these '+state.ids.length+' sequences.');
+    'The workflow keeps '+id+' as a representative and checks each cluster member against it. '+
+    'For members below 91% nucleotide identity, it tries other eligible representatives in the same group and species, then adds representatives if needed. '+
+    rep+' stays in the '+record.name+' '+record.version+' candidate on dev. Published releases stay unchanged.');
+  put('orfDecision','Replace '+rep+' with '+id+' and recheck the cluster.');
   status(saved?'Request saved. Reload after the workflow finishes.':'');controls();compare(unit);
  }
  el('orfBack').onclick=()=>moveGap(-1);
