@@ -99,7 +99,7 @@ jobs:
       - name: Install the shared package
         run: |
           python3 -m venv .venv
-          .venv/bin/python -m pip install '.[trees]'
+          .venv/bin/python -m pip install '.[trees,classification]'
       - name: Collect versioned sample metadata on request
         if: github.event_name == 'workflow_dispatch' && inputs.specimens && inputs.specimens != 'display'
         env:

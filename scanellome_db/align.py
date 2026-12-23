@@ -155,6 +155,18 @@ class Comparator:
 
         return self.pool.map(pair, references) if self.pool else map(pair, references)
 
+    def protein_trace(self, first, second):
+        result = self.parasail.nw_trace_striped_16(
+            first.protein, second.protein, 11, 1, self.matrix
+        )
+        if result.saturated:
+            result = self.parasail.nw_trace_scan_32(
+                first.protein, second.protein, 11, 1, self.matrix
+            )
+        if result.saturated:
+            raise RuntimeError("Parasail saturation")
+        return result
+
     def compare(self, reference, query, minimum=0, *, outside_group=False):
         first, second = prepare_sequence(reference), prepare_sequence(query)
         denominator = max(len(reference), len(query))
@@ -179,15 +191,7 @@ class Comparator:
         if reference == query:
             matches = len(reference)
         else:
-            result = self.parasail.nw_trace_striped_16(
-                first.protein, second.protein, 11, 1, self.matrix
-            )
-            if result.saturated:
-                result = self.parasail.nw_trace_scan_32(
-                    first.protein, second.protein, 11, 1, self.matrix
-                )
-            if result.saturated:
-                raise RuntimeError("Parasail saturation")
+            result = self.protein_trace(first, second)
             matches = projected_matches(result, first, second)
             with self.lock:
                 self.calls += 1

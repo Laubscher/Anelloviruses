@@ -124,6 +124,8 @@ def attach(pages, files, read, *, revision=None, specimens=None):
         from .unclassified_curation import inventory, unassigned_fasta
         rows, context = inventory(read, revision)
         fasta = unassigned_fasta(rows)
+        from .unclassified_evidence import annotate
+        annotate(rows, read)
         count = sum(row["current"]["status"] in ("open", "deferred") for row in rows)
     else:
         rows, fasta = export(read)

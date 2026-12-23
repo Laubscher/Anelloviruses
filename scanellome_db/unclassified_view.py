@@ -197,6 +197,7 @@ def _interactive(rows, context):
                    '<button id="githubSignOut" type="button" hidden>Disconnect</button></div>')
         header = header.replace('<div class="external">', account + '<div class="external">', 1)
         scripts.append(root / "visualization/github_auth.js")
+    scripts.append(root / "visualization/orf1_evidence.js")
     scripts.append(root / "unclassified_client.js")
     script = "\n".join(path.read_text(encoding="utf-8") for path in scripts)
     payload = dict(context=context, colors=COLORS,

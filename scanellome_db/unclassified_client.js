@@ -482,20 +482,20 @@ if(typeof document!=='undefined') (()=>{
     const pred=h[k];if(!pred)continue;
     const block=section(body,k.toUpperCase()+' guide');
     add(block,'p',typeof pred==='string'?pred:[pred.genus,pred.group==='NA'?'group unresolved':pred.group?'group '+pred.group:'',pred.reason].filter(Boolean).join(' / ')||'Unresolved');
+    const reference=(box,key)=>{
+     ncbi(box,key);
+     const species=r.identities?.find(v=>v.reference===key)?.species;
+     if(species)add(box,'em',' '+species);
+    };
     if(pred.nearest){
-     const near=add(block,'p','Nearest reference - ');ncbi(near,pred.nearest);
+     const near=add(block,'p','Nearest reference - ');reference(near,pred.nearest);
      if(pred.distance!=null)near.append(' - Tree distance '+pred.distance);
     }
     const refs=add(block,'div',undefined,'row');
-    for(const key of pred.anchors||[])ncbi(refs,key);
+    for(const key of pred.anchors||[])reference(add(refs,'span'),key);
    }
-   const ids=section(body,'Pairwise identity');
-   if(!r.identities?.length)add(ids,'p','No comparison available.');
-   else for(const v of r.identities){
-    const item=add(ids,'div',undefined,'row item');
-    ncbi(item,v.reference);add(item,'span',v.genus||'');
-    add(item,'strong',v.identity==null?'—':String(v.identity).replace(/%$/,'')+'%');
-   }
+   const ids=section(body,'Pairwise nucleotide identity (ORF1)');
+   orf1Evidence.list(ids,r);
   }else if(recordTab==='History')history(body,r);
   else{
    const seq=r[recordTab.toLowerCase()];

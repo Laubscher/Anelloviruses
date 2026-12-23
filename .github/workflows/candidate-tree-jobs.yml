@@ -162,7 +162,10 @@ jobs:
       - name: Publish the current Unclassified FASTA and listing from dev
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -m scanellome_db.unclassified --publish-pages
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[classification]'
+          .venv/bin/python -m scanellome_db.unclassified --publish-pages
 
   calculate:
     name: FastTree NT + AA / ${{ matrix.unit }}
@@ -362,7 +365,7 @@ jobs:
       - name: Install publisher dependencies
         run: |
           python3 -m venv .venv
-          .venv/bin/python -m pip install '.[trees]'
+          .venv/bin/python -m pip install '.[trees,classification]'
       - name: Publish current candidate pages
         env:
           GH_TOKEN: ${{ github.token }}
