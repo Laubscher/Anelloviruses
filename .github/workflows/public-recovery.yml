@@ -1,0 +1,68 @@
+name: SCANellome - publish completed trees from earlier public runs
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/public-recovery.yml']
+  workflow_run:
+    workflows: [SCANellome - public IQ-TREE]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tree_run_id:
+        description: Original public main run, or leave empty for active runs
+        type: string
+        required: false
+
+permissions: {}
+
+jobs:
+  discover:
+    if: >-
+      github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.conclusion == 'failure'))
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      stages: ${{ steps.ready.outputs.stages }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scanellome_db
+          persist-credentials: false
+      - name: Find completed stages without restarting calculations
+        id: ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TREE_RUN_ID: ${{ github.event.workflow_run.id || inputs.tree_run_id || '' }}
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[trees]'
+          .venv/bin/python -m scanellome_db.public_stages discover
+
+  publish:
+    needs: discover
+    if: needs.discover.outputs.stages != '[]' && needs.discover.outputs.stages != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.discover.outputs.stages) }}
+    permissions:
+      contents: write
+      pages: write
+      actions: read
+    uses: ./.github/workflows/public-stage-publish.yml
+    with:
+      genus: ${{ matrix.genus }}
+      molecule: ${{ matrix.molecule }}
+      parent: ${{ matrix.parent }}
+      alignment: ${{ matrix.alignment }}
+      result_run: ${{ matrix.parent }}
+      result: ${{ matrix.result }}

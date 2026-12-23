@@ -12,11 +12,11 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from ..specimen_view import display_index, reference_link
 from .render_pages import SMALL, Releases, cards, render
 from .release_hosts import enrich_public
 from .tree_assets import cached_comparison, cached_protein_comparison, restore_alignments
-from ..backfill_samples import read_table
-from ..specimen_view import display_index, reference_link
+from .sample_info import sample_history
 from ..config import GROUPS, PRERELEASE_GENERA, genus_directories
 
 HERE = Path(__file__).resolve().parent
@@ -106,6 +106,9 @@ def validate(record, genus):
         widths.append(lengths.pop())
     if not widths[0] or widths[1] != 3 * widths[0]:
         raise ValueError(f"Inconsistent alignment lengths for {genus}")
+    if "single_iq" in record:
+        from .single_page import validate_single
+        validate_single(record, leaves)
     if "iqtree" in record or "aa_newick" in record:
         from .dual_trees import validate_pair
         validate_pair(record.get("iqtree"), record["newick"], record.get("aa_newick"), leaves,
@@ -196,7 +199,9 @@ def build(item, revision, repo):
                 sys.executable, "-B", "-m", "scanellome_db.visualization.trees",
                 genus, item["version"], revision, str(output),
             ]
-            if item.get("prepared_pair") is not None:
+            if item.get("prepared_single") is not None:
+                output.write_text(json.dumps(item["prepared_single"], allow_nan=False))
+            elif item.get("prepared_pair") is not None:
                 from .trees import build as assemble
                 assemble(repo, genus, item["version"], revision, output,
                          prepared_pair=item["prepared_pair"], rep_version=rep_version)
@@ -249,7 +254,7 @@ def show_card(index, key, record):
     return index
 
 
-def plan(pages, index, items, revision, bootstrap, repo, *, web=False, metadata_repo=None):
+def plan(pages, index, items, revision, bootstrap, repo, *, web=False, metadata_repo=None, sample_repo=None):
     requested = {}
     for item in items:
         name = item["genus"]
@@ -324,7 +329,8 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False, metadata_
                          or old["revision"] != revision)):
                 raise ValueError("The reviewed tree snapshot changed. Retaining the current tree.")
             if old and (new < already or (
-                new == already and old["repVersion"] == item["version"] and not item.get("prepared_pair")
+                new == already and old["repVersion"] == item["version"]
+                and not item.get("prepared_pair") and not item.get("prepared_single")
             )):
                 print(f"Tree already current for {name}")
                 continue
@@ -333,9 +339,9 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False, metadata_
             errors.append(f"{name} {item['version']} - tree not updated. {exc}")
 
     metadata_repo = repo if metadata_repo is None else metadata_repo
-    history = read_table(metadata_repo) if refresh or queued else {}
-    specimens = display_index(metadata_repo) if refresh or queued else {}
+    history = sample_history(metadata_repo, sample_repo) if refresh or queued else {}
     prepared = {}
+    specimens = display_index(metadata_repo) if refresh or queued else {}
     with ThreadPoolExecutor(max_workers=2) as executor:
         jobs = [(key, item, executor.submit(build, item, revision, repo)) for key, item in queued]
         for key, item, future in jobs:
@@ -378,6 +384,9 @@ def plan(pages, index, items, revision, bootstrap, repo, *, web=False, metadata_
         html = prepared.get(key) or render(pages, "tree", current, key, cached_comparison=tables.get(key),
                                             assets=files if web else None,
                                             **({"cached_aa": tables_aa[key]} if key in tables_aa else {}))
+        if "single_iq" in current[key]:
+            from .single_page import single_view
+            html = single_view(html, current[key])
         if restore_alignments(folder / (key + ".html"), payload(html)[key], files) != current[key]:
             raise ValueError("Tree export failed for " + key)
         files[f"phylogeny/{key}.html"] = html.encode("utf-8")

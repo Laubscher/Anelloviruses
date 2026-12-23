@@ -61,10 +61,13 @@ def test_public_graph_checks_artifact_and_releases_writer_before_calculation():
     release, public = [yaml.load((path / f).read_text(), Loader=yaml.BaseLoader)
                        for f in ("prerelease-genus.yml", "public-iq.yml")]
     assert not release.get("concurrency")
-    assert release["jobs"]["publish"]["concurrency"] == public["jobs"]["publish"]["concurrency"]
+    writer = yaml.load((path / "public-stage-publish.yml").read_text(), Loader=yaml.BaseLoader)
+    assert release["jobs"]["publish"]["concurrency"] == writer["jobs"]["publish"]["concurrency"]
     assert release["jobs"]["public_trees"]["strategy"]["fail-fast"] == "false"
-    assert public["jobs"]["calculate"]["uses"].endswith("/candidate-iq-unit.yml")
-    assert public["jobs"]["publish"]["needs"] == ["prepare", "calculate"]
+    assert public["jobs"]["align"]["uses"].endswith("/candidate-iq-stage.yml")
+    assert public["jobs"]["align"]["needs"] == "prepare"
+    assert public["jobs"]["launch"]["needs"] == "align"
+    assert public["jobs"]["launch"]["strategy"]["matrix"]["molecule"] == ["nt", "aa"]
     for workflow in (release, public):
         for job in workflow["jobs"].values():
             for step in job.get("steps", []):

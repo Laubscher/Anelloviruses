@@ -6,6 +6,26 @@ from pathlib import Path
 from ..sample_metadata import MISSING
 
 
+def sample_history(metadata_repo, sample_repo=None):
+    """Keep the release context, filling missing descriptors only for compatible records."""
+    from ..backfill_samples import read_table
+
+    history = read_table(metadata_repo)
+    if sample_repo is None or sample_repo == metadata_repo:
+        return history
+    for key, current in read_table(sample_repo).items():
+        if key not in history:
+            history[key] = current
+            continue
+        prior = history[key]
+        if current["accession_version"] != prior["accession_version"]:
+            continue
+        for field in ("isolate", "country", "collection_date"):
+            if prior.get(field, "NA") == "NA" and current.get(field, "NA") != "NA":
+                prior[field] = current[field]
+    return history
+
+
 def _tip_samples(record, samples, history):
     by_accession = defaultdict(list)
     for key in samples:
