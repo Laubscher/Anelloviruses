@@ -31,6 +31,10 @@ def genus_hint_text(hint):
     }
     if method in pending:
         return pending[method]
+    if method == "clade_and_identity":
+        from .unclassified_curation import current_genus_hint
+        if current_genus_hint(hint).get("identity_refresh_pending"):
+            method = "clade"
     evidence = {
         "clade": "Tree placement",
         "clade_and_study": "Tree and study agree",

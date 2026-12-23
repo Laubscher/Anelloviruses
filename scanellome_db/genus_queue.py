@@ -9,9 +9,11 @@ from .config import GENERA, UNCLASSIFIED
 from .core import accession
 from .metadata import SPECIES_METADATA
 from .registry import encode, parse
+from .review_reasons import valid_review_screen
 
 
 PARTIAL = {"partial_orf1_5prime", "partial_orf1_3prime", "partial_orf1_both"}
+PROJECTION_REASONS = {"no_hit", "multiple_species", "exactly_69"}
 
 # Pin the one-time GROUP migration to the original review from run 51108869320.
 # A new metadata conflict, even on the same accession, must stay on hold.
@@ -141,13 +143,33 @@ def retry_destinations(root, entries):
 
 
 def active_no_hits(read, entries):
-    """Share review eligibility between acquisition and the candidate download."""
+    """Only automatic no-hit cases can re-enter acquisition."""
+    return _review_routes(read, entries)
+
+
+def projection_routes(read, entries, manual=()):
+    """Permit unresolved species reviews in the curation UI, outside the retry queue."""
+    for key in manual:
+        item = entries.get(key)
+        if not item or item.source != "unclassified_curation" or item.in_database or item.in_history:
+            raise ValueError("Conflicting manual ownership for " + key)
+    return _review_routes(read, entries, manual=manual, projection=True)
+
+
+def _review_routes(read, entries, *, manual=(), projection=False):
+    reasons = PROJECTION_REASONS if projection else {"no_hit"}
+    allowed = [[r] for r in reasons]
     pending = {
-        key for key, row in entries.items()
-        if row.status == "review" and row.reason == "no_hit" and row.source == "apply"
+        key: [row.reason] for key, row in entries.items()
+        if row.status == "review" and row.reason in reasons and row.source == "apply"
         and not row.in_history and not row.in_database
         and re.fullmatch(r"[A-Z][A-Z0-9_]*[0-9]", key)
     }
+    # Manual exclusions and deferrals change the registry reason. Keep the original
+    # observation available for restore, bound to its version and digest by _source.
+    for key in manual:
+        if re.fullmatch(r"[A-Z][A-Z0-9_]*[0-9]", key):
+            pending[key] = None
     if not pending:
         return {}
     routes, blocked = {}, set()
@@ -164,13 +186,18 @@ def active_no_hits(read, entries):
             raise ValueError("Invalid candidate review ledger: " + genus)
         blocked.update(review.get("withdrawn", {}))
         blocked.update(review.get("start_revisions", {}))
+        if projection:
+            blocked.update(review.get("monitored", {}))
         for row in review["records"].values():
             key = row["accession"]
             if key not in pending or row["status"] == "superseded":
                 continue
-            if (row["status"] != "open" or row.get("reasons") != ["no_hit"]
+            if pending[key] is None:
+                pending[key] = row.get("reasons")
+            if (row["status"] != "open" or row.get("reasons") not in allowed or row["reasons"] != pending[key]
                     or row.get("registry_status_at_hold") not in (None, "review")
-                    or "recombination" in row or routes.get(key, genus) != genus):
+                    or not valid_review_screen(row, species_reviews=projection) or routes.get(key, genus) != genus
+                    or projection and ("resolution" in row or "recheck" in row)):
                 blocked.add(key)
             else:
                 routes[key] = genus

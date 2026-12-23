@@ -8,6 +8,9 @@ on:
       - 'scanellome_db/review_privacy.py'
       - 'scanellome_db/curation_clusters.py'
       - 'scanellome_db/genus_overlay.py'
+      - 'scanellome_db/unclassified_species.py'
+      - 'scanellome_db/align.py'
+      - 'scanellome_db/nt_direct.py'
       - '.github/workflows/unclassified.yml'
   workflow_dispatch:
 
@@ -40,7 +43,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends cd-hit
           python3 -m venv "$RUNNER_TEMP/curation"
-          "$RUNNER_TEMP/curation/bin/python" -m pip install '.[trees]' edlib
+          "$RUNNER_TEMP/curation/bin/python" -m pip install '.[trees,classification]' edlib
       - name: Verify the request and prepare the candidate changes
         id: apply
         run: '"$RUNNER_TEMP/curation/bin/python" -m scanellome_db.unclassified_jobs'

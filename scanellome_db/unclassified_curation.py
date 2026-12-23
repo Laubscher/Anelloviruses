@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 
 from . import registry
+from .align import METHOD
 from .candidate_state import json_bytes, sha
 from .codons import amino_options
 from .config import GENERA, GROUPS, UNCLASSIFIED
@@ -39,6 +40,22 @@ def owned(root):
     return set(state(local_reader(root))["records"])
 
 
+def current_genus_hint(hint):
+    """Keep the placement, but never publish comparisons from another method."""
+    if "identities" not in hint:
+        return hint
+    scores = hint["identities"] if isinstance(hint["identities"], list) else []
+    current = [s for s in scores if isinstance(s, dict) and s.get("identity_method") == METHOD["revision"]]
+    if hint["identities"] != current:
+        return dict(hint, identities=current, identity_refresh_pending=True)
+    return hint
+
+
+def placement_digest(hint):
+    ignored = {"identities", "identity_refresh_pending", "species_review"}
+    return sha(json_bytes({k: v for k, v in hint.items() if k not in ignored}))
+
+
 def _source(read, manual):
     raw_rows, fasta = export(read, manual=manual)
     add_sources(raw_rows, read(SOURCES))
@@ -53,6 +70,13 @@ def _source(read, manual):
         hint = item.pop("genus_hint", None) or initial.get(key, {})
         if (hint.get("sequence_sha256"), hint.get("version")) != (digest, item["version"]):
             hint = {}
+        evidence = item.pop("projection_evidence", {})
+        if hint and evidence.get("placement_sha256") == placement_digest(hint):
+            # Derived scores must never replace a corrected placement or its original provenance.
+            hint = dict(hint)
+            for name in ("identities", "identity_refresh_pending", "species_review"):
+                if name in evidence:
+                    hint[name] = evidence[name]
         saved = manual.get(key, {})
         if saved and (saved["version"] != item["version"] or saved["sequence_sha256"] != digest):
             raise ValueError("Manual ORF1 changed for " + key)
@@ -123,6 +147,8 @@ def inventory(read, revision):
     read = lru_cache(maxsize=None)(read)
     audit = state(read)
     rows = list(_source(read, audit["records"]))
+    from .unclassified_species import attach_reports
+    attach_reports(rows, read)
     duplicates = defaultdict(set)
     species = {g: set() for g in genera()}
     groups = defaultdict(set)
@@ -189,6 +215,9 @@ def inventory(read, revision):
         row["identities"] = row["genus_hint"].get("identities", [])
         row["tree"] = dest.lower() + ".html" if (key, dest) in seen else ""
         row["token"] = sha(json_bytes({k: v for k, v in row.items() if k not in ("tree", "aa", "nt")}))
+        # Evidence filtering must not invalidate drafts for an unchanged source record.
+        row["genus_hint"] = current_genus_hint(row["genus_hint"])
+        row["identities"] = row["genus_hint"].get("identities", [])
     if versions:
         from .metadata import version
         release = max(versions, key=version)
@@ -223,6 +252,13 @@ def _validate(value, context, row):
         _require(not genus or genus in genera(), "Unknown genus. Mark a new genus provisional.")
     _require(not group or genus not in GROUPS or group in context["groups"].get(genus, []) or
              (genus != GENERA["alpha"] and re.fullmatch("[A-Z]|NA", group)), "Unknown group for this genus")
+    if sp and row.get("review_reason") == "multiple_species":
+        screen = row["recombination"]
+        _require(screen["status"] in {"signal", "no_signal"}, "Complete 3SEQ before assigning a species")
+        from .metadata import species_name
+        matched = {species_name(s.split("-", 1)[0], s) for s in screen["species"]}
+        _require(sp in matched and not value["provisional_species"],
+                 "Choose a species from the current screen")
     if value["provisional_species"]:
         _require(sp and sp.lower() != "unclassified" and
                  all(sp not in names for names in context["species"].values()), "Choose a new species identifier")
@@ -268,10 +304,10 @@ def _change(edit, row, context):
     return dict(value, status="resolved" if value["genus"] and value["species"] else "open")
 
 
-def _entry(current):
+def _entry(current, review_reason="no_hit"):
     status = current["status"]
     status, reason = {"excluded": ("excluded", "manual_withdrawal"),
-                      "deferred": ("deferred", "manual_review")}.get(status, ("review", "no_hit"))
+                      "deferred": ("deferred", "manual_review")}.get(status, ("review", review_reason))
     return registry.Entry(status, reason, False, False, "unclassified_curation")
 
 
@@ -340,7 +376,7 @@ def apply_request(root, payload, actor, date):
         row["current"], row["history"] = after, [*row["history"], event]
         affected.add(destination(row))
         audit["records"][key] = {k: row[k] for k in ("current", "history", "version", "sequence_sha256", "original")}
-        entries[key] = _entry(after)
+        entries[key] = _entry(after, row.get("review_reason", "no_hit"))
     linked = {}
     for row in rows:
         cur = row["current"]

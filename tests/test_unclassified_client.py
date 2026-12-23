@@ -39,6 +39,42 @@ def simulate(body):
     return run_js(CLIENT+'\nconst api=unclassified, row='+json.dumps(SOURCE)+',context='+json.dumps(CONTEXT)+';\n'+body)
 
 
+def test_species_comparisons_are_searchable_and_never_change_the_saved_classification():
+    result = simulate(r"""
+row.genus_hint.identity_refresh_pending=true;
+const pending=api.speciesNotice(row);
+const saved=api.speciesNotice({...row,current:{status:'resolved',species:'Saved_name'}});
+const excluded=api.speciesNotice({...row,current:{status:'excluded'}});
+const guide=api.speciesNotice({...row,identities:[{reference:'Guide001'}]});
+const statuses=['multiple_species','single_species','exactly_69','no_hit','incomplete'];
+const labels=statuses.map(status=>api.speciesNotice({...row,species_review:{status}}));
+row.species_review={status:'multiple_species',hits:[{species:'Genus_name',reference:'XY4321'}]};
+const matches=api.filter([api.prepare(row)],{search:'manual review Genus name XY4321'},'accession',false);
+console.log(JSON.stringify({pending,saved,excluded,guide,labels,matches:matches.length,decision:api.value(row)}));
+""")
+    assert result["pending"] == "Species reassessment pending"
+    assert not result["saved"] and not result["excluded"] and not result["guide"]
+    assert result["labels"] == [
+        "Multiple species matches - manual review required", "One species match - awaiting validation",
+        "Best match exactly 69% - review required", "No match above 69%", "Species comparison incomplete",
+    ]
+    assert result["matches"] == 1
+    assert not result["decision"]["species"] and not result["decision"]["genus"]
+
+
+def test_recorded_review_is_searchable_separately_from_updated_species_evidence():
+    result = simulate(r"""
+row.review_reason='multiple_species';
+row.species_review={status:'incomplete',hits:[]};
+row.recombination={status:'signal',species:['Genus_first','Genus_second']};
+const source=api.prepare(row);
+const match=api.filter([source],{search:'multiple species Genus second',quality:'Recombination signal'},'accession',false);
+row.recombination.status='no_signal';
+console.log(JSON.stringify([match.length,api.speciesNotice(row),api.flags(row)]));
+""")
+    assert result == [1, "Species comparison incomplete", []]
+
+
 def test_combinable_filters_search_and_download_do_not_use_tentative_assignment():
     result = simulate(r"""
 const rows=[row,{...row,accession:'AA002',version:'AA002.1',length:1512,flags:['partial'],current:{status:'deferred'}}];
@@ -162,3 +198,21 @@ try{api.validEdit(bad,row,context)}catch{rejected=true}
 console.log(JSON.stringify([api.predicted(row),where,api.retain(row,v),rejected]));
 """)
     assert result == ["Alphatorquevirus", "Alphatorquevirus candidate tree (provisional)", True, True]
+
+
+def test_existing_screen_is_checked_before_a_manual_species_submission():
+    result = simulate(r"""
+row.review_reason='multiple_species';
+const genus='Alphatorquevirus',sp=genus+'_example';
+context.species={[genus]:[sp,genus+'_other']};
+row.recombination={status:'incomplete',species:[genus+'-example',genus+'-second']};
+function valid(species){
+ const value={...api.value(row),genus,species};
+ try{api.validEdit({accession:row.accession,token:row.token,action:'save',value,reason:'Checked'},row,context);return true}
+ catch{return false}
+}
+const incomplete=[valid(''),valid(sp)];
+row.recombination.status='no_signal';
+console.log(JSON.stringify([...incomplete,valid(sp),valid(genus+'_other')]));
+""")
+    assert result == [True, False, True, False]

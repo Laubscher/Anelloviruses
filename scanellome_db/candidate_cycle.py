@@ -938,6 +938,11 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             from .screening.survey_registry import persist
             from .unclassified_curation import owned
             result["survey_registry_count"] = persist(repo.root, snapshot, owned=owned(repo.root))
+        if resolution is None and result["status"] == "ready":
+            from .unclassified_species import refresh
+            reviews = refresh(repo.root, set(selected) | set(requested), threads)
+            if reviews:
+                result["species_review"] = reviews
         if UNCLASSIFIED in requested:
             from .unclassified_curation import inventory, unassigned_fasta
             from .unclassified import local_reader

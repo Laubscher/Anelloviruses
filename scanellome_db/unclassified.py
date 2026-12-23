@@ -9,7 +9,7 @@ import re
 
 from .config import UNCLASSIFIED
 from .core import accession
-from .genus_queue import active_no_hits
+from .genus_queue import projection_routes
 from .no_hit import _review_orf
 from .registry import parse
 from .review_reasons import _cases
@@ -49,18 +49,12 @@ def export(read, *, manual=()):
     from .screening.host_review import HOLD
     entries = parse(registry)
     holds = {k for k, e in entries.items() if e == HOLD}
-    for key in manual:
-        from .registry import Entry
-        item = entries.get(key)
-        if not item or item.source != "unclassified_curation" or item.in_database or item.in_history:
-            raise ValueError("Conflicting manual ownership for " + key)
-        entries[key] = Entry("review", "no_hit", False, False, "apply")
-    routes = active_no_hits(read, entries)
+    routes = projection_routes(read, entries, manual)
     samples = validate_samples(json.loads(read(PREFIX + "samples.json") or b"{}"))
     rows, fasta = [], []
-    for acc, key, row, items in sorted(_cases(review)):
+    for acc, key, row, items in sorted(_cases(review, species_reviews=True)):
         host_review = row["reasons"] == ["host_review"] and (acc in holds or acc in manual)
-        if (not host_review and (routes.get(acc) != UNCLASSIFIED or row["reasons"] != ["no_hit"])
+        if (not host_review and routes.get(acc) != UNCLASSIFIED
                 or acc in review.get("monitored", {}) or acc.startswith("NODE_")):
             continue
         name = row["sequence_file"]
@@ -85,6 +79,13 @@ def export(read, *, manual=()):
                          isolate=sample.get("isolate")))
         if host_review:
             rows[-1].update(host_review=True, name=row.get("genbank_name", ""))
+        elif row["reasons"] != ["no_hit"]:
+            rows[-1]["review_reason"], = row["reasons"]
+            if "recombination" in row:
+                rows[-1]["recombination"] = {k: row["recombination"][k]
+                                             for k in ("status", "species", "sequence_sha256")}
+        if row.get("projection_evidence"):
+            rows[-1]["projection_evidence"] = row["projection_evidence"]
         if row.get("genus_hint"):
             rows[-1]["genus_hint"] = row["genus_hint"]
         fasta.append(f">{acc},GENUS=Unclassified,GROUP=n/a,SPECIES=Unclassified,"

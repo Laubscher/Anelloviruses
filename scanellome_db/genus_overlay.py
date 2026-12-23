@@ -7,6 +7,7 @@ from .candidate_state import json_bytes, sha, tree_groups
 from .config import GENERA, GROUPS
 from .core import accession, records
 from .curation_clusters import assign, leaders
+from .genus_queue import PROJECTION_REASONS
 from .metadata import ALPHA_GROUPS
 from .publication import read_fasta
 from .registry import parse
@@ -79,7 +80,9 @@ def apply_overlay(repo, genus, tree_files, tree_count, *, previous=None):
         raise ValueError("Unknown candidate genus")
     folder = repo.root / "curation/unclassified/by_genus"
     from .unclassified_curation import automatic_fasta
-    raw = _read(folder / (genus + ".fasta")) + automatic_fasta(repo.root, genus)
+    automatic = automatic_fasta(repo.root, genus)
+    automatic_keys = {accession(line) for line in automatic.decode("ascii").splitlines() if line.startswith(">")}
+    raw = _read(folder / (genus + ".fasta")) + automatic
     descriptor = json.loads(tree_files["tree_snapshot.json"])
     if not raw.strip() and not descriptor.get("curation_overlay"):
         return tree_files, tree_count
@@ -102,8 +105,10 @@ def apply_overlay(repo, genus, tree_files, tree_count, *, previous=None):
     incoming = read_fasta(raw, genus) if raw.strip() else {}
     for key, (sequence, tags) in sorted(incoming.items()):
         entry = registry.get(key)
-        if (not entry or entry.status != "review" or entry.reason != "no_hit"
-                or entry.source not in {"apply", "unclassified_curation"}
+        # A stale manual FASTA must not provide a shortcut around automatic review checks.
+        source = "apply" if key in automatic_keys else "unclassified_curation"
+        if (not entry or entry.status != "review" or entry.reason not in PROJECTION_REASONS
+                or entry.source != source
                 or entry.in_database or entry.in_history):
             continue
         if key in rows or key in held or key in descriptor["representatives"]:

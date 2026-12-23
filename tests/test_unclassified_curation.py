@@ -7,11 +7,13 @@ import pytest
 
 from scanellome_db import registry
 from scanellome_db import unclassified_curation as review
+from scanellome_db.align import METHOD
 from scanellome_db.candidate_cycle import _persist_unclassified
 from scanellome_db.candidate_state import json_bytes, sha
 from scanellome_db.core import accession, records
 from scanellome_db.metadata import fields
 from scanellome_db.unclassified import PREFIX, SOURCES, local_reader
+from scanellome_db.unclassified_view import genus_hint_text, render
 
 
 FIRST, SECOND = IDS = ("XY123456", "XY123457")
@@ -216,6 +218,45 @@ def test_stale_guide_is_ignored_for_that_record_only(pair, field, bad):
     assert not rows[FIRST]["genus_hint"] and not review.destination(rows[FIRST])
     assert set(fasta(review.automatic_fasta(pair, ALPHA))) == {SECOND}
     assert set(fasta(review.unassigned_fasta(rows.values()))) == {FIRST}
+
+
+@pytest.mark.parametrize("ledger", [False, True])
+def test_review_hides_legacy_scores_without_changing_placement_or_draft_token(pair, ledger):
+    path = pair / review.GUIDES
+    hints = json.loads(path.read_bytes())
+    legacy = [dict(reference="OLD1", identity=58.17),
+              dict(reference="OLD2", identity=55.28, identity_method="other")]
+    current = dict(reference="NEW1", identity=60.12, identity_method=METHOD["revision"])
+    hints[FIRST].update(identities=legacy, nt=dict(nearest="OLD1"), aa=dict(anchors=["OLD2"]))
+    hints[SECOND]["identities"] = legacy + [current]
+    if ledger:
+        path = pair / PREFIX / "review.json"
+        data = json.loads(path.read_bytes())
+        for entry in data["records"].values():
+            if "orf1" in entry["kinds"]:
+                entry["genus_hint"] = hints[entry["accession"]]
+    else:
+        data = hints
+    path.write_bytes(json_bytes(data))
+    rows, context = inventory(pair)
+    first, second = rows[FIRST], rows[SECOND]
+    assert first["identities"] == first["genus_hint"]["identities"] == []
+    assert first["genus_hint"]["identity_refresh_pending"] is True
+    assert second["identities"] == second["genus_hint"]["identities"] == [current]
+    assert first["genus_hint"]["nt"] == hints[FIRST]["nt"]
+    assert first["genus_hint"]["aa"] == hints[FIRST]["aa"]
+    assert review.destination(first) == ALPHA and not first["current"]["species"]
+    original = dict(first, genus_hint=hints[FIRST], identities=legacy)
+    token = sha(json_bytes({k: v for k, v in original.items() if k not in ("tree", "aa", "nt", "token")}))
+    assert first["token"] == token
+    html = render(list(rows.values()), context=context)
+    assert "58.17" not in html and "55.28" not in html and "60.12" in html
+    assert "sequence identity agree" not in genus_hint_text(dict(hints[FIRST], method="clade_and_identity"))
+    assert apply(pair, request(pair, keys=[FIRST], **SPECIES)) == [ALPHA, BETA]
+    after, _ = inventory(pair)
+    assert review.destination(after[FIRST]) == BETA
+    assert after[FIRST]["current"]["species"] == SPECIES["species"]
+    assert json.loads(path.read_bytes()) == data
 
 
 @pytest.mark.parametrize("invalid", [

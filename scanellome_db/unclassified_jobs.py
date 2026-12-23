@@ -10,7 +10,7 @@ from . import unclassified_curation as c
 from .candidate_actions import _pushed_paths, git
 from .candidate_state import (candidate_lease, install_candidate, json_bytes, load_candidate,
                               recover_candidates, repository, sha, snapshot_files)
-from .config import GENERA
+from .config import GENERA, UNCLASSIFIED
 from .core import atomic_bytes
 from .genus_overlay import apply_overlay, overlay_samples
 from .unclassified import local_reader
@@ -110,6 +110,9 @@ def process(root, env):
             raise RuntimeError("A candidate update is running")
         recover_candidates(repo)
         if payload is None:
+            from .unclassified_species import refresh as reassess
+            for key, status in sorted(reassess(repo.root, {UNCLASSIFIED}, threads=4).items()):
+                print(f"{key} - species review - {status}", flush=True)
             rows, _ = c.inventory(local_reader(repo.root), repo.revision())
             targets = {c.destination(r) for r in rows} & set(GENERA.values())
             for genus in GENERA.values():
@@ -153,7 +156,9 @@ def main():
             head, before, names = _pushed_paths(Path.cwd(), os.environ)
             if not names and git(Path.cwd(), "diff", "--name-only", before, head, "--",
                                  "scanellome_db/candidate_pages.py", "scanellome_db/unclassified_client.js"):
-                site = False
+                # A simultaneous site build might have read the pre-refresh ledger.
+                site = bool(git(Path.cwd(), "diff", "--name-only", "HEAD", "--",
+                                "candidates/Unclassified/review.json"))
         print("refresh_site=" + str(site).lower(), file=output)
         print("failed=" + str(failed).lower(), file=output)
 

@@ -148,7 +148,7 @@ def prepare(repo, output, snapshot, threads, selected, changes):
     changes.enter_context(guard_revisions(repo, sorted(targets), [folder / "review.json", folder / "review.tsv"]))
     raw = (folder / "review.json").read_bytes()
     review = json.loads(raw)
-    for acc, _, row, _ in _cases(review):
+    for acc, _, row, _ in _cases(review, species_reviews=True):
         if acc in hints:
             row["genus_hint"] = dict(hints[acc], candidate=routes.get(acc, ""))
     if json.loads(raw) != review:

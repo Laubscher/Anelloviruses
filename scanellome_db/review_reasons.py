@@ -51,14 +51,30 @@ def replace_reasons(row, reasons, status, origin):
         row["origins"] = sorted(set(row.get("origins", ())) | {origin})
 
 
-def _cases(review):
+def valid_review_screen(row, *, species_reviews=False):
+    """Require one matching screen on the ORF1 of a multiple-species hold."""
+    if not species_reviews or row.get("reasons") != ["multiple_species"] or "orf1" not in row.get("kinds", ()):
+        return "recombination" not in row
+    result = row.get("recombination")
+    digest = row.get("sequence_sha256")
+    if (not isinstance(result, dict) or not isinstance(digest, str) or not re.fullmatch("[a-f0-9]{64}", digest)
+            or result.get("sequence_sha256") != digest):
+        return False
+    labels = result.get("species")
+    return (result.get("status") in ("signal", "no_signal", "incomplete")
+            and isinstance(labels, list) and all(isinstance(s, str) and s.strip() for s in labels)
+            and len(labels) == len(set(labels)) >= 2)
+
+
+def _cases(review, *, species_reviews=False):
     blocked = set(review.get("withdrawn", {})) | set(review.get("start_revisions", {}))
     active = defaultdict(list)
     for key, row in review["records"].items():
         if row["status"] == "open" and row["accession"] not in blocked:
             active[row["accession"]].append((key, row))
     for acc, items in active.items():
-        if any("recombination" in row or "resolution" in row for _, row in items):
+        if any("resolution" in row or not valid_review_screen(row, species_reviews=species_reviews)
+               for _, row in items):
             continue
         if sorted(tuple(row.get("kinds", ())) for _, row in items) not in (
                 [("orf1",)], [("download", "orf1")], [("download",), ("orf1",)]):

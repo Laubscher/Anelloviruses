@@ -20,17 +20,33 @@ const unclassified = (() => {
  function original(row,key){return row.original?.[key]??(key==='name'?row.study?.study_label:row[key])??''}
  function info(row,key){return row.current?.metadata?.[key]||original(row,key)}
  function publication(row){return row.study?.doi||row.study?.title||row.study?.study_label||''}
+ function speciesNotice(row){
+  const c=row.current||{};
+  if(c.species||!['open','deferred'].includes(c.status))return '';
+  const review=row.species_review;
+  if(review)return ({
+   multiple_species:'Multiple species matches - manual review required',
+   single_species:'One species match - awaiting validation',
+   exactly_69:'Best match exactly 69% - review required',
+   no_hit:'No match above 69%'
+  })[review.status]||'Species comparison incomplete';
+  return row.genus_hint?.species_refresh_pending||row.genus_hint?.identity_refresh_pending&&!row.identities?.length?'Species reassessment pending':'';
+ }
  function flags(row){
   const f=[...(row.flags||[])];
   if(row.length<1800)f.push('Short');
   if(row.study?.partial==='1'&&!f.includes('Reported partial ORF1'))f.push('Partial');
   if(row.duplicates?.length)f.push('Duplicate');
   if(row.genus_hint?.method==='conflict')f.push('Conflict');
+  if(row.recombination?.status==='signal')f.push('Recombination signal');
+  if(row.recombination?.status==='incomplete')f.push('Recombination screen incomplete');
   return unique(f.map(label));
  }
  function prepare(row){
   const c=row.current||{},h=row.genus_hint||{},s=row.study||{};
   const terms=[row.version,row.accession,row.sample_type,c.genus,c.group,c.species,c.note,h.genus,h.group,s.title,s.doi,s.study_label,s.reported_genus,s.publication,
+    speciesNotice(row),row.species_review?.status,...(row.species_review?.hits||[]).flatMap(v=>[v.species,v.reference]),
+    row.review_reason,...(row.recombination?.species||[]),
     ...Object.keys(metadata).flatMap(k=>[info(row,k),original(row,k)]),...flags(row)];
   return {row,accession:row.accession,status:c.status||'open',classification:c.genus||h.genus||s.reported_genus||'',
     genus:unique([c.genus,h.genus,s.reported_genus]),host:label(info(row,'host')),study:publication(row),length:row.length,
@@ -130,6 +146,12 @@ const unclassified = (() => {
   const known=Object.values(names).some(items=>items.includes(sp));
   if(g)check(v.provisional_genus?![...context.genera,'Unclassified'].some(x=>x.toLowerCase()===g.toLowerCase()):context.genera.includes(g),
     'Use a listed genus or a distinct name marked provisional.');
+  if(sp&&row.review_reason==='multiple_species'){
+   const screen=row.recombination;
+   check(['signal','no_signal'].includes(screen?.status),'Complete 3SEQ before assigning a species.');
+   check(!v.provisional_species&&screen.species.some(x=>x.replace('-','_').replace(/[%&]/g,'/')===sp),
+    'Choose a species from the current screen.');
+  }
   if(sp)check(v.provisional_species?!known&&sp.toLowerCase()!=='unclassified':g?Object.hasOwn(names,g)&&names[g].includes(sp):known,
     'Choose a species from the selected genus or a new provisional name.');
   if(v.group&&Object.hasOwn(context.groups||{},g))check(context.groups[g].includes(v.group)||(g!=='Alphatorquevirus'&&/^(?:[A-Z]|NA)$/.test(v.group)),
@@ -193,7 +215,7 @@ const unclassified = (() => {
   check(/^[a-f0-9]{40}$/.test(saved?.commit?.sha),'GitHub did not confirm the commit. Retry to check this request.');
   return 'https://github.com/'+repository+'/commit/'+saved.commit.sha;
  }
- return {actions,metadata,workflow,predicted,retain,clean,unique,label,info,original,value,flags,describe,decision,destination,impact,prepare,filter,download,check,validEdit,proposal,submit,uuid};
+ return {actions,metadata,workflow,predicted,retain,clean,unique,label,info,original,value,flags,speciesNotice,describe,decision,destination,impact,prepare,filter,download,check,validEdit,proposal,submit,uuid};
 })();
 
 if(typeof document!=='undefined') (()=>{
@@ -366,6 +388,8 @@ if(typeof document!=='undefined') (()=>{
    const group=c.group||(!r.history?.length||c.auto_projection?h.group:'');
    const second=[source,group&&group!=='NA'?'Group '+group:'',c.species,c.provisional_species?'Provisional species':''].filter(Boolean).join(' / ');
    if(second)add(cls,'small',second);
+   const notice=api.speciesNotice(r);
+   if(notice)add(cls,'small',notice);
    const host=td('host');add(host,'i',api.label(info(r,'host'))||'—');if(info(r,'country'))add(host,'small',info(r,'country'));
    if(r.sample_type)add(host,'small',r.sample_type);
    const length=td('length');length.textContent=r.length.toLocaleString('en');length.className='right';
@@ -425,6 +449,34 @@ if(typeof document!=='undefined') (()=>{
   if(!el.children.length)add(el,'p','No recorded decisions yet.');
  }
  $('activity').onclick=()=>{history($('historyBody'));show('history')};
+ function recordedReview(body,r){
+  if(!r.review_reason)return;
+  const saved=section(body,'Recorded review reason'),screen=r.recombination;
+  add(saved,'p',({multiple_species:'Multiple species',exactly_69:'Exactly 69% NT identity'})[r.review_reason]||api.label(r.review_reason));
+  if(screen){
+   const outcome={signal:'Signal detected',no_signal:'No signal detected',incomplete:'Incomplete'};
+   add(saved,'p','Recombination screen - '+outcome[screen.status]);
+   add(saved,'p',screen.species.map(api.label).join(' / '));
+  }
+ }
+ function speciesEvidence(body,r){
+  const review=r.species_review,notice=api.speciesNotice(r);
+  if(!notice)return;
+  const box=section(body,'Species comparison');
+  badge(box,notice,'warning');
+  if(!review)return;
+  add(box,'p',review.genus+' - '+review.compared.toLocaleString('en')+' of '+review.total.toLocaleString('en')+' eligible named references in the candidate tree compared.');
+  add(box,'p',review.status==='incomplete'?'Missing comparisons may change this result.':'A match requires more than 69% NT identity. Species assignments require validation.');
+  for(const hit of review.hits){
+   const item=add(box,'div',undefined,'item');
+   add(item,'em',api.label(hit.species));
+   const line=add(item,'div',undefined,'row');
+   ncbi(line,hit.reference);
+   add(line,'strong',hit.identity.toFixed(2)+'% NT');
+   add(line,'span',hit.above+' of '+hit.total+' references above 69%');
+  }
+  add(box,'small','Method - '+review.method);
+ }
  function details(r,keep=false){
   if(!r)return;
   record=r;if(!keep)recordTab='Overview';
@@ -458,6 +510,8 @@ if(typeof document!=='undefined') (()=>{
    if(r.study)field(fields,'Study designation',[r.study.study_label,r.study.reported_genus].filter(Boolean).join(' / '));
    if(current.note)field(fields,'Curation note',current.note);
    if(r.placement)add(state,'div',r.placement,'strip');
+   const notice=api.speciesNotice(r);
+   if(notice)field(fields,'Species comparison',notice);
    const meta=add(section(body,'Sample and source'),'dl');
    if(r.sample_type)field(meta,'Sample type',r.sample_type);
    for(const [key,title] of Object.entries(api.metadata)){
@@ -473,6 +527,8 @@ if(typeof document!=='undefined') (()=>{
     for(const a of r.duplicates)if(byAcc.has(a))button(d,a,()=>details(byAcc.get(a)));else ncbi(d,a);
    }
   }else if(recordTab==='Evidence'){
+   speciesEvidence(body,r);
+   recordedReview(body,r);
    const study=section(body,'Publication and prediction');
    if(!doi(study,r))add(study,'p','No linked study.');
    if(r.study?.reported_genus)add(study,'p','Reported genus - '+r.study.reported_genus);
@@ -494,8 +550,12 @@ if(typeof document!=='undefined') (()=>{
     const refs=add(block,'div',undefined,'row');
     for(const key of pred.anchors||[])reference(add(refs,'span'),key);
    }
-   const ids=section(body,'Pairwise nucleotide identity (ORF1)');
-   orf1Evidence.list(ids,r);
+   const ids=section(body,'Genus guide - Pairwise nucleotide identity (ORF1)');
+   if(!r.identities?.length&&h.identity_refresh_pending)add(ids,'p','Comparisons from an older method are hidden.');
+   else{
+    if(r.identities?.length)add(ids,'p','These references guide genus placement only. They do not validate a species assignment.','strip');
+    orf1Evidence.list(ids,r);
+   }
   }else if(recordTab==='History')history(body,r);
   else{
    const seq=r[recordTab.toLowerCase()];
