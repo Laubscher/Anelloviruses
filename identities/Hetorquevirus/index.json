@@ -26,6 +26,6 @@
   "record_count": 91,
   "records_sha256": "1a813b4868558cacdeccabf67d4239c48fc4911bb5f69ee1af720c273b12cb3c",
   "schema": "scanellome-pairwise-v1",
-  "state_sha256": "1913872aee18d3104f43ba2af682b3166b15757743a6cc644c67df15e3f4842a",
+  "state_sha256": "6604632481fb4b93f727c2191f8c5671e9420dc967c4e554427f0d2e3b60bd0d",
   "target_version": "2026.2"
 }
