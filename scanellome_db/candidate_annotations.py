@@ -182,6 +182,15 @@ def _with_tag(record, field, value):
     return (record[0].split(",", 1)[0] + "".join("," + key + "=" + tags[key] for key in FIELDS), record[1])
 
 
+def normalize_he_group(record):
+    """Normalize the legacy He alias only in candidate copies of retained records."""
+    tags = fields(record[0])
+    group = _group(tags)
+    if tags["GENUS"] == GENERA["he"] and tags["GROUP"] != group:
+        return _with_tag(record, "GROUP", group)
+    return record
+
+
 def with_genotype(record, value):
     return _with_tag(record, "GENOTYPE", value)
 
@@ -351,7 +360,7 @@ def published_compatible(rep, published, candidate, ledger, *, ictv=None, exempl
                     or (exemplar_species or {}).get(rule["split_exemplar"]) != tags["SPECIES"]):
                 return False
         candidate = _with_tag(candidate, "SPECIES", original["SPECIES"])
-    return candidate == published
+    return candidate == published or candidate == normalize_he_group(published)
 
 
 def annotation_context(genus, bundle):

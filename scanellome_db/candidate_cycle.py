@@ -13,7 +13,9 @@ from .beta_merges import approved_merge
 from .representative_swap import approved_swap
 from .acquisition import collect
 from .application import apply_run
-from .candidate_annotations import apply_rules, finalize_export_metadata, ledger_for, published_compatible, source_metadata
+from .candidate_annotations import (
+    apply_rules, finalize_export_metadata, ledger_for, normalize_he_group, published_compatible, source_metadata,
+)
 from .candidate_state import (
     GenerationBase, candidate_lease, empty_review, filtered_tree_files, install_candidate, json_bytes, load_candidate,
     observe_review, open_holds, recover_candidates, repository, review_table, sample_file, sha, snapshot_files,
@@ -545,6 +547,10 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
     with ExitStack() as resources:
         temporary = resources.enter_context(tempfile.TemporaryDirectory(prefix="candidate-select-", dir=output.parent))
         staged = Path(temporary) / "export"
+        if genus == GENERA["he"]:
+            normalized = {key: normalize_he_group(record) for key, record in protected.items()}
+            corrected = corrected or normalized != protected
+            protected = normalized
         if restored or corrected or provisional:
             protected_path = Path(temporary) / "restored.fasta"
             protected_path.write_bytes(fasta_bytes(protected))

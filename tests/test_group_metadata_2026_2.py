@@ -5,6 +5,7 @@ import json
 import pytest
 
 from scanellome_db import acquisition, pipeline, representatives
+from scanellome_db.candidate_annotations import empty_annotations, published_compatible
 from scanellome_db.candidate_cycle import _persist_unclassified, candidate_cycle
 from scanellome_db.candidate_state import load_candidate
 from scanellome_db.config import GENERA, UNCLASSIFIED
@@ -165,3 +166,35 @@ def test_metadata_retry_transaction(repo, held, tmp_path, monkeypatch, conflict)
         assert data.count(f">{ACC},GENUS={genus},GROUP=n/a,".encode()) == 1
     assert candidate_cycle(repo, [UNCLASSIFIED], out, input=snapshot, threads=1, version="2026.2") == result
     assert json.loads(held.read_bytes())["records"] == rows
+
+
+
+def test_retained_he_headers_are_normalized_once(repo, tmp_path):
+    genus = GENERA["he"]
+    path = repo.fasta / f"{genus}_2025.3.fasta"
+    expected = path.read_bytes()
+    legacy = expected.replace(b",GROUP=n/a,", b",GROUP=Hetorquevirus,")
+    path.write_bytes(legacy)
+    (repo.src / "accessions.tsv").write_bytes(migrate_bytes(repo.root))
+    for run in ("first", "second"):
+        result = candidate_cycle(repo, ["he"], tmp_path / run, version="2026.2", refresh_only=True)
+        assert result["status"] == "ready", result
+        if run == "second":
+            assert not result["changed_files"]
+        bundle = load_candidate(repo, genus)
+        for name in ("representatives.fasta", "all_sequences.fasta"):
+            assert bundle["files"][name] == expected
+        assert (repo.root / "candidates/Hetorquevirus_2026.2.fasta").read_bytes() == expected
+        assert path.read_bytes() == legacy
+
+
+def test_he_group_correction_does_not_authorize_other_changes(repo):
+    genus = GENERA["he"]
+    (header, seq), = read_fasta(repo.fasta / f"{genus}_2025.3.fasta")
+    original = (header.replace("GROUP=n/a", "GROUP=" + genus), seq)
+    key = header.split(",")[0]
+    ledger = empty_annotations(genus)
+    assert published_compatible(key, original, (header, seq), ledger)
+    assert not published_compatible(key, original, (header.replace("GROUP=n/a", "GROUP=B"), seq), ledger)
+    assert not published_compatible(key, original, (header, seq[:-3]), ledger)
+    assert not published_compatible(key, original, (header.replace("hominid1", "hominid2"), seq), ledger)
