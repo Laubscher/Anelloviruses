@@ -130,7 +130,8 @@ function mountClusterView(options,editor){
   const pair=orfTrim([rep,other].map(key=>rows.get(key)['aligned'+unit]));
   const {gaps,gapSites,substitutions}=orfDifferences(...pair);
   put('orfComparison',rep+' vs '+other);
-  put('orfStats',substitutions+' substitutions - '+gapSites+' gap columns');
+  put('orfStats',substitutions+(substitutions===1?' substitution':' substitutions')+' - '+
+    gapSites+(gapSites===1?' gap column':' gap columns'));
   el('orfNext').disabled=el('orfBack').disabled=gaps.length<2;
   el('orfNext').hidden=el('orfBack').hidden=gaps.length<2;
   put('orfGap','No gaps');
@@ -159,6 +160,7 @@ function mountClusterView(options,editor){
  }
  function permission(){
   if(!valid())return 'Reload the current candidate.';
+  if(state.cluster?.projected)return 'Representative changes are unavailable for provisional clusters.';
   if(state.record.cluster_orf1[state.rep].exemplar)return 'This representative is an ICTV exemplar. The cluster is read-only here.';
   if(!editor?.available())return 'Preview only. Open the current candidate tree on the SCANellome website to save a change.';
   if(saved)return 'Request saved. Reload after candidate processing finishes.';
@@ -184,6 +186,7 @@ function mountClusterView(options,editor){
    b.setAttribute('aria-pressed',String(on));b.closest('tr').setAttribute('aria-selected',String(on));
   }
   el('orfChange').open=false;
+  el('orfActions').hidden=!!state.cluster?.projected;
   el('orfReceipt').hidden=true;
   el('orfConfirm').checked=false;el('orfReason').value='';
   const lock=record.cluster_orf1[rep].exemplar;
@@ -234,7 +237,8 @@ function mountClusterView(options,editor){
    el('orfLoad').hidden=true;el('orfBody').hidden=false;
    for(const key of ['orfFiles','orfCompare','orfActions','orfPairLabel'])el(key).hidden=!other;
    put('orfNote','NT FASTA preserves the original ORF1, including any terminal stop. AA and aligned files follow the tree alignment.'+
-     (other?' Identity uses the direct NT comparison with '+rep+'.':''));
+     (other?' Identity uses the direct NT comparison with '+rep+'.':'')+
+     (cluster?.projected?' This cluster includes provisional assignments. Its representative is read-only.':''));
    writeRows();if(other)choose(other);
    dialog.scrollTop=0;
   }catch(e){el('orfBody').hidden=true;el('orfLoad').hidden=false;put('orfLoad',e.message+' Reopen the current tree to retry.')}
