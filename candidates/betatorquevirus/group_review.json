@@ -47,7 +47,7 @@
   ],
   "producer_commit": "53f84aceb08fae430f8115d924f0290060291bfd",
   "sequences": 8615,
-  "state_sha256": "a13c91fb7932f0d2be88708cf5a41c76eb51db217b8d0e97617e69b2523831ce",
+  "state_sha256": "4e91e7ed98667bfda39668841589c7264e9caca26e8729b85d5f72c195e7952b",
   "status": "assessed",
   "tree_sha256": "8dc9c1a0dde0dbbc4c170aeedc82cf9a56e7d5ece28f037b95b6a310cc389178",
   "version": "2026.2"

@@ -67558,6 +67558,6 @@
   },
   "request_path": ".github/requests/candidate-annotations/Betatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "a13c91fb7932f0d2be88708cf5a41c76eb51db217b8d0e97617e69b2523831ce",
+  "state_sha256": "4e91e7ed98667bfda39668841589c7264e9caca26e8729b85d5f72c195e7952b",
   "target_version": "2026.2"
 }

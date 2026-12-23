@@ -49875,6 +49875,6 @@
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Gammatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "80b9b27517621ed453ea7ae05ec88bfeb1385873ce01ca226fdefe71fbebbe2d",
+  "state_sha256": "ebe0e856b0356dd20c7cdb960b2dc5ac6c5ba9ff15f666a58c544640ab7f2518",
   "target_version": "2026.2"
 }

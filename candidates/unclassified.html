@@ -1,4 +1,86 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jdd4JX3d6Qp9Be4cEEp827xn1uF5SVxqxtHDNSTezmo='; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><link rel="icon" type="image/png" href="../blue.png"><title>Unclassified - SCANellome Database</title><style>body{margin:0;color:#163249}main{font:16px/1.5 system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:.7rem;text-align:left;border-bottom:1px solid #ccd5da}a{color:#075ca4}.notice{background:#fff3d4;padding:1rem}td{vertical-align:top}header{position:relative;z-index:5;display:flex;align-items:center;gap:10px;flex:none;min-height:44px;padding:0 14px;white-space:nowrap;background:#f8fbfb;box-shadow:0 1px 0 #d7e1e8}
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-KXCRn+Nvk5s9kEM1HCB1PO4DWMFOBUuEI4uzR0zyN2g='; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>Unclassified - SCANellome Database</title>
+<link rel="icon" type="image/png" href="../blue.png">
+<style>
+:root{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#132f40;background:#f5f8fa;--blue:#116497;--line:#dce5e9;--soft:#536b7a;--green:#066764;--pale:#edf5fa;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,h3,p,dl,dd,pre{margin:0}[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;min-width:0;max-width:100%;background:white;color:inherit;border-radius:7px;border:1px solid #b9ccd8;padding:8px 11px}
+button{font-weight:600;cursor:pointer}button:hover:enabled{color:var(--blue);border-color:var(--blue);background:#e8f2fb}button:disabled{opacity:.5;cursor:default}
+button.primary{color:white;border-color:var(--blue);background:var(--blue)}button.primary:hover:enabled{color:white;background:#0d5077}button.compact{font-size:13px;padding:5px 9px}button.link{border:0;color:var(--blue);padding:0;background:none;text-align:left}button.link:hover:enabled{text-decoration:underline;background:none}
+input[type=checkbox]{accent-color:var(--blue);height:16px;width:16px;vertical-align:middle;cursor:pointer;margin:0}
+a{color:var(--blue)}.row,.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between,.top{justify-content:space-between}.stack{display:grid;gap:12px}
+h1{font-size:clamp(24px,2.25vw,33px);letter-spacing:-1px;line-height:1.2}h2{font-size:20px;line-height:1.3}h3{font-size:15px}p,.hint,small,dt{font-size:13px;color:var(--soft)}
+:focus-visible{outline:3px solid #3183bd;outline-offset:2px}main{width:min(1500px,94%);margin:24px auto}main>p{margin-top:6px}
+.tag,.counter{display:inline-flex;align-items:center;border-radius:5px;background:#e7eef2;color:#3b596a;font-weight:600;font-size:12px;padding:3px 7px;white-space:nowrap}
+.open{color:#11568a;background:#e2effa}.resolved,.applied{color:#07635b;background:#dff3ed}.warning,.deferred,.draft{color:#84490c;background:#fff1d5}.excluded,.error{color:#923738;background:#fce9e6}.submitted{color:#5844a4;background:#eeeaff}
+#notice,#editorError,#confirmStatus,#githubStatus{margin:12px 0;padding:10px 13px;border-radius:6px;overflow-wrap:anywhere}#notice:not(.error),#githubStatus,#confirmStatus:not(.error){background:var(--pale);color:#135780}#notice:empty,#editorError:empty,#confirmStatus:empty,#githubStatus:empty{display:none}
+.tabs{display:flex;align-items:stretch;gap:24px;overflow-x:auto;border-bottom:1px solid #cbdadd;margin:20px 0 16px}
+.tabs button{display:flex;align-items:center;gap:8px;flex:none;padding:6px 2px 11px;color:var(--soft);border:0;border-bottom:3px solid transparent;border-radius:0;font-size:15px;background:none;white-space:nowrap}
+.tabs button[aria-pressed=true]{color:var(--blue);border-bottom-color:var(--blue)}.tabs button[aria-pressed=true] .counter{background:var(--blue);color:white}
+.tabs button:focus-visible{outline-offset:-3px}.tabs .counter{padding:1px 6px}
+.card,dialog{border:1px solid var(--line);border-radius:12px;background:white;box-shadow:0 2px 5px #0c485107}
+.card{overflow:hidden}.bar{padding:13px 16px;border-bottom:1px solid var(--line)}.bar select{max-width:min(200px,100%);text-overflow:ellipsis}
+#search{flex:1 1 300px;padding-left:34px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23536b7a' stroke-width='2'%3E%3Ccircle cx='10.5' cy='10.5' r='7.5'/%3E%3Cpath d='m16 16 6 6'/%3E%3C/svg%3E") no-repeat 11px center}
+#selection{padding:10px 16px;background:#edf5fa;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+#selectionInfo{font-weight:650}#summary{color:var(--soft);font-size:13px}
+.scroll{overflow:auto;max-height:64vh}table{border-collapse:separate;border-spacing:0;text-align:left;font-size:13px;width:100%}
+td,th{border-bottom:1px solid #e4ecf0;padding:12px 11px;vertical-align:middle;overflow-wrap:anywhere}
+th{position:sticky;top:0;background:#edf4f7;color:#425c6c;white-space:nowrap;font-weight:600;z-index:1}
+th button{color:inherit;border:none;padding:0;background:none;white-space:nowrap}
+th[aria-sort=ascending] button::after{content:" ↑"}th[aria-sort=descending] button::after{content:" ↓"}
+td:first-child,th:first-child{padding-left:17px}td:last-child,th:last-child{padding-right:17px}tr:hover td{background:#f6fbfc}tr.active td{background:#e9f5fb}
+td small{display:block;margin-top:3px;font-size:12px}td .link,.mono{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;white-space:nowrap;letter-spacing:-.2px}
+td .tag{margin:2px 3px 2px 0}.right{text-align:right}.foot{padding:11px 16px;border-top:1px solid var(--line)}#empty{text-align:center;padding:40px 20px}
+#compactSort{display:none}
+dialog{padding:0;width:min(94vw,730px);max-height:92dvh;color:inherit;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#0b2e4380}
+dialog[open]{display:flex;flex-direction:column}dialog .body{overflow:auto;min-height:0;padding:18px;overflow-wrap:anywhere}dialog .bar,dialog .foot{flex-shrink:0;background:white}body:has(dialog[open]){overflow:hidden}
+dialog .over{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--blue);font-weight:700;margin-bottom:4px}
+dialog h3{margin-bottom:7px}dialog .section+.section{border-top:1px solid var(--line);padding-top:15px;margin-top:15px}
+dialog dl,.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}dd{font-weight:550}dt{font-size:12px}dialog dd small{display:block;font-weight:400;font-size:12px}
+dialog .tabs{margin:0;padding:0 16px;flex-shrink:0}dialog .tabs button{font-size:14px}
+dialog .sequence{padding:12px;font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#143a50;background:#f3f7fa;border-radius:7px;max-height:42vh;overflow:auto}
+dialog label{display:block;font-size:13px;font-weight:600}dialog label input:not([type=checkbox]),dialog select,textarea{display:block;width:100%;font-weight:400;margin-top:4px}textarea{resize:vertical}
+dialog label small{display:block;font-size:12px;font-weight:400;margin-top:4px}dialog summary{cursor:pointer;color:var(--blue);font-weight:600}
+dialog .item{padding:10px 0;overflow-wrap:anywhere}dialog .item+.item{border-top:1px solid var(--line)}dialog .item small{display:block}
+#githubConnectionDialog{padding:18px;display:revert}#githubConnectionDialog:not([open]){display:none}#githubConnectionDialog p{margin:12px 0}#githubToken{width:100%}
+#github{gap:4px;font-size:13px}#githubSignIn{color:#065d61;background:#e4f1ee}
+@media(max-width:1170px){#github{flex-direction:column;align-items:stretch}.tabs{gap:16px}.bar{padding:11px}td,th{padding:10px 8px}}
+@media(max-width:760px){main{margin-top:14px}.row{gap:8px}button,select,input{font-size:13px}.bar select{flex:1 1 42%;max-width:100%}#search{flex-basis:100%}.tabs{gap:13px;margin-top:12px}.tabs button{font-size:14px}.scroll{max-height:62vh}dialog .body{padding:13px}dialog .tabs{padding-inline:12px}dialog .foot{padding:11px}.formgrid{grid-template-columns:1fr}#selection{padding:10px}.foot{padding:10px}dialog{max-height:95dvh}dialog .bar h2{font-size:17px}}
+td .genus{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.genus i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px #12345630;flex:none}
+dialog .strip{background:#edf5fa;border-radius:8px;padding:12px}
+#classification label .link{font-size:12px}#classification label.check{display:flex;align-items:center;gap:6px}
+#editor form .formgrid{gap:12px}#editor input[type=checkbox]{flex:none}#decisionHelp{color:#405d73}
+#treeImpact{font-size:13px;padding:10px 12px;border-radius:7px}#treeImpact:not(.warning){background:var(--pale)}
+#treeImpact strong{display:block;margin-bottom:4px}
+@media(min-width:1100px){
+ .card>.bar{display:grid;grid-template-columns:minmax(250px,2fr) repeat(5,minmax(80px,1fr)) auto}
+ .card>.bar select{max-width:none;width:100%}
+}
+@media(max-width:760px){
+ #tabs{justify-content:space-between;gap:4px}
+ #tabs button{flex-direction:column-reverse;font-size:13px;gap:4px}
+ #recordTabs{gap:14px;justify-content:space-between}
+ #recordTabs button{font-size:13px}
+ .tag{white-space:normal;overflow-wrap:anywhere}
+ #results .right{text-align:left}#results table,#results tbody,#results tr{display:block}
+ #results thead{display:block;background:#edf4f7}#results thead tr{white-space:nowrap}
+ #results thead th{display:none}#results thead th:first-child{display:flex;align-items:center;gap:12px;position:static;padding:8px 14px}
+ #compactSort{display:flex;align-items:center;gap:5px;flex:1;justify-content:flex-end;min-width:0}
+ #compactSort select{padding:4px 5px}#compactSort button{min-width:26px;padding:2px;font-size:18px}
+ #results tbody tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;padding:12px 12px 12px 42px;border-top:1px solid #e4ecf0}
+ #results tbody td{padding:0;border:0}#results tbody tr.active{background:#e9f5fb}#results tbody td:first-child{position:absolute;top:13px;left:13px}
+ #results tbody td[data-field=classification],#results tbody td[data-field=host],#results tbody td[data-field=flags]{grid-column:1/-1}
+ #results tbody td:not(:first-child):not(:nth-child(2)):not(:nth-child(3)):before{content:attr(data-label) "  ";color:var(--soft);font-size:12px}
+ #results tbody td[data-field=length]{grid-column:2;grid-row:2;text-align:right}#results tbody td[data-field=host]{grid-row:2;grid-column:1}
+ #results tbody td[data-field=study]{grid-column:1/-1}#results tbody td small{display:inline;margin-left:6px}
+ #results tbody td[data-field=status]{text-align:right}
+}
+header{position:relative;z-index:5;display:flex;align-items:center;gap:10px;flex:none;min-height:44px;padding:0 14px;white-space:nowrap;background:#f8fbfb;box-shadow:0 1px 0 #d7e1e8}
 .brand{display:flex;flex:none;gap:7px;align-items:center;font-size:16px;letter-spacing:-.4px;margin-right:6px;font-weight:680}.brand span{font-weight:440}.brand img{width:30px}
 header button{padding:6px 9px;min-height:36px;display:flex;align-items:center;justify-content:center;gap:6px;color:#24495c;font-size:13px;border-radius:6px}
 nav{display:flex;align-items:center;gap:4px}header nav{min-width:0;flex:none}
@@ -43,94 +125,934 @@ header .external,#siteLinks{display:flex;align-items:center;gap:3px}
  header nav>a{padding-inline:4px;font-size:11px}
 }
 
-.pending{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;padding:1rem;background:#e7f3f2}
-.pending strong{flex:1 1 auto}
-.pending a{background:#066764;color:white;font-weight:600;padding:.55rem 1rem;border-radius:5px}
-.review{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;margin-top:1rem}
-.review button,.review select,.records input,.records textarea{font:inherit;border:1px solid #8ca8b7;border-radius:4px;padding:.35rem .5rem;background:white;color:inherit}
-.review button{color:#066764;font-weight:650;margin-left:auto;cursor:pointer;border-color:currentColor}
-.draft-help{font-size:.9rem;color:#415f76;margin:.4rem 0 .9rem}
-.records{font-size:.93rem}
-.review[hidden],.records tr[hidden]{display:none}
-.records summary{color:#075ca4;font-weight:600;cursor:pointer}
-.records label{display:block;margin-top:.4rem}
-.records input,.records textarea{box-sizing:border-box;display:block;width:100%;min-width:0}
-.records textarea{resize:vertical}
-.records details{min-width:0}
-.records td,.records th{overflow-wrap:anywhere;vertical-align:top}
-@media(min-width:961px) and (max-width:1100px){.records{font-size:.875rem}}
-@media(min-width:961px){
- .records th,.records td{padding:.65rem .45rem}
- .records th,.records td:nth-child(6){overflow-wrap:normal}
- .records th:first-child,.records td:nth-child(3){white-space:nowrap}
- .records td:nth-child(2){width:18%}
- .records td:nth-child(4){width:15%}
- .records td:nth-child(5){width:14%}
- .records td:last-child{width:19%}
-}
-.records tbody tr:hover{background:#f3f8fa}
-.records td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
-.records small{display:block;color:#415f76}
-.records .caution{color:#924508;font-weight:600}
-@media(max-width:960px){
- .records,.records tbody,.records tr,.records th{display:block}
- .records thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- .records tbody th{background:#eef4f7}
- .records td{display:grid;grid-template-columns:7.5rem 1fr;gap:.5rem;padding:.35rem .7rem;border:0}
- .records td:nth-child(3){text-align:left}
- .records td::before{content:attr(data-label);color:#415f76}
- .records tr{margin-bottom:1rem}
- .review button{margin-left:0}
-}
-</style><header><div class="brand"><img alt="" src="../blue.png"><div>SCANellome <span>Database</span></div></div><nav aria-label="Database"><a href="../index.html">Published databases</a><a aria-current="page" href="index.html">Candidates</a></nav><button type="button" id="menuToggle" popovertarget="siteLinks" aria-label="Links and account"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div id="siteLinks" popover="auto"><div class="external">
+</style>
+<header><div class="brand"><img alt="" src="../blue.png"><div>SCANellome <span>Database</span></div></div><nav aria-label="Database"><a href="../index.html">Published databases</a><a aria-current="page" href="index.html">Candidates</a></nav><button type="button" id="menuToggle" popovertarget="siteLinks" aria-label="Links and account"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div id="siteLinks" popover="auto"><div id="github" class="row"><span id="githubAccount"></span><button id="githubSignIn" type="button">Connect GitHub</button><button id="githubSignOut" type="button" hidden>Disconnect</button></div><div class="external">
 <a href="https://laubscher.github.io/Anelloviruses/SCANellome.html" target="_blank" rel="noopener noreferrer" title="Open the SCANellome software page in a new tab">SCANellome</a>
 <a href="https://github.com/Laubscher/Anelloviruses" target="_blank" rel="noopener noreferrer" title="Open the Anelloviruses repository in a new tab">GitHub</a>
-</div></div></header><main><h1>Unclassified</h1><div class="pending"><strong>18 ORF1 sequences</strong><a download href="Unclassified.fasta">Download FASTA</a></div><p>These ORF1 candidates await manual validation and are excluded from species counts. Names and genera reported by the authors are shown for context. Select an accession for GenBank or a study label for the paper.</p><p><strong>7 below 1,800 nt</strong> and <strong>1 reported as partial</strong>. Short sequences stay in the FASTA. Length alone does not establish completeness.</p><div id="review-controls" class="review" hidden><label>Show <select id="show-records"><option value="all">All records</option><option value="short">Below 1,800 nt</option><option value="partial">Reported partial</option></select></label><span id="shown" role="status"></span><button type="button" id="export-review">Export all rows as TSV</button></div><p class="draft-help">Suggestions stay in this tab and do not change assignments. Export before leaving. The TSV includes hidden rows.</p><noscript>Enable JavaScript to filter records and export drafts.</noscript><table class="records" aria-label="Unclassified ORF1 sequences"><thead><tr><th scope="col">Accession</th><th scope="col">Study label</th><th scope="col">Length (nt)</th><th scope="col">Isolate</th><th scope="col">Host</th><th scope="col">Country</th><th scope="col">Collection date</th><th scope="col">Suggestion</th></tr></thead><tbody><tr data-accession="ON706336" data-version="ON706336.1" data-length="1626" data-short="yes" data-partial="yes"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/ON706336.1" target="_blank" rel="noopener noreferrer">ON706336.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.1002/ajp.23452" target="_blank" rel="noopener noreferrer">Nabpantry virus 2</a><small class="caution">GenBank reports a partial ORF1 of 1,758 nt. Check completeness.</small></div></td><td data-label="Length (nt)"><span>1,626<small class="caution">Short</small></span></td><td data-label="Isolate">UGA04-2</td><td data-label="Host">Pan troglodytes</td><td data-label="Country">Uganda</td><td data-label="Collection date">2016</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for ON706336.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for ON706336.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for ON706336.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PX374564" data-version="PX374564.1" data-length="1698" data-short="yes" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PX374564.1" target="_blank" rel="noopener noreferrer">PX374564.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.1099/mgen.0.001681" target="_blank" rel="noopener noreferrer">Madalem TTV 3</a></div></td><td data-label="Length (nt)"><span>1,698<small class="caution">Short</small></span></td><td data-label="Isolate">MNB22_052_2739</td><td data-label="Host">Avahi sp.</td><td data-label="Country">Madagascar</td><td data-label="Collection date">25-Oct-2022</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PX374564.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PX374564.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PX374564.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PX374565" data-version="PX374565.1" data-length="1749" data-short="yes" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PX374565.1" target="_blank" rel="noopener noreferrer">PX374565.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.1099/mgen.0.001681" target="_blank" rel="noopener noreferrer">Madalem TTV 1</a></div></td><td data-label="Length (nt)"><span>1,749<small class="caution">Short</small></span></td><td data-label="Isolate">MNB23_176_771</td><td data-label="Host">Microcebus sp.</td><td data-label="Country">Madagascar</td><td data-label="Collection date">10-Jul-2023</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PX374565.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PX374565.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PX374565.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PX374566" data-version="PX374566.1" data-length="1749" data-short="yes" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PX374566.1" target="_blank" rel="noopener noreferrer">PX374566.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.1099/mgen.0.001681" target="_blank" rel="noopener noreferrer">Madalem TTV 1</a></div></td><td data-label="Length (nt)"><span>1,749<small class="caution">Short</small></span></td><td data-label="Isolate">MNB23_200_2192</td><td data-label="Host">Microcebus sp.</td><td data-label="Country">Madagascar</td><td data-label="Collection date">12-Jul-2023</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PX374566.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PX374566.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PX374566.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PX374567" data-version="PX374567.1" data-length="1752" data-short="yes" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PX374567.1" target="_blank" rel="noopener noreferrer">PX374567.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.1099/mgen.0.001681" target="_blank" rel="noopener noreferrer">Madalem TTV 1</a></div></td><td data-label="Length (nt)"><span>1,752<small class="caution">Short</small></span></td><td data-label="Isolate">MNB23_191_896</td><td data-label="Host">Microcebus sp.</td><td data-label="Country">Madagascar</td><td data-label="Collection date">11-Jul-2023</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PX374567.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PX374567.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PX374567.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PX374568" data-version="PX374568.1" data-length="1764" data-short="yes" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PX374568.1" target="_blank" rel="noopener noreferrer">PX374568.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.1099/mgen.0.001681" target="_blank" rel="noopener noreferrer">Madalem TTV 2</a></div></td><td data-label="Length (nt)"><span>1,764<small class="caution">Short</small></span></td><td data-label="Isolate">MNB22_040_2906</td><td data-label="Host">Microcebus sp.</td><td data-label="Country">Madagascar</td><td data-label="Collection date">24-Oct-2022</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PX374568.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PX374568.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PX374568.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PX620727" data-version="PX620727.1" data-length="1977" data-short="no" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PX620727.1" target="_blank" rel="noopener noreferrer">PX620727.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.1128/mra.01473-25" target="_blank" rel="noopener noreferrer">Aye-aye TTV 1</a></div></td><td data-label="Length (nt)">1,977</td><td data-label="Isolate">DLC_MED</td><td data-label="Host">Daubentonia madagascariensis</td><td data-label="Country">USA</td><td data-label="Collection date">05-Dec-2024</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PX620727.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PX620727.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PX620727.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PX620728" data-version="PX620728.1" data-length="1734" data-short="yes" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PX620728.1" target="_blank" rel="noopener noreferrer">PX620728.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.1128/mra.01473-25" target="_blank" rel="noopener noreferrer">Crowned lemur TTV 1</a></div></td><td data-label="Length (nt)"><span>1,734<small class="caution">Short</small></span></td><td data-label="Isolate">Duke_64AS</td><td data-label="Host">Eulemur coronatus</td><td data-label="Country">USA</td><td data-label="Collection date">01-Jun-2023</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PX620728.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PX620728.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PX620728.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PZ016448" data-version="PZ016448.1" data-length="2181" data-short="no" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PZ016448.1" target="_blank" rel="noopener noreferrer">PZ016448.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.1007/s00705-026-06651-z" target="_blank" rel="noopener noreferrer">Gelada TTV 4</a><small><i>Alphatorquevirus</i></small></div></td><td data-label="Length (nt)">2,181</td><td data-label="Isolate">B_17_gttv4</td><td data-label="Host">Theropithecus gelada</td><td data-label="Country">Ethiopia</td><td data-label="Collection date">19-Nov-2017</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PZ016448.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PZ016448.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PZ016448.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PZ016449" data-version="PZ016449.1" data-length="2184" data-short="no" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PZ016449.1" target="_blank" rel="noopener noreferrer">PZ016449.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.1007/s00705-026-06651-z" target="_blank" rel="noopener noreferrer">Gelada TTV 4</a><small><i>Alphatorquevirus</i></small></div></td><td data-label="Length (nt)">2,184</td><td data-label="Isolate">DEL_gttv4</td><td data-label="Host">Theropithecus gelada</td><td data-label="Country">Ethiopia</td><td data-label="Collection date">20-Nov-2017</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PZ016449.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PZ016449.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PZ016449.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PZ016450" data-version="PZ016450.1" data-length="2160" data-short="no" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PZ016450.1" target="_blank" rel="noopener noreferrer">PZ016450.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.1007/s00705-026-06651-z" target="_blank" rel="noopener noreferrer">Gelada TTV 3</a><small><i>Alphatorquevirus</i></small></div></td><td data-label="Length (nt)">2,160</td><td data-label="Isolate">B_17_gttv3</td><td data-label="Host">Theropithecus gelada</td><td data-label="Country">Ethiopia</td><td data-label="Collection date">19-Nov-2017</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PZ016450.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PZ016450.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PZ016450.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PZ016451" data-version="PZ016451.1" data-length="2292" data-short="no" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PZ016451.1" target="_blank" rel="noopener noreferrer">PZ016451.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.1007/s00705-026-06651-z" target="_blank" rel="noopener noreferrer">Gelada TTV 1</a><small><i>Alphatorquevirus</i></small></div></td><td data-label="Length (nt)">2,292</td><td data-label="Isolate">B_17_gttv1</td><td data-label="Host">Theropithecus gelada</td><td data-label="Country">Ethiopia</td><td data-label="Collection date">19-Nov-2017</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PZ016451.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PZ016451.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PZ016451.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PZ016452" data-version="PZ016452.1" data-length="2268" data-short="no" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PZ016452.1" target="_blank" rel="noopener noreferrer">PZ016452.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.1007/s00705-026-06651-z" target="_blank" rel="noopener noreferrer">Gelada TTV 2</a><small><i>Alphatorquevirus</i></small></div></td><td data-label="Length (nt)">2,268</td><td data-label="Isolate">B_17_gttv2</td><td data-label="Host">Theropithecus gelada</td><td data-label="Country">Ethiopia</td><td data-label="Collection date">19-Nov-2017</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PZ016452.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PZ016452.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PZ016452.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PZ016453" data-version="PZ016453.1" data-length="2268" data-short="no" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PZ016453.1" target="_blank" rel="noopener noreferrer">PZ016453.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.1007/s00705-026-06651-z" target="_blank" rel="noopener noreferrer">Gelada TTV 2</a><small><i>Alphatorquevirus</i></small></div></td><td data-label="Length (nt)">2,268</td><td data-label="Isolate">JOO_gttv2</td><td data-label="Host">Theropithecus gelada</td><td data-label="Country">Ethiopia</td><td data-label="Collection date">17-Nov-2017</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PZ016453.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PZ016453.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PZ016453.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PZ726337" data-version="PZ726337.1" data-length="2178" data-short="no" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PZ726337.1" target="_blank" rel="noopener noreferrer">PZ726337.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.64898/2026.10.07.757397" target="_blank" rel="noopener noreferrer">Madahom TTV 318</a><small><i>Alphatorquevirus</i></small></div></td><td data-label="Length (nt)">2,178</td><td data-label="Isolate">ANIV24_4S_DNA_334</td><td data-label="Host">Homo sapiens</td><td data-label="Country">Madagascar</td><td data-label="Collection date">2024-09</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PZ726337.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PZ726337.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PZ726337.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PZ726383" data-version="PZ726383.1" data-length="2022" data-short="no" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PZ726383.1" target="_blank" rel="noopener noreferrer">PZ726383.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.64898/2026.10.07.757397" target="_blank" rel="noopener noreferrer">Madahom TTV 25</a><small><i>Hetorquevirus</i></small></div></td><td data-label="Length (nt)">2,022</td><td data-label="Isolate">ANIV24_9S_DNA_724</td><td data-label="Host">Homo sapiens</td><td data-label="Country">Madagascar</td><td data-label="Collection date">2024-09</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PZ726383.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PZ726383.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PZ726383.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PZ726406" data-version="PZ726406.1" data-length="1995" data-short="no" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PZ726406.1" target="_blank" rel="noopener noreferrer">PZ726406.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.64898/2026.10.07.757397" target="_blank" rel="noopener noreferrer">Madahom TTV 194</a><small><i>Betatorquevirus</i></small></div></td><td data-label="Length (nt)">1,995</td><td data-label="Isolate">ANIV24_19S_DNA_1609</td><td data-label="Host">Homo sapiens</td><td data-label="Country">Madagascar</td><td data-label="Collection date">2024-09</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PZ726406.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PZ726406.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PZ726406.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr><tr data-accession="PZ726730" data-version="PZ726730.1" data-length="2022" data-short="no" data-partial="no"><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/nuccore/PZ726730.1" target="_blank" rel="noopener noreferrer">PZ726730.1</a></th><td data-label="Study label"><div><a href="https://doi.org/10.64898/2026.10.07.757397" target="_blank" rel="noopener noreferrer">Madahom TTV 25</a><small><i>Hetorquevirus</i></small></div></td><td data-label="Length (nt)">2,022</td><td data-label="Isolate">NAMO24_15S_DNA_842</td><td data-label="Host">Homo sapiens</td><td data-label="Country">Madagascar</td><td data-label="Collection date">2024-09</td><td data-label="Suggestion"><details><summary>Add draft</summary><label>Genus<input aria-label="Genus for PZ726730.1" maxlength="96" autocomplete="off"></label><label>Species<input aria-label="Species for PZ726730.1" maxlength="128" autocomplete="off"></label><label>Note<textarea aria-label="Note for PZ726730.1" rows="3" maxlength="1000" autocomplete="off"></textarea></label></details></td></tr></tbody></table><script>
-(() => {
-  const rows = [...document.querySelectorAll('.records tbody tr')];
-  const filter = document.getElementById('show-records');
-  const status = document.getElementById('shown');
-  function refresh() {
-    let showing = 0;
-    for (const row of rows) {
-      row.hidden = (filter.value === 'short' && row.dataset.short !== 'yes') ||
-                   (filter.value === 'partial' && row.dataset.partial !== 'yes');
-      if (!row.hidden) showing++;
-    }
-    status.textContent = showing + ' of ' + rows.length + ' shown';
+</div></div></header>
+<main>
+<p id="githubStatus" role="status"></p>
+<div class="row between">
+  <div class="row"><h1>Unclassified</h1><span id="release" class="tag"></span></div>
+  <div class="row"><button id="activity">History</button><button id="preview" class="primary">Review drafts <span id="draftCount">0</span></button></div>
+</div>
+<p id="summary"></p>
+<div id="tabs" class="tabs" role="group" aria-label="Review status"></div>
+<div id="notice" role="status"></div>
+<section class="card" aria-label="ORF1 records">
+  <div class="row bar">
+    <input id="search" type="search" placeholder="Search records and studies" aria-label="Search accession, species, genus, host or publication">
+    <select id="genus" aria-label="Filter by genus"></select>
+    <select id="host" aria-label="Filter by host"></select>
+    <select id="quality" aria-label="Filter by quality"></select>
+    <select id="lengthFilter" aria-label="Filter by length"><option value="">All lengths</option><option value="short">Below 1,800 nt</option><option value="long">At least 1,800 nt</option></select>
+    <select id="study" aria-label="Filter by publication"></select>
+    <button class="link" id="reset">Reset filters</button>
+  </div>
+  <div class="row between" id="selection">
+    <div class="row"><span id="selectionInfo"></span><button class="link" id="clearSelection">Clear</button></div>
+    <div class="row"><button id="download" class="compact">Download</button><button id="bulk" class="compact">Edit selected</button></div>
+  </div>
+  <div class="scroll" id="results">
+    <table><thead><tr id="columns"><th><input type="checkbox" id="selectAll" aria-label="Select all filtered records">
+      <div id="compactSort"><label for="sortColumn">Sort by</label><select id="sortColumn"></select><button id="sortDirection" aria-label="Reverse sort order"></button></div>
+    </th></tr></thead><tbody id="list"></tbody></table>
+    <div id="empty" hidden><h3>No records match this view</h3><p>Try another status or clear the filters.</p></div>
+  </div>
+  <div class="row between foot"><p id="shown" role="status"></p><div class="row"><button id="prevPage" class="compact">Previous</button><button id="nextPage" class="compact">Next</button></div></div>
+</section>
+<p id="storage"></p>
+<noscript>Please enable JavaScript to review records. <a href="Unclassified.fasta" download>Download open ORF1 sequences</a></noscript>
+</main>
+<dialog id="record" aria-labelledby="recordTitle">
+  <div class="row between bar"><div><div class="over" id="position"></div><h2 id="recordTitle"></h2></div>
+    <div class="row"><button class="compact" id="prev">Previous</button><button class="compact" id="next">Next</button><button class="compact" data-close>Close</button></div>
+  </div>
+  <div class="tabs" id="recordTabs" role="group" aria-label="Record details"></div>
+  <div class="body" id="recordBody"></div>
+  <div class="row between foot"><button id="recordDownload">Download</button><button id="recordEdit" class="primary">Edit decision</button></div>
+</dialog>
+<dialog id="downloadBox" aria-labelledby="downloadTitle">
+  <div class="row between bar"><h2 id="downloadTitle">Download</h2><button class="compact" data-close>Close</button></div>
+  <div class="body stack"><p id="downloadSummary"></p>
+    <div class="row"><button id="nt">ORF1 NT</button><button id="aa">ORF1 AA</button><button id="meta">Metadata TSV</button></div>
+  </div>
+</dialog>
+<dialog id="history" aria-labelledby="historyTitle">
+  <div class="row between bar"><h2 id="historyTitle">Decision history</h2><button class="compact" data-close>Close</button></div>
+  <div class="body" id="historyBody"></div>
+</dialog>
+<dialog id="editor" aria-labelledby="editorTitle">
+  <div class="row between bar"><h2 id="editorTitle">Edit decision</h2><button class="compact" data-close>Cancel</button></div>
+  <form id="editForm" class="body stack" autocomplete="off">
+    <p id="targets"></p>
+    <label>Decision<select id="action"></select></label>
+    <div id="treeImpact" aria-live="polite"></div>
+    <div class="stack" id="saveFields">
+    <div class="formgrid" id="classification">
+      <label>Genus <button type="button" class="link" id="makeGenus">New ID</button><input id="newGenus" list="knownGenera" maxlength="96" placeholder="Select or enter a genus"></label>
+      <label>Group<input id="group" maxlength="32" list="knownGroups" placeholder="Unassigned"></label>
+      <label>Species <button type="button" class="link" id="makeSpecies">New ID</button><input id="species" maxlength="96" list="knownSpecies" placeholder="Select or propose a species"></label>
+      <div>Provisional names<span class="row" style="margin-top:10px"><span><input type="checkbox" id="provisionalGenus" aria-label="Provisional genus"> Genus</span><span><input type="checkbox" id="provisionalSpecies" aria-label="Provisional species"> Species</span></span></div>
+    </div>
+    <datalist id="knownGenera"></datalist><datalist id="knownGroups"></datalist><datalist id="knownSpecies"></datalist>
+    <p id="decisionHelp"></p>
+    <details id="metadata"><summary>Correct metadata</summary><p id="originals"></p><div class="formgrid" id="metadataFields"></div></details>
+    <label>Curation note<textarea id="note" maxlength="1000" rows="2" placeholder="Optional note for this record"></textarea></label>
+    </div>
+    <label>Reason or evidence (required)<textarea id="reason" required maxlength="1000" rows="2" placeholder="Explain the decision for the history"></textarea></label>
+    <p id="editorError" class="error" role="alert"></p>
+  </form>
+  <div class="row between foot"><button id="removeDraft">Discard draft</button><button type="submit" form="editForm" class="primary">Save draft</button></div>
+</dialog>
+<dialog id="review" aria-labelledby="reviewTitle">
+  <div class="row between bar"><h2 id="reviewTitle">Review changes</h2><button class="compact" data-close>Close</button></div>
+  <div class="body stack">
+    <p id="impact"></p><div id="changes"></div>
+    <label><input type="checkbox" id="confirmed"> I have checked the selected records and their proposed changes.</label>
+    <p id="confirmStatus" role="status"></p>
+  </div>
+  <div class="row between foot"><button id="exportDrafts">Export JSON</button><button id="save" class="primary">Save request to GitHub</button></div>
+</dialog>
+<script type="application/json" id="config">{"context":{"revision":"18de9b64f7ca9f0366c7c9c735827bf960eb05b5","release":"2026.2","catalogue":["Alphatorquevirus","Betatorquevirus","Gammatorquevirus","Hetorquevirus","Sadetorquevirus","Yodtorquevirus","Lamedtorquevirus","Memtorquevirus","Samektorquevirus","Omegatorquevirus","Epsilontorquevirus","Zetatorquevirus"],"genera":["Aleptorquevirus","Alphatorquevirus","Ayintorquevirus","Betatorquevirus","Chitorquevirus","Deltatorquevirus","Epsilontorquevirus","Etatorquevirus","Gammatorquevirus","Gimeltorquevirus","Gyrovirus","Hetorquevirus","Iotatorquevirus","Kappatorquevirus","Lambdatorquevirus","Lamedtorquevirus","Memtorquevirus","Mutorquevirus","Nutorquevirus","Omegatorquevirus","Omicrontorquevirus","Petorquevirus","Pitorquevirus","Psitorquevirus","Qoptorquevirus","Rhotorquevirus","Sadetorquevirus","Samektorquevirus","Sigmatorquevirus","Tettorquevirus","Thetatorquevirus","Upsilontorquevirus","Wawtorquevirus","Xitorquevirus","Yodtorquevirus","Zayintorquevirus","Zetatorquevirus"],"species":{"Lambdatorquevirus":["Lambdatorquevirus_phoci1","Lambdatorquevirus_phoci2","Lambdatorquevirus_phoci3","Lambdatorquevirus_phoci5","Lambdatorquevirus_phoci6"],"Epsilontorquevirus":["Epsilontorquevirus_calli1","Epsilontorquevirus_calli2","Epsilontorquevirus_calli3","Epsilontorquevirus_cebid1"],"Sadetorquevirus":["Sadetorquevirus_hominid7","Sadetorquevirus_hominid8"],"Mutorquevirus":["Mutorquevirus_equid1","Mutorquevirus_equid2"],"Zayintorquevirus":["Zayintorquevirus_felid10","Zayintorquevirus_felid11","Zayintorquevirus_felid12","Zayintorquevirus_felid13","Zayintorquevirus_felid14","Zayintorquevirus_felid15","Zayintorquevirus_felid16","Zayintorquevirus_felid29","Zayintorquevirus_felid30","Zayintorquevirus_felid31","Zayintorquevirus_felid32","Zayintorquevirus_felid33","Zayintorquevirus_felid34","Zayintorquevirus_felid7","Zayintorquevirus_felid8","Zayintorquevirus_felid9","Zayintorquevirus_viver1","Zayintorquevirus_viver5"],"Chitorquevirus":["Chitorquevirus_indri1"],"Ayintorquevirus":["Ayintorquevirus_ursid28"],"Hetorquevirus":["Hetorquevirus_hominid2","Hetorquevirus_hominid3","Hetorquevirus_hominid4","Hetorquevirus_hominid5","Hetorquevirus_hominid6"],"Gyrovirus":["Gyrovirus_anas1","Gyrovirus_anas2","Gyrovirus_chauna1","Gyrovirus_chickenanemia","Gyrovirus_fulgla1","Gyrovirus_galga1","Gyrovirus_galga2","Gyrovirus_homsa1","Gyrovirus_homsa2","Gyrovirus_homsa3","Gyrovirus_homsa4","Gyrovirus_hydho1","Gyrovirus_myferr1","Gyrovirus_phaco1"],"Rhotorquevirus":["Rhotorquevirus_murid1","Rhotorquevirus_rodfelid1"],"Xitorquevirus":["Xitorquevirus_didel1","Xitorquevirus_molos1"],"Pitorquevirus":["Pitorquevirus_ursid10","Pitorquevirus_ursid11","Pitorquevirus_ursid12","Pitorquevirus_ursid18","Pitorquevirus_ursid19","Pitorquevirus_ursid20","Pitorquevirus_ursid21","Pitorquevirus_ursid22","Pitorquevirus_ursid23","Pitorquevirus_ursid24","Pitorquevirus_ursid25","Pitorquevirus_ursid29","Pitorquevirus_ursid7","Pitorquevirus_ursid8","Pitorquevirus_ursid9"],"Zetatorquevirus":["Zetatorquevirus_aotid1"],"Omegatorquevirus":["Omegatorquevirus_hominid1","Omegatorquevirus_hominid19"],"Sigmatorquevirus":["Sigmatorquevirus_otari1","Sigmatorquevirus_otari2","Sigmatorquevirus_otari3"],"Samektorquevirus":["Samektorquevirus_hominid15","Samektorquevirus_hominid16","Samektorquevirus_hominid17","Samektorquevirus_hominid18"],"Lamedtorquevirus":["Lamedtorquevirus_hominid11"],"Tettorquevirus":["Tettorquevirus_felid6"],"Memtorquevirus":["Memtorquevirus_hominid12","Memtorquevirus_hominid13","Memtorquevirus_hominid14"],"Petorquevirus":["Petorquevirus_canid1","Petorquevirus_ixodi1","Petorquevirus_viver4"],"Etatorquevirus":["Etatorquevirus_felid1","Etatorquevirus_felid17","Etatorquevirus_felid18","Etatorquevirus_felid19","Etatorquevirus_felid2","Etatorquevirus_felid20","Etatorquevirus_felid21","Etatorquevirus_felid22","Etatorquevirus_felid24","Etatorquevirus_felid25","Etatorquevirus_felid26","Etatorquevirus_felid27","Etatorquevirus_felid28","Etatorquevirus_felid3","Etatorquevirus_felid35","Etatorquevirus_felid4","Etatorquevirus_felid5","Etatorquevirus_viver3"],"Psitorquevirus":["Psitorquevirus_procy4"],"Upsilontorquevirus":["Upsilontorquevirus_procy1","Upsilontorquevirus_procy2","Upsilontorquevirus_procy3","Upsilontorquevirus_procy7","Upsilontorquevirus_procy8","Upsilontorquevirus_procy9","Upsilontorquevirus_ursid6","Upsilontorquevirus_viver2"],"Omicrontorquevirus":["Omicrontorquevirus_ursid16","Omicrontorquevirus_ursid5"],"Aleptorquevirus":["Aleptorquevirus_culic1","Aleptorquevirus_lepor1"],"Iotatorquevirus":["Iotatorquevirus_suida1a","Iotatorquevirus_ursid17"],"Qoptorquevirus":["Qoptorquevirus_delphin1","Qoptorquevirus_delphin10","Qoptorquevirus_delphin11","Qoptorquevirus_delphin12","Qoptorquevirus_delphin13","Qoptorquevirus_delphin14","Qoptorquevirus_delphin15","Qoptorquevirus_delphin16","Qoptorquevirus_delphin17","Qoptorquevirus_delphin18","Qoptorquevirus_delphin19","Qoptorquevirus_delphin2","Qoptorquevirus_delphin20","Qoptorquevirus_delphin21","Qoptorquevirus_delphin22","Qoptorquevirus_delphin3","Qoptorquevirus_delphin4","Qoptorquevirus_delphin5","Qoptorquevirus_delphin6","Qoptorquevirus_delphin7","Qoptorquevirus_delphin8","Qoptorquevirus_delphin9"],"Yodtorquevirus":["Yodtorquevirus_hominid10","Yodtorquevirus_hominid9"],"Wawtorquevirus":["Wawtorquevirus_crice1","Wawtorquevirus_crice2","Wawtorquevirus_crice3","Wawtorquevirus_culic2","Wawtorquevirus_murid2","Wawtorquevirus_murid3"],"Nutorquevirus":["Nutorquevirus_phoci4"],"Gammatorquevirus":["Gammatorquevirus_homidi1","Gammatorquevirus_homidi10","Gammatorquevirus_homidi11","Gammatorquevirus_homidi12","Gammatorquevirus_homidi13","Gammatorquevirus_homidi14","Gammatorquevirus_homidi15","Gammatorquevirus_homidi16","Gammatorquevirus_homidi17","Gammatorquevirus_homidi18","Gammatorquevirus_homidi19","Gammatorquevirus_homidi2","Gammatorquevirus_homidi20","Gammatorquevirus_homidi21","Gammatorquevirus_homidi22","Gammatorquevirus_homidi23","Gammatorquevirus_homidi24","Gammatorquevirus_homidi25","Gammatorquevirus_homidi26","Gammatorquevirus_homidi27","Gammatorquevirus_homidi28","Gammatorquevirus_homidi29","Gammatorquevirus_homidi3","Gammatorquevirus_homidi30","Gammatorquevirus_homidi31","Gammatorquevirus_homidi32","Gammatorquevirus_homidi33","Gammatorquevirus_homidi35","Gammatorquevirus_homidi36","Gammatorquevirus_homidi37","Gammatorquevirus_homidi38","Gammatorquevirus_homidi39","Gammatorquevirus_homidi4","Gammatorquevirus_homidi40","Gammatorquevirus_homidi41","Gammatorquevirus_homidi42","Gammatorquevirus_homidi43","Gammatorquevirus_homidi44","Gammatorquevirus_homidi45","Gammatorquevirus_homidi46","Gammatorquevirus_homidi47","Gammatorquevirus_homidi48","Gammatorquevirus_homidi49","Gammatorquevirus_homidi5","Gammatorquevirus_homidi51","Gammatorquevirus_homidi52","Gammatorquevirus_homidi53","Gammatorquevirus_homidi54","Gammatorquevirus_homidi55","Gammatorquevirus_homidi56","Gammatorquevirus_homidi57","Gammatorquevirus_homidi58","Gammatorquevirus_homidi59","Gammatorquevirus_homidi6","Gammatorquevirus_homidi60","Gammatorquevirus_homidi61","Gammatorquevirus_homidi62","Gammatorquevirus_homidi63","Gammatorquevirus_homidi64","Gammatorquevirus_homidi65","Gammatorquevirus_homidi7","Gammatorquevirus_homidi8","Gammatorquevirus_homidi9"],"Alphatorquevirus":["Alphatorquevirus_cerco1","Alphatorquevirus_cerco2","Alphatorquevirus_cerco3","Alphatorquevirus_cerco4","Alphatorquevirus_cerco5","Alphatorquevirus_cerco6","Alphatorquevirus_cerco7","Alphatorquevirus_homin1","Alphatorquevirus_homin10","Alphatorquevirus_homin13","Alphatorquevirus_homin14","Alphatorquevirus_homin15","Alphatorquevirus_homin16","Alphatorquevirus_homin17","Alphatorquevirus_homin18","Alphatorquevirus_homin19","Alphatorquevirus_homin2","Alphatorquevirus_homin20","Alphatorquevirus_homin21","Alphatorquevirus_homin23","Alphatorquevirus_homin24","Alphatorquevirus_homin27","Alphatorquevirus_homin29","Alphatorquevirus_homin3","Alphatorquevirus_homin31","Alphatorquevirus_homin32","Alphatorquevirus_homin35","Alphatorquevirus_homin36","Alphatorquevirus_homin37","Alphatorquevirus_homin38","Alphatorquevirus_homin4","Alphatorquevirus_homin40","Alphatorquevirus_homin42","Alphatorquevirus_homin47","Alphatorquevirus_homin5","Alphatorquevirus_homin6","Alphatorquevirus_homin7","Alphatorquevirus_homin9"],"Kappatorquevirus":["Kappatorquevirus_suidak2a","Kappatorquevirus_suidak2b"],"Gimeltorquevirus":["Gimeltorquevirus_ursid13","Gimeltorquevirus_ursid26","Gimeltorquevirus_ursid27"],"Deltatorquevirus":["Deltatorquevirus_tupai1"],"Thetatorquevirus":["Thetatorquevirus_muste1","Thetatorquevirus_procy5","Thetatorquevirus_procy6","Thetatorquevirus_ursid1","Thetatorquevirus_ursid14","Thetatorquevirus_ursid15","Thetatorquevirus_ursid2","Thetatorquevirus_ursid3","Thetatorquevirus_ursid4"],"Betatorquevirus":["Betatorquevirus_homini1","Betatorquevirus_homini10","Betatorquevirus_homini101","Betatorquevirus_homini102","Betatorquevirus_homini103","Betatorquevirus_homini104","Betatorquevirus_homini105","Betatorquevirus_homini106","Betatorquevirus_homini107","Betatorquevirus_homini108","Betatorquevirus_homini109","Betatorquevirus_homini11","Betatorquevirus_homini110","Betatorquevirus_homini111","Betatorquevirus_homini112","Betatorquevirus_homini12","Betatorquevirus_homini13","Betatorquevirus_homini14","Betatorquevirus_homini15","Betatorquevirus_homini16","Betatorquevirus_homini17","Betatorquevirus_homini18","Betatorquevirus_homini19","Betatorquevirus_homini2","Betatorquevirus_homini20","Betatorquevirus_homini201","Betatorquevirus_homini202","Betatorquevirus_homini203","Betatorquevirus_homini204","Betatorquevirus_homini205","Betatorquevirus_homini206","Betatorquevirus_homini21","Betatorquevirus_homini22","Betatorquevirus_homini23","Betatorquevirus_homini24","Betatorquevirus_homini25","Betatorquevirus_homini26","Betatorquevirus_homini27","Betatorquevirus_homini28","Betatorquevirus_homini29","Betatorquevirus_homini3","Betatorquevirus_homini30","Betatorquevirus_homini301","Betatorquevirus_homini302","Betatorquevirus_homini303","Betatorquevirus_homini304","Betatorquevirus_homini306","Betatorquevirus_homini31","Betatorquevirus_homini32","Betatorquevirus_homini33","Betatorquevirus_homini34","Betatorquevirus_homini35","Betatorquevirus_homini36","Betatorquevirus_homini37","Betatorquevirus_homini38","Betatorquevirus_homini39","Betatorquevirus_homini4","Betatorquevirus_homini40","Betatorquevirus_homini401","Betatorquevirus_homini402","Betatorquevirus_homini403","Betatorquevirus_homini404","Betatorquevirus_homini405","Betatorquevirus_homini406","Betatorquevirus_homini407","Betatorquevirus_homini408","Betatorquevirus_homini409","Betatorquevirus_homini41","Betatorquevirus_homini410","Betatorquevirus_homini411","Betatorquevirus_homini412","Betatorquevirus_homini413","Betatorquevirus_homini414","Betatorquevirus_homini415","Betatorquevirus_homini42","Betatorquevirus_homini5","Betatorquevirus_homini501","Betatorquevirus_homini502","Betatorquevirus_homini503","Betatorquevirus_homini504","Betatorquevirus_homini6","Betatorquevirus_homini601","Betatorquevirus_homini602","Betatorquevirus_homini603","Betatorquevirus_homini604","Betatorquevirus_homini605","Betatorquevirus_homini606","Betatorquevirus_homini607","Betatorquevirus_homini608","Betatorquevirus_homini609","Betatorquevirus_homini610","Betatorquevirus_homini611","Betatorquevirus_homini612","Betatorquevirus_homini613","Betatorquevirus_homini614","Betatorquevirus_homini615","Betatorquevirus_homini616","Betatorquevirus_homini617","Betatorquevirus_homini7","Betatorquevirus_homini701","Betatorquevirus_homini702","Betatorquevirus_homini703","Betatorquevirus_homini704","Betatorquevirus_homini705","Betatorquevirus_homini706","Betatorquevirus_homini707","Betatorquevirus_homini708","Betatorquevirus_homini709","Betatorquevirus_homini710","Betatorquevirus_homini711","Betatorquevirus_homini712","Betatorquevirus_homini713","Betatorquevirus_homini714","Betatorquevirus_homini715","Betatorquevirus_homini716","Betatorquevirus_homini717","Betatorquevirus_homini718","Betatorquevirus_homini719","Betatorquevirus_homini720","Betatorquevirus_homini721","Betatorquevirus_homini722","Betatorquevirus_homini723","Betatorquevirus_homini724","Betatorquevirus_homini725","Betatorquevirus_homini726","Betatorquevirus_homini727","Betatorquevirus_homini728","Betatorquevirus_homini729","Betatorquevirus_homini730","Betatorquevirus_homini731","Betatorquevirus_homini732","Betatorquevirus_homini733","Betatorquevirus_homini734","Betatorquevirus_homini8","Betatorquevirus_homini801","Betatorquevirus_homini9","Betatorquevirus_homini901","Betatorquevirus_homini902","Betatorquevirus_homini903","Betatorquevirus_homini904","Betatorquevirus_homini905","Betatorquevirus_homini906","Betatorquevirus_homini907","Betatorquevirus_homini908","Betatorquevirus_homini909","Betatorquevirus_homini910","Betatorquevirus_homini911","Betatorquevirus_homini912","Betatorquevirus_homini913","Betatorquevirus_homini914","Betatorquevirus_homini915","Betatorquevirus_homini916","Betatorquevirus_homini917","Betatorquevirus_homini918","Betatorquevirus_homini919","Betatorquevirus_homini920","Betatorquevirus_homini921","Betatorquevirus_homini922","Betatorquevirus_homini923","Betatorquevirus_homini924","Betatorquevirus_homini926","Betatorquevirus_homini927","Betatorquevirus_homini928","Betatorquevirus_homini929","Betatorquevirus_homini930","Betatorquevirus_homini931","Betatorquevirus_homini932","Betatorquevirus_homini933","Betatorquevirus_homini934","Betatorquevirus_homini935","Betatorquevirus_homini936","Betatorquevirus_homini937","Betatorquevirus_homini938","Betatorquevirus_homini939","Betatorquevirus_homini940","Betatorquevirus_homini941","Betatorquevirus_homini942","Betatorquevirus_homini943","Betatorquevirus_homini944","Betatorquevirus_homini945","Betatorquevirus_homini946"]},"groups":{"Alphatorquevirus":["A","B","C","D","E","F","G","H","J","K","NA"],"Betatorquevirus":["A","B","C","D","E","F","G","H","J","K","NA"],"Gammatorquevirus":["A","B","C","D","E","NA"]},"receipts":{}},"colors":{"Anellovirus":"#e6e6e6","Alphatorquevirus":"#79b3d4","Betatorquevirus":"#ff974b","Gammatorquevirus":"#d6a4f1","Hetorquevirus":"#74bc9b","Sadetorquevirus":"#4b8bda","Yodtorquevirus":"#ffffb3","Lamedtorquevirus":"#ff80b3","Memtorquevirus":"#94b8b8","Samektorquevirus":"#ff6666"},"rows":[{"accession":"ON706336","version":"ON706336.1","length":1626,"host":"Pan troglodytes","country":"Uganda","date":"2016","isolate":"UGA04-2","study":{"accession_version":"ON706336.1","study_label":"Nabpantry virus 2","reported_genus":"","doi":"10.1002/ajp.23452","genbank_orf1_nt":"1758","partial":"1"},"nt":"ATGACAGAAAGCTTATCCTCTTTATGGGAAGATTACGAACATTTAAAAAACATATGGACTGCCAGCAACGCTGGTCTACCACTAGTAAGATATAAAGGCGTTACGCTAACCTTTTATCAATCAGCATACAATGACTACATAGTAGAAATACAAAACTGCTACCCAATGACAGACACCAGGTACACACACGCAGACGCCGCACCAAGCAGAATGCTACTTAAAAAAAACACAATAAGAATACCCTCACTAGAAACCAAAAAAAAGAAAAAACCTTACAAAAAAGTTAGAATTAGCCCACCAGCACAAATGTTAAACAAATGGTACTTCCAAAAAGACATATGTAACATACCACTAATAATGATTACAGCAACAGCGGTAGACTTTAGATATCCATTCTGTGCAAGTAATTGTCAAAGCAACAACCTAACATTAACATGCTTAAATCCACAACTTTTCATGAGACAAGACTTTGACCACCCATCAGATACTTTAGGCTACTTTCCAAGACCAAACACATACTTATATGCCCCAGGAAAAACAACAACAAAACCAACATCAAAATCAGACATAATATACTTAGGAAACACAAAAGATAACCAACCAGGCAAAGTAACAAACAACATAAATAACTCCAAGATGACTGACTGGGGAAACATATTTTGGCACCACTACTTAGACGACAGCATACCCGTATACAGCAGCACTTACCCACCCACAACAATCACAGACGAGCAGATAAAACAACTTACACCACTAGCAACACCCCTTCTAATAAAAGTAAGATACAATCCAGAAAAAGACACAGGAGACAGTAACACTATATACTTATGTTCTAACATAACAGGACAGCACTGGGATATACCGCAAAACAAAGACCTAACTATGGAAGGTTTTCCACTATATGACATGGTGTGGGGATGGACAGACTGGCAAGAAAAATTACATGAAGTTCAAAACATTTCTCAAACACAAGTATTCTGTATACAATCAAAAATGTTTAACGAACCCCTAACTACATACATACCACTAGACCAAGCTTTTATAGACGGCCTAGGACCATATCACACAGAACCCATACCAAGACAAGACCAACAACACTGGCATCCAAAGGTAGGCTTCCAACTAAAATCAATAAATGACATAGCACTAACAGGACCAGGCTGCAGCAGATCCCCCTACGGTAATTACATGCAAGCCAAAATGTCCTACAACTTTAAATTTAAATGGGGAGGATGCCCAAAAACCTTAGAAAAACCTTATGATCCTTGTTCACAGCCAAACTGGAATATTCCCAGTAACCTCCATGAAAGACTACAAATCCAGAATCCAAACACCCCACCACAAACAGAACTCCAAGAGTGGGACTGGAGAAGGGACTATGTTACCCAAAAAGCTATCGAAAGAATTAAAACATACACGAAACCTGATGAAACTTTACAAACATTTACAGGAACCCTCCACGACCCTCAAATACTACGACAAACACCAGAGACAACAGACAGCAGCTCGGAAGAGGAAAAAGACCAAACACAGACACTCCAGGAACAGATCTCCCACCTCAAGCGAAAGCAGCAGCAGCTCAAACACCGAATACTCAAGCGACTGAAAATACAACATATAGAATAA","sequence_sha256":"9e267bcf1797efacf1f0ec8ef80b10fefa5b4bee59b8ee3c874ca94aae3711b7","genus_hint":{"genus":"","group":"","method":"partial","reference_count":0,"version":"ON706336.1","sequence_sha256":"9e267bcf1797efacf1f0ec8ef80b10fefa5b4bee59b8ee3c874ca94aae3711b7","candidate":"","identities":[]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Pan troglodytes","name":"","date":"2016","isolate":"UGA04-2","country":"Uganda"},"aa":"MTESLSSLWEDYEHLKNIWTASNAGLPLVRYKGVTLTFYQSAYNDYIVEIQNCYPMTDTRYTHADAAPSRMLLKKNTIRIPSLETKKKKKPYKKVRISPPAQMLNKWYFQKDICNIPLIMITATAVDFRYPFCASNCQSNNLTLTCLNPQLFMRQDFDHPSDTLGYFPRPNTYLYAPGKTTTKPTSKSDIIYLGNTKDNQPGKVTNNINNSKMTDWGNIFWHHYLDDSIPVYSSTYPPTTITDEQIKQLTPLATPLLIKVRYNPEKDTGDSNTIYLCSNITGQHWDIPQNKDLTMEGFPLYDMVWGWTDWQEKLHEVQNISQTQVFCIQSKMFNEPLTTYIPLDQAFIDGLGPYHTEPIPRQDQQHWHPKVGFQLKSINDIALTGPGCSRSPYGNYMQAKMSYNFKFKWGGCPKTLEKPYDPCSQPNWNIPSNLHERLQIQNPNTPPQTELQEWDWRRDYVTQKAIERIKTYTKPDETLQTFTGTLHDPQILRQTPETTDSSSEEEKDQTQTLQEQISHLKRKQQQLKHRILKRLKIQHIE","duplicates":[],"flags":["Reported partial ORF1"],"identities":[],"tree":"","token":"d0c331a20a3efd5b45916faf804f6d2cc156851a80c3500c20928de2cbb2cd94","placement":"Check ORF1 completeness before assigning a genus."},{"accession":"PX374564","version":"PX374564.1","length":1698,"host":"Avahi sp.","country":"Madagascar","date":"25-Oct-2022","isolate":"MNB22_052_2739","study":{"accession_version":"PX374564.1","study_label":"Madalem TTV 3","reported_genus":"","doi":"10.1099/mgen.0.001681","genbank_orf1_nt":"1698","partial":"0"},"nt":"ATGTGGGGACGAAGATACTATAGACGCCGCCCGTTTCGCAGAAGACGTTACAAAAGACGTCTTTGGAACCGATTTCGAGCTCGTCCTTACAGAAGAAGATACCGGGTAAGGAGATACCGTAAGAGACGGCGACGGGGTAGACGTAGACACTGTCCTCTAATTCCAGTAAAACAGTGGCAGCCTTGTAACAATACTAGATGTACTATTTGGGGATATTGGCCACTACTTATGGGAAATAATCAATCTATAACTAGAAGACTGCACTTAAAATACACAGACCCAGTATGGAAAATAAACGAGACTGGGGGAGGAGTGGACTTATACTTTTTCAGTCTAAAGATGCTCTTCCAAGAATGGAGAGCAGGACGGAACAGATGGACTCACACAAACGAAGGATTTGACTTAGCCAAATACAAAGGAACTCATATAAAACTCTTTCAAGACCCAAATTTATCATACATATTTTGGTGGGACACGGACATTGAAAAAGTAAAGGAACAGACCATAAACCACATGTACCCTCAAGTACTTTTACAACAAAAACATAAAGTAGTAGTACAAAGCAGAAAAAGGACCTCTAGACCACACAATAGAACTGTTTTCATAAAACCTCCTTCTAGAGAAACAAATACTTGGAAATTTATGGACGAGTGGTGTGACATACCTTTATTTTACTATGGAGTTACACTTGTTGATTTAGATAATCCCTGGATAAACCAGAGGACTCCAAATAAACTAAGTTTAGACTTGCCCACTAACTATCCAAAAGGAAACTATCCAAAAATATTGCCAGATGATTATCCATTTCCTGGCAATGCTAAAGCAGACCAACAATGGAGAGGAGTAAGCTACCATTGGCTAAGAGATGACGGACAAGACAACAAATTCATACTAGGACAATTTAACACTGCAGATCATGGACCACAAAAAGACAAAACACCAGTAAGACTCACATTACCATATGACATGCAAGGACAGCCATACTATCAATATTTTTATGGACATAATGACAATGACTACTGCTGTGTTGAGCCATATAAAGCAGAAACCTCAGGACAAAAGACGCCATTTGACGCGACACACTTTTTACTCTGGTGGACAAAGACAAATGACGCAGGACTCTATATAGGAGACTGGACAAGAGTATGGCTACCACTCACTAACCAGACACCAGGAACACCAACATGGATAGACTACATATGTGAGGAAGGACCCTTTTCACCACACGTACCCTCAACTGACTCTTACTCTATCTCCTTAAAGTACCGCAGCCACTGGACGTGGGGGGGATATGCAGCAGGAGACAAAGGACCAGTCATACAAGACCCCTGTGTTGCCGACCCATCAACCCTTGTCAAAACAAACCTCAGACTTACAGACCTTGACAGAGACGGACTCATACTTGACTCCAAATTCAGAACACTTATTGGCCTCCCTGTTCCTGAAGGCCCAGACAAGAAAGCCCAAGAAAAAGTCAAGAAAGCTATACGGAAGGCGAAATATGGAGGAGGTCAATGGGGACCGGGACGGATCCGTGGCTACTATACCGACGAAGAGTCATCTACCACCACCTCAGAAAGCGAGGAAACCTCCGAAGAGGAGACAGAGACAGAGGCGCTCGCCAACAAGCTCCGAAAGCTACTCAAGCGACGAGGAGACCTACAACACGTTCTCCGAAAGCGACTAAAACTCCAGTAA","sequence_sha256":"a3cb458bde7ef8bd38742e25d889087195893c96043b0d13425d284c29202776","genus_hint":{"genus":"Thetatorquevirus","group":"","method":"clade","reference_count":2,"batch":"batch-1","nt":{"genus":"Thetatorquevirus","group":"","anchors":["JN704611","MK012439","MK012446"],"nearest":"MK012446","distance":1.51743},"aa":{"genus":"Thetatorquevirus","group":"","anchors":["JN704611","MK012439"],"nearest":"MK012439","distance":2.78435743},"version":"PX374564.1","sequence_sha256":"a3cb458bde7ef8bd38742e25d889087195893c96043b0d13425d284c29202776","candidate":"","identities":[{"reference":"JN704611","genus":"Thetatorquevirus","identity":42.59,"matches":727,"denominator":1707},{"reference":"MK012439","genus":"Thetatorquevirus","identity":40.16,"matches":718,"denominator":1788},{"reference":"MK012446","genus":"Thetatorquevirus","identity":30.15,"matches":512,"denominator":1698}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Avahi sp.","name":"","date":"25-Oct-2022","isolate":"MNB22_052_2739","country":"Madagascar"},"aa":"MWGRRYYRRRPFRRRRYKRRLWNRFRARPYRRRYRVRRYRKRRRRGRRRHCPLIPVKQWQPCNNTRCTIWGYWPLLMGNNQSITRRLHLKYTDPVWKINETGGGVDLYFFSLKMLFQEWRAGRNRWTHTNEGFDLAKYKGTHIKLFQDPNLSYIFWWDTDIEKVKEQTINHMYPQVLLQQKHKVVVQSRKRTSRPHNRTVFIKPPSRETNTWKFMDEWCDIPLFYYGVTLVDLDNPWINQRTPNKLSLDLPTNYPKGNYPKILPDDYPFPGNAKADQQWRGVSYHWLRDDGQDNKFILGQFNTADHGPQKDKTPVRLTLPYDMQGQPYYQYFYGHNDNDYCCVEPYKAETSGQKTPFDATHFLLWWTKTNDAGLYIGDWTRVWLPLTNQTPGTPTWIDYICEEGPFSPHVPSTDSYSISLKYRSHWTWGGYAAGDKGPVIQDPCVADPSTLVKTNLRLTDLDRDGLILDSKFRTLIGLPVPEGPDKKAQEKVKKAIRKAKYGGGQWGPGRIRGYYTDEESSTTTSESEETSEEETETEALANKLRKLLKRRGDLQHVLRKRLKLQ","duplicates":[],"flags":[],"identities":[{"reference":"JN704611","genus":"Thetatorquevirus","identity":42.59,"matches":727,"denominator":1707},{"reference":"MK012439","genus":"Thetatorquevirus","identity":40.16,"matches":718,"denominator":1788},{"reference":"MK012446","genus":"Thetatorquevirus","identity":30.15,"matches":512,"denominator":1698}],"tree":"","token":"e2778e30d8436e4beb55ec20618fe8b3cf3e6a590e8f2bab435da57ed808fdc4","placement":"Provisional genus Thetatorquevirus. Tree placement (2 references)."},{"accession":"PX374565","version":"PX374565.1","length":1749,"host":"Microcebus sp.","country":"Madagascar","date":"10-Jul-2023","isolate":"MNB23_176_771","study":{"accession_version":"PX374565.1","study_label":"Madalem TTV 1","reported_genus":"","doi":"10.1099/mgen.0.001681","genbank_orf1_nt":"1749","partial":"0"},"nt":"ATGCCGTGGAGGTACCGTAGACGCGGCTACCATCGACCGCGTTTTCCCCGGACGGGATATGGATATTACTTTCGAGCTCGGAGACGCCGACGAAATCCTGGCTATGCTCGACGATGGAGACGCTACTACCGACGACCGGTAAGGAGATGGACAAGGCGGAGGAGGAGGAGGGTGACGAGACGCCGACGACACTGCCCGTTACTGACTGTAAAACAATGGCAGCCGTGTAACAACGTCCGCTGCAATATCTATGGCTGGATGCCGTTACTCATCGGCAAGGCCTTCTCAGCACAGAGACGCATGCACAACAACATGGCAGACAACCTCAGAGACATAAATGACGAGGGTGGAGGTGTCGATCTGTACACTATGACCCTTAACAGACTGTGGCAGGAATGGCAGATAGGACACAACAAATGGACGCACACAAACGAGGGCTACGACCTAGCCAAATATAAAGGAACCATGATAAAACTAATGCAACACGACTACCTAGACTATGTATTCTGGTGGGACAGAGACATCAAAAACGCAGTAGAACAAGACGTCAATTACTTAGCTCCGAGCTGGGTCCTAAAAACTAAAAACCACATCCTAATCAGAAGTAAAAAATACACAACTAGGCCCAGAAACAGATATATATATATAAAACCCAGCTCACAACTCACAAACACATGGAAATGGATGTCAGACTGGTGCAACATTCCATTATTTACTTATGGAGTTACACTGATAGACTTAACTAATCAATACAATATGCACCATAGTCCTAATATGATAAAATTAATATTACCAACAAATAAAACACCAACAAGTAACCAAGTAAAAGATGGTAATCCAAACAAAACAACATGGTCACAAAATGAAGTAATATTACCATATTTTTGGTGGACAGATGACGGACAAGACAATGGAGTACTATTTGCATGTTTTCCAGATAACACAACATTTGATGCAAATGGTAACCCAAGCAATAAACCAAAATGTATGTCAGGAGAATACTCAACAGAAAATCAACCATATTCACAATTTTTTTTTGGACATGACGAACGAGACTGGCAAAATGTAAAAGAATACAATACAGAAAACAGATTTAAAGCTACACACTTTATGGTAAAATGGACTGGAAAAAACACAAGCACATCACCACCAACACAAAGAAAAGGATGGACAAATAGATGGCTAAAAATGTTCCAACAAGACAGAACACAAAGTTGGCTAGATATTATGGTAGAAACAGGACCATACGTAATGAAAGCAAACAACATAAACTCTGACTTTTCCATCTCCTTACAGTACAACTCCCACTGGACCTGGGGGGGATACACAATTGGAGACCCAGGGGCAGTCATCAAAAACCCCTGCGTCGCCAACCCCAACACTCTTAACGCAAGCAACCTCAGACGTGACGAACAAGACAGTGACGGAGTTATTAAAGACGAAGTCTGGCATAGACTCACTACTCTCCTTGATCCAGAAGGAGAGTGGAGCAGGACGGAGAAAAAGAAAACAGAGCTCCAGATCCAGAAGACCTTTGGGGACCTGCACTGGCCGGGCAGAAAGTCGCTCAAGAGACCCTACAAAGGCGAAGAAGAGTCTATTTCGAGCTCCGGAAGCGAGAAAGAAACGGAGGCCGGGTCGTCCGACGAAGAGACAGATGCAGAGCTGGTACAGCGGGAGCGAGACCGAGGGTGCCGCAAGCAGCTCGAGCAGCTACGCAAGCTCCTCCGAAAGCGACTAAAGAGATAG","sequence_sha256":"230b189437fe05c025578aff7177df56dc92c0359343baec0edd0a09349e5eed","genus_hint":{"genus":"","group":"","method":"unresolved","reference_count":0,"batch":"batch-1","nt":{"genus":"Thetatorquevirus","group":"","anchors":["JN704611","MK012439","MK012446"],"nearest":"MK012446","distance":1.56839633},"aa":null,"version":"PX374565.1","sequence_sha256":"230b189437fe05c025578aff7177df56dc92c0359343baec0edd0a09349e5eed","candidate":"","identities":[{"reference":"JN704611","genus":"Thetatorquevirus","identity":41.17,"matches":720,"denominator":1749},{"reference":"MK012439","genus":"Thetatorquevirus","identity":39.65,"matches":709,"denominator":1788},{"reference":"MK012446","genus":"Thetatorquevirus","identity":30.82,"matches":539,"denominator":1749}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Microcebus sp.","name":"","date":"10-Jul-2023","isolate":"MNB23_176_771","country":"Madagascar"},"aa":"MPWRYRRRGYHRPRFPRTGYGYYFRARRRRRNPGYARRWRRYYRRPVRRWTRRRRRRVTRRRRHCPLLTVKQWQPCNNVRCNIYGWMPLLIGKAFSAQRRMHNNMADNLRDINDEGGGVDLYTMTLNRLWQEWQIGHNKWTHTNEGYDLAKYKGTMIKLMQHDYLDYVFWWDRDIKNAVEQDVNYLAPSWVLKTKNHILIRSKKYTTRPRNRYIYIKPSSQLTNTWKWMSDWCNIPLFTYGVTLIDLTNQYNMHHSPNMIKLILPTNKTPTSNQVKDGNPNKTTWSQNEVILPYFWWTDDGQDNGVLFACFPDNTTFDANGNPSNKPKCMSGEYSTENQPYSQFFFGHDERDWQNVKEYNTENRFKATHFMVKWTGKNTSTSPPTQRKGWTNRWLKMFQQDRTQSWLDIMVETGPYVMKANNINSDFSISLQYNSHWTWGGYTIGDPGAVIKNPCVANPNTLNASNLRRDEQDSDGVIKDEVWHRLTTLLDPEGEWSRTEKKKTELQIQKTFGDLHWPGRKSLKRPYKGEEESISSSGSEKETEAGSSDEETDAELVQRERDRGCRKQLEQLRKLLRKRLKR","duplicates":[],"flags":[],"identities":[{"reference":"JN704611","genus":"Thetatorquevirus","identity":41.17,"matches":720,"denominator":1749},{"reference":"MK012439","genus":"Thetatorquevirus","identity":39.65,"matches":709,"denominator":1788},{"reference":"MK012446","genus":"Thetatorquevirus","identity":30.82,"matches":539,"denominator":1749}],"tree":"","token":"3131259e1ed5495aa4e7e62c0a5f517a377198f9733cc2f028bc059e9dca6044","placement":"No clear genus match."},{"accession":"PX374566","version":"PX374566.1","length":1749,"host":"Microcebus sp.","country":"Madagascar","date":"12-Jul-2023","isolate":"MNB23_200_2192","study":{"accession_version":"PX374566.1","study_label":"Madalem TTV 1","reported_genus":"","doi":"10.1099/mgen.0.001681","genbank_orf1_nt":"1749","partial":"0"},"nt":"ATGCCGTGGGGGTACCGTAGACGCGGCTACCATCGACCGCGTTTTCCCCGGACGGGATATGGATATTACTTTCGAGCTCGGAGACGCCGACGAAATCTTGGCTATGCTCGACGATGGAGACGCTACTACCGACGACCGGTAAGGAGATGGACAAGGCGGAGGAGGAGGAGGGTGACGAGACGCCGACGACACTGCCCGTTACTGACTGTAAAACAATGGCAGCCGTGTAACAACGTCCGCTGCAATATCTATGGCTGGATGCCGTTACTCATCGGCAAGGCCTTCTCAGCACAGAGACGCATGCACAACAACATGGCAGACAACCTCAGAGACATAAATGACGAGGGTGGAGGGGTCGATCTGTACACTATGACCCTTAACAGACTGTGGCAGGAATGGCAGATAGGACACAACAAATGGACGCACACAAACGAGGGCTACGACCTAGCCAAATATAAAGGAACCATGATAAAACTCATGCAACACGACTACCTAGACTATGTATTCTGGTGGGACAGAGACATCAAAAACGCAGTAGAACAAGACGTCAATTACTTAGCTCCGAGCTGGGTCCTAAAAACTAAAAACCACATCCTAATCAGAAGTAAAAAATACACAACTAGGCCCAGAAACAGATATATATATATAAAACCCAGCTCACAACTCACAAACACATGGAAATGGATGTCAGACTGGTGCAACATTCCATTATTTACTTATGGAGTGACACTAATAGACTTAACTAATCAATACAATATGCACCATAGTCCTAATATGATAAAATTAATATTACCAACAAATAAAACACCAACAAGTAACCAAGTAAAAGATGGTAATCCAAACAAAACAACATGGTCACAAAATGAAGTAATATTACCATATTTTTGGTGGACAGATGACGGACAAGACAATGGAGTACTATTTGCATGTTTTCCAGATAACACAACATTTGATGCAAATGGTAACCCAAGCAATAAACCAAAATGTATGTCAGGAGAATACTCAACAGAAAATCAACCATATTCACAATTTTTTTTTGGACATGACGAACGAGACTGGCAAAATGTAAAAGAATACAATACAGAAAACAGATTTAAAGCTACACACTTTATGGTAAAATGGACTGGAAAAAACACAACCACATCACCACCAACACAAAGAAAAGGATGGACAAATAGATGGCTAAAAATGTTCCAACAAGACAGAACACAAAGTTGGCTAGATATTATGGTAGAAACAGGACCATACGTAATGAAAGCAAACAACATAAACTCTGACTTTTCCATCTCCTTACAGTACAACTCCCACTGGACCTGGGGGGGATACACAATTGGAGACCCAGGGGCAGTCATCAAAAACCCCTGCGTCGCCAACCCCAACACTCTTAACGCAAGCAACCTCAGACGTGACGAACAAGACAGTGACGGAGTTATTAAAGACGAAGTCTGGCATAGACTCACTACTCTCCTTGATCCAGAAGGAGAGTGGAGCAGGAGGGAGAAAAAGAAAACAGAGCTCCAGATCCAGAAGACCTTTGGGGACCTGCACTGGCCGGGCAGAAAGTCGCTCAAGAGACCCTACAAAGGCGAAGAAGAGTCTATTTCGAGCTCCGGAAGCGAGAAAGAAACGGAGGCCGGGTCGTCCGACGAAGAGACAGATGCAGAGCTGGTACAGCGGGAGCGAGACCGAGGGTGCCGCAAGCAGCTCGAGCAGCTACGCAAGCTCCTCCGAAAGCGACTAAAGAGATAG","sequence_sha256":"334b64344c621104d045e6590321a44ec8c065962b2fc0a69dcf7d9bd8fe57f7","genus_hint":{"genus":"","group":"","method":"unresolved","reference_count":0,"batch":"batch-1","nt":{"genus":"Thetatorquevirus","group":"","anchors":["JN704611","MK012439","MK012446"],"nearest":"MK012446","distance":1.56499499},"aa":null,"version":"PX374566.1","sequence_sha256":"334b64344c621104d045e6590321a44ec8c065962b2fc0a69dcf7d9bd8fe57f7","candidate":"","identities":[{"reference":"JN704611","genus":"Thetatorquevirus","identity":41.34,"matches":723,"denominator":1749},{"reference":"MK012439","genus":"Thetatorquevirus","identity":39.6,"matches":708,"denominator":1788},{"reference":"MK012446","genus":"Thetatorquevirus","identity":30.07,"matches":526,"denominator":1749}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Microcebus sp.","name":"","date":"12-Jul-2023","isolate":"MNB23_200_2192","country":"Madagascar"},"aa":"MPWGYRRRGYHRPRFPRTGYGYYFRARRRRRNLGYARRWRRYYRRPVRRWTRRRRRRVTRRRRHCPLLTVKQWQPCNNVRCNIYGWMPLLIGKAFSAQRRMHNNMADNLRDINDEGGGVDLYTMTLNRLWQEWQIGHNKWTHTNEGYDLAKYKGTMIKLMQHDYLDYVFWWDRDIKNAVEQDVNYLAPSWVLKTKNHILIRSKKYTTRPRNRYIYIKPSSQLTNTWKWMSDWCNIPLFTYGVTLIDLTNQYNMHHSPNMIKLILPTNKTPTSNQVKDGNPNKTTWSQNEVILPYFWWTDDGQDNGVLFACFPDNTTFDANGNPSNKPKCMSGEYSTENQPYSQFFFGHDERDWQNVKEYNTENRFKATHFMVKWTGKNTTTSPPTQRKGWTNRWLKMFQQDRTQSWLDIMVETGPYVMKANNINSDFSISLQYNSHWTWGGYTIGDPGAVIKNPCVANPNTLNASNLRRDEQDSDGVIKDEVWHRLTTLLDPEGEWSRREKKKTELQIQKTFGDLHWPGRKSLKRPYKGEEESISSSGSEKETEAGSSDEETDAELVQRERDRGCRKQLEQLRKLLRKRLKR","duplicates":[],"flags":[],"identities":[{"reference":"JN704611","genus":"Thetatorquevirus","identity":41.34,"matches":723,"denominator":1749},{"reference":"MK012439","genus":"Thetatorquevirus","identity":39.6,"matches":708,"denominator":1788},{"reference":"MK012446","genus":"Thetatorquevirus","identity":30.07,"matches":526,"denominator":1749}],"tree":"","token":"19592aee97eee50915277cc3b11a57803d49e146689b2b99df01ab8578338018","placement":"No clear genus match."},{"accession":"PX374567","version":"PX374567.1","length":1752,"host":"Microcebus sp.","country":"Madagascar","date":"11-Jul-2023","isolate":"MNB23_191_896","study":{"accession_version":"PX374567.1","study_label":"Madalem TTV 1","reported_genus":"","doi":"10.1099/mgen.0.001681","genbank_orf1_nt":"1752","partial":"0"},"nt":"ATGCCGTGGGGGTACCGTAGACGCGGCTACCATCGACCGCGTTTTCCCCGGACGGGATATGGATATTACTTTCGAGCTCGGAGACGCCGAAGAAATCCTGGCTATGCTCGACGATGGAGACGCTACTACCGACGACCGGTAAGGAGATGGACAAGGCGGAGGAGGAGGAGGGTGACGAGACGCCGACGACACTGCCCGTTACTGACTGTAAAACAATGGCAGCCGTGTAACAACGTCCGCTGCAATATCTATGGCTGGATGCCGTTACTCATCGGCAAGGCCTTCTCAGCACAGAGACGCATGCACAACAACATGGCAGACAACCTCAGAGACATAAATGACGAGGGTGGAGGGGTCGATCTATACACTATGACCCTTAACAGACTGTGGCAGGAATGGCAGATAGGACACAACAAATGGACGCACACAAACGAGGGCTACGACCTAGCCAAATATAAAGGAACCATGATAAAACTCATGCAACACGACTACCTAGACTATGTATTCTGGTGGGACAGAGACATCAAAAACGCAATAGAACAAGACGTCAATTACTTAGCTCCGAGCTGGGTCCTAAAAACTAAAAACCACATCCTAATCAGAAGCAAAAAATACACAACTAGGCCCAGAAACAGATATATATATATAAAACCCAGCTCACAACTCACAAACACATGGAAATGGATGTCAGACTGGTGCAACATTCCACTATTTACTTATGGAGTGACCCTAATTGACTTAAGTACACAATACAACATGCACCACAGTCCAAATATGGTAAAATTAATATTACCTACTAACAAAACGCCAACAACAAACCAAGTAAAGCAAGGAAACCCAAACAAAACAACATGGTCAGAAAATGAAGTATTCACACCATATTTCTGGTGGTCTGACGATGGACAAGATAATGCAATATTATTTGCTTGCTTTGCACAAGGTACAACATTTAACAAAGACAATGGAGACCCAAGCAACAAACCACAATGCATGTCAGACGCATATTCCACAGAAGGACAACCATACTCACAGTTTTTTTTTGGACATGACGAACGAGACTGGCAAAACGTAAAAGAATATAACTCACAAAACAGATTCAAAGCCACACACTTTATGATGAAATGGATAGGAATAAACACACAAGTAACACCACGAACACAAAGAAAAGGCTGGACAAATAGATGGCTACCAATGTTTGCTGCAAACAGAACAGAAAGCTGGCTAGATATAATGACTGAAACAGGACCATACGTAGTAAAAGCAATAAACATAACCTCAGACTTTTCCATCTCCTTACAGTACAACTCGCACTGGACCTGGGGGGGATACACAATTGGAGACCCAGGGGCAGTCATCAAAAACCCCTGCGTCGCCAACCCCAACACTCTTAACGCAAGCAACCTCAGACGTGACGAACAAGACAGTGACGGAGTTATTAAAGACGAAGTCTGGCATAGACTCACTACTCTCCTTGATCCAGAAGGAGAGTGGAGCAGGAGGGAGAAAAAGAAAACAGAGCTCCAGATCCAGAAGACCTTTGGGGACCTGCACTGGCCGGGCAGAAAGTCGCTCAAGAGACCCTACAAAGGCGAAGAAGAGTCTATTTCGAGCTCCGGAAGCGAGAAAGAAACGGAGGCCGGGTCGTCCGACGAAGAGACAGATGCAGAGCTGGTACAGCGGGAGCGAGACCGAGGGTGCCGCAAGCAGCTCGAGCAGCTACGCAAGCTCCTCCGAAAGCGACTAAAGAGATAG","sequence_sha256":"351f1229d217c440f80fee13d87d73a6bb1851b76e1957406da1fb43121e9e2d","genus_hint":{"genus":"","group":"","method":"unresolved","reference_count":0,"batch":"batch-1","nt":{"genus":"Thetatorquevirus","group":"","anchors":["JN704611","MK012439","MK012446"],"nearest":"MK012446","distance":1.56237696},"aa":null,"version":"PX374567.1","sequence_sha256":"351f1229d217c440f80fee13d87d73a6bb1851b76e1957406da1fb43121e9e2d","candidate":"","identities":[{"reference":"JN704611","genus":"Thetatorquevirus","identity":41.15,"matches":721,"denominator":1752},{"reference":"MK012439","genus":"Thetatorquevirus","identity":39.93,"matches":714,"denominator":1788},{"reference":"MK012446","genus":"Thetatorquevirus","identity":30.54,"matches":535,"denominator":1752}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Microcebus sp.","name":"","date":"11-Jul-2023","isolate":"MNB23_191_896","country":"Madagascar"},"aa":"MPWGYRRRGYHRPRFPRTGYGYYFRARRRRRNPGYARRWRRYYRRPVRRWTRRRRRRVTRRRRHCPLLTVKQWQPCNNVRCNIYGWMPLLIGKAFSAQRRMHNNMADNLRDINDEGGGVDLYTMTLNRLWQEWQIGHNKWTHTNEGYDLAKYKGTMIKLMQHDYLDYVFWWDRDIKNAIEQDVNYLAPSWVLKTKNHILIRSKKYTTRPRNRYIYIKPSSQLTNTWKWMSDWCNIPLFTYGVTLIDLSTQYNMHHSPNMVKLILPTNKTPTTNQVKQGNPNKTTWSENEVFTPYFWWSDDGQDNAILFACFAQGTTFNKDNGDPSNKPQCMSDAYSTEGQPYSQFFFGHDERDWQNVKEYNSQNRFKATHFMMKWIGINTQVTPRTQRKGWTNRWLPMFAANRTESWLDIMTETGPYVVKAINITSDFSISLQYNSHWTWGGYTIGDPGAVIKNPCVANPNTLNASNLRRDEQDSDGVIKDEVWHRLTTLLDPEGEWSRREKKKTELQIQKTFGDLHWPGRKSLKRPYKGEEESISSSGSEKETEAGSSDEETDAELVQRERDRGCRKQLEQLRKLLRKRLKR","duplicates":[],"flags":[],"identities":[{"reference":"JN704611","genus":"Thetatorquevirus","identity":41.15,"matches":721,"denominator":1752},{"reference":"MK012439","genus":"Thetatorquevirus","identity":39.93,"matches":714,"denominator":1788},{"reference":"MK012446","genus":"Thetatorquevirus","identity":30.54,"matches":535,"denominator":1752}],"tree":"","token":"82b802310d7b2d0f261535af3ec765586372a0e315870948a87a0f18d0000b10","placement":"No clear genus match."},{"accession":"PX374568","version":"PX374568.1","length":1764,"host":"Microcebus sp.","country":"Madagascar","date":"24-Oct-2022","isolate":"MNB22_040_2906","study":{"accession_version":"PX374568.1","study_label":"Madalem TTV 2","reported_genus":"","doi":"10.1099/mgen.0.001681","genbank_orf1_nt":"1764","partial":"0"},"nt":"ATGCCGCGGTACCGTGGTCGATACCGGTACCGTCGAAGACGTTTTCCCTGGAGAGGATATGCACGTAACCTTCGATCTTGGGGACGTAGATACTATCCTCGGAGAAGATACTACCGACCGGTAAGGAGATGGCGAAGGGGGTGGAGACCCAGACGGAGACGGACATTCAGACGCAGACGAACAAGACACTGTCCTCTTCTCCCAGTAAAACAGTGGCAACCATGTAATAATGTTAAATGTAGAATTTATGGGTGGCTTCCTGGACTCATTGGACTAGCATACACAGGGACAAGGAGACTGCACCATGCATATAATGCCAAACCTAGTGACATTAATGAAGAGGGAGGGGGCTGTGACTTATGGATGTTGACTCTTAATTCTTTATGGACTGAATGGAGAGAGGGACATAACAGATGGACTAAATCTAACGAAGGATATGACTTAGCCAAGTATAAAGGCACAAAAGTCAAACTGAGACAACACCCTGACCTGGACTATATTTTTTGGTGGGACAGAGACATAGAGAAAATGACTCAACAAAACATCAATTTTTTGTGTCCTTTCTTCGCTATGATGACTAAAAACCATGTCATAGTTAGATCTAAGAAACATACAAACAGACCAAAAAACAGACACGTTTTCATCCCTCCGCCTAGTAGATTTACTAACACTTGGAGGTGGATGAAAGACTGGTGTAACGTACCCCTATGTACTTGGGGAATTTCTCTTATTGACTTGACAGACCCCTATAATCAACACAGAGGGGTAAATATAATAACCACTCCCATACCTAGTTCTAGAAGCAAAACAGCACACCAAGTTATGGACAATAATCCTAATTTTACTACTTGGGAGTCGGGAGAATACCTCTTAAACTATTTTTGGTGGTGGGATGACGGAGCAGACAATGCCATACAATTTGCCTTATACGACCACAACACGCACTGGACTGATAACGAACCAGACAGAAACCCCCAATGCCAGAGTAAAGTTTATGACACTATGGGACAGCCTTATTTCCAATATTTTTTTGGACATGACATGCAAGACTTCAACAGGGTAACTTCTTGGAACAAATCAGAACAATTTACACCTACACACTTTATGATCAAGTGGGCAGCATATAAAATAGCACAGGGGGGTAGGACTTATAGAAAAGGGTGGTTTAATATTTGGTTGCCACTAGACTATGCACAGAGACAGCACACTTGGATGGACACTATATGTGAATTTGCACCCTACACTGTAAAAGAGACTATGTTACCACCTTCCTTCTCCATCACCTTACAGTACACCTCCTATTGGACCTGGGGGGGATACATCCCTGGAGATCCTGGCGCAGTTGTCAAAAACCCCTGCGTTGCCGACCCAAACACCGTTAACCACACAAACCTCAGACCCACCGACTTTGACTCAGACGGGATTCTCACCGACAAAAAACTACGCATCCTCACTTCTCTCCTTGATCCAGAAGGGTGGTGGCAGGAGAAGGAGAGGAGAAACCAGGAGAAGCAGAAGAAGGCGATCTATGGAGACCCAGGCTGGCCGGGGAGACAACCCCTCACAGCGTTCTCCTCAGGCGCAGAAGAGTTTATGGGGCCCTCCGAAGAAACGAGCGACTCGGAGGAAGGCAGCTCAGAAGAAGAGAGAGAAGAAGAGGTGGATCTGGAGCAGCAGCGACGACGAAAGCGAAAGCAGCGCAGAAAGTACCACAAGTGGCTCAGAAAGCGATTAAGGAAAATCGACGACGTGCTCTCAGAGTGA","sequence_sha256":"d1f6c79fb68e838ad774a86dd5a4ba99e9c9a8d7862d26316ae93c5d480d7dc5","genus_hint":{"genus":"Thetatorquevirus","group":"","method":"clade","reference_count":2,"batch":"batch-1","nt":{"genus":"Thetatorquevirus","group":"","anchors":["JN704611","MK012439","MK012446"],"nearest":"MK012446","distance":1.53470343},"aa":{"genus":"Thetatorquevirus","group":"","anchors":["JN704611","MK012439"],"nearest":"MK012439","distance":2.79054177},"version":"PX374568.1","sequence_sha256":"d1f6c79fb68e838ad774a86dd5a4ba99e9c9a8d7862d26316ae93c5d480d7dc5","candidate":"","identities":[{"reference":"JN704611","genus":"Thetatorquevirus","identity":40.99,"matches":723,"denominator":1764},{"reference":"MK012439","genus":"Thetatorquevirus","identity":38.65,"matches":691,"denominator":1788},{"reference":"MK012446","genus":"Thetatorquevirus","identity":31.07,"matches":548,"denominator":1764}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Microcebus sp.","name":"","date":"24-Oct-2022","isolate":"MNB22_040_2906","country":"Madagascar"},"aa":"MPRYRGRYRYRRRRFPWRGYARNLRSWGRRYYPRRRYYRPVRRWRRGWRPRRRRTFRRRRTRHCPLLPVKQWQPCNNVKCRIYGWLPGLIGLAYTGTRRLHHAYNAKPSDINEEGGGCDLWMLTLNSLWTEWREGHNRWTKSNEGYDLAKYKGTKVKLRQHPDLDYIFWWDRDIEKMTQQNINFLCPFFAMMTKNHVIVRSKKHTNRPKNRHVFIPPPSRFTNTWRWMKDWCNVPLCTWGISLIDLTDPYNQHRGVNIITTPIPSSRSKTAHQVMDNNPNFTTWESGEYLLNYFWWWDDGADNAIQFALYDHNTHWTDNEPDRNPQCQSKVYDTMGQPYFQYFFGHDMQDFNRVTSWNKSEQFTPTHFMIKWAAYKIAQGGRTYRKGWFNIWLPLDYAQRQHTWMDTICEFAPYTVKETMLPPSFSITLQYTSYWTWGGYIPGDPGAVVKNPCVADPNTVNHTNLRPTDFDSDGILTDKKLRILTSLLDPEGWWQEKERRNQEKQKKAIYGDPGWPGRQPLTAFSSGAEEFMGPSEETSDSEEGSSEEEREEEVDLEQQRRRKRKQRRKYHKWLRKRLRKIDDVLSE","duplicates":[],"flags":[],"identities":[{"reference":"JN704611","genus":"Thetatorquevirus","identity":40.99,"matches":723,"denominator":1764},{"reference":"MK012439","genus":"Thetatorquevirus","identity":38.65,"matches":691,"denominator":1788},{"reference":"MK012446","genus":"Thetatorquevirus","identity":31.07,"matches":548,"denominator":1764}],"tree":"","token":"2246d836d91a59a02014036a0d42132efd7002c197a9390008c5b1036f027129","placement":"Provisional genus Thetatorquevirus. Tree placement (2 references)."},{"accession":"PX620727","version":"PX620727.1","length":1977,"host":"Daubentonia madagascariensis","country":"USA","date":"05-Dec-2024","isolate":"DLC_MED","study":{"accession_version":"PX620727.1","study_label":"Aye-aye TTV 1","reported_genus":"","doi":"10.1128/mra.01473-25","genbank_orf1_nt":"1977","partial":"0"},"nt":"ATGGTGTACCGACGAGGCTTTGGCAGAGGCTATCGCCGCCGGAGACGCCGAGGCGGCCGTCGGAGACTTTACCTTAGTCGTGGCGGATACCGACGGTGGGGACGGTACCGGAGACCGGTAAGACGCTGGCGGAGGCGGTGGCGAGGGCGGAGGCGGTACCGGAGGAGACACCGGAGACACAGACCCCTAGAGACAGTCAGACAGTGGCAACCATGTAACAACACACGGAGCAAAATCTACGGGACATACCAGCTCTTAATGGGCATCAAGGGGGCGACAGCCATGAGACTCCACATACGACCCTACAGACAGGGAAACCTGATCAGTACGAAAGGAGGGGGCTGCGACCTCTTCTACTGGGACCTGAGGTTTCTCTTCACAGAATGGCAACTAGGCAGAAACACCTGGTCGAAATCCAACGAAGGATTCACCATGGCCAAATACAGGGGGACCAAATTCACATTCTACCGAGACGAGGAAAACTCATACATGGTCTTCTACGACCGAGACACTGACAAACCCAAGGACACACAGATCAACTACATACACCCGGGCATCCTCCAACGTAGAAAAAAACACACCAAACTCATCAGGTCCTACAAAGACTCAGGAAAGAGACGACCGGTCAAACTATTCATCCCGCCTTCCTCCACACTCACAAACACCTGGCAGAGATTCGAATACTGGTGTAAAACACCTCTCTTCGGACTCGGGGTCACACTCATCAACCTGAGACACCCGTGGACGCGCACGGGAAACACAGACACTATCACTTTCCCCATGATAGCTAACTCCAACAAACAGCAAACACAGGAAGGAACGCCAAAATACAAATTCGACTGGACGATAGCACTAGGGGGAGAAAATTGGGACGGAAACGTTGAACCCTACGGATGGTGGTTCGACGACGGTCTCGACAACGAGATCATGTTCGCGGCCTTCACCCCCAGTGACAAAGGCTCAGGAGACAATGACGATAGCACTGAAAATTTTCCCTTCTGGGAAACACGACTACAGAAACAGAGCGGTAGGTTTCCACTAAACATAACATCTCCAGAGACATCAGAAAACGCAAACAAAGAGAACAAAAACACTTCACAGCACTATTTAAAAAACATTTGCCATTCAAACAACGGCCCATACGCATGTATCTCCAAACCAAGAAACACGAACGGCCAACCCTACTGGCAGTTCTTCTGGGGCTGGAGTCCCGACGACTTCACAGTCGGCAAAGAATGGGTCAAACCGGGCCCAAACCGGGACAACCAACCACAATGTCCCTTTAAGGCCACACACTTCACCATGCGGTGGTTCATCCGCACCGTAGAAACCACCAACCGGGAGGAATGTGTGAAAAAAGTCTGGTTGAACACCTGGTACGGACTAGGCAAGAGAGACAGCAAGAACTGGTGGGACCTGATAGGAAAACAGGGCCCCTTTACCGTATCCAAGCCCTCACCCGAAACCGGTTTCAACCTACAGGCGAGCTACACCTCCCGGTGGACCTGGGGCGGATACGTCGACGACGAACGGGGACCCACCGTCCAGAACCCCTGCCCCGGACCCGGAGCCTCCGAGGTGCGTGACCCCGCCACCCTGCGATCCATCAACCTGGGGCCCTGGGAGCTATCCCCTGGGGGGACCGTTCCACTCTCAAAATGGCGTCACCTCACAGAAACGGAGGCGATCCCGACAACTAAGATGGCCGCCACCGTTACAGGGACCCTATACGACAGCGATTCGAGGAGTGGAAGCGGAGACGGGTCCTCTACTGGAACCTCCGACGAGGAGGAGGAGGACGACGAAGAAGAGCCGGCGCCGCCACGCCGACAAGAAGAGAAAAAGAGAAAGAGAAAGGCGAGAGAGCTCCGACAGCTACTCAAGCGACTCAAGCGAGAACACCGACAGCTCCACGCCATGACCCAAGAAGTCAAAATGGCCGTCCCCTGGTTCCCTGGGGCGGGGGGGATTGCCTGA","sequence_sha256":"b587812e2b6310e0d1e6db5deb7405de00e9f22ccbecd0abe21fac5956092f7b","genus_hint":{"genus":"Thetatorquevirus","group":"","method":"clade","reference_count":2,"batch":"batch-1","nt":{"genus":"Thetatorquevirus","group":"","anchors":["JN704611","MK012439","MK012446"],"nearest":"MK012446","distance":1.470595},"aa":{"genus":"Thetatorquevirus","group":"","anchors":["JN704611","MK012439"],"nearest":"MK012439","distance":2.56510735},"version":"PX620727.1","sequence_sha256":"b587812e2b6310e0d1e6db5deb7405de00e9f22ccbecd0abe21fac5956092f7b","candidate":"","identities":[{"reference":"JN704611","genus":"Thetatorquevirus","identity":35.86,"matches":709,"denominator":1977},{"reference":"MK012439","genus":"Thetatorquevirus","identity":35.36,"matches":699,"denominator":1977},{"reference":"MK012446","genus":"Thetatorquevirus","identity":27.01,"matches":534,"denominator":1977}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Daubentonia madagascariensis","name":"","date":"05-Dec-2024","isolate":"DLC_MED","country":"USA"},"aa":"MVYRRGFGRGYRRRRRRGGRRRLYLSRGGYRRWGRYRRPVRRWRRRWRGRRRYRRRHRRHRPLETVRQWQPCNNTRSKIYGTYQLLMGIKGATAMRLHIRPYRQGNLISTKGGGCDLFYWDLRFLFTEWQLGRNTWSKSNEGFTMAKYRGTKFTFYRDEENSYMVFYDRDTDKPKDTQINYIHPGILQRRKKHTKLIRSYKDSGKRRPVKLFIPPSSTLTNTWQRFEYWCKTPLFGLGVTLINLRHPWTRTGNTDTITFPMIANSNKQQTQEGTPKYKFDWTIALGGENWDGNVEPYGWWFDDGLDNEIMFAAFTPSDKGSGDNDDSTENFPFWETRLQKQSGRFPLNITSPETSENANKENKNTSQHYLKNICHSNNGPYACISKPRNTNGQPYWQFFWGWSPDDFTVGKEWVKPGPNRDNQPQCPFKATHFTMRWFIRTVETTNREECVKKVWLNTWYGLGKRDSKNWWDLIGKQGPFTVSKPSPETGFNLQASYTSRWTWGGYVDDERGPTVQNPCPGPGASEVRDPATLRSINLGPWELSPGGTVPLSKWRHLTETEAIPTTKMAATVTGTLYDSDSRSGSGDGSSTGTSDEEEEDDEEEPAPPRRQEEKKRKRKARELRQLLKRLKREHRQLHAMTQEVKMAVPWFPGAGGIA","duplicates":[],"flags":[],"identities":[{"reference":"JN704611","genus":"Thetatorquevirus","identity":35.86,"matches":709,"denominator":1977},{"reference":"MK012439","genus":"Thetatorquevirus","identity":35.36,"matches":699,"denominator":1977},{"reference":"MK012446","genus":"Thetatorquevirus","identity":27.01,"matches":534,"denominator":1977}],"tree":"","token":"7aa8e4e79b3c2b6ce52b77f56d5e9c6e7d8e18f2f327dbe869ed7ecfe88bde58","placement":"Provisional genus Thetatorquevirus. Tree placement (2 references)."},{"accession":"PX620728","version":"PX620728.1","length":1734,"host":"Eulemur coronatus","country":"USA","date":"01-Jun-2023","isolate":"Duke_64AS","study":{"accession_version":"PX620728.1","study_label":"Crowned lemur TTV 1","reported_genus":"","doi":"10.1128/mra.01473-25","genbank_orf1_nt":"1734","partial":"0"},"nt":"ATGCCGTACTATGGAAGAAGATATCGCCGCCCGTATCGCAGAAGACTATATGGGAGATTTCGACCTCCAGGTTTCCGAAGACGAAGGGTAAGGTGGCCGCGATGGCGTCGGTGGTATCGGAGGCGGTGGCGGCGCGCGCGTAGACGTAGATATCGGAGGAGACACAAAAAAGTACTCTCTCTCAGACAATGGCAGCCCTGTAATAATAGACGCTGCACGATAAGAGGCTGGATGCCAGGACTATGGGGATTTCCACAGTATACAGCACAGAGAATGACTAATAAGTTAACGGACAATAGACCTGAGTGGGGTAAAATTAACATAGAAGGAGGAGGGGCCAACATGAACACATTCGATTTAAACCTCCTCTACTATCATTATCAAAGAGGCATGAACCACTGGTCAGTGTCCAACGAGGGATATGACTTAGCAAAATATAAGGGTACACAAATAACATTATACCCCCACGAAGACATGGCATACATGTTTTGGTGGGACAGAGACTTACAGCACTTATCAGAAGAAGCGGTGAACTTCATGTTCCCGGCAGCTCTTCTCCTACGAAAACACAAAGTAATTGTGCGCCCAAGATCTAAAAATGGAAAGAAAAAAAAAGTTTTTATAAGGCCTCCAAGTACATTTACTTCTGGATGGCAATTCATGAAAGACTGGTGCAATAAGCCCTTATTTCTCTGGGGAATCTCTTTAGTAGACTTTGACTATAGCCTTTTAAGATCCCACGATACAAACTTAGGAATTAAATTTCCAACAAACCCAGTCTCTGATAACAGTTCCTGGTACCCATATATCTGGTGGCTAGACGAAGGCTGGAACAATCAATTTAAACTAGGAGTTCAGAGTTCCAACACATCAGGAACAGAGGCCAAAACTTACACAGGTTCAGATCCACAATTAGTCTTTGATGCTCCCGCAGAAAATGGAGGCTGCTATTGTTCTAATACTTTTACAACTAACGGCCAGCCATACTACCAATTCTTCTATGGGTACTCCAGTGACGACTTTAAAGTTCCTAAAATACAGAACTGTACTAAAGAAGAGAAAAAGAGATTTGGATTTAATGCTACACACTTTATGTTTTACTGGTGGCATAAAAAGTCAGATGGAACATTAGAATACAAACCAAATGGACACTGGTTGCCTCTAACATTTGGAGTCACAAACGTACCAAACTATATGGACCTATTTGTAAAACAAGGCCCATTTATGTTATCTAGACCACCTCGTGATACACCATTTTCTATCACTTTACAGTACCGGTCCCGTTGGACCTGGGGAGGATACACAGCAGGCCAACAAGGCCCTCCCATTAAAAACCCCTGTGACGGACCGACCTCAGTGTCCAACCCCGCCACCGTCAGTCTTTTCAACCTCGGCCCCTACGACATCGACGCCTACGGCACGATTGCCGATCCAAAATGGCGTCTCCTCACTGCTCCAACTCCTCCAACAGGGTGGAGCAGCCCGACGACGGAACCGCAGACCTGGGCGCCGTTCGGAAAGGAACAGGCAACGTGGCCCGGCAAACGCGGTCGCCTCACGACTGGTTCAAGCGACGATGGATCTACTGGGAGCTCCGAAAACGAAGAAGAAGAGAGATGGAGAGGCGAGGAGGCAGTTGGTATATCCCAGAGGAAACTCCGACACCTCCTCAGAGACAGACACCTACTCAAGCAGCTCCGAAAGCGACTAAAAAAGTACTACACCCATATCTAA","sequence_sha256":"82778389cd93862badce47f42de680eda15ee5971f61f2b92520de125de30fd8","genus_hint":{"genus":"Thetatorquevirus","group":"","method":"clade","reference_count":2,"batch":"batch-1","nt":{"genus":"Thetatorquevirus","group":"","anchors":["JN704611","MK012439","MK012446"],"nearest":"MK012446","distance":1.44191411},"aa":{"genus":"Thetatorquevirus","group":"","anchors":["JN704611","MK012439"],"nearest":"MK012439","distance":2.55526307},"version":"PX620728.1","sequence_sha256":"82778389cd93862badce47f42de680eda15ee5971f61f2b92520de125de30fd8","candidate":"","identities":[{"reference":"JN704611","genus":"Thetatorquevirus","identity":41.23,"matches":715,"denominator":1734},{"reference":"MK012439","genus":"Thetatorquevirus","identity":39.93,"matches":714,"denominator":1788},{"reference":"MK012446","genus":"Thetatorquevirus","identity":31.66,"matches":549,"denominator":1734}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Eulemur coronatus","name":"","date":"01-Jun-2023","isolate":"Duke_64AS","country":"USA"},"aa":"MPYYGRRYRRPYRRRLYGRFRPPGFRRRRVRWPRWRRWYRRRWRRARRRRYRRRHKKVLSLRQWQPCNNRRCTIRGWMPGLWGFPQYTAQRMTNKLTDNRPEWGKINIEGGGANMNTFDLNLLYYHYQRGMNHWSVSNEGYDLAKYKGTQITLYPHEDMAYMFWWDRDLQHLSEEAVNFMFPAALLLRKHKVIVRPRSKNGKKKKVFIRPPSTFTSGWQFMKDWCNKPLFLWGISLVDFDYSLLRSHDTNLGIKFPTNPVSDNSSWYPYIWWLDEGWNNQFKLGVQSSNTSGTEAKTYTGSDPQLVFDAPAENGGCYCSNTFTTNGQPYYQFFYGYSSDDFKVPKIQNCTKEEKKRFGFNATHFMFYWWHKKSDGTLEYKPNGHWLPLTFGVTNVPNYMDLFVKQGPFMLSRPPRDTPFSITLQYRSRWTWGGYTAGQQGPPIKNPCDGPTSVSNPATVSLFNLGPYDIDAYGTIADPKWRLLTAPTPPTGWSSPTTEPQTWAPFGKEQATWPGKRGRLTTGSSDDGSTGSSENEEEERWRGEEAVGISQRKLRHLLRDRHLLKQLRKRLKKYYTHI","duplicates":[],"flags":[],"identities":[{"reference":"JN704611","genus":"Thetatorquevirus","identity":41.23,"matches":715,"denominator":1734},{"reference":"MK012439","genus":"Thetatorquevirus","identity":39.93,"matches":714,"denominator":1788},{"reference":"MK012446","genus":"Thetatorquevirus","identity":31.66,"matches":549,"denominator":1734}],"tree":"","token":"8ced0465f6bed151617a0e41b4931a8ad9be17313f867105c6fbc67244b11924","placement":"Provisional genus Thetatorquevirus. Tree placement (2 references)."},{"accession":"PZ016448","version":"PZ016448.1","length":2181,"host":"Theropithecus gelada","country":"Ethiopia","date":"19-Nov-2017","isolate":"B_17_gttv4","study":{"accession_version":"PZ016448.1","study_label":"Gelada TTV 4","reported_genus":"Alphatorquevirus","doi":"10.1007/s00705-026-06651-z","genbank_orf1_nt":"2181","partial":"0"},"nt":"ATGCCCGCCTGGCGTAGGTGGAGACGCTGGCGCCGCCGCCGGGGCGGCCCGTTCCGCTGGCGGCGCTGGCGAGTGGGACGACGTGGACCTCGACGAGCTGCTCGCCGAGGTCGCCGCCGACGAAGACGCCGAACGGTAAGAAAATACCGCCGGGGCTACCGCCGACGGGGGCGACTGAGACTGAGACGCAGACGCAGGGCCAGGCTAGTTATCACCCAGTGGAAACCCGAGACCACCCGCAGACTGACGATCGGGGGCTACTTTCCCCTCCTGATCTGCGGCTCAGGGGTGAGCCGCAGGAACTATATCCAACACGCCTATGACATCCCCCCCACCGGACCGGTTGGGGGTAACCTCTCGGTCAGCCTGTGGTCCCTGGGAGTCATGTACGAGCAGTTTCAGCTCCACAGAAACTTCTGGAGCCGCACGAACACAGACTTAGATCTGATCATGTTCCACAAGGCCTCCCTGAAGTTTATCAGACACCCCGAGGTGGACTACATAGTCACCTACGATAGAAACAGCCCCTTCCGGGTAGGCCCGCTGTCCCACATGGCGGGACATCCCTTCTTCATGCTGCTCAAAAAACACAAACTGATAGTCCCCAGTCTCAGGACCAAGCCCCGGGGTCGCCCTTACAAGCGCTGGACCATCCGGTCCCCGCGCATGCTCACCCAGAAATTCTATTTCCAAAAAGACATGTGTGGGGTAAACCTCTTCCTCCTGACGGCCTCGGCCTGTCGCCTCACCGACCCCTGGATCAACCCCTCCACCACCACCCCCTGCATCACCTTCTACGCCCTCAGAAACGACGTCCACACTAATCTGTCCATCGGCGGTACCAGTTCCCCCACAGATATCTGGACTACACCAGAATCTAACTGGTGGGCCTGGTATACGGACGAGTTCTACCACCTTTTCACAGAATTCCATGCTCAGGGAATTAACACCTACACCCCTGAAAACTTAAAAAAGAAAGACACATACAAGAGAACAGAAGGTAAGCCAACCTACACTGACTTTGCAGACTTTATCAAAAACTATAGAGCCCATGACCTAAAGACAGCAAAGGACGAGGCCACAAACAGCAGTAAGAACATCAACTGGGTCACCACTGACGTGACCCAGCACGGACTAGGCACCTTCAGCGCCTACGTCCTGTCCCCCAACAGAAAGCTCCCCGAGGGCCCCACCCCCTTCTGGACCCTGAGATATAACCCTCACAGCGACAGGGGAGTGGGCAACTTCTTGTGCCTGCAGAGCATCACCAAGGCGGACACCACGGTAGACGTGCGGTCCAAACTCCTGATCAGAGACCTGCCCCTGTGGCTCACGGCCTACGGCTACGCAGACTACGCCTATAAGGCCATGAAACAGGAGGACCCCGCTAGAAACTACAGACTGGTCTGCAGGTGCCCCTACACCTTTCCCCCGCTGGTAGGGGGCTCAGCAGACATAGGCTTTGTCATCTACGGACACCAGTTCGCCACCGGACACATGCCCGGTGGTGAAATCCACATTCCGTTAGAGTTTGAGACCAAATGGTACCCCACCCTCTTGCACCAAGAGGAAGTGTTAGAAAACCTAGTGGACTGTGGACCGTTGATGCCTCGCAACACCCTGCGGGGTAGCTGGGATGTCACAATGTGGTACAAGTTCCGCTGGACGTTAGGAGGCAACCTTCCCCCCCGACAGGACCCACAGGACCCCTGCAAACAAGGAAAACGACCCCTACCCGACCCCGGTGCAGTCCTTGATGCAATACAAGTCGATGACCCGGCCACCGTCGACCCCACGCGGGTTCTCCACCCCTGGCAGTGGAGAAGGGGGTATATCACCGCGGGAGGTCTTAAGAGAATGCTCCAATACTCACCATCTGATGAAACTCTTTTCTCAGATTCAGTCGTCCCTCCAAAAAAGCCAAAAGGCGACGTCCCAACAATCGGAGAAGAAGAAGGCTCTTCGGACCTCGAGGTCCTACGGCGTCTCCTCCGCCGTCAGGAAGAGACCCAGGACCCGGTCCAAGACCAAGAGAGCCCGGGCAGAGTCCAGCAGCGACTCCGAGTCGAGCTGGAGCTCCAGAGAGAGCACCAAAGGGAGATCAGGAAGGGACTCGGGGTCCTCTTCCAACAGCTCATGAAAACCCAGGCCGGGGTCCACACCCACCCGGGGGTCCTGTAG","sequence_sha256":"6928e5f5abc7ea45983bdecc3bc0507e30356252fc411600cde35e942ff48ef9","genus_hint":{"genus":"Alphatorquevirus","group":"NA","method":"clade_and_study","reference_count":4,"batch":"batch-1","nt":{"genus":"Alphatorquevirus","group":"NA","anchors":["AB041958","AB041959","KP296853","KP296854","KP296856","KP296857"],"nearest":"KP296857","distance":0.65468065},"aa":{"genus":"Alphatorquevirus","group":"NA","anchors":["AB041958","AB041959","KP296856","KP296857"],"nearest":"KP296857","distance":1.10405066},"version":"PZ016448.1","sequence_sha256":"6928e5f5abc7ea45983bdecc3bc0507e30356252fc411600cde35e942ff48ef9","candidate":"Alphatorquevirus","identities":[{"reference":"KP296857","genus":"Alphatorquevirus","identity":55.74,"matches":1224,"denominator":2196},{"reference":"AB041958","genus":"Alphatorquevirus","identity":47.34,"matches":1041,"denominator":2199},{"reference":"KP296856","genus":"Alphatorquevirus","identity":47.13,"matches":1028,"denominator":2181},{"reference":"AB041959","genus":"Alphatorquevirus","identity":46.91,"matches":1023,"denominator":2181},{"reference":"KP296854","genus":"Alphatorquevirus","identity":46.75,"matches":1070,"denominator":2289},{"reference":"KP296853","genus":"Alphatorquevirus","identity":46.55,"matches":1081,"denominator":2322}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Theropithecus gelada","name":"","date":"19-Nov-2017","isolate":"B_17_gttv4","country":"Ethiopia"},"aa":"MPAWRRWRRWRRRRGGPFRWRRWRVGRRGPRRAARRGRRRRRRRTVRKYRRGYRRRGRLRLRRRRRARLVITQWKPETTRRLTIGGYFPLLICGSGVSRRNYIQHAYDIPPTGPVGGNLSVSLWSLGVMYEQFQLHRNFWSRTNTDLDLIMFHKASLKFIRHPEVDYIVTYDRNSPFRVGPLSHMAGHPFFMLLKKHKLIVPSLRTKPRGRPYKRWTIRSPRMLTQKFYFQKDMCGVNLFLLTASACRLTDPWINPSTTTPCITFYALRNDVHTNLSIGGTSSPTDIWTTPESNWWAWYTDEFYHLFTEFHAQGINTYTPENLKKKDTYKRTEGKPTYTDFADFIKNYRAHDLKTAKDEATNSSKNINWVTTDVTQHGLGTFSAYVLSPNRKLPEGPTPFWTLRYNPHSDRGVGNFLCLQSITKADTTVDVRSKLLIRDLPLWLTAYGYADYAYKAMKQEDPARNYRLVCRCPYTFPPLVGGSADIGFVIYGHQFATGHMPGGEIHIPLEFETKWYPTLLHQEEVLENLVDCGPLMPRNTLRGSWDVTMWYKFRWTLGGNLPPRQDPQDPCKQGKRPLPDPGAVLDAIQVDDPATVDPTRVLHPWQWRRGYITAGGLKRMLQYSPSDETLFSDSVVPPKKPKGDVPTIGEEEGSSDLEVLRRLLRRQEETQDPVQDQESPGRVQQRLRVELELQREHQREIRKGLGVLFQQLMKTQAGVHTHPGVL","duplicates":[],"flags":[],"identities":[{"reference":"KP296857","genus":"Alphatorquevirus","identity":55.74,"matches":1224,"denominator":2196},{"reference":"AB041958","genus":"Alphatorquevirus","identity":47.34,"matches":1041,"denominator":2199},{"reference":"KP296856","genus":"Alphatorquevirus","identity":47.13,"matches":1028,"denominator":2181},{"reference":"AB041959","genus":"Alphatorquevirus","identity":46.91,"matches":1023,"denominator":2181},{"reference":"KP296854","genus":"Alphatorquevirus","identity":46.75,"matches":1070,"denominator":2289},{"reference":"KP296853","genus":"Alphatorquevirus","identity":46.55,"matches":1081,"denominator":2322}],"tree":"","token":"1f9c4d6cc0b588ef237bee8b4458976ec5da5fd721740887c0b2a637db76359d","placement":"Provisional genus Alphatorquevirus, group unresolved. Tree and study agree (4 references)."},{"accession":"PZ016449","version":"PZ016449.1","length":2184,"host":"Theropithecus gelada","country":"Ethiopia","date":"20-Nov-2017","isolate":"DEL_gttv4","study":{"accession_version":"PZ016449.1","study_label":"Gelada TTV 4","reported_genus":"Alphatorquevirus","doi":"10.1007/s00705-026-06651-z","genbank_orf1_nt":"2184","partial":"0"},"nt":"ATGCCCGCCTGGCGTAGGTGGAGACGCTGGCGCCGCCGCCGCCGGGGCGGCCCGTTCCGCTGGCGGCGCTGGCGAGTGGGACGACGTGGACCTCGACGAGCTGCTCGCCGAGGTCGCCGCCGACGAAGACGCCGAACGGTAAGAAAATACCGCCGGGGCTACCGCCGACGGGGGCGACTGAGACTGAGACGCAGACGCAGGGCCAGGCTAGTTATCACCCAGTGGAAACCCGAGACCACCCGCAGACTGACGATCGGGGGCTACTTTCCCCTCCTGATCTGCGGCTCAGGGGTGAGCCGCAGGAACTATATCCAACACGCCTATGACATCCCCCCCACCGGACCGGTTGGGGGTAACCTCTCGGTCAGCCTGTGGTCCCTGGGAGTCATGTACGAGCAGTTTCAGCTCCACAGAAACTTCTGGAGCCGCACGAACACAGACTTAGATCTGATCATGTTCCACAAGGCCTCCCTGAAGTTTATCAGACACCCCGAGGTGGACTACATAGTCACCTACGATAGAAACAGCCCCTTCCGGGTAGGCCCGCTGTCCCACATGGCGGGACATCCCTTCTTCATGCTGCTCAAAAAACACAAACTGATAGTCCCCAGTCTCAGGACCAAGCCCCGGGGTCGCCCTTACAAGCGCTGGACCATCCGGTCCCCGCGCATGCTCACCCAGAAATTCTATTTCCAAAAAGACATGTGTGGGGTAAACCTCTTCCTCCTGACGGCCTCGGCCTGTCGCCTCACCGACCCCTGGATCAACCCCTCCACCACCACCCCCTGCATCACCTTCTACGCCCTCAGAAACGACGTCCACACTAATCTGTCCATCGGCGGTACCAGTTCCCCCACAGATATCTGGACTACACCAGAATCTAACTGGTGGGCCTGGTATACGGACGAGTTCTACCACCTTTTCACAGAATTCCATGCTCAGGGAATTAACACCTACACCCCTGAAAACTTAAAAAAGAAAGACACATACAAGAGAACAGAAGGTAAGCCAACCTACACTGACTTTGCAGACTTTATCAAAAACTATAGAGCCCATGACCTAAAGACAGCAAAGGACGAGGCCACAAACAGCAGTAAGAACATCAACTGGGCCACCACTGACGTGACCCAGCACGGACTAGGCACCTTCAGCGCCTACGTCCTGTCCCCCAACAGAAAGCTCCCCGAGGGCCCCACCCCCTTCTGGACCCTGAGATATAACCCTCACAGCGACAGGGGAGTGGGCAACTTCTTGTGCCTGCAGAGCATCACCAAGGCGGACACCACGGTAGACGTGCGGTCCAAACTCCTGATCAGAGACCTGCCCCTGTGGCTCACGGCCTACGGCTACGCAGACTACGCCTATAAGGCCATGAAACAGGAGGACCCCGCTAGAAACTACAGACTGGTCTGCAGGTGCCCCTACACCTTTCCCCCGCTGGTAGGGGGCTCAGCAGACATAGGCTTTGTCATCTACGGACACCAGTTCGCCACCGGACACATGCCCGGTGGTGAAATCCACATTCCGTTAGAGTTTGAGACCAAATGGTACCCCACCCTCTTGCACCAAGAGGAAGTGTTAGAAAACCTAGTGGACTGTGGACCGTTGATGCCTCGCAACACCCTGCGGGGTAGCTGGGATGTCACAATGTGGTACAAGTTCCGCTGGACGTTAGGAGGCAACCTTCCCCCCCGACAGGACCCACAGGACCCCTGCAAACAAGGAAAACGACCCCTACCCGACCCCGGTGCAGTCCTTGATGCAATACAAGTCGATGACCCGGCCACCGTCGACCCCACGCGGGTTCTCCACCCCTGGCAGTGGAGAAGGGGGTATATCACCGCGGGAGGTCTTAAGAGAATGCTCCAATACTCACCATCTGATGAAACTCTTTTCTCAGATTCAGTCGTCCCTCCAAAAAAGCCAAAAGGCGACGTCCCAACAATCGGAGAAGAAGAAGGCTCTTCGGACCTCGAGGTCCTACGGCGTCTCCTCCGCCGTCAGGAAGAGACCCAGGACCCGGTCCAAGACCAAGAGAGCCCGGGCAGAGTCCAGCAGCGACTCCGAGTCGAGCTGGAGCTCCAGAGAGAGCACCAAAGGGAGATCAGGAAGGGACTCGGGGTCCTCTTCCAACAGCTCATGAAAACCCAGGCCGGGGTCCACACCCACCCGGGGGTCCTGTAG","sequence_sha256":"3b6f4ad4133e2233c7489cdc6ac60e092621050ca4a2ef610a8aaf3a975a428d","genus_hint":{"genus":"Alphatorquevirus","group":"NA","method":"clade_and_study","reference_count":4,"batch":"batch-1","nt":{"genus":"Alphatorquevirus","group":"NA","anchors":["AB041958","AB041959","KP296853","KP296854","KP296856","KP296857"],"nearest":"KP296857","distance":0.65426194},"aa":{"genus":"Alphatorquevirus","group":"NA","anchors":["AB041958","AB041959","KP296856","KP296857"],"nearest":"KP296857","distance":1.1056663},"version":"PZ016449.1","sequence_sha256":"3b6f4ad4133e2233c7489cdc6ac60e092621050ca4a2ef610a8aaf3a975a428d","candidate":"Alphatorquevirus","identities":[{"reference":"KP296857","genus":"Alphatorquevirus","identity":55.78,"matches":1225,"denominator":2196},{"reference":"AB041958","genus":"Alphatorquevirus","identity":47.48,"matches":1044,"denominator":2199},{"reference":"KP296856","genus":"Alphatorquevirus","identity":47.3,"matches":1033,"denominator":2184},{"reference":"AB041959","genus":"Alphatorquevirus","identity":46.84,"matches":1023,"denominator":2184},{"reference":"KP296854","genus":"Alphatorquevirus","identity":46.75,"matches":1070,"denominator":2289},{"reference":"KP296853","genus":"Alphatorquevirus","identity":46.43,"matches":1078,"denominator":2322}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Theropithecus gelada","name":"","date":"20-Nov-2017","isolate":"DEL_gttv4","country":"Ethiopia"},"aa":"MPAWRRWRRWRRRRRGGPFRWRRWRVGRRGPRRAARRGRRRRRRRTVRKYRRGYRRRGRLRLRRRRRARLVITQWKPETTRRLTIGGYFPLLICGSGVSRRNYIQHAYDIPPTGPVGGNLSVSLWSLGVMYEQFQLHRNFWSRTNTDLDLIMFHKASLKFIRHPEVDYIVTYDRNSPFRVGPLSHMAGHPFFMLLKKHKLIVPSLRTKPRGRPYKRWTIRSPRMLTQKFYFQKDMCGVNLFLLTASACRLTDPWINPSTTTPCITFYALRNDVHTNLSIGGTSSPTDIWTTPESNWWAWYTDEFYHLFTEFHAQGINTYTPENLKKKDTYKRTEGKPTYTDFADFIKNYRAHDLKTAKDEATNSSKNINWATTDVTQHGLGTFSAYVLSPNRKLPEGPTPFWTLRYNPHSDRGVGNFLCLQSITKADTTVDVRSKLLIRDLPLWLTAYGYADYAYKAMKQEDPARNYRLVCRCPYTFPPLVGGSADIGFVIYGHQFATGHMPGGEIHIPLEFETKWYPTLLHQEEVLENLVDCGPLMPRNTLRGSWDVTMWYKFRWTLGGNLPPRQDPQDPCKQGKRPLPDPGAVLDAIQVDDPATVDPTRVLHPWQWRRGYITAGGLKRMLQYSPSDETLFSDSVVPPKKPKGDVPTIGEEEGSSDLEVLRRLLRRQEETQDPVQDQESPGRVQQRLRVELELQREHQREIRKGLGVLFQQLMKTQAGVHTHPGVL","duplicates":[],"flags":[],"identities":[{"reference":"KP296857","genus":"Alphatorquevirus","identity":55.78,"matches":1225,"denominator":2196},{"reference":"AB041958","genus":"Alphatorquevirus","identity":47.48,"matches":1044,"denominator":2199},{"reference":"KP296856","genus":"Alphatorquevirus","identity":47.3,"matches":1033,"denominator":2184},{"reference":"AB041959","genus":"Alphatorquevirus","identity":46.84,"matches":1023,"denominator":2184},{"reference":"KP296854","genus":"Alphatorquevirus","identity":46.75,"matches":1070,"denominator":2289},{"reference":"KP296853","genus":"Alphatorquevirus","identity":46.43,"matches":1078,"denominator":2322}],"tree":"","token":"6c7a38a8045c20b5bc20a91796175d28ff55c081db7701d2b861549c522a7afb","placement":"Provisional genus Alphatorquevirus, group unresolved. Tree and study agree (4 references)."},{"accession":"PZ016450","version":"PZ016450.1","length":2160,"host":"Theropithecus gelada","country":"Ethiopia","date":"19-Nov-2017","isolate":"B_17_gttv3","study":{"accession_version":"PZ016450.1","study_label":"Gelada TTV 3","reported_genus":"Alphatorquevirus","doi":"10.1007/s00705-026-06651-z","genbank_orf1_nt":"2160","partial":"0"},"nt":"ATGCCCTGGTGGCCCTGGAGACGCAGACGGTGGGGACGCCGTCGGAGATACTGGAGACCAAGACTGGCGGCCAGAGGATATCGCCGCGGTGCTCGCCGGCTTGGAAGACGCCGAAAGAGGGTAAGGAGAAGGCGTCGACCCCTCAGACGTTTACGCAGGCGACGGACCTACAACCGTAGACGACGATACAGAAAGCGTAGACGACGTACGCTGACCCTCAGAATGTGGCAGCCAGAGACTGTGAGAAAACTAGTAGTGAAGGGACTCCTGCCCGCCATAGTAGGCAGTTACTCAGTCATGAACCGAAACTTTGGTCAGTGGTCAGAGACAGTGCCCCCCAAAGGGGACCCATACGGTGGCTCTTTCTTACTATACAGATTTAGCCTAGCTACACTCTATGCAGACTATATTTTACTGAGAAACTACTGGTCATACTCCAACAAAGACCTAGACTTGATCAGATACACAGGAGGTTCACTCAGACTGTACAGGCACCAGACCAGAGACTACATTGCATCCTACAGTCTGGAAACACCCATGGATGTCAACATCAGCTCCCACATGCAAGCACACCCCTTCAGACTACTCCTCAGACGCAGGCACGTGACCATACCCTCTCTTCTAACAAAGCCCCGAGGAAAGCCTTACAGAACCATCAGGTTTCCGCCCCCCAGACTATTTAAAAATCAGTGGTACTTTCAAAAAGACCTCTGCAACGTAGGTCTCCTACTCCTCCAGCTATCAGCATGCTCACTACAACACCCCTGGCAGAAACCAAACACCTCATCTCCATGCATCACAATCTACTGCCTCAATCAGTCATCAAACGACTACACTACTCTGTCAATCACAGACAACACAGAAACAATTTGGGACAACCTATGGCGAAACGGACAACACACATACAACAAATACACGCAACAAACATACCCATACATGACACTTACACAAACAGCATTAAGAAACAAAGAGTATGAAGACTGGGAAACTAATCTCCGACAGATAAAGGAGGGATATAAAAACCTCAAAGACAGGGAAATTGACAATATAACCAAAGCATACACAAACAAACTAAAGATTACAACAGCAACCATACCTAAGAACTTTGGAGTTCAGTGGGGAATATATTCACCATTATTCTTATCCCCAAATCCCCACTACAAATTACAGTCAACAGTCTACAGCTCAGTGAGATACAACAGTCTCTTAGACAAGGGAAATAAAATATGGCTAGAGTCCATAACCAAGTCAGAATGCCACTGTAAATCATCTTATCAATGTCTCATCCAAGACGCCCCTCTGTGGCTGGGCCTATATGGTTATTTAGATTTCTGTGATAAATACTTAAAAAACCAATCCATGCACCTCAACTATAGACTATGTATCATTTGTCCCTATACCATTCCACAGCTTTACAATTACACTGACCCTACCAAAGGCTGGGTCCTACTGTCAGAGAATTTCATGAATGGCAAAATGCCCGGGGGAAAACTACCCGTTCCCCTACAACACCAACACAAATGGTACCCCATAGTATACCATCAGGAAGACACAGTTAACGAGATAGTAGCCACAGGACCCTTCACGCCCAAAGACCAAGATAGGACATCCTGGGACATCACCATAGGGTACAAGTTTAATTTTAAGTTAGGGGGTCACCTGTTGTACCCAAAACAGGTTGAAGACCCGTGTAAGAGACCGACCCACGAGCTACCCGCCCCCGGAGGCGGTGACTTCCTTAGAGAAGTACAAGTCACTGACCCGTCTAAGATCGGGGCGACGTACCAGTTCCATCCCTGGGACATCAGACGTGGAATCTTTAGCTCAGCAAGTCTTAAGAGAGTCGCAGAAGACTCAGAGGATGATGACCTCCTTCAACCACCTGGAAAAGTTGCTAAATCCGATCCCCCCCTCGCAGGCCGAGGACTCGAAGAGCTGTGCTGTTCGAGTCTCCGAGCACTCCTCCAAGCGCAGGAATCGTCCACGGAGGTCTCAGAGATCGAGGAGAAAGAGAAAACGTTGCAACTCGAGCAGCAGCTGCAGCACCAGCTCAAGCAACAAAGAAAACAGCAGCAGCGACTCAGAGTGGGAATGAGAGCTCTAGTGGAAGAGATCTTCAAGTGTCAGAGAGGAATAGCCGTAGACCCTTTCCTCAGATAG","sequence_sha256":"bd2ec8b849bea2c3af15c1fa7aeba8298525ecf7189ebebb6aa2defe0d363068","genus_hint":{"genus":"Alphatorquevirus","group":"NA","method":"clade_and_study","reference_count":2,"batch":"batch-1","nt":{"genus":"Alphatorquevirus","group":"NA","anchors":["AB041959","KP296856"],"nearest":"KP296856","distance":0.62359206},"aa":{"genus":"Alphatorquevirus","group":"NA","anchors":["AB041959","KP296856"],"nearest":"KP296856","distance":0.99962706},"version":"PZ016450.1","sequence_sha256":"bd2ec8b849bea2c3af15c1fa7aeba8298525ecf7189ebebb6aa2defe0d363068","candidate":"Alphatorquevirus","identities":[{"reference":"KP296856","genus":"Alphatorquevirus","identity":57.82,"matches":1249,"denominator":2160},{"reference":"AB041959","genus":"Alphatorquevirus","identity":57.5,"matches":1249,"denominator":2172}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Theropithecus gelada","name":"","date":"19-Nov-2017","isolate":"B_17_gttv3","country":"Ethiopia"},"aa":"MPWWPWRRRRWGRRRRYWRPRLAARGYRRGARRLGRRRKRVRRRRRPLRRLRRRRTYNRRRRYRKRRRRTLTLRMWQPETVRKLVVKGLLPAIVGSYSVMNRNFGQWSETVPPKGDPYGGSFLLYRFSLATLYADYILLRNYWSYSNKDLDLIRYTGGSLRLYRHQTRDYIASYSLETPMDVNISSHMQAHPFRLLLRRRHVTIPSLLTKPRGKPYRTIRFPPPRLFKNQWYFQKDLCNVGLLLLQLSACSLQHPWQKPNTSSPCITIYCLNQSSNDYTTLSITDNTETIWDNLWRNGQHTYNKYTQQTYPYMTLTQTALRNKEYEDWETNLRQIKEGYKNLKDREIDNITKAYTNKLKITTATIPKNFGVQWGIYSPLFLSPNPHYKLQSTVYSSVRYNSLLDKGNKIWLESITKSECHCKSSYQCLIQDAPLWLGLYGYLDFCDKYLKNQSMHLNYRLCIICPYTIPQLYNYTDPTKGWVLLSENFMNGKMPGGKLPVPLQHQHKWYPIVYHQEDTVNEIVATGPFTPKDQDRTSWDITIGYKFNFKLGGHLLYPKQVEDPCKRPTHELPAPGGGDFLREVQVTDPSKIGATYQFHPWDIRRGIFSSASLKRVAEDSEDDDLLQPPGKVAKSDPPLAGRGLEELCCSSLRALLQAQESSTEVSEIEEKEKTLQLEQQLQHQLKQQRKQQQRLRVGMRALVEEIFKCQRGIAVDPFLR","duplicates":[],"flags":[],"identities":[{"reference":"KP296856","genus":"Alphatorquevirus","identity":57.82,"matches":1249,"denominator":2160},{"reference":"AB041959","genus":"Alphatorquevirus","identity":57.5,"matches":1249,"denominator":2172}],"tree":"","token":"437eb358ee08d304c3515c6d2023e2070273d3d72dfe390d7c79ece00604e3c5","placement":"Provisional genus Alphatorquevirus, group unresolved. Tree and study agree (2 references)."},{"accession":"PZ016451","version":"PZ016451.1","length":2292,"host":"Theropithecus gelada","country":"Ethiopia","date":"19-Nov-2017","isolate":"B_17_gttv1","study":{"accession_version":"PZ016451.1","study_label":"Gelada TTV 1","reported_genus":"Alphatorquevirus","doi":"10.1007/s00705-026-06651-z","genbank_orf1_nt":"2292","partial":"0"},"nt":"ATGGCCTGGGGATACGGCTACGCCCGGCGCTGGCGGCTGTGGCGCCGAAGGAGACGACTCTGGGCTCGGAGGAGGGGATATCGACGACTATACAGAAGAAGACCTCCGCGAGCTCTTCGACGCCGTCGACCAAGACTCCGCCGGAGGTTCAAGGTAGGCCGGGTCCGCCTATGGCGGAGGAGACGCAGACGCAGACGGTTCAGGAGACGGAGACGGACACGTAGAAAGACCCTGGTTATGAGACAGTGGAACCCTTCCACGATGAAACTCTGCCGCATCCGTGGATGGTTTCCGCTCCTCATGACAGGGCTGGGACGACTCCAATTCGTCTACACCCACCACTCGGACGACATCCCCGGGGAGAAACACAACTTTGGAGGGGGACTAGCGGTGGCCCGGTGGAGCCTCAAGCTGCTCTACCAGGAGTATCTCAGGCACCACAACTGGTGGACCAGATCTAACATGGACCTGGACCTCTGCCGCTACCTGGGCTGCAAGTTCAGATTCTATAGGGACGCTGACATCTCCTTCATAGTCAAGTGGAGCTTAGAGACCCCCATGAACATCAACAGCATGACCCACATGTCCACCCACCCCCTCCTCATGATCCTCTCCAAGAGGCACCTCATCATCCCCAGTCAGAAGAGCAGACCAGGCAGGAAGAGATGGGTGACCCTGAGACTAGGACCCCCCAAACTCATGCAGAACCACTGGTACTTCTCACAGGACTTCTGCAACATAGGACTGGTCCTGCTGCAGGCAGCCCCCATAGACCTGGACCATCCCTGGATGGATCCAAACAAAACCTCCCCCTGTGTCCACTTTGCCATCCTAGACAGAAAGATATACACCAAGACAACCAACCTCCCTACAGATAAAACAGCGAGAGAAAAGATCCTGAAAACTATCTTAAGCACAACAAGTATTAATAATGGCACATGCGCAGTACACCACTACATGGGCACCCAACCGGGAAAGGACAACTGGCCTTCCCTGAGAAGCACAGCAGGCCAGACAGGGGCCTTCCCCGAGGTCATGTGCACATCCACAAACTGGCAGAACAACGACCCAAAGACAGCCACCAACTCACAATACACCAAATCCAAGGAGAGTCTAACAAAGGACATTGCCAATTACAACCACCTACACAAAACCCAGATACCAAGCCCCATAAACGACCAAACACTCCACTACAAGTGGGGCATATACAGCTACCTGTGGCTCACCAACAAGAGACTGCACCCCCAGTACGAGGGACCATACAAAAGGATAGGTTACAACCCCCACATAGATGAGGGAGGAGGGAACATGGTGTGGCTCAACCCGGTCACCGACGGGTCAGCCGAGTACAAGGCAGGAAAGAGCAAATGCCTACTCATAGATCAGCCCCTGTGGCTCTGCCTCTTCGGGTACGAGACCTGGGCCGAGAAAGACATAGGAGACCCCTCAGTAGCCTTCAACTACTACCTGTGCATCAAATGCAACTACACCTACCCGGCCCTGAGGGACAGCGGGAACCCCAACCAGGGAGAGCTCCCCATAGCCTACCACTTCCAGGAAGGCAACATGCCCAACGGCATGTGGCCCATCACCTTTGAACTCCAGAACAAATGGTACCTCTGCCTCTACCAGCAGAGGGGTTTCCTAGAGACCATAGTCAGCAGCGGACCCTTCATCCCGCGGGGCTACAGCGTGAAAAGCTGGCAACTGACAGCCGGCTACCAGTTCAGCTGGCTCTGGGGCGGAAACCTACCCTCTACCCGACAGGTGCAGGACCCCTGCAGCGCAGGCAAACACGCCCTACCCGACCCCGATCAGAGACGTGAGGGAATACAAATCGAGGATCCGGGGCGACAGCACCCACAGCTCATTTTCCACGGGTGGGATGTCAGACGTGGCAACTTTATCGACCGAGCTCTCAAAAGAGTGCAGGAATACGACGAAGATGACCCGTATGTGTATGCAGGCCCTCCAAAACGCCCAAGAAGCGATGTCTGGACGAGCGAGGGCACGGAGGGAAGGAGAGAGACCCTCCCCAGCCTCCTCGGAAGAGGCTGGACTTCGGAGGAGGAGGAGCAGGAGGAGGAGGAGGAGGGACAGTCCCCAGAGAGCCACTCGCAGGAAGAGCACCAGCCCCAGCAGCGACTCCAGCGACTGGAGCAGCAGCTCAAACAGCGGCTCCAACAGCAGTACCGTCAGCAGGCAGCGCTCAAAAAGACCATGCAAGAAGTCTTCAGTCGCCTGGTCCGAACCGAGAGCGGGATGCAGGTAGACAGCCGCCTCCTGCTCTGA","sequence_sha256":"6ca7c12f3524ffe161d4f7338819ce6050f6b89167a9bb56ed6dbeb71f3b5773","genus_hint":{"genus":"Alphatorquevirus","group":"NA","method":"clade_and_study","reference_count":2,"batch":"batch-1","nt":{"genus":"Alphatorquevirus","group":"NA","anchors":["KP296853","KP296854"],"nearest":"KP296854","distance":0.59162506},"aa":{"genus":"Alphatorquevirus","group":"NA","anchors":["KP296853","KP296854"],"nearest":"KP296853","distance":1.0165009},"version":"PZ016451.1","sequence_sha256":"6ca7c12f3524ffe161d4f7338819ce6050f6b89167a9bb56ed6dbeb71f3b5773","candidate":"Alphatorquevirus","identities":[{"reference":"KP296854","genus":"Alphatorquevirus","identity":58.42,"matches":1339,"denominator":2292},{"reference":"KP296853","genus":"Alphatorquevirus","identity":56.59,"matches":1314,"denominator":2322}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Theropithecus gelada","name":"","date":"19-Nov-2017","isolate":"B_17_gttv1","country":"Ethiopia"},"aa":"MAWGYGYARRWRLWRRRRRLWARRRGYRRLYRRRPPRALRRRRPRLRRRFKVGRVRLWRRRRRRRRFRRRRRTRRKTLVMRQWNPSTMKLCRIRGWFPLLMTGLGRLQFVYTHHSDDIPGEKHNFGGGLAVARWSLKLLYQEYLRHHNWWTRSNMDLDLCRYLGCKFRFYRDADISFIVKWSLETPMNINSMTHMSTHPLLMILSKRHLIIPSQKSRPGRKRWVTLRLGPPKLMQNHWYFSQDFCNIGLVLLQAAPIDLDHPWMDPNKTSPCVHFAILDRKIYTKTTNLPTDKTAREKILKTILSTTSINNGTCAVHHYMGTQPGKDNWPSLRSTAGQTGAFPEVMCTSTNWQNNDPKTATNSQYTKSKESLTKDIANYNHLHKTQIPSPINDQTLHYKWGIYSYLWLTNKRLHPQYEGPYKRIGYNPHIDEGGGNMVWLNPVTDGSAEYKAGKSKCLLIDQPLWLCLFGYETWAEKDIGDPSVAFNYYLCIKCNYTYPALRDSGNPNQGELPIAYHFQEGNMPNGMWPITFELQNKWYLCLYQQRGFLETIVSSGPFIPRGYSVKSWQLTAGYQFSWLWGGNLPSTRQVQDPCSAGKHALPDPDQRREGIQIEDPGRQHPQLIFHGWDVRRGNFIDRALKRVQEYDEDDPYVYAGPPKRPRSDVWTSEGTEGRRETLPSLLGRGWTSEEEEQEEEEEGQSPESHSQEEHQPQQRLQRLEQQLKQRLQQQYRQQAALKKTMQEVFSRLVRTESGMQVDSRLLL","duplicates":[],"flags":[],"identities":[{"reference":"KP296854","genus":"Alphatorquevirus","identity":58.42,"matches":1339,"denominator":2292},{"reference":"KP296853","genus":"Alphatorquevirus","identity":56.59,"matches":1314,"denominator":2322}],"tree":"","token":"890d3403080815f935f21afa6ef6a924ea3d0c66642a971aa67dfa667dd68952","placement":"Provisional genus Alphatorquevirus, group unresolved. Tree and study agree (2 references)."},{"accession":"PZ016452","version":"PZ016452.1","length":2268,"host":"Theropithecus gelada","country":"Ethiopia","date":"19-Nov-2017","isolate":"B_17_gttv2","study":{"accession_version":"PZ016452.1","study_label":"Gelada TTV 2","reported_genus":"Alphatorquevirus","doi":"10.1007/s00705-026-06651-z","genbank_orf1_nt":"2268","partial":"0"},"nt":"ATGGCCTTCCCGTGGCGGTGGAGGAGATGGCGCTGGCGGAGATGGCGGCGGCGACCCCGCCGGCGAGTATACCGACGGAGATATACAGCTGCTGCTCGACGCGCTCGAAGAGGACGAAAGGTGAGGAGGAGGCTCCGCCGCCGCCGCCGCTGGCGATGGAGGATGCGGAGGAGGAGGGCGGCGCGCAGGGGGCGACTGAGAAGGGGGCGACTGAGAAAAAGGACGCTGGTACTGAGGATGTGGAACCCTAGCACTATCAAACGCTGCCGCATCAGGGGCTGGTTCCCCTTCATCATCACGGGCAGCAACCGCACCCAGTACCTCTTCACCCACCACATGGACGATATCCCCTCAGAGAGACGCAGCTACGGGGGGGGGTTAGCCAGCGCCCGGTTCTCCCTAGACGTCCTATACCAGGAGTACCTCAGGCACCACAACTGGTGGACCGGCTCCAACATGGGCCTGGACCTCTGCCGCTACCAGGGCGTCAGCCTGAAGGTGTACAGGAACCCCACCATAGACTTCATCCTCTCCTGGAGCCTAGAGACCCCCATGACCGTAGTAGTCACCAGCTACATGTCCCTGCAGCCCGTAGTCCTGCTACTTAGCAAGAGGCACGTCATAGTACCCAGCCTAGAGACCCACCCCAGGGGGCGCAGGTACATCAAACTGCGCTTCGGACCCCCAAAACTCATGCTAAACCGGTGGTATTTCACCAGCGAGTTCAGGACCGTGGGTCTCCTCCTCCTCATGGCCTGCCCCTGCAGTCTCAGGTACCCCTGGATAGACCCCCAGAAACTGAGCCCGGTGGTAAATTTTAAAGTGTTAGACACCTACTACTACGATGAACTTAGCAACACGCCCGACAAAGAAAGCGCCAGACAAGCCAGTCTAGCGAAAATACTGTCCGCAACCCCCAGACCGAGCGCAGGCACAGGACAGAACAAGGTCACCACAGCAGCAGTACACATGTACACCATCCCAGTTAGAGACTCCTGGAGTAGCTGGCAAAGAGGCCCGGTACTAGCCTCACCCTTTACCATTGAAACCCTCTCAGATAGTACCAAGGTTGATTTCCTCACTACAATAAAAAATAAGCAAACCACCATGATACAGTCCATGGAAAACTACTGGTGGGCGGCGAAATTTGGTAATCTAGCCATTTACCGTAAACCGGATGCCAGCCTGCTCCACCGCAACGGTCTCTTTAGCAACTATTTCCTGACCAACAACCGCATAGATTACAACCTCACCGGCCCCTGGACCAACGTCGGTTACAACCACCTGGTGGACGAGGGGACCGGTAACATGATCTGGGTGCAACCATGCACCTCCAGCAAACCCATTTACAACCCCCAAAATAGCAAATGCCTGATCTCAGAGCAGCCCCTGTACATAGCCCTGCTGGGGTACGCCACCTGGTGCGCCAAGGCCCTGGGGGACGAGCAGTGGTTCTTTAACTACTACCTCTGCGTCCGCAGCAAGTGGACCTACCCCAAGCTGTACTCAGACAAGGACCCCAACAAAGGTTTCGTGCCCCTGAGCCCCAACTTCATGGAAGGCCTGCTCCCCGGAGGCCTCTGGCCCCCAGTAGAGAGACAGGCCCGCTGGTACCTTTGCGCCTACCACCAGCTGGAGTGGGTAGAAATCCTCATCAACTCAGGTCCCTTCATGCCCAGAAACTACACCCAGAAGTCCTGGCAGCTGACGGTGGGCTATCAGTTTAAGTGGCTGTGGGGGGGCAACGTCCCTGTCACCCGACAGATCGAGGACCCCCAGGGAAAAGGAACGCACGCACTACCCGCTCCCGGTGACGGACGCATGGCAGTACAAGTCGCTGACCCGAAAACCCTCGACCCCGCCCTTAACTTCCATACGTGGGACATACGCAGGGGACTCTTTAGCACGACGGCTATCAAAAGAGTGTCAGACTACCGAGGCCATGACCCGGAACTGTCTCCAGGTCCTCCAAAGCGTCCAAAAACAGATGTCCCGTTCGGGGACCAGTGGTCCGTTGTCTCCAGTACGCAGCTCAGCGACCTCCCCCCGCTCCCGCCGAGCCCCGAGGAGGAGCAGGCGGAGAACCCGGAGGGAGAGACCCAGCTCCTCCAGCGACGAGAGCAGCAGCGAGTGGAGCGACTCCTCGAGTGGGAACTCCAGAACCAGCGCCGTCAGCAGGAGAAGCTCCAAGCGGCCATGCAGACCCTCTTCCAGCGGCTCGTCAAGACGGAGGCGAACCTCAGTATAGACCCCCGACTCCTGCAGTGA","sequence_sha256":"9d2eee1628b14875997137d283c0a8ff70653094b1d5fdddfd484b9f0b25afe1","genus_hint":{"genus":"Alphatorquevirus","group":"NA","method":"clade_and_study","reference_count":2,"batch":"batch-1","nt":{"genus":"Alphatorquevirus","group":"NA","anchors":["KP296853","KP296854"],"nearest":"KP296853","distance":0.72656309},"aa":{"genus":"Alphatorquevirus","group":"NA","anchors":["KP296853","KP296854"],"nearest":"KP296853","distance":1.07562749},"version":"PZ016452.1","sequence_sha256":"9d2eee1628b14875997137d283c0a8ff70653094b1d5fdddfd484b9f0b25afe1","candidate":"Alphatorquevirus","identities":[{"reference":"KP296854","genus":"Alphatorquevirus","identity":54.13,"matches":1239,"denominator":2289},{"reference":"KP296853","genus":"Alphatorquevirus","identity":52.89,"matches":1228,"denominator":2322}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Theropithecus gelada","name":"","date":"19-Nov-2017","isolate":"B_17_gttv2","country":"Ethiopia"},"aa":"MAFPWRWRRWRWRRWRRRPRRRVYRRRYTAAARRARRGRKVRRRLRRRRRWRWRMRRRRAARRGRLRRGRLRKRTLVLRMWNPSTIKRCRIRGWFPFIITGSNRTQYLFTHHMDDIPSERRSYGGGLASARFSLDVLYQEYLRHHNWWTGSNMGLDLCRYQGVSLKVYRNPTIDFILSWSLETPMTVVVTSYMSLQPVVLLLSKRHVIVPSLETHPRGRRYIKLRFGPPKLMLNRWYFTSEFRTVGLLLLMACPCSLRYPWIDPQKLSPVVNFKVLDTYYYDELSNTPDKESARQASLAKILSATPRPSAGTGQNKVTTAAVHMYTIPVRDSWSSWQRGPVLASPFTIETLSDSTKVDFLTTIKNKQTTMIQSMENYWWAAKFGNLAIYRKPDASLLHRNGLFSNYFLTNNRIDYNLTGPWTNVGYNHLVDEGTGNMIWVQPCTSSKPIYNPQNSKCLISEQPLYIALLGYATWCAKALGDEQWFFNYYLCVRSKWTYPKLYSDKDPNKGFVPLSPNFMEGLLPGGLWPPVERQARWYLCAYHQLEWVEILINSGPFMPRNYTQKSWQLTVGYQFKWLWGGNVPVTRQIEDPQGKGTHALPAPGDGRMAVQVADPKTLDPALNFHTWDIRRGLFSTTAIKRVSDYRGHDPELSPGPPKRPKTDVPFGDQWSVVSSTQLSDLPPLPPSPEEEQAENPEGETQLLQRREQQRVERLLEWELQNQRRQQEKLQAAMQTLFQRLVKTEANLSIDPRLLQ","duplicates":[],"flags":[],"identities":[{"reference":"KP296854","genus":"Alphatorquevirus","identity":54.13,"matches":1239,"denominator":2289},{"reference":"KP296853","genus":"Alphatorquevirus","identity":52.89,"matches":1228,"denominator":2322}],"tree":"","token":"86a4ce1e81aedaf06f6868e53ca309f7c87bd72c5b85b289e4500779dfb40717","placement":"Provisional genus Alphatorquevirus, group unresolved. Tree and study agree (2 references)."},{"accession":"PZ016453","version":"PZ016453.1","length":2268,"host":"Theropithecus gelada","country":"Ethiopia","date":"17-Nov-2017","isolate":"JOO_gttv2","study":{"accession_version":"PZ016453.1","study_label":"Gelada TTV 2","reported_genus":"Alphatorquevirus","doi":"10.1007/s00705-026-06651-z","genbank_orf1_nt":"2268","partial":"0"},"nt":"ATGGCCTTCCCGTGGCGGTGGAGGAGATGGCGCTGGCGGAGATGGCGGCGGCGACCCCGCCGGCGAGTATACCGACGGAGATATACAGCTGCTGCTCGACGCGCTCGAAGAGGACGAAAGGTGAGGAGGAGGCTCCGCCGCCGCCGCCGCTGGCGATGGAGGATGCGGAGGAGGAGGGCGGCGCGCAGGGGGCGACTGAGAAGGGGGCGACTGAGAAAAAGGACGCTGGTACTGAGGATGTGGAACCCTAGCACTATCAAACGCTGCCGCATCAGGGGCTGGTTCCCCTTCATCATCACGGGCAGCAACCGCACCCAGTACCTCTTCACCCACCACATGGACGATATCCCCTCAGAGAGACGCAGCTACGGGGGGGGGTTAGCCAGCGCCCGGTTCTCCCTAGACGTCCTATACCAGGAGTACCTCAGGCACCACAACTGGTGGACCGGCTCCAACATGGGCCTGGACCTCTGCCGCTACCAGGGCGTCAGCCTGAAGGTGTACAGGAACCCCACCATAGACTTCATCCTCTCCTGGAGCCTAGAGACCCCCATGACCGTAGTAGTCACCAGCTACATGTCCCTGCAGCCCGTAGTCCTGCTACTTAGCAAGAGGCACGTCATAGTACCCAGCCTAGAGACCCACCCCAGGGGGCGCAGGTACATCAAACTGCGCTTCGGACCCCCAAAACTCATGCTAAACCGGTGGTATTTCACCAGCGAGTTCAGGACCGTGGGTCTCCTCCTCCTCATGGCCTGCCCCTGCAGTCTCAGGTACCCCTGGATAGACCCCCAGAAACTGAGCCCGGTGGTAAATTTTAAAGTGTTAGACACCTACTACTACGATGAACTTAGCAACACGCCCGACAAAGAAAGCGCCAGACAAGCCAGTCTAGCGAAAATACTGTCCGCAACCCCCAGACCGAGCGCAGGCACAGGACAGAACAAGGTCACCACAGCAGCAGTACACATGTACACCATCCCAGTTAGAGACTCCTGGAGTAGCTGGCAAAAAGGCCCGGTACTAGCCTCACCCTTTACCATTGAAACCCTCTCAGATAGTAACAGGGTTGATTTCCTCACTACAATAAAAAATAAGCAAACCACCATGATACAGTCCATGGAAAACTACTGGTGGGCGGCGAAATTTGGTAATCTAGCCATTTACCGTAAACCGGATGCCAGCCTGCTCCACCGCAACGGTCTCTTTAGCAACTATTTCCTGACCAACAACCGCATAGATTACAACCTCACCGGCCCCTGGACCAACGTCGGTTACAACCACCTGGTGGACGAGGGGACCGGTAACATGATCTGGGTGCAACCATGCACCTCCAGCAAACCCATTTACAACCCCCAAAATAGCAAATGCCTGATCTCAGAGCAGCCCCTGTACATAGCCCTGCTGGGGTACGCCACCTGGTGCGCCAAGGCCCTGGGGGACGAGCAGTGGTTCTTTAACTACTACCTCTGCGTCCGCAGCAAGTGGACCTACCCCAAGCTGTACTCAGACAAGGACCCCAACAAAGGTTTCGTGCCCCTGAGCCCCAACTTCATGGAAGGCCTGCTCCCCGGAGGCCTCTGGCCCCCAGTAGAGAGACAGGCCCGCTGGTACCTTTGCGCCTACCACCAGCTGGAGTGGGTAGAAATCCTCATCAACTCAGGTCCCTTCATGCCCAGAAACTACACCCAGAAGTCCTGGCAGCTGACGGTGGGCTATCAGTTTAAGTGGCTGTGGGGGGGCAACGTCCCTGTCACCCGACAGATCGAGGACCCCCAGGGAAAAGGAACGCACGCACTACCCGCTCCCGGTGACGGACGCATGGCAGTACAAGTCGCTGACCCGAAAACCCTCGACCCCGCCCTTAACTTCCATACGTGGGACATACGCAGGGGACTCTTTAGCACGACGGCTATCAAAAGAGTGTCAGACTACCGAGGCCATGACCCGGAACTGTCTCCAGGTCCTCCAAAGCGTCCAAAAACAGATGTCCCGTTCGGGGACCAGTGGTCCGTTGTCTCCAGTACGCAGCTCAGCGACCTCCCCCCGCTCCCGCCGAGCCCCGAGGAGGAGCAGGCGGAGAACCCGGAGGGAGAGACCCAGCTCCTCCAGCGACGAGAGCAGCAGCGAGTGGAGCGACTCCTCGAGTGGGAACTCCAGAACCAGCGCCGTCAGCAGGAGAAGCTCCAAGCGGCCATGCAGACCCTCTTCCAGCGGCTCGTCAAGACGGAGGCGAACCTCAGTATAGACCCCCGACTCCTGCAGTGA","sequence_sha256":"91389ea9f3f9e2aa3a263384a46e08b6bdc0abe24c9434383d2beabecd899bbb","genus_hint":{"genus":"Alphatorquevirus","group":"NA","method":"clade_and_study","reference_count":2,"batch":"batch-1","nt":{"genus":"Alphatorquevirus","group":"NA","anchors":["KP296853","KP296854"],"nearest":"KP296853","distance":0.72743086},"aa":{"genus":"Alphatorquevirus","group":"NA","anchors":["KP296853","KP296854"],"nearest":"KP296853","distance":1.08011348},"version":"PZ016453.1","sequence_sha256":"91389ea9f3f9e2aa3a263384a46e08b6bdc0abe24c9434383d2beabecd899bbb","candidate":"Alphatorquevirus","identities":[{"reference":"KP296854","genus":"Alphatorquevirus","identity":54.17,"matches":1240,"denominator":2289},{"reference":"KP296853","genus":"Alphatorquevirus","identity":52.89,"matches":1228,"denominator":2322}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Theropithecus gelada","name":"","date":"17-Nov-2017","isolate":"JOO_gttv2","country":"Ethiopia"},"aa":"MAFPWRWRRWRWRRWRRRPRRRVYRRRYTAAARRARRGRKVRRRLRRRRRWRWRMRRRRAARRGRLRRGRLRKRTLVLRMWNPSTIKRCRIRGWFPFIITGSNRTQYLFTHHMDDIPSERRSYGGGLASARFSLDVLYQEYLRHHNWWTGSNMGLDLCRYQGVSLKVYRNPTIDFILSWSLETPMTVVVTSYMSLQPVVLLLSKRHVIVPSLETHPRGRRYIKLRFGPPKLMLNRWYFTSEFRTVGLLLLMACPCSLRYPWIDPQKLSPVVNFKVLDTYYYDELSNTPDKESARQASLAKILSATPRPSAGTGQNKVTTAAVHMYTIPVRDSWSSWQKGPVLASPFTIETLSDSNRVDFLTTIKNKQTTMIQSMENYWWAAKFGNLAIYRKPDASLLHRNGLFSNYFLTNNRIDYNLTGPWTNVGYNHLVDEGTGNMIWVQPCTSSKPIYNPQNSKCLISEQPLYIALLGYATWCAKALGDEQWFFNYYLCVRSKWTYPKLYSDKDPNKGFVPLSPNFMEGLLPGGLWPPVERQARWYLCAYHQLEWVEILINSGPFMPRNYTQKSWQLTVGYQFKWLWGGNVPVTRQIEDPQGKGTHALPAPGDGRMAVQVADPKTLDPALNFHTWDIRRGLFSTTAIKRVSDYRGHDPELSPGPPKRPKTDVPFGDQWSVVSSTQLSDLPPLPPSPEEEQAENPEGETQLLQRREQQRVERLLEWELQNQRRQQEKLQAAMQTLFQRLVKTEANLSIDPRLLQ","duplicates":[],"flags":[],"identities":[{"reference":"KP296854","genus":"Alphatorquevirus","identity":54.17,"matches":1240,"denominator":2289},{"reference":"KP296853","genus":"Alphatorquevirus","identity":52.89,"matches":1228,"denominator":2322}],"tree":"","token":"4b81e55d02f28e3cf0229e406d7570eddf90a38d1236e24e3104611e8f3343c7","placement":"Provisional genus Alphatorquevirus, group unresolved. Tree and study agree (2 references)."},{"accession":"PZ726337","version":"PZ726337.1","length":2178,"host":"Homo sapiens","country":"Madagascar","date":"2024-09","isolate":"ANIV24_4S_DNA_334","study":{"accession_version":"PZ726337.1","study_label":"Madahom TTV 318","reported_genus":"Alphatorquevirus","doi":"10.64898/2026.10.07.757397","genbank_orf1_nt":"2178","partial":"0"},"nt":"ATGGTCTGGTGGGGATGGAGACGGCGATGGTGGCGCCCCAAGAGACGGTGGAGATGGAGGAGAAGGCGCCGCAGACCTGGGACCCGAAGACCTCGACGAGCTGCTAGACGTCCTAGACGCCCCAGAGTAAGGAGACGGCGGTGGAGGCGCGGGTGGGCTCGCAGGCGCGCCGTGCGTAGAAGAAGGCGTACCAGGCGCAAAAAAAAGATTGTTATAACTCAATGGAACCCCCCGGTCCACAAAAAATGCCGCGTACGAGGCTACTTTCCTCTCGTGGTGTGTGGATCCGGGGACACAGCTACCATGCATAGAAACTTTGCAAAGCACTATGCAGAATTTAACAAAATTGAACCCTATGGAGGTGGCTTTACCTCACAACTGTTTACCATGAGATTTCTGTACGATGAATTTTGTATGCACCACAACTACTGGAGCAGGAGCAACGAGAACCTAGAACTAGTGAGGTACAGGGGATGCAGATTTAAACTGTACAGACACCCAGACACAGACTTTATATTTGTGTTTAACAGAACCGCTCCCTTTAAAGACAGCCAGATTACAGGGCCGGCCACACACCCGGGCATACTGCTAAACAGCAAGCACAAAATATTTGTGCCCAGCTTTAAGACAAAGCCAAAGGGTAGAACTTGTATAAGAGTAAATGTTAGACCCCCTAACTTGTATACAGACAAGTGGTATTTCCAAAGAGACTTCTGCCAAGTTCCGCTTCTAACCGTCAGGGCCGTTGCGGCTAGCCTGCGGTTTCCGTTCTGCTCACCACAAACGAACAACATTTGCATATACTTCCAGGTTTTGAGCAACGTTTACAAAGACAAACTGTCAATTGTTCAAACTACCTGCAAAACAAATTATGATAACTTTATTCAGTTTCTTACCACAAACTGGGAACAGGTGGGCACAGTATTTAACACCCTAAAAACCACTGAGCACATTAGAGACCCTCCAGCCAGCAGTTTTAAACGTACAGATGACCACAATAACAGCTATTACAGGAAAATAGACAGCCTGTGGGGAGATAAGGTATATGAGTCAAGCATTGTAAAAGGCCTTCAAGAGAATGCAACAAACATGTTTAGTGCCAGACAAAGTCAAACCTGGACTGGCAGCAAACAACTAAACTTTAAAACTGGTCTGTTTAGTTCCATATTCCTCACAAACGGCAGACTAAGCCCAGACTTTAAAGGCTTCTACACAGAAGTAGTGTACAACCCCCTGCTAGATAAAGGCCAGGGCAACATAGTTTGGATGGACTGGTGTTCTAAAAATGACTGTAAATTTGCTGACAAACCAGGCAACCTGGCCGTAAAAGACCTACCGCTATGGTGCGCCCTAATGGGCTATGTAGACTACTGCAGTAAATACTACAACGACCCCGGTTTAGAAAAAGAAGCCAGAGTTTCCATTATATCACCCTACACAGAACCCCCAATGTTGGATAAAGCAGATCCTACACAGGGATTCGTACCTTATGACTACAACTTTGGCAGAGGAGTAATGCCCAATGGAAACGGCTACATTCCAGTAGCATACAGATTTAAATGGTATATATGCATGTTTCATCAAAAAAACTTTATTAATGACATTGTAAGCTCGGGACCCTTTGTATACCACGGAGAACTTAAGTCAGTAACTCTAACAACCAAATACACCTTTAACTTTCTGCTCGGGGGCAACCCTATTCTCCAACAGACTGTTAAGGACCCCTGCAAACAACCCACCTTTGACATCCCCGCAGTCGGTGGACTCCCTCGCCCAATACAAATCATCGATCCGAAATACGTGGACGAAGGAACCGTATTTCACGCCTTTGACATCAGGCGTGGCTTCTTTGGCGCGGAAGCTATCAAAAGAGTGCGAGAAAAACAGGGAGATGCTCTCTTTTATCCAACAGGCGCAAAGAGGCCAAAAATCGACGTTCCAGCAATTGCAGGAGGCGACTCCGATTTACAGGTGCGAAAACAATGGCCCTGGCAAGAAGACAGCCAAGAAGAAGCCCAGAGCGAAGCAGAAGTCCCAGAAGTCCAAACGGAGCAGGAGATACAGGAGCAGCTCCGAAAGCAGTTCCTCGAGCAGCGAGCACTCCGATGCGGGCTCCAACACGTCGTCCAGCAATTAGTGAAAACCCAGTATCACCTCCACGCACCCATTATCCACTAG","sequence_sha256":"c5ee76f27bbbd1ff9536bca0f4c0bd3e36e9ce785fb857c7274499305bcc7cf8","genus_hint":{"genus":"Alphatorquevirus","group":"","method":"clade_and_study","reference_count":2,"batch":"batch-1","nt":{"genus":"Alphatorquevirus","group":"","anchors":["AB064607","AF435014"],"nearest":"AF435014","distance":0.54865369},"aa":{"genus":"Alphatorquevirus","group":"","anchors":["AB041007","AB041957","AB049608","AF435014","AY666122","KJ082064"],"nearest":"AF435014","distance":0.90028598},"version":"PZ726337.1","sequence_sha256":"c5ee76f27bbbd1ff9536bca0f4c0bd3e36e9ce785fb857c7274499305bcc7cf8","candidate":"Alphatorquevirus","identities":[{"reference":"AF435014","genus":"Alphatorquevirus","identity":62.03,"matches":1351,"denominator":2178},{"reference":"AB041957","genus":"Alphatorquevirus","identity":53.62,"matches":1184,"denominator":2208},{"reference":"KJ082064","genus":"Alphatorquevirus","identity":53.42,"matches":1178,"denominator":2205},{"reference":"AB049608","genus":"Alphatorquevirus","identity":53.16,"matches":1161,"denominator":2184},{"reference":"AB064607","genus":"Alphatorquevirus","identity":52.46,"matches":1174,"denominator":2238},{"reference":"AY666122","genus":"Alphatorquevirus","identity":52.28,"matches":1156,"denominator":2211},{"reference":"AB041007","genus":"Alphatorquevirus","identity":48.03,"matches":1111,"denominator":2313}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Homo sapiens","name":"","date":"2024-09","isolate":"ANIV24_4S_DNA_334","country":"Madagascar"},"aa":"MVWWGWRRRWWRPKRRWRWRRRRRRPGTRRPRRAARRPRRPRVRRRRWRRGWARRRAVRRRRRTRRKKKIVITQWNPPVHKKCRVRGYFPLVVCGSGDTATMHRNFAKHYAEFNKIEPYGGGFTSQLFTMRFLYDEFCMHHNYWSRSNENLELVRYRGCRFKLYRHPDTDFIFVFNRTAPFKDSQITGPATHPGILLNSKHKIFVPSFKTKPKGRTCIRVNVRPPNLYTDKWYFQRDFCQVPLLTVRAVAASLRFPFCSPQTNNICIYFQVLSNVYKDKLSIVQTTCKTNYDNFIQFLTTNWEQVGTVFNTLKTTEHIRDPPASSFKRTDDHNNSYYRKIDSLWGDKVYESSIVKGLQENATNMFSARQSQTWTGSKQLNFKTGLFSSIFLTNGRLSPDFKGFYTEVVYNPLLDKGQGNIVWMDWCSKNDCKFADKPGNLAVKDLPLWCALMGYVDYCSKYYNDPGLEKEARVSIISPYTEPPMLDKADPTQGFVPYDYNFGRGVMPNGNGYIPVAYRFKWYICMFHQKNFINDIVSSGPFVYHGELKSVTLTTKYTFNFLLGGNPILQQTVKDPCKQPTFDIPAVGGLPRPIQIIDPKYVDEGTVFHAFDIRRGFFGAEAIKRVREKQGDALFYPTGAKRPKIDVPAIAGGDSDLQVRKQWPWQEDSQEEAQSEAEVPEVQTEQEIQEQLRKQFLEQRALRCGLQHVVQQLVKTQYHLHAPIIH","duplicates":[],"flags":[],"identities":[{"reference":"AF435014","genus":"Alphatorquevirus","identity":62.03,"matches":1351,"denominator":2178},{"reference":"AB041957","genus":"Alphatorquevirus","identity":53.62,"matches":1184,"denominator":2208},{"reference":"KJ082064","genus":"Alphatorquevirus","identity":53.42,"matches":1178,"denominator":2205},{"reference":"AB049608","genus":"Alphatorquevirus","identity":53.16,"matches":1161,"denominator":2184},{"reference":"AB064607","genus":"Alphatorquevirus","identity":52.46,"matches":1174,"denominator":2238},{"reference":"AY666122","genus":"Alphatorquevirus","identity":52.28,"matches":1156,"denominator":2211},{"reference":"AB041007","genus":"Alphatorquevirus","identity":48.03,"matches":1111,"denominator":2313}],"tree":"","token":"f8ef2dd1c69943dcd1e447b07c8713831e2e9b78b70abb13c568e478bd01e353","placement":"Provisional genus Alphatorquevirus. Tree and study agree (2 references)."},{"accession":"PZ726383","version":"PZ726383.1","length":2022,"host":"Homo sapiens","country":"Madagascar","date":"2024-09","isolate":"ANIV24_9S_DNA_724","study":{"accession_version":"PZ726383.1","study_label":"Madahom TTV 25","reported_genus":"Hetorquevirus","doi":"10.64898/2026.10.07.757397","genbank_orf1_nt":"2022","partial":"0"},"nt":"ATGCCTTTCTACCGACGGCCCTATCAAACTTGGTACCGGACCAGAACCCGCAGACCATTCCACTGGAGACGCAGAAGAAAACCTAGACGCCGCTACTTTAGAAGCGCTCTTCGGAGAACCTACAGAAGACCCCGTAGACGGGTAAGAAGAAAATATTATAGAAAAAAGTTAAGAAAACTTAGATCGCTTAAAATAAGACAATATCAACCTAAAAGTATAAAAAACTTTAAAATAAGAGGATTTTATTGCTTATTTCACTGTGCACATGGAAGAGAAAGTAATAACTATGCTATGTATCAACAAACAAGAGCACCAGAAGATTACCCTTCTGGAGGAAACTTTAGCATACTTAAATTTACTTTGGGAAGCATGTTTGAGGACTTAGAAAAACTAAGAAACTTTTGGACAACAAGTAACCAAAACTTAGACTTGATAAGATACCTAGGAACAAATATATACTTTTATAGACATACTGATGTATCATATATATGTATATACTCTACATGTTATCCAATGGAAATATCACAACTATCATTTATGAATGCACACCCATACAGACTACTACTAAACTCAAAAAAGATAATAGTACCATCATACAAAGACGCACCACACAAAAAAAAATCATATATAAAAGTTAGAATACCAATGCCTAAACAAATGGTAAATAAATGGTTTTTTCAACAAGATTTTCAAAATGTAGGCTTATTCATGCTACACACAGCAGGATTATCGTTAAACCACATGTACACACCCACTGACACAAAAAATACCACAGTCGGTTTATATTGCTTAAACCCTAACATATTTCAAAATGGAGATTTTGCAAATGCAACCGGCTACAACCCTAACAACACCTGGTATTACTTTGGAACAGAACCACACGTTATTAACAAACCAACAAATGCCAGTGACTTTATATATTTAAAAAGCACAAAATACACAGCAGGTAAATCAGGATCATCAAACGCAAACCAAGAAAACTGGGGAAACTTACTATTTCACACATACATACACGGAGAACAATTAGTATGGATACAAAAACAAACAGATGGAGTTACACCAAACCCATCAAAAATGACAAAATTAGAACAATCCTTAATAATAATGTCAAGATACAATGCATACGATGACAAAGGACACGGAAATGAAATATGGCTTAAAAGCACATTAGTAAAATCATGGGAACCTACACCATCTCATGACTTTTATTTACAAGGCTACCCACTATGGTTAGGATGGTACGGATGGCTAGACTGGTGTAGAAAACTTAGACCAGGAGCAACAATAGACTCTACATACACAGCAGTATTTAGAAGCTCACATTTATATCCATCACTAACACAATATGTAGTAGTAAATCCAGGACTAATACACAACCAAGGACCCTGGGGTACACCAATAGAAAACCTAACATTAACACAAGAGGCACACTGGTACCCAAGAGTAGCTAATCAAGAAGAAGCAATAAACTCACTAACAAAAACAGGACCAGCAATACCAAGGGCAGAAAACATACAAGCATGGGAAGCACACATACAATATGTTATCAAAGGAAAATGGGGAGGCTGTCCAACAAAATATGTACAAATAACAGATCCTAATAGCGCCCCAAAGTATGATGTTCCCGATTCTGTCTTACTTAAATCACAAATACAGGACCCAGCTGAAACAGGCCCAGAAAACATTATCTACTCATGGGATTTTAAAAGAGGAATTATTACAGACCAAGCTTTACAACGAATCTCTAAAAACTTTCAACTTACAGAACCTCCAAGACAAACTACAAAAAGAAAGAGAACGACGGACGTCGACCCTCCTCAACCCACCAAAATTCAAAGAATACTACAAGAAACACAAATCCAAGCATCGCAAACGGAAGAAGACCAAACATCATCAATCCAGCTCCAGCTCCAGCAGCACAGACAACAGCAGCGACAGCTCACAATCAACATCCTCAAATTAATATCACAATTAACAAAAGAACAACAAACATTAAAACATTACACTGCACCAATAGAGTAG","sequence_sha256":"2f2a5cbb8c9754c3ddd0a6a92922cd8c79e4fdd5be20271689f6804902f15d19","genus_hint":{"genus":"Hetorquevirus","group":"","method":"clade_and_study","reference_count":2,"batch":"batch-1","nt":{"genus":"Hetorquevirus","group":"","anchors":["MN769225","MN769899"],"nearest":"MN769899","distance":0.4035352},"aa":{"genus":"Hetorquevirus","group":"","anchors":["MN769225","MN769899"],"nearest":"MN769899","distance":0.67409056},"version":"PZ726383.1","sequence_sha256":"2f2a5cbb8c9754c3ddd0a6a92922cd8c79e4fdd5be20271689f6804902f15d19","candidate":"Hetorquevirus","identities":[{"reference":"MN769899","genus":"Hetorquevirus","identity":68.25,"matches":1380,"denominator":2022},{"reference":"MN769225","genus":"Hetorquevirus","identity":62.41,"matches":1262,"denominator":2022}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Homo sapiens","name":"","date":"2024-09","isolate":"ANIV24_9S_DNA_724","country":"Madagascar"},"aa":"MPFYRRPYQTWYRTRTRRPFHWRRRRKPRRRYFRSALRRTYRRPRRRVRRKYYRKKLRKLRSLKIRQYQPKSIKNFKIRGFYCLFHCAHGRESNNYAMYQQTRAPEDYPSGGNFSILKFTLGSMFEDLEKLRNFWTTSNQNLDLIRYLGTNIYFYRHTDVSYICIYSTCYPMEISQLSFMNAHPYRLLLNSKKIIVPSYKDAPHKKKSYIKVRIPMPKQMVNKWFFQQDFQNVGLFMLHTAGLSLNHMYTPTDTKNTTVGLYCLNPNIFQNGDFANATGYNPNNTWYYFGTEPHVINKPTNASDFIYLKSTKYTAGKSGSSNANQENWGNLLFHTYIHGEQLVWIQKQTDGVTPNPSKMTKLEQSLIIMSRYNAYDDKGHGNEIWLKSTLVKSWEPTPSHDFYLQGYPLWLGWYGWLDWCRKLRPGATIDSTYTAVFRSSHLYPSLTQYVVVNPGLIHNQGPWGTPIENLTLTQEAHWYPRVANQEEAINSLTKTGPAIPRAENIQAWEAHIQYVIKGKWGGCPTKYVQITDPNSAPKYDVPDSVLLKSQIQDPAETGPENIIYSWDFKRGIITDQALQRISKNFQLTEPPRQTTKRKRTTDVDPPQPTKIQRILQETQIQASQTEEDQTSSIQLQLQQHRQQQRQLTINILKLISQLTKEQQTLKHYTAPIE","duplicates":[],"flags":[],"identities":[{"reference":"MN769899","genus":"Hetorquevirus","identity":68.25,"matches":1380,"denominator":2022},{"reference":"MN769225","genus":"Hetorquevirus","identity":62.41,"matches":1262,"denominator":2022}],"tree":"","token":"8896419a4a2d667ab6fecc8d36b59ba275ba0ff68cf203588a944584f6291173","placement":"Provisional genus Hetorquevirus. Tree and study agree (2 references)."},{"accession":"PZ726406","version":"PZ726406.1","length":1995,"host":"Homo sapiens","country":"Madagascar","date":"2024-09","isolate":"ANIV24_19S_DNA_1609","study":{"accession_version":"PZ726406.1","study_label":"Madahom TTV 194","reported_genus":"Betatorquevirus","doi":"10.64898/2026.10.07.757397","genbank_orf1_nt":"1995","partial":"0"},"nt":"ATGCCTTACTTCTGGTACCGCCGGAGACCATGGGGAAGACGTTATAGACGCTGGAGATCTAGAAACCCTTTTCGCAGAAGAGCTTACAGAAGAAGGGTAAGATACTCAAACTTTTTTAAAAGAAAATTAAGAAAAATTAATATAAACCAATGGCAGCCTCACTGCATAAAAAAATGCAAGATACAAGGACTAATGTGCCTTCTACAAACAAGCCCATATAGACTTGCTCATAACTTTATAATGTATCAAGATACATGGGCACCAGAACATTTACCGAGCGGGGGAGGATTTTCTGTAATTCAATTTTCTTTATTTAATATGTATACTGAACATGAATTTGTAAAAAATGTATGGACTCAAACTAATAATGATTTACCACTGTGTAGATTTTTAGGATGTACTATTAAGGCTTATCAGAGTGATACTATGGACTACTTAATTAGATACAATAATTCATGGCCTATGGAAACAAACCAATTAACATACACTAGCTTGCAACCATCAGTATTTGCCATGCTAAAAAACACAATAAGAATACCTAGCAAACAAACATTAAAAAAAAGAAAACCATATGTAAAATTTTTTATTCCACCACCACCACAACTAAAAAATCAATGGTACTTTCAACAAGACTTCAGCAAATTACCATTATTTATACTATTTACAGTAGCAACCTCTTTAGACCAATATTACATATCAAACTATGTAATGAACAACAACATTACAATAGCAACATTAAACACAAAACTAATACAAAACAAATTATGGAACTTTAACTATTCTCAAGGTTACTACTTTGAAAAGTCAGGAACAGTAACAAAGTACCTATATTCAACTAGAAGCGAGGACCCAGAAGCACAATTAAAAATTAAAGACATAATTTTTCTGGGTAAAACAAAAAGAAACCAATCAGGAGAACCATTCTCAGCACTTCCATCATCAGTATCTTGGGACAATTTTAAAGCAAATAACTCAGATTACTGGGGAAACCCCTTTTACTCAGAATATTTAACAAACACATTAAAAGTATTCCAAGCCACAAAACCATTACAACAATTTATAAATGAGGCAGGCAATGACAAACAAAACAAAGTAATAGGAGACCAACTAACAAAACTAGAAACACCACTAGTAGTATATCTAAGATACAATCCAGAAAAAGACTCAGGAGAACATAATACAATTTATATTACCACAAACAGTGATCCAAATGAACCACAGGGCTGGGTTTTACCAACTGATCAAAATAAATACTTAGACGGATATCCAATGTGGATGTCAACATGGGGATTTGAAGACTTTATTAAAAAAATAAAGTTAACACAAAGAACAGACACAGACTACTTTATAGCCTTTAAAAACACAACAACAAAACCATTATGGCCAGATATATTACCATTAGACAATGATTTTATTGAAGGCAAAAGCCCATTTGAAGAAAATCCTAATGTATGGGATAATGATAAATGGTATCCACAAGTACAATTTCAACAAAATGCTTTAAATGACATTGTAAAATGTGGGCCTGGTGTACCTAAAATAAAGCCTCAAACTATGGCAGAGGCTAAATGTGAATACAAACTGTACTTTAAATTTGGGGGAAATCCACCTAAAATGCAACCTATAACAAATCCAAAATCCCAACAGACGTATCCCTTGCCCAGTAACGAGTTCCAAACAACTTCGTTGCAGAATCCAACATCGCCCATTGAAAGCTACCTCCAAAGCTTTGACTGGCGACGAGACTTACTTACAACAGCAGCTTTACAACGAATCCAAAAAGACTTCTCACTTACAACGCCTTTTGTTACAGATTCAGAGCACCGACTCACAGAGACAACAACAAAAGCATTCCAAACATTCCAAGACCAAGCACAGACGCCGGAAGAAAAAGAAAAGACCCTCCAACACCTCCTCCAGCAGCAGCGACAGCAGCAACTACAGCTCAGACAGCGAATAATGGAAGCAATACAACAATTACAAAGTACAAAATAA","sequence_sha256":"fcd04f54d70353bff7b655bc0d0c6d6307f3dd0faa5f45b95b90d1e44a8e977d","genus_hint":{"genus":"Betatorquevirus","group":"K","method":"clade_and_study","reference_count":5,"batch":"batch-1","nt":{"genus":"Betatorquevirus","group":"K","anchors":["JX134044","KF764701","KM259874","KY856742","MH648907"],"nearest":"KY856742","distance":0.79796181},"aa":{"genus":"Betatorquevirus","group":"K","anchors":["JX134044","KF764701","KM259874","KY856742","MH017546","MH648907"],"nearest":"KY856742","distance":1.63270315},"version":"PZ726406.1","sequence_sha256":"fcd04f54d70353bff7b655bc0d0c6d6307f3dd0faa5f45b95b90d1e44a8e977d","candidate":"Betatorquevirus","identities":[{"reference":"MH017546","genus":"Betatorquevirus","identity":54.79,"matches":1093,"denominator":1995},{"reference":"KY856742","genus":"Betatorquevirus","identity":54.48,"matches":1113,"denominator":2043},{"reference":"KM259874","genus":"Betatorquevirus","identity":54.34,"matches":1084,"denominator":1995},{"reference":"JX134044","genus":"Betatorquevirus","identity":53.69,"matches":1084,"denominator":2019},{"reference":"KF764701","genus":"Betatorquevirus","identity":53.68,"matches":1071,"denominator":1995},{"reference":"MH648907","genus":"Betatorquevirus","identity":53.13,"matches":1060,"denominator":1995}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Homo sapiens","name":"","date":"2024-09","isolate":"ANIV24_19S_DNA_1609","country":"Madagascar"},"aa":"MPYFWYRRRPWGRRYRRWRSRNPFRRRAYRRRVRYSNFFKRKLRKININQWQPHCIKKCKIQGLMCLLQTSPYRLAHNFIMYQDTWAPEHLPSGGGFSVIQFSLFNMYTEHEFVKNVWTQTNNDLPLCRFLGCTIKAYQSDTMDYLIRYNNSWPMETNQLTYTSLQPSVFAMLKNTIRIPSKQTLKKRKPYVKFFIPPPPQLKNQWYFQQDFSKLPLFILFTVATSLDQYYISNYVMNNNITIATLNTKLIQNKLWNFNYSQGYYFEKSGTVTKYLYSTRSEDPEAQLKIKDIIFLGKTKRNQSGEPFSALPSSVSWDNFKANNSDYWGNPFYSEYLTNTLKVFQATKPLQQFINEAGNDKQNKVIGDQLTKLETPLVVYLRYNPEKDSGEHNTIYITTNSDPNEPQGWVLPTDQNKYLDGYPMWMSTWGFEDFIKKIKLTQRTDTDYFIAFKNTTTKPLWPDILPLDNDFIEGKSPFEENPNVWDNDKWYPQVQFQQNALNDIVKCGPGVPKIKPQTMAEAKCEYKLYFKFGGNPPKMQPITNPKSQQTYPLPSNEFQTTSLQNPTSPIESYLQSFDWRRDLLTTAALQRIQKDFSLTTPFVTDSEHRLTETTTKAFQTFQDQAQTPEEKEKTLQHLLQQQRQQQLQLRQRIMEAIQQLQSTK","duplicates":[],"flags":[],"identities":[{"reference":"MH017546","genus":"Betatorquevirus","identity":54.79,"matches":1093,"denominator":1995},{"reference":"KY856742","genus":"Betatorquevirus","identity":54.48,"matches":1113,"denominator":2043},{"reference":"KM259874","genus":"Betatorquevirus","identity":54.34,"matches":1084,"denominator":1995},{"reference":"JX134044","genus":"Betatorquevirus","identity":53.69,"matches":1084,"denominator":2019},{"reference":"KF764701","genus":"Betatorquevirus","identity":53.68,"matches":1071,"denominator":1995},{"reference":"MH648907","genus":"Betatorquevirus","identity":53.13,"matches":1060,"denominator":1995}],"tree":"","token":"ef0dcd589f7e8c4dbb5d2d70c95fa20768c1ee208fbf6721d46148a27a33c895","placement":"Provisional genus Betatorquevirus, group K. Tree and study agree (5 references)."},{"accession":"PZ726730","version":"PZ726730.1","length":2022,"host":"Homo sapiens","country":"Madagascar","date":"2024-09","isolate":"NAMO24_15S_DNA_842","study":{"accession_version":"PZ726730.1","study_label":"Madahom TTV 25","reported_genus":"Hetorquevirus","doi":"10.64898/2026.10.07.757397","genbank_orf1_nt":"2022","partial":"0"},"nt":"ATGCCTTTCTACCGACGGCCCTATCAAACTTGGTACCGGACCAGAACCCGCAGACCATTCCACTGGAGACGCAGAAGAAAACCTAGACGCCGCTACTTTAGAAGCGCTCTTCGGAGAACCTACAGAAGACCCCGTAGACGGGTAAGAAGAAAATATTATAGAAAAAAGTTAAGAAAACTTAGATCGCTTAAAATAAGACAATATCAACCTAAAAGTATAAAAAACTTTAAAATAAGAGGATTTTATTGCTTATTTCACTGTGCACATGGAAGAGAAAGTAATAACTATGCTATGTATCAACAAACAAGAGCACCAGAAGATTACCCTTCTGGAGGAAACTTTAGCATACTTAAATTTACTTTGGGAAGCATGTTTGAGGACTTAGAAAAACTAAGAAACTTTTGGACAACAAGTAACCAAAACTTAGACTTGATAAGATACCTAGGAACAAATATATACTTTTATAGACATACTGATGTATCATATATATGTATATACTCTACATGTTATCCAATGGAAATATCACAACTATCATTTATGAATGCACACCCATACAGACTACTACTAAACTCAAAAAAGATAATAGTACCATCATACAAAGACGCACCACACAAAAAAAAATCATATATAAAAGTTAGAATACCAATGCCTAAACAAATGGTAAATAAATGGTTTTTTCAACAAGATTTTCAAAATGTAGGCTTATTCATGCTACACACAGCAGGATTATCGTTAAACCACATGTACACACCCACTGACACAAAAAATACCACAGTCGGTTTATATTGCTTAAACCCTAACATATTTCAAAATGGAGATTTTGCAAATGCAACCGGCTACAACCCTAACAACACCTGGTATTACTTTGGAACAGAACCACACGTTATTAACAAACCAACAAATGCCAGTGACTTTATATATTTAAAAAGCACAAAATACACAGCAGGTAAATCAGGATCATCAAACGCAAACCAAGAAAACTGGGGAAACTTACTATTTCACACATACATACACGGAGAACAATTAGTATGGATACAAAAACAAACAGATGGAGTTACACCAAACCCATCAAAAATGACAAAATTAGAACAATCCTTAATAATAATGGCAAGATACAATGCATACGATGACAAAGGACACGGAAATGAAATATGGCTTAAAAGCACATTAGTAAAATCATGGGAACCTACACCATCTCATGACTTTTATTTACAAGGCTACCCACTATGGTTAGGATGGTACGGATGGCTAGACTGGTGTAGAAAACTTAGACCAGGAGCAACAATAGACTCTACATACACAGCAGTATTTAGAAGCTCACATTTATATCCATCACTAACACAATATGTAGTAGTAAATCCAGGACTAATACACAACCAAGGACCCTGGGGTACACCAATAGAAAACCTAACATTAACACAAGAGGCACACTGGTACCCAAGAGTAGCTAATCAAGAAGAAGCAATAAACTCACTAACAAAAACAGGACCAGCAATACCAAGGGCAGAAAACATACAAGCATGGGAAGCACACATACAATATGTTATCAAAGGAAAATGGGGAGGCTGTCCAACAAAATATGTACAAATAACAGATCCTAATAGCGCCCCAAAGTATGATGTTCCCGATTCTGTCTTACTTAAATCACAAATACAGGACCCAGCTGAAACAGGCCCAGAAAACATTATCTACTCATGGGATTTTAAAAGAGGAATTATTACAGACCAAGCTTTACAACGAATCTCTAAAAACTTTCAACTTACAGAACCTCCAAGACAAACTACAAAAAGAAAGAGAACGACGGACGTCGACCCTCCTCAACCCACCAAAATTCAAAGAATACTACAAGAAACACAAATCCAAGCATCGCAAACGGAAGAAGACCAAACATCATCAATCCAGCTCCAGCTCCAGCAGCACAGACAACAGCAGCGACAGCTCACAATCAACATCCTCAAATTAATATCACAATTAACAAAAGAACAACAAACATTAAAACATTACACTGCACCAATAGAGTAG","sequence_sha256":"3598169f0c7811e7bef44465c824439a7c0d5f335be2dbaeacdc2fc6a8675397","genus_hint":{"genus":"Hetorquevirus","group":"","method":"clade_and_study","reference_count":2,"batch":"batch-1","nt":{"genus":"Hetorquevirus","group":"","anchors":["MN769225","MN769899"],"nearest":"MN769899","distance":0.40401263},"aa":{"genus":"Hetorquevirus","group":"","anchors":["MN769225","MN769899"],"nearest":"MN769899","distance":0.67582719},"version":"PZ726730.1","sequence_sha256":"3598169f0c7811e7bef44465c824439a7c0d5f335be2dbaeacdc2fc6a8675397","candidate":"Hetorquevirus","identities":[{"reference":"MN769899","genus":"Hetorquevirus","identity":68.2,"matches":1379,"denominator":2022},{"reference":"MN769225","genus":"Hetorquevirus","identity":62.36,"matches":1261,"denominator":2022}]},"current":{"status":"open","genus":"","group":"","species":"","metadata":{},"note":"","provisional_genus":false,"provisional_species":false,"auto_projection":true},"history":[],"original":{"host":"Homo sapiens","name":"","date":"2024-09","isolate":"NAMO24_15S_DNA_842","country":"Madagascar"},"aa":"MPFYRRPYQTWYRTRTRRPFHWRRRRKPRRRYFRSALRRTYRRPRRRVRRKYYRKKLRKLRSLKIRQYQPKSIKNFKIRGFYCLFHCAHGRESNNYAMYQQTRAPEDYPSGGNFSILKFTLGSMFEDLEKLRNFWTTSNQNLDLIRYLGTNIYFYRHTDVSYICIYSTCYPMEISQLSFMNAHPYRLLLNSKKIIVPSYKDAPHKKKSYIKVRIPMPKQMVNKWFFQQDFQNVGLFMLHTAGLSLNHMYTPTDTKNTTVGLYCLNPNIFQNGDFANATGYNPNNTWYYFGTEPHVINKPTNASDFIYLKSTKYTAGKSGSSNANQENWGNLLFHTYIHGEQLVWIQKQTDGVTPNPSKMTKLEQSLIIMARYNAYDDKGHGNEIWLKSTLVKSWEPTPSHDFYLQGYPLWLGWYGWLDWCRKLRPGATIDSTYTAVFRSSHLYPSLTQYVVVNPGLIHNQGPWGTPIENLTLTQEAHWYPRVANQEEAINSLTKTGPAIPRAENIQAWEAHIQYVIKGKWGGCPTKYVQITDPNSAPKYDVPDSVLLKSQIQDPAETGPENIIYSWDFKRGIITDQALQRISKNFQLTEPPRQTTKRKRTTDVDPPQPTKIQRILQETQIQASQTEEDQTSSIQLQLQQHRQQQRQLTINILKLISQLTKEQQTLKHYTAPIE","duplicates":[],"flags":[],"identities":[{"reference":"MN769899","genus":"Hetorquevirus","identity":68.2,"matches":1379,"denominator":2022},{"reference":"MN769225","genus":"Hetorquevirus","identity":62.36,"matches":1261,"denominator":2022}],"tree":"","token":"99272002537637fbc8f04c80098d9e049dc62bf603733eb0f923f96377b371dd","placement":"Provisional genus Hetorquevirus. Tree and study agree (2 references)."}]}</script>
+<script>'use strict';
+function createGitHubSession(options={}){
+ const origin='https://laubscher.github.io',key='scanellome:github:Laubscher/Anelloviruses:session:v1';
+ const win=options.window||globalThis,request=options.fetch||globalThis.fetch.bind(globalThis);
+ if(win.location.origin!==origin||!win.location.pathname.startsWith('/Anelloviruses/candidates/')){
+  throw new Error('Open the current SCANellome Candidates website to connect.');
+ }
+ let storage=null,storageWorks=true;
+ try{storage=Object.hasOwn(options,'storage')?options.storage:win.sessionStorage;if(!storage)storageWorks=false}catch{storageWorks=false}
+ const listeners=new Set();
+ let token='',login='',epoch=0,pending=null,remembered=false;
+ const notify=()=>{for(const fn of listeners){try{fn()}catch{}}};
+ const validToken=value=>typeof value==='string'&&/^(?:github_pat_|ghp_)[A-Za-z0-9_]{20,500}$/.test(value);
+ function removeStored(){
+  remembered=false;
+  try{if(!storage)return false;storage.removeItem(key);return true}catch{storageWorks=false;return false}
+ }
+ function clearMemory(){
+  epoch++;token='';login='';pending?.abort();pending=null;notify();
+ }
+ function disconnect(){const cleared=removeStored();clearMemory();return cleared}
+ function suspend(){clearMemory()}
+ async function authenticate(value,restore=false){
+  clearMemory();const current=epoch;
+  if(!restore)removeStored();
+  const controller=new AbortController();pending=controller;
+  const timer=win.setTimeout(()=>controller.abort(),30000);
+  async function call(url){
+   let response;
+   try{response=await request(url,{headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10',
+    Authorization:'Bearer '+value},credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal})}catch{throw new Error('GitHub could not verify this connection. Try again.')}
+   if(current!==epoch)throw new Error('GitHub connection was cancelled.');
+   if(response.status===401)throw new Error('This GitHub token has expired or is invalid. Connect again with a valid token.');
+   if(!response.ok)throw new Error('GitHub refused this connection. Check access to Laubscher/Anelloviruses and Contents write permission.');
+   try{return await response.json()}catch{throw new Error('GitHub returned an unreadable response. Try again.')}
   }
-  function fields(row) {
-    return [...row.querySelectorAll('input, textarea')].map(field => field.value.trim());
+  try{
+   const user=await call('https://api.github.com/user');
+   if(current!==epoch)throw new Error('GitHub connection was cancelled.');
+   const repo=await call('https://api.github.com/repos/Laubscher/Anelloviruses');
+   if(current!==epoch)throw new Error('GitHub connection was cancelled.');
+   if(typeof user?.login!=='string'||!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(user.login)||
+      repo?.full_name!=='Laubscher/Anelloviruses'||repo.permissions?.push!==true){
+    throw new Error('This GitHub account cannot edit Laubscher/Anelloviruses.');
+   }
+   remembered=false;
+   if(storageWorks){
+    try{storage.setItem(key,JSON.stringify({token:value}));remembered=true}catch{storageWorks=false;removeStored()}
+   }
+   token=value;login=user.login;notify();return login;
+  }catch(error){
+   if(current!==epoch)throw new Error('GitHub connection was cancelled.');
+   removeStored();token='';login='';notify();
+   if(error?.name==='AbortError'||error instanceof TypeError)throw new Error('GitHub could not verify this connection. Try again.');
+   throw error;
+  }finally{
+   win.clearTimeout(timer);
+   if(pending===controller)pending=null;
   }
-  for (const row of rows) {
-    row.addEventListener('input', () => {
-      row.querySelector('summary').textContent = fields(row).some(Boolean) ? 'Edit draft' : 'Add draft';
-    });
+ }
+ return {
+  account:()=>login,
+  credential:()=>token,
+  remembered:()=>remembered,
+  storageAvailable:()=>storageWorks,
+  disconnect,suspend,
+  async connect(value){
+   const candidate=typeof value==='string'?value.trim():'';
+   if(!validToken(candidate)){disconnect();throw new Error('Enter a GitHub personal access token for Laubscher/Anelloviruses.')}
+   return authenticate(candidate);
+  },
+  async restore(){
+   clearMemory();remembered=false;
+   let saved;
+   try{saved=storage?.getItem(key)}catch{storageWorks=false;return ''}
+   if(!saved)return '';
+   if(saved.length>1024){removeStored();return ''}
+   let candidate;
+   try{const data=JSON.parse(saved);candidate=data.token}catch{removeStored();return ''}
+   if(!validToken(candidate)){removeStored();return ''}
+   return authenticate(candidate,true);
+  },
+  subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)}
+ };
+}
+
+function mountGitHubAuth({el,publicPage}){
+ const signIn=el('githubSignIn'),signOut=el('githubSignOut'),account=el('githubAccount'),status=el('githubStatus');
+ if(!signIn||!signOut||!account||!status)return null;
+ let session,busy=false,previous='',operation=0;
+ try{
+  if(publicPage!==true)throw new Error('Open the current Candidates website to connect.');
+  session=createGitHubSession();
+ }catch(error){signIn.disabled=true;status.textContent=error.message;return null}
+ const dialog=document.createElement('dialog');dialog.id='githubConnectionDialog';
+ dialog.setAttribute('aria-labelledby','githubConnectionTitle');
+ dialog.innerHTML='<div class="top"><h2 id="githubConnectionTitle">GitHub connection</h2><button id="githubConnectionClose" type="button" aria-label="Close">Close</button></div>'+
+  '<div class="content"><p>Only accounts with write access to Laubscher/Anelloviruses can save changes.</p>'+
+  '<form id="githubConnectionForm"><label for="githubToken">Fine-grained GitHub token</label><input id="githubToken" type="password" autocomplete="off" spellcheck="false" required>'+
+  '<p class="hint"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained token</a>. Select only Laubscher/Anelloviruses and set Contents to Read and write. Metadata read access is included.</p>'+
+  '<p class="hint">The token is remembered in this tab for reloads and navigation between candidates. Disconnect to erase it. It is not saved in the database or viewer downloads.</p>'+
+  '<p id="githubConnectionStatus" role="status" aria-live="polite"></p><button id="githubConnect" type="submit">Connect</button></form></div>';
+ document.body.append(dialog);
+ const input=el('githubToken'),connect=el('githubConnect'),connectionStatus=el('githubConnectionStatus');
+ function controls(){
+  const login=session.account();
+  if(previous&&!login)status.textContent='Connection ended. Connect again to edit.';
+  previous=login;account.textContent=login?'Connected as '+login:'Public view';
+  signIn.hidden=!!login;signIn.disabled=busy;signOut.hidden=!login;
+  input.disabled=busy;connect.disabled=busy;
+ }
+ function connectedMessage(){
+  return session.remembered()?'Connected for this tab. You can browse other candidates without entering the token again.':
+   'Connected for this page only. Browser session storage is unavailable.';
+ }
+ session.subscribe(controls);
+ signIn.onclick=()=>{connectionStatus.textContent='';dialog.showModal();input.focus()};
+ el('githubConnectionClose').onclick=()=>{if(busy)session.disconnect();dialog.close()};
+ dialog.addEventListener('cancel',()=>{if(busy)session.disconnect()});
+ dialog.addEventListener('close',()=>{input.value=''});
+ el('githubConnectionForm').onsubmit=async event=>{
+  event.preventDefault();if(busy)return;
+  const value=input.value;input.value='';const active=++operation;busy=true;controls();connectionStatus.textContent='Checking GitHub repository access...';
+  try{
+   await session.connect(value);if(active!==operation)return;status.textContent=connectedMessage();dialog.close();
+  }catch(error){if(active===operation){connectionStatus.textContent=error.message;status.textContent=error.message}}
+  finally{if(active===operation){busy=false;controls()}}
+ };
+ signOut.onclick=()=>{const cleared=session.disconnect();status.textContent=cleared?'Disconnected. The saved token has been erased from this tab.':'Disconnected from this page. Browser session storage could not be cleared.'};
+ async function restore(){
+  if(busy)return;
+  const active=++operation;busy=true;controls();status.textContent='Checking the saved GitHub connection...';
+  try{
+   const login=await session.restore();if(active!==operation)return;
+   status.textContent=login?connectedMessage():session.storageAvailable()?'':'Browser session storage is unavailable. Connect for this page only.';
+  }catch(error){if(active===operation)status.textContent=error.message}
+  finally{if(active===operation){busy=false;controls()}}
+ }
+ addEventListener('pagehide',()=>{operation++;busy=false;input.value='';session.suspend()});
+ addEventListener('pageshow',event=>{if(event.persisted)restore()});
+ controls();restore();return session;
+}
+
+'use strict';
+const unclassified = (() => {
+ const schema='scanellome-unclassified-v1', repository='Laubscher/Anelloviruses';
+ const workflow='https://github.com/'+repository+'/actions/workflows/unclassified.yml';
+ const actions={save:'Update classification or metadata',defer:'Defer review',exclude:'Exclude',restore:'Restore',undo:'Undo last decision'};
+ const metadata={name:'Virus name',host:'Host',isolate:'Isolate',country:'Country',date:'Collection date'};
+ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+ const id=/^[A-Za-z][A-Za-z0-9_-]{0,95}$/;
+ const clean=x=>String(x??'').trim();
+ const unique=items=>[...new Set(items.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+ function check(ok,msg){if(!ok)throw new Error(msg)}
+ const label=x=>clean(x).replaceAll('_',' ');
+ function value(row){
+  const v=row.current||{};
+  const custom={};
+  for(const key of Object.keys(metadata))if(v.metadata?.[key])custom[key]=v.metadata[key];
+  return {genus:v.genus||'',group:v.group||'',species:v.species||'',metadata:custom,note:v.note||'',
+          provisional_genus:!!v.provisional_genus,provisional_species:!!v.provisional_species};
+ }
+ function original(row,key){return row.original?.[key]??(key==='name'?row.study?.study_label:row[key])??''}
+ function info(row,key){return row.current?.metadata?.[key]||original(row,key)}
+ function publication(row){return row.study?.doi||row.study?.title||row.study?.study_label||''}
+ function flags(row){
+  const f=[...(row.flags||[])];
+  if(row.length<1800)f.push('Short');
+  if(row.study?.partial==='1'&&!f.includes('Reported partial ORF1'))f.push('Partial');
+  if(row.duplicates?.length)f.push('Duplicate');
+  if(row.genus_hint?.method==='conflict')f.push('Conflict');
+  return unique(f.map(label));
+ }
+ function prepare(row){
+  const c=row.current||{},h=row.genus_hint||{},s=row.study||{};
+  const terms=[row.version,row.accession,c.genus,c.group,c.species,c.note,h.genus,h.group,s.title,s.doi,s.study_label,s.reported_genus,s.publication,
+    ...Object.keys(metadata).flatMap(k=>[info(row,k),original(row,k)]),...flags(row)];
+  return {row,accession:row.accession,status:c.status||'open',classification:c.genus||h.genus||s.reported_genus||'',
+    genus:unique([c.genus,h.genus,s.reported_genus]),host:label(info(row,'host')),study:publication(row),length:row.length,
+    flags:flags(row),search:terms.join(' ').toLowerCase().replaceAll('_',' ')};
+ }
+ function filter(records,f,sort,descending){
+  const terms=clean(f.search).toLowerCase().replaceAll('_',' ').split(/\s+/);
+  const rows=records.filter(x=>
+    (!f.status||f.status==='all'||f.status===x.status)&&terms.every(k=>x.search.includes(k))&&
+    (!f.host||x.host===f.host)&&(!f.genus||(f.genus==='-'?!x.genus.length:x.genus.includes(f.genus)))&&
+    (!f.quality||(f.quality==='-'?!x.flags.length:x.flags.includes(f.quality)))&&
+    (!f.study||x.study===f.study)&&(!f.lengthFilter||((x.length<1800)===(f.lengthFilter==='short'))));
+  const cmp=(a,b)=>typeof a==='number'?a-b:clean(a).localeCompare(clean(b),'en',{numeric:true,sensitivity:'base'});
+  return rows.sort((a,b)=>(descending?-1:1)*cmp(a[sort],b[sort])||cmp(a.accession,b.accession)).map(x=>x.row);
+ }
+ function describe(v){
+  if(!v)return 'Unassigned';
+  return [(v.genus||'')+(v.provisional_genus?' (provisional)':''),v.group?'group '+v.group:'',
+          (v.species||'')+(v.provisional_species?' (provisional)':'')].filter(Boolean).join(' / ')||'Unassigned';
+ }
+ function decision(row,edit){
+  const c=row.current;
+  if(!edit)return c;
+  if(edit.action==='undo')return row.history.at(-1).before;
+  if(edit.action==='exclude'||edit.action==='defer')return {...c,status:edit.action==='defer'?'deferred':'excluded'};
+  const v=edit.action==='restore'?c:edit.value;
+  return {...v,status:v.genus&&v.species?'resolved':'open'};
+ }
+ function destination(context,row,edit){
+  const v=decision(row,edit),hint=row.genus_hint||{};
+  if(['excluded','deferred'].includes(v.status))return 'No candidate tree';
+  if(v.auto_projection||(!edit&&!row.history?.length)){
+   if(['clade','clade_and_study'].includes(hint.method)&&hint.candidate===hint.genus&&context.catalogue.includes(hint.candidate))
+    return hint.candidate+' candidate tree (provisional)';
+   return 'No candidate tree';
   }
-  function cell(value) {
-    const text = value.replace(/[\t\r\n]+/g, ' ').trim();
-    const safe = /^[=+@-]/.test(text) ? "'" + text : text;
-    return safe.includes('"') ? '"' + safe.replace(/"/g, '""') + '"' : safe;
+  if(!v.genus)return 'No candidate tree';
+  if(context.catalogue.includes(v.genus))return v.genus+' candidate tree';
+  return v.genus+(context.genera.includes(v.genus)?' external FASTA':' provisional FASTA');
+ }
+ function impact(context,row,edit){
+  const old=destination(context,row),next=destination(context,row,edit);
+  const inTree=t=>t!=='No candidate tree'&&t.includes(' candidate tree');
+  const removal=inTree(old)&&!inTree(next);
+  return {text:old===next?old+' (unchanged)':old+' → '+next,removal};
+ }
+ function cell(v){
+  let text=clean(v).replace(/[\t\n\r]+/g,' ');
+  if(/^[=+@-]/.test(text))text="'"+text;
+  return text.includes('"')?'"'+text.replaceAll('"','""')+'"':text;
+ }
+ function download(rows,type){
+  if(type!=='meta'){
+   const missing=rows.filter(r=>!r[type]);
+   check(!missing.length,'No '+type.toUpperCase()+' sequence for '+missing.map(r=>r.accession).join(', ')+'. Select records with available sequences.');
+   return rows.map(r=>'>'+r.version+' ORF1 '+type.toUpperCase()+'\n'+r[type].match(/.{1,80}/g).join('\n')+'\n').join('');
   }
-  document.getElementById('export-review').addEventListener('click', () => {
-    const table = [['accession', 'accession_version', 'length_nt', 'below_1800_nt',
-                    'reported_partial', 'suggested_genus', 'suggested_species', 'note']];
-    for (const row of rows) {
-      const data = row.dataset;
-      table.push([data.accession, data.version, data.length, data.short, data.partial, ...fields(row)]);
-    }
-    const text = table.map(values => values.map(cell).join('\t')).join('\n') + '\n';
-    const url = URL.createObjectURL(new Blob([text], {type: 'text/tab-separated-values;charset=utf-8'}));
-    const link = document.createElement('a');
-    link.download = 'Unclassified-review.tsv';
-    link.href = url;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-  filter.addEventListener('change', refresh);
-  refresh();
-  document.getElementById('review-controls').hidden = false;
+  const keys=Object.keys(metadata);
+  const t=[['accession','version','status','genus','group','species','provisional_genus','provisional_species',...keys,
+     ...keys.map(k=>'original_'+k),'orf1_nt','reported_genus','predicted_genus','predicted_group','method','study_label','doi','flags','duplicates','note']];
+  for(const r of rows){
+   const c=value(r), h=r.genus_hint||{},s=r.study||{};
+   t.push([r.accession,r.version,r.current.status,c.genus,c.group,c.species,c.provisional_genus,c.provisional_species,
+      ...keys.map(k=>info(r,k)),...keys.map(k=>original(r,k)),r.length,s.reported_genus,h.genus,h.group,h.method,
+      s.study_label,s.doi,flags(r).join('|'),(r.duplicates||[]).join('|'),c.note]);
+  }
+  return t.map(line=>line.map(cell).join('\t')).join('\n')+'\n';
+ }
+ function validEdit(edit,row,context){
+  check(row&&edit.accession===row.accession&&edit.token===row.token&&/^[0-9a-f]{64}$/.test(row.token),
+    'Record '+edit.accession+' changed since this draft was created. Review it again.');
+  check(Object.hasOwn(actions,edit.action),'Unknown decision.');
+  check(!row.flags?.includes('Protected accession'),edit.accession+' is protected and cannot be changed.');
+  if(edit.action==='undo')check(row.history?.length,'No previous decision to undo.');
+  else if(edit.action==='restore')check(['excluded','deferred'].includes(row.current.status),'Only excluded or deferred records can be restored.');
+  else check(row.current.status!=='excluded','Restore the excluded record before changing it.');
+  check(typeof edit.reason==='string'&&edit.reason.trim()&&edit.reason.length<=1000,'Enter a reason of up to 1,000 characters.');
+  const v=edit.value;
+  if(edit.action!=='save'){check(!v,'Only an update can include fields.');return}
+  for(const key of ['genus','group','species'])check(typeof v[key]==='string'&&(!v[key]||id.test(v[key])),
+    'The '+key+' must start with a letter and use up to 96 letters, numbers, underscores or hyphens.');
+  check((!v.provisional_species||v.species)&&(!v.provisional_genus||v.genus),'Enter a name for each provisional rank.');
+  check(typeof v.note==='string'&&v.note.length<=1000,'The note may contain up to 1,000 characters.');
+  for(const [k,s] of Object.entries(v.metadata))check(Object.hasOwn(metadata,k)&&typeof s==='string'&&s.length<=200,'Check your metadata changes.');
+  if(!context)return;
+  const names=context.species||{},g=v.genus,sp=v.species;
+  const known=Object.values(names).some(items=>items.includes(sp));
+  if(g)check(v.provisional_genus?![...context.genera,'Unclassified'].some(x=>x.toLowerCase()===g.toLowerCase()):context.genera.includes(g),
+    'Use a listed genus or a distinct name marked provisional.');
+  if(sp)check(v.provisional_species?!known&&sp.toLowerCase()!=='unclassified':g?Object.hasOwn(names,g)&&names[g].includes(sp):known,
+    'Choose a species from the selected genus or a new provisional name.');
+  if(v.group&&Object.hasOwn(context.groups||{},g))check(context.groups[g].includes(v.group)||(g!=='Alphatorquevirus'&&/^(?:[A-Z]|NA)$/.test(v.group)),
+    'Select a valid group for '+g+'.');
+  if(context.genera.includes(g)&&!context.catalogue.includes(g)){
+   check(!row.flags?.some(x=>['Reported partial ORF1','Internal or possible stop','Missing terminal stop','Ambiguous translation'].includes(x)),
+    edit.accession+' requires a complete ORF1 for an external genus.');
+  }
+ }
+ function proposal(context,byAcc,edits,requestId){
+  check(uuid.test(requestId)&&/^[a-f0-9]{40}$/.test(context.revision),'This page is missing its release revision.');
+  check(edits.size>0&&edits.size<=200,'Select 1 to 200 decisions.');
+  for(const [acc,edit] of edits)validEdit(edit,byAcc.get(acc),context);
+  const proposed=new Map();
+  for(const [acc,row] of byAcc){
+   const v=decision(row,edits.get(acc));
+   if(v.provisional_species&&v.genus&&v.status!=='excluded'){
+    check(!proposed.has(v.species)||proposed.get(v.species)===v.genus,'A provisional species cannot belong to two genera.');
+    proposed.set(v.species,v.genus);
+   }
+  }
+  return {schema,request_id:requestId,revision:context.revision,release:context.release,
+    edits:[...edits.values()].sort((a,b)=>a.accession.localeCompare(b.accession,'en'))};
+ }
+ async function submit(payload,auth,request=globalThis.fetch.bind(globalThis)){
+  const credential=auth?.credential(),actor=auth?.account();
+  check(actor&&credential,'Connect GitHub to save your decisions.');
+  check(payload.schema===schema&&uuid.test(payload.request_id),'Invalid request ID.');
+  const file='.github/requests/unclassified/'+payload.request_id+'.json';
+  const url='https://api.github.com/repos/'+repository+'/contents/'+file;
+  const bytes=new TextEncoder().encode(JSON.stringify(payload,null,2)+'\n');
+  check(bytes.length<=1024*1024,'This request is too large. Save a smaller batch.');
+  let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);
+  const content=btoa(binary);
+  async function call(body){
+   check(credential===auth.credential()&&actor===auth.account(),'The GitHub session changed. Reconnect before saving.');
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+   try{
+    const response=await request(url+(body?'':'?ref=dev'),{
+     ...(body?{method:'PUT',body:JSON.stringify(body)}:{}),
+     headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10',Authorization:'Bearer '+credential,
+       ...(body?{'Content-Type':'application/json'}:{})},
+     credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal});
+    if(response.status===404&&!body)return null;
+    if(response.status===401){auth.disconnect();throw new Error('GitHub session expired. Reconnect to save.')}
+    if(response.status===403)throw new Error('GitHub refused access. Check Contents write permission and branch rules.');
+    check(response.ok,'GitHub returned HTTP '+response.status+'. Your drafts are preserved. Retry to check this request.');
+    return await response.json();
+   }catch(e){
+    if(e.name==='AbortError'||e instanceof TypeError||e instanceof SyntaxError)throw new Error('GitHub could not confirm this request. Retry to check the same request ID.');
+    throw e;
+   }finally{clearTimeout(timer)}
+  }
+  const prior=await call();
+  if(prior){
+   check(prior.type==='file'&&prior.encoding==='base64'&&prior.content?.replace(/\s/g,'')===content,
+      'A different request already has this ID. Check its history before continuing.');
+   return 'https://github.com/'+repository+'/blob/dev/'+file;
+  }
+  const saved=await call({message:'Review '+payload.edits.length+' Unclassified record(s)',branch:'dev',content});
+  check(/^[a-f0-9]{40}$/.test(saved?.commit?.sha),'GitHub did not confirm the commit. Retry to check this request.');
+  return 'https://github.com/'+repository+'/commit/'+saved.commit.sha;
+ }
+ return {actions,metadata,workflow,clean,unique,label,info,original,value,flags,describe,decision,destination,impact,prepare,filter,download,check,validEdit,proposal,submit,uuid};
 })();
-</script></main></html>
+
+if(typeof document!=='undefined') (()=>{
+ const $=id=>document.getElementById(id), api=unclassified;
+ const {rows,context,colors}=JSON.parse($('config').textContent);
+ const byAcc=new Map(rows.map(r=>[r.accession,r])),records=rows.map(api.prepare);
+ const auth=context.preview?null:mountGitHubAuth({el:$,publicPage:true});
+ const {clean,unique,value,flags,info,original,describe,check}=api;
+ const upper=s=>s.charAt(0).toUpperCase()+s.slice(1);
+ function node(tag,text,cls){
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(text!==undefined)el.textContent=text;
+  return el;
+ }
+ function add(el,tag,text,cls){const child=node(tag,text,cls);el.append(child);return child}
+ function button(el,title,fn,cls='link'){
+  const b=add(el,'button',title,cls);b.type='button';b.onclick=fn;return b;
+ }
+ function link(el,url,label){
+  const a=add(el,'a',label);
+  a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
+ }
+ function write(id,value){$(id).textContent=value}
+ const statusText=(id,text,error=false)=>{$(id).classList.toggle('error',error);write(id,text)};
+ const notice=(text,error=false)=>statusText('notice',text,error);
+ const badge=(el,label,kind)=>add(el,'span',label,'tag '+kind);
+ const sum=(n,noun)=>n.toLocaleString('en')+' '+noun+(n===1?'':'s');
+ function show(id){if(!$(id).open)$(id).showModal()}
+ for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+ function field(el,key,val){const box=add(el,'div');add(box,'dt',key);return add(box,'dd',clean(val)||'—')}
+ function section(el,title){const box=add(el,'section',undefined,'section');add(box,'h3',title);return box}
+ function warnStorage(){write('storage','Browser storage is unavailable. Export a copy before leaving this page.')}
+ const store='scanellome:unclassified:'+(context.preview?'demo:':'dev:')+context.release;
+ function read(key,fallback){try{return JSON.parse(localStorage.getItem(store+key))??fallback}catch{return fallback}}
+ function persist(key,data){try{localStorage.setItem(store+key,JSON.stringify(data))}catch{warnStorage()}}
+ const scope=read(':view',{}),selection=new Set((Array.isArray(scope.selected)?scope.selected:[]).filter(k=>byAcc.has(k)));
+ const drafts=new Map(),pending=new Map(),sent=read(':submitted',[]);
+ const receipt=id=>context.receipts?.[id];
+ let stale=[],requestId=read(':request',null),busy=false;
+ const fresh=()=>{requestId=crypto.randomUUID();persist(':request',requestId)};
+ const saveDrafts=()=>persist(':drafts',[...drafts.values(),...stale]);
+ const activeActions=new Set(['applied','failed']);
+ const requests=Array.isArray(sent)?sent.filter(s=>s&&api.uuid.test(s.request_id)&&Array.isArray(s.edits)):[];
+ for(const s of requests){
+  if(!activeActions.has(receipt(s.request_id)?.status))for(const edit of s.edits)pending.set(edit.accession,s.request_id);
+ }
+ const savedDrafts=read(':drafts',[]);
+ for(const edit of Array.isArray(savedDrafts)?savedDrafts:[]){
+  if(!edit?.accession)continue;
+  try{api.validEdit(edit,byAcc.get(edit.accession),context);drafts.set(edit.accession,edit)}
+  catch{stale.push(edit)}
+ }
+ if(!api.uuid.test(requestId))fresh();
+ function download(name,body,mime){
+  const url=URL.createObjectURL(new Blob([body],{type:mime+';charset=utf-8'})),a=node('a');
+  a.download=name;a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ }
+ function downloadBox(items){
+  if(!items.length)return;
+  write('downloadSummary',sum(items.length,'record')+'. Downloads use saved values. Drafts are available separately.');
+  for(const key of ['nt','aa','meta']){
+   const available=key==='meta'?items:items.filter(r=>r[key]);
+   $(key).disabled=!available.length;
+   write(key,({nt:'ORF1 NT',aa:'ORF1 AA',meta:'Metadata TSV'})[key]+' ('+available.length+')');
+   $(key).onclick=()=>{
+    const prefix=(available.length===1?available[0].accession:'Unclassified')+'_'+key;
+    download(prefix+(key==='meta'?'.tsv':'.fasta'),api.download(available,key),key==='meta'?'text/tab-separated-values':'text/plain');
+   };
+  }
+  show('downloadBox');
+ }
+ const columns={accession:'Accession',status:'Status',classification:'Genus / species',host:'Host',length:'Length (nt)',flags:'Quality',study:'Study'};
+ const pageSize=50,tabNames=['open','deferred','resolved','excluded','all'];
+ const filters=['search','genus','host','quality','lengthFilter','study'];
+ let tab=tabNames.includes(scope.tab)?scope.tab:'open',sort=Object.hasOwn(columns,scope.sort)?scope.sort:'accession',
+     reverse=!!scope.reverse,page=Number.isInteger(scope.page)?scope.page:0,filtered=[],record=null,recordTab='Overview';
+ function saveView(){
+  persist(':view',{tab,sort,reverse,page,filters:Object.fromEntries(filters.map(k=>[k,$(k).value])),
+   selected:[...selection],x:$('results').scrollLeft,y:$('results').scrollTop,scroll:window.scrollY});
+ }
+ addEventListener('pagehide',saveView);
+ function options(key,title,items,extra=''){
+  const select=$(key);select.add(new Option(title,''));
+  if(extra)select.add(new Option(extra,'-'));
+  for(const val of unique(items))select.add(new Option(val,val));
+ }
+ options('genus','All genera',records.flatMap(x=>x.genus),'No genus');
+ options('host','All hosts',records.map(x=>x.host));
+ options('quality','All quality flags',records.flatMap(x=>x.flags),'No flags');
+ options('study','All publications',records.map(x=>x.study));
+ for(const id of filters){
+  const control=$(id);
+  if(scope.filters?.[id]!==undefined){control.value=scope.filters[id];if(!control.value)control.value=''}
+  control.addEventListener(id==='search'?'input':'change',()=>render(true));
+ }
+ $('reset').onclick=()=>{for(const id of filters)$(id).value='';render(true)};
+ for(const status of tabNames){
+  const count=status==='all'?rows.length:records.filter(x=>x.status===status).length;
+  const b=button($('tabs'),upper(status),()=>{tab=status;render(true)},'');
+  b.dataset.status=status;add(b,'span',count,'counter');
+ }
+ for(const [key,title] of Object.entries(columns)){
+  const th=add($('columns'),'th');th.scope='col';th.dataset.key=key;
+  $('sortColumn').add(new Option(title,key));
+  if(key==='length')th.className='right';
+  button(th,title,()=>{reverse=sort===key?!reverse:false;sort=key;render(true)},'');
+ }
+ $('sortColumn').onchange=()=>{sort=$('sortColumn').value;reverse=false;render(true)};
+ $('sortDirection').onclick=()=>{reverse=!reverse;render(true)};
+ function selected(){return [...selection].map(k=>byAcc.get(k)).filter(Boolean)}
+ function toolbar(){
+  const n=filtered.filter(r=>selection.has(r.accession)).length;
+  $('selectAll').checked=n>0&&n===filtered.length;
+  $('selectAll').indeterminate=!!n&&n<filtered.length;
+  $('selectAll').disabled=!filtered.length;
+  write('selectionInfo',selection.size?selection.size+' selected'+(n!==selection.size?' ('+(selection.size-n)+' hidden by filters)':''):sum(filtered.length,'record'));
+  $('clearSelection').hidden=!selection.size;
+  $('bulk').disabled=!selection.size||busy;
+  $('download').disabled=!selection.size&&!filtered.length;
+  write('download',selection.size?'Download selected':'Download filtered');
+  write('draftCount',drafts.size+stale.length);
+  $('preview').disabled=busy||(!drafts.size&&!stale.length);
+  saveView();
+ }
+ $('clearSelection').onclick=()=>{selection.clear();render()};
+ $('selectAll').onchange=()=>{for(const r of filtered)selection[$('selectAll').checked?'add':'delete'](r.accession);render()};
+ $('download').onclick=()=>downloadBox(selection.size?selected():filtered);
+ $('bulk').onclick=()=>editor(selected());
+ $('prevPage').onclick=()=>{page--;render();$('results').scrollTop=0};
+ $('nextPage').onclick=()=>{page++;render();$('results').scrollTop=0};
+ function genusName(el,g){
+  const tag=add(el,'span',undefined,'genus');
+  const dot=add(tag,'i');dot.style.backgroundColor=colors[g]||colors.Anellovirus;
+  tag.append(g);
+ }
+ function doi(el,r){
+  const d=r.study?.doi;
+  if(!d)return false;
+  const a=link(el,'https://doi.org/'+encodeURIComponent(d).replaceAll('%2F','/'),r.study.study_label||d);
+  a.title=d;return true;
+ }
+ function render(reset=false){
+  if(reset){page=0;$('results').scrollTop=0}
+  const f={status:tab};for(const key of filters)f[key]=$(key).value;
+  filtered=api.filter(records,f,sort,reverse);
+  $('sortColumn').value=sort;
+  write('sortDirection',reverse?'↓':'↑');
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.status===tab);
+  for(const th of $('columns').querySelectorAll('[data-key]'))th.setAttribute('aria-sort',th.dataset.key===sort?(reverse?'descending':'ascending'):'none');
+  const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
+  page=Math.max(0,Math.min(pages-1,page));
+  const frag=document.createDocumentFragment();
+  for(const r of filtered.slice(page*pageSize,(page+1)*pageSize)){
+   const tr=add(frag,'tr'),a=r.accession,c=r.current||{},h=r.genus_hint||{};
+   const td=key=>{const el=add(tr,'td');el.dataset.field=key;el.dataset.label=columns[key];return el};
+   const cb=add(add(tr,'td'),'input');cb.type='checkbox';cb.checked=selection.has(a);cb.setAttribute('aria-label','Select '+a);
+   tr.classList.toggle('active',cb.checked);
+   cb.onchange=()=>{selection[cb.checked?'add':'delete'](a);tr.classList.toggle('active',cb.checked);toolbar()};
+   const acc=td('accession');button(acc,r.version||a,()=>details(r));acc.title='View record';
+   const state=td('status');badge(state,upper(c.status||'open'),c.status||'open');
+   if(drafts.has(a))badge(state,'Draft','draft');
+   if(pending.has(a))badge(state,'Submitted','submitted');
+   const cls=td('classification'),g=c.genus||h.genus||r.study?.reported_genus;
+   if(g)genusName(cls,g);else cls.textContent='Unassigned';
+   const source=c.genus?(c.provisional_genus?'Provisional':'Curated'):h.genus?'Predicted':g?'Reported':'';
+   const group=c.group||(!r.history?.length||c.auto_projection?h.group:'');
+   const second=[source,group&&group!=='NA'?'Group '+group:'',c.species,c.provisional_species?'Provisional species':''].filter(Boolean).join(' / ');
+   if(second)add(cls,'small',second);
+   const host=td('host');add(host,'i',api.label(info(r,'host'))||'—');if(info(r,'country'))add(host,'small',info(r,'country'));
+   const length=td('length');length.textContent=r.length.toLocaleString('en');length.className='right';
+   const q=td('flags'),checks=flags(r);
+   if(checks.length){add(q,'span',checks[0]+(checks.length>1?' +'+(checks.length-1):''),'tag warning');q.title=checks.join(', ')}
+   else q.textContent='—';
+   const study=td('study');if(!doi(study,r))study.textContent=r.study?.study_label||'—';
+  }
+  $('list').replaceChildren(frag);$('empty').hidden=!!filtered.length;
+  write('shown',(filtered.length?(page*pageSize+1)+'–'+Math.min((page+1)*pageSize,filtered.length):'0')+' of '+filtered.length+' shown');
+  $('prevPage').disabled=page===0;$('nextPage').disabled=page===pages-1;
+  toolbar();
+ }
+ const ncbi=(el,id)=>link(el,'https://www.ncbi.nlm.nih.gov/nuccore/'+encodeURIComponent(id),id);
+ function showChange(box,before,after){
+  if(!after)return;
+  if(before?.status!==after.status&&after.status)add(box,'p',upper(before?.status||'open')+' → '+upper(after.status));
+  if(describe(before)!==describe(after))add(box,'p',describe(before)+' → '+describe(after));
+  for(const [key,title] of Object.entries(api.metadata)){
+   const b=before?.metadata?.[key],a=after.metadata?.[key];
+   if(b!==a)add(box,'p',title+' - '+(b||'Original')+' → '+(a||'Original'));
+  }
+  if((before?.note||'')!==(after.note||''))add(box,'p','Note - '+(before?.note||'—')+' → '+(after.note||'—'));
+ }
+ function history(el,only=null){
+  el.replaceChildren();
+  const journal=(only?[only]:rows).flatMap(r=>(r.history||[]).map(event=>({event,r})));
+  const requestIds=new Set(journal.map(({event})=>event.request_id));
+  for(const s of [...requests].reverse()){
+   const edits=s.edits.filter(e=>!only||only.accession===e.accession);
+   if(!edits.length||requestIds.has(s.request_id))continue;
+   const item=add(el,'div',undefined,'item'),status=receipt(s.request_id)?.status||'submitted';
+   badge(item,upper(status),status==='failed'?'error':status);
+   add(item,'strong',' '+edits.map(e=>e.accession).join(', '));
+   add(item,'small',s.request_id);
+   if(status==='failed'){
+    add(item,'p',receipt(s.request_id)?.error||'Review the request in GitHub Actions.','error');
+    button(item,'Recover as drafts',()=>{
+     const editable=edits.filter(e=>byAcc.has(e.accession)&&!pending.has(e.accession)&&!drafts.has(e.accession));
+     if(!editable.length)return;
+     for(const edit of editable){
+      if(edit.token===byAcc.get(edit.accession).token)drafts.set(edit.accession,edit);
+      else if(!stale.some(e=>e.accession===edit.accession))stale.push(edit);
+     }
+     fresh();saveDrafts();render();$('history').close();$('record').close();preview();
+    });
+   }
+   link(add(item,'div'),api.workflow,'Check GitHub Actions');
+  }
+  for(const {event:e,r} of journal.sort((a,b)=>clean(b.event.date).localeCompare(clean(a.event.date)))){
+   const item=add(el,'div',undefined,'item'),top=add(item,'div',undefined,'row');
+   badge(top,'Applied','applied');add(top,'strong',r.accession);
+   add(top,'small',[e.actor,e.date].filter(Boolean).join(' - '));
+   showChange(item,e.before,e.after);add(item,'p',e.reason);
+   if(api.uuid.test(e.request_id))link(item,'https://github.com/Laubscher/Anelloviruses/blob/dev/.github/requests/unclassified/'+e.request_id+'.json',e.request_id);
+  }
+  if(!el.children.length)add(el,'p','No recorded decisions yet.');
+ }
+ $('activity').onclick=()=>{history($('historyBody'));show('history')};
+ function details(r,keep=false){
+  if(!r)return;
+  record=r;if(!keep)recordTab='Overview';
+  const body=$('recordBody'),index=filtered.indexOf(r),current=r.current||{},h=r.genus_hint||{};
+  write('position',index<0?'Record':(index+1)+' of '+filtered.length);write('recordTitle',r.version||r.accession);
+  $('prev').disabled=index<=0;$('next').disabled=index<0||index+1>=filtered.length;
+  $('prev').onclick=()=>details(filtered[index-1],true);$('next').onclick=()=>details(filtered[index+1],true);
+  $('recordDownload').onclick=()=>downloadBox([r]);$('recordEdit').onclick=()=>editor([r]);
+  $('recordEdit').disabled=pending.has(r.accession)||!r.token||r.flags?.includes('Protected accession');
+  write('recordEdit',pending.has(r.accession)?'Submitted':drafts.has(r.accession)?'Edit draft':'Edit decision');
+  body.replaceChildren();body.scrollTop=0;
+  $('recordTabs').replaceChildren();
+  for(const t of ['Overview','Evidence','NT','AA','History']){
+   const b=button($('recordTabs'),t,()=>{recordTab=t;details(r,true)},'');
+   b.setAttribute('aria-pressed',t===recordTab);
+  }
+  if(recordTab==='Overview'){
+   const state=add(body,'div',undefined,'section stack');
+   const top=add(state,'div',undefined,'row');badge(top,upper(current.status||'open'),current.status||'open');
+   if(drafts.has(r.accession))badge(top,'Draft','draft');
+   if(pending.has(r.accession))badge(top,'Submitted','submitted');
+   ncbi(top,r.version||r.accession);doi(top,r);
+   if(typeof r.tree==='string'&&/^(?:\.\/)?[a-zA-Z0-9_-]+\.html(?:[?#][a-zA-Z0-9._%=&-]*)?$/.test(r.tree)){
+    link(top,context.preview?'https://laubscher.github.io/Anelloviruses/candidates/'+r.tree:r.tree,'Open candidate tree');
+   }
+   const fields=add(state,'dl');
+   field(fields,'Saved classification',describe(current));field(fields,'ORF1 length',r.length.toLocaleString('en')+' nt');
+   field(fields,'Current destination',api.destination(context,r));
+   if(r.study)field(fields,'Study designation',[r.study.study_label,r.study.reported_genus].filter(Boolean).join(' / '));
+   if(current.note)field(fields,'Curation note',current.note);
+   if(r.placement)add(state,'div',r.placement,'strip');
+   const meta=add(section(body,'Sample and source'),'dl');
+   for(const [key,title] of Object.entries(api.metadata)){
+    const dd=field(meta,title,info(r,key));
+    if(info(r,key)!==original(r,key))add(dd,'small','Original - '+(original(r,key)||'—'));
+   }
+   const qc=section(body,'Quality and duplicates');
+   const f=flags(r);
+   if(f.length){const line=add(qc,'div',undefined,'row');for(const flag of f)badge(line,flag,'warning')}
+   else add(qc,'p','No quality flags reported.');
+   if(r.duplicates?.length){
+    const d=add(qc,'div',undefined,'row');add(d,'span','Identical ORF1');
+    for(const a of r.duplicates)if(byAcc.has(a))button(d,a,()=>details(byAcc.get(a)));else ncbi(d,a);
+   }
+  }else if(recordTab==='Evidence'){
+   const study=section(body,'Publication and prediction');
+   if(!doi(study,r))add(study,'p','No linked study.');
+   if(r.study?.reported_genus)add(study,'p','Reported genus - '+r.study.reported_genus);
+   if(r.study?.genbank_orf1_nt)add(study,'p','GenBank ORF1 - '+r.study.genbank_orf1_nt+' nt'+(r.study.partial==='1'?' (partial)':''));
+   add(study,'p',r.placement||'No genus prediction available.','strip');
+   for(const k of ['nt','aa']){
+    const pred=h[k];if(!pred)continue;
+    const block=section(body,k.toUpperCase()+' guide');
+    add(block,'p',typeof pred==='string'?pred:[pred.genus,pred.group==='NA'?'group unresolved':pred.group?'group '+pred.group:'',pred.reason].filter(Boolean).join(' / ')||'Unresolved');
+    if(pred.nearest){
+     const near=add(block,'p','Nearest reference - ');ncbi(near,pred.nearest);
+     if(pred.distance!=null)near.append(' - Tree distance '+pred.distance);
+    }
+    const refs=add(block,'div',undefined,'row');
+    for(const key of pred.anchors||[])ncbi(refs,key);
+   }
+   const ids=section(body,'Pairwise identity');
+   if(!r.identities?.length)add(ids,'p','No comparison available.');
+   else for(const v of r.identities){
+    const item=add(ids,'div',undefined,'row item');
+    ncbi(item,v.reference);add(item,'span',v.genus||'');
+    add(item,'strong',v.identity==null?'—':String(v.identity).replace(/%$/,'')+'%');
+   }
+  }else if(recordTab==='History')history(body,r);
+  else{
+   const seq=r[recordTab.toLowerCase()];
+   if(!seq)add(body,'p','Sequence unavailable.');
+   else{
+    const head=add(body,'div',undefined,'row between');
+    add(head,'strong','ORF1 - '+seq.length.toLocaleString('en')+' '+recordTab.toLowerCase());
+    button(head,'Copy sequence',async()=>{
+     try{await navigator.clipboard.writeText(seq);write('copyStatus','Sequence copied.')}
+     catch{write('copyStatus','Select the sequence to copy it manually.')}
+    },'compact');
+    add(body,'p').id='copyStatus';add(body,'pre',seq,'sequence');
+   }
+  }
+  show('record');
+ }
+ $('record').onkeydown=e=>{
+  if(e.key==='ArrowLeft'&&!$('prev').disabled)$('prev').click();
+  if(e.key==='ArrowRight'&&!$('next').disabled)$('next').click();
+ };
+ let editing=[],touched=new Set();
+ function dataList(id,items){$(id).replaceChildren(...unique(items).map(x=>new Option(x,x)))}
+ const supplied=()=>[...rows.map(r=>r.current),...[...drafts.values()].map(d=>d.value)].filter(Boolean);
+ function refreshNames(){
+  const genus=clean($('newGenus').value);
+  dataList('knownGroups',Object.hasOwn(context.groups||{},genus)?context.groups[genus]:[]);
+  const species=genus?context.species?.[genus]:Object.values(context.species||{}).flat();
+  dataList('knownSpecies',[...(Array.isArray(species)?species:[]),...supplied().filter(v=>!genus||!v.genus||v.genus===genus).map(v=>v.species)]);
+ }
+ function prefill(id,values){
+  const input=$(id),same=new Set(values).size===1;
+  if(input.type==='checkbox'){input.checked=same&&!!values[0];input.indeterminate=!same}
+  else{input.value=same?values[0]||'':'';input.placeholder=same?'Unassigned':'Mixed - keep existing values'}
+  input.oninput=()=>touched.add(id);
+ }
+ function toggleEditor(){
+  $('saveFields').hidden=$('action').value!=='save';
+  $('decisionHelp').textContent='Select an existing name or enter a provisional name. New ID creates a shared provisional identifier for this selection.';
+  updateImpact();
+ }
+ $('action').onchange=toggleEditor;
+ $('makeGenus').onclick=()=>{
+  $('newGenus').value='Genus_'+crypto.randomUUID().slice(0,8);
+  $('newGenus').dispatchEvent(new Event('input'));
+ };
+ $('makeSpecies').onclick=()=>{
+  $('species').value='Species_'+crypto.randomUUID().slice(0,8);
+  $('species').dispatchEvent(new Event('input'));
+ };
+ const controls={newGenus:'genus',group:'group',species:'species',provisionalGenus:'provisional_genus',provisionalSpecies:'provisional_species',note:'note'};
+ const effective=r=>drafts.get(r.accession)?.value||value(r);
+ function updateImpact(){
+  const summary=new Map();
+  let removal=false;
+  for(const row of editing){
+   const genus=touched.has('newGenus')?clean($('newGenus').value):effective(row).genus;
+   const impact=api.impact(context,row,{action:$('action').value,value:{genus}});
+   removal||=impact.removal;
+   summary.set(impact.text,(summary.get(impact.text)||0)+1);
+  }
+  const box=$('treeImpact');box.replaceChildren();box.classList.toggle('warning',removal);
+  add(box,'strong','Candidate tree impact');
+  for(const [text,n] of summary)add(box,'div',text+(n>1?' × '+n:''));
+  if(removal)add(box,'div','This decision removes the affected records from their current candidate tree.');
+ }
+ function editor(items){
+  if(!items.length)return;
+  if(items.length>200||items.some(r=>pending.has(r.accession)||!r.token)){
+   notice('Choose up to 200 records without pending submissions.',true);return;
+  }
+  if(items.some(r=>r.flags?.includes('Protected accession'))){notice('Deselect protected accessions before editing.',true);return}
+  if(items.some(r=>r.current.status==='excluded')&&!items.every(r=>['excluded','deferred'].includes(r.current.status))){
+   notice('Restore excluded records separately before editing this selection.',true);return;
+  }
+  editing=items;touched=new Set();
+  const edits=items.map(r=>drafts.get(r.accession)),values=items.map(effective);
+  const one=items.length===1;
+  write('editorTitle',one?'Review '+items[0].accession:'Edit '+sum(items.length,'record'));
+  write('targets',items.map(r=>r.accession).join(', ')+(one?'':' - Only fields you change apply to the entire selection.'));
+  $('action').replaceChildren();
+  for(const [k,title] of Object.entries(api.actions)){
+   if(k==='restore'&&!items.every(r=>['excluded','deferred'].includes(r.current.status)))continue;
+   if(k==='undo'&&!items.every(r=>r.history?.length))continue;
+   if(!['restore','undo'].includes(k)&&items.some(r=>r.current.status==='excluded'))continue;
+   $('action').add(new Option(title,k));
+  }
+  if(edits[0]&&edits.every(v=>v?.action===edits[0].action))$('action').value=edits[0].action;
+  $('removeDraft').hidden=!edits.some(Boolean);
+  for(const [id,key] of Object.entries(controls))prefill(id,values.map(v=>v[key]));
+  dataList('knownGenera',[...context.genera,...supplied().map(v=>v.genus)]);
+  refreshNames();
+  $('newGenus').oninput=()=>{
+   touched.add('newGenus');touched.add('provisionalGenus');
+   const genus=clean($('newGenus').value);
+   $('provisionalGenus').indeterminate=false;$('provisionalGenus').checked=!!genus&&!context.genera.includes(genus);
+   refreshNames();updateImpact();
+  };
+  $('species').oninput=()=>{
+   touched.add('species');touched.add('provisionalSpecies');
+   const v=clean($('species').value);
+   $('provisionalSpecies').indeterminate=false;$('provisionalSpecies').checked=!!v&&!Object.values(context.species||{}).some(names=>names.includes(v));
+  };
+  $('metadata').open=false;$('metadataFields').replaceChildren();
+  write('originals','Corrections preserve the source metadata. Clear a field to restore its original value.');
+  for(const [k,title] of Object.entries(api.metadata)){
+   const label=add($('metadataFields'),'label',title),input=add(label,'input');
+   input.id='meta_'+k;input.maxLength=200;
+   prefill(input.id,values.map((v,i)=>v.metadata[k]||original(items[i],k)));
+   const source=unique(items.map(r=>original(r,k)||'—'));
+   add(label,'small','Original - '+(source.length===1?source[0]:'varies by record'));
+  }
+  $('reason').value=edits[0]&&edits.every(v=>v?.reason===edits[0].reason)?edits[0].reason:'';
+  write('editorError','');toggleEditor();$('editForm').scrollTop=0;show('editor');
+ }
+ function refreshAfterEdit(){
+  saveDrafts();fresh();render();
+  $('editor').close();
+  if($('record').open)details(record,true);
+  if($('review').open)preview();
+ }
+ $('removeDraft').onclick=()=>{for(const r of editing)drafts.delete(r.accession);refreshAfterEdit()};
+ $('editForm').onsubmit=event=>{
+  event.preventDefault();
+  try{
+   const action=$('action').value,reason=clean($('reason').value),next=new Map(drafts);
+   for(const r of editing){
+    const edit={accession:r.accession,token:r.token,action,reason};
+    if(action==='save'){
+     const v=structuredClone(effective(r));
+     for(const [id,key] of Object.entries(controls))if(touched.has(id))v[key]=$(id).type==='checkbox'?$(id).checked:clean($(id).value);
+     for(const k of Object.keys(api.metadata)){
+      if(!touched.has('meta_'+k))continue;
+      const text=clean($('meta_'+k).value);
+      if(!text||text===original(r,k))delete v.metadata[k];else v.metadata[k]=text;
+     }
+     check(JSON.stringify(v)!==JSON.stringify(value(r)),r.accession+' has no changes. Edit a field or choose another decision.');
+     edit.value=v;
+    }
+    api.validEdit(edit,r);next.set(r.accession,edit);
+   }
+   api.proposal(context,byAcc,next,requestId);
+   drafts.clear();for(const [key,edit] of next)drafts.set(key,edit);
+   stale=stale.filter(e=>!drafts.has(e.accession));
+   refreshAfterEdit();
+   notice(sum(editing.length,'draft')+' saved in this browser. Review before submitting.');
+  }catch(e){write('editorError',e.message);$('editorError').scrollIntoView({block:'nearest'})}
+ };
+ function ready(){
+  const connected=!!auth?.account();
+  write('save',!auth?'Preview only':busy?'Saving…':connected?'Save request to GitHub':'Connect GitHub');
+  $('save').hidden=!!context.preview;
+  $('confirmed').parentElement.hidden=!!context.preview;
+  $('save').disabled=busy||!drafts.size||!!stale.length||!auth||!$('confirmed').checked;
+  $('confirmed').disabled=busy;
+  for(const b of $('review').querySelectorAll('[data-close],#changes button'))b.disabled=busy;
+ }
+ auth?.subscribe(ready);$('confirmed').onchange=ready;
+ $('review').oncancel=e=>{if(busy)e.preventDefault()};
+ function preview(){
+  if(!drafts.size&&!stale.length){$('review').close();return}
+  const changes=$('changes');changes.replaceChildren();$('confirmed').checked=false;
+  const groups=new Map();
+  for(const e of drafts.values()){
+   const label=e.value?describe(e.value):api.actions[e.action];groups.set(label,(groups.get(label)||0)+1);
+   const r=byAcc.get(e.accession),item=add(changes,'div',undefined,'item'),top=add(item,'div',undefined,'row');
+   add(top,'strong',e.accession);badge(top,e.action==='save'?'Update':api.actions[e.action],e.action==='exclude'?'excluded':'draft');
+   button(top,'Edit',()=>editor([r]));
+   button(top,'Remove',()=>{drafts.delete(e.accession);refreshAfterEdit()});
+   showChange(item,r.current,api.decision(r,e));
+   const impact=api.impact(context,r,e);
+   add(item,'p',impact.text,impact.removal?'warning':'');
+   add(item,'small','Reason - '+e.reason);
+  }
+  for(const edit of stale){
+   const item=add(changes,'div',undefined,'item');
+   add(item,'strong',edit.accession+' changed. Start a new draft after reviewing the current record.','error');
+   add(item,'p',(edit.value?describe(edit.value):api.actions[edit.action])+' - '+edit.reason);
+   button(item,'Remove outdated draft',()=>{stale=stale.filter(e=>e!==edit);refreshAfterEdit()});
+  }
+  write('impact',sum(drafts.size,'decision')+' on dev. '+[...groups].map(([key,n])=>key+' × '+n).join(', '));
+  statusText('confirmStatus',!auth?'Preview only. Open the Candidates website to submit.':
+   stale.length?'Resolve outdated drafts before saving.':'GitHub Actions validates the entire request before applying it.',!!stale.length);
+  ready();show('review');
+ }
+ $('preview').onclick=preview;
+ $('exportDrafts').onclick=()=>download('Unclassified-drafts.json',JSON.stringify({release:context.release,revision:context.revision,
+   edits:[...drafts.values()],outdated:stale},null,2)+'\n','application/json');
+ $('save').onclick=async()=>{
+  if(busy||!$('confirmed').checked||!auth||stale.length)return;
+  if(!auth.account()){$('githubSignIn').click();return}
+  busy=true;ready();statusText('confirmStatus','Checking the request on dev…');
+  try{
+   const payload=api.proposal(context,byAcc,drafts,requestId);
+   const url=await api.submit(payload,auth);
+   requests.push(payload);persist(':submitted',requests);
+   for(const edit of payload.edits)pending.set(edit.accession,payload.request_id);
+   drafts.clear();saveDrafts();fresh();selection.clear();$('review').close();
+   notice('Submitted for validation. ');
+   link($('notice'),url,'View request');$('notice').append(' - ');link($('notice'),api.workflow,'Check GitHub Actions');
+  }catch(e){statusText('confirmStatus',e.message,true)}
+  finally{busy=false;ready();render()}
+ };
+ write('release',(context.preview?'Preview - ':'')+context.release);
+ write('summary',sum(rows.length,'ORF1 record')+' for manual review. Predictions are provisional. Select an accession to inspect the evidence.');
+ write('storage','Drafts stay in this browser until submitted. Saved decisions are shown once processing completes.');
+ if(stale.length)notice('Some drafts refer to older records. Review these drafts before submitting.',true);
+ else if(requests.some(s=>receipt(s.request_id)?.status==='failed'))notice('A submitted request failed. See History for details and draft recovery.',true);
+ else if(pending.size){notice('A request is waiting for confirmation. ');link($('notice'),api.workflow,'Check GitHub Actions')}
+ else if(requests.some(s=>receipt(s.request_id)?.status==='applied'))notice('Your saved decisions are reflected in History.');
+ render();$('results').scrollTop=scope.y||0;$('results').scrollLeft=scope.x||0;
+ if(scope.scroll)window.scrollTo(0,scope.scroll);
+ const search=new URLSearchParams(location.search);
+ const target=search.get('accession')||location.hash.slice(1);
+ if(byAcc.has(target))details(byAcc.get(target));
+})();
+</script>
+</html>

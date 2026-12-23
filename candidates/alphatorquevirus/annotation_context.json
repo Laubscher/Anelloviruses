@@ -32375,6 +32375,6 @@
   },
   "request_path": ".github/requests/candidate-annotations/Alphatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "44e15d4e92b0eaf494fd10347666ae9e05adb7f717ace62bf379784610a343ff",
+  "state_sha256": "db80164a45f8a8ed6c041ec8c972471ab520f6066676e89a10867cc70a62abe8",
   "target_version": "2026.2"
 }

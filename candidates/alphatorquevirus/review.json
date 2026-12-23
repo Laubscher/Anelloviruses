@@ -182,13 +182,13 @@
   "records": {
     "0037704e9aeb3e55929f97947806200a5415bf77df7715b0aafb8a7d91b7aad4": {
       "accession": "OZ258651",
-      "file_sha256": "569f9c1f2f119cfed132733edcb83ef8715fcc9e1ae7426b2c54511a4c1b8f56",
       "headers": [
         "OZ258651.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -196,19 +196,20 @@
         "partial_orf1_3prime+no_complete_ORF"
       ],
       "registry_status_at_hold": "review",
-      "sequence_file": "sequences/2f7fc85f024181e9d79d410546e78658605fc2ac21d834f4eb24b87658e8d9be.fasta",
+      "sequence_file": "",
+      "sequence_length": 1631,
       "sequence_sha256": "2f7fc85f024181e9d79d410546e78658605fc2ac21d834f4eb24b87658e8d9be",
       "status": "open"
     },
     "05a66b412eae40aafe095dd2817ae94fa85f4ac58eda15ee1351a44b5f0289b2": {
       "accession": "OZ258638",
-      "file_sha256": "8703de705c90a3e385721d1f61f583fc389c0d321312e223096a197d093345e1",
       "headers": [
         "OZ258638.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -216,7 +217,8 @@
         "partial_orf1_3prime+no_complete_ORF"
       ],
       "registry_status_at_hold": "review",
-      "sequence_file": "sequences/0f748389837801e1f7787d5c3860df3feaf8a172f7a81d979f76856ea74ec215.fasta",
+      "sequence_file": "",
+      "sequence_length": 1628,
       "sequence_sha256": "0f748389837801e1f7787d5c3860df3feaf8a172f7a81d979f76856ea74ec215",
       "status": "open"
     },
@@ -245,13 +247,13 @@
     },
     "0a74974fb3ad090e16c8b7ba924dca24761954f4bc776203bd69ee0ee7454e35": {
       "accession": "OZ258637",
-      "file_sha256": "53a9d69fb87b314fccb0e451c9c6c6a3bdd118823d0be9b8a6a2ad9b002b1971",
       "headers": [
         "OZ258637.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -259,7 +261,8 @@
         "partial_orf1_3prime+no_complete_ORF"
       ],
       "registry_status_at_hold": "review",
-      "sequence_file": "sequences/3d320a2e4fe0e3f992ba48a2b45c144899a78f5f3fd0fc35b651e792152f43c1.fasta",
+      "sequence_file": "",
+      "sequence_length": 1796,
       "sequence_sha256": "3d320a2e4fe0e3f992ba48a2b45c144899a78f5f3fd0fc35b651e792152f43c1",
       "status": "open"
     },
@@ -285,13 +288,13 @@
     },
     "0efa62a577adc26361f911f4da194e0819e6f956d25e439a8692905cb47b9bd5": {
       "accession": "OZ258666",
-      "file_sha256": "6882073ba68cdcf45f96bab4a6035a72408733f79c7934ce294a903d53b34891",
       "headers": [
         "OZ258666.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -299,7 +302,8 @@
         "partial_orf1_3prime+no_complete_ORF"
       ],
       "registry_status_at_hold": "review",
-      "sequence_file": "sequences/b6b361a1aaa629012f7c03715c1bbb2c9564657a65b5884c8f39e86dd9e41418.fasta",
+      "sequence_file": "",
+      "sequence_length": 1698,
       "sequence_sha256": "b6b361a1aaa629012f7c03715c1bbb2c9564657a65b5884c8f39e86dd9e41418",
       "status": "open"
     },
@@ -495,13 +499,13 @@
     },
     "30b0d34209537dbe5759a410b1ccb4e2b595bcda6a5c963ce7f242943f6c64d1": {
       "accession": "MT010525",
-      "file_sha256": "8ac80ab677e23085ad724c6202f7a7d011b96c5f1193b26bac2c599bfb877d18",
       "headers": [
         "MT010525.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -509,7 +513,8 @@
         "partial_orf1_3prime+no_complete_ORF"
       ],
       "registry_status_at_hold": "review",
-      "sequence_file": "sequences/8191aed109cb2913ff39c5b1312cfb565489adc330e2cc8bafbafd08731d3d05.fasta",
+      "sequence_file": "",
+      "sequence_length": 1751,
       "sequence_sha256": "8191aed109cb2913ff39c5b1312cfb565489adc330e2cc8bafbafd08731d3d05",
       "status": "open"
     },
@@ -619,13 +624,13 @@
     },
     "5872a1a91937fd7926571ad1429de48318cfbefc4d2d420d6d5c1e681f88c38d": {
       "accession": "MT010527",
-      "file_sha256": "c498e772304d05d39548ee19b28ebe95566c7e5a6a105cbf363dca44e770618f",
       "headers": [
         "MT010527.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -633,7 +638,8 @@
         "no_complete_ORF"
       ],
       "registry_status_at_hold": "processed",
-      "sequence_file": "sequences/8a516281b655579b8090e49067e24c388ea2ec3ad0fb68996b27214b4d014004.fasta",
+      "sequence_file": "",
+      "sequence_length": 1576,
       "sequence_sha256": "8a516281b655579b8090e49067e24c388ea2ec3ad0fb68996b27214b4d014004",
       "status": "open"
     },
@@ -671,13 +677,13 @@
     },
     "6e4b92bdd86256604333700303babcf5e72a49e3228ec6411385c30efe37c4c2": {
       "accession": "MN893311",
-      "file_sha256": "2f023db37c518b2f84e1ee0b21cacc3f876db79e7da5603b0914886219f53b86",
       "headers": [
         "MN893311.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -685,7 +691,8 @@
         "partial_orf1_5prime+no_complete_ORF"
       ],
       "registry_status_at_hold": "review",
-      "sequence_file": "sequences/2d37fbbd81cb9a8b09e52aaad445e2fe3159e46567c0a230c6fe57e384666400.fasta",
+      "sequence_file": "",
+      "sequence_length": 1540,
       "sequence_sha256": "2d37fbbd81cb9a8b09e52aaad445e2fe3159e46567c0a230c6fe57e384666400",
       "status": "open"
     },
@@ -837,13 +844,13 @@
     },
     "86facd41d2c2fb64610e0844349f67ea13e8b3246eda590725c2d001a8f17f34": {
       "accession": "OZ258611",
-      "file_sha256": "6c1a090f0ca6ae5c0aeb4f2896b485a251afceba035780c5fc5f636d4f1ce0e7",
       "headers": [
         "OZ258611.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -851,19 +858,20 @@
         "partial_orf1_3prime+no_complete_ORF"
       ],
       "registry_status_at_hold": "review",
-      "sequence_file": "sequences/0e7e61e24f5fc3f20dea63c3f6f808fae47750b78dbe7626532babc267b41dd6.fasta",
+      "sequence_file": "",
+      "sequence_length": 1565,
       "sequence_sha256": "0e7e61e24f5fc3f20dea63c3f6f808fae47750b78dbe7626532babc267b41dd6",
       "status": "open"
     },
     "8aea1bef71947b40fa2978a6520957079505abe83486ece6df09fd91c6b21797": {
       "accession": "MT010526",
-      "file_sha256": "9db1ffe56e4fcde98fe0ef048ce65cf0ed55b4f293f08c68af20b934c04b658c",
       "headers": [
         "MT010526.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -871,7 +879,8 @@
         "no_complete_ORF"
       ],
       "registry_status_at_hold": "processed",
-      "sequence_file": "sequences/eea0d7beef67fb0d1b4c1e47134fd475fc1888073598beeca3114a5a3051ef8b.fasta",
+      "sequence_file": "",
+      "sequence_length": 1749,
       "sequence_sha256": "eea0d7beef67fb0d1b4c1e47134fd475fc1888073598beeca3114a5a3051ef8b",
       "status": "open"
     },
@@ -920,13 +929,13 @@
     },
     "a12ab12f70df43c517386cd2978f401f0ca6d65ffd1b3cadb02f5273755e0b61": {
       "accession": "OZ258696",
-      "file_sha256": "d03c0f03d9ed5e78cd24161b97e33a21ea38f50c226dedf1601ef10f8ac8979f",
       "headers": [
         "OZ258696.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -934,19 +943,20 @@
         "partial_orf1_3prime+no_complete_ORF"
       ],
       "registry_status_at_hold": "review",
-      "sequence_file": "sequences/d6c9f9f18874b200eec2c548e8f15136e09fb432436896a0a4d7c6ac44a03b88.fasta",
+      "sequence_file": "",
+      "sequence_length": 1660,
       "sequence_sha256": "d6c9f9f18874b200eec2c548e8f15136e09fb432436896a0a4d7c6ac44a03b88",
       "status": "open"
     },
     "a1e21abf1c92ac42be2bf5a94b81018c972dc4192d915b357ecb03c9a7b64f49": {
       "accession": "KP296811",
-      "file_sha256": "3a4b4bd5274fb16e154713e278858bedb0da9c7a8c014e514c17ff01e092568a",
       "headers": [
         "KP296811.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -954,7 +964,8 @@
         "partial_orf1_both+no_complete_ORF"
       ],
       "registry_status_at_hold": "review",
-      "sequence_file": "sequences/b25fc73e88c39bf4bea7ca3a0a63f15ba66cb94d36963d25ae00d6e32bbe4785.fasta",
+      "sequence_file": "",
+      "sequence_length": 1533,
       "sequence_sha256": "b25fc73e88c39bf4bea7ca3a0a63f15ba66cb94d36963d25ae00d6e32bbe4785",
       "status": "open"
     },
@@ -1023,13 +1034,13 @@
     },
     "a8fe5faa86089448936aa2fea95985bb308f76f010d4789b46a3dc33d7f5cffa": {
       "accession": "OZ258746",
-      "file_sha256": "b83ffda2d5a2d52d786286f1b6debf8f4f3b2c27bea1179d5bab3ddba2d83357",
       "headers": [
         "OZ258746.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -1037,7 +1048,8 @@
         "no_complete_ORF"
       ],
       "registry_status_at_hold": "processed",
-      "sequence_file": "sequences/a19c98d082287c4d4d7908bce7974f62831730a33f0bca43a889bc98367ee0d9.fasta",
+      "sequence_file": "",
+      "sequence_length": 1745,
       "sequence_sha256": "a19c98d082287c4d4d7908bce7974f62831730a33f0bca43a889bc98367ee0d9",
       "status": "open"
     },
@@ -1089,13 +1101,13 @@
     },
     "b51cb8cddd165e858733be98e65a1403d492558910181bbb2d81acefed71f0ad": {
       "accession": "OZ258682",
-      "file_sha256": "4e46ea59bde29741b459fb3769f268f46d3f3384dc53d5368637d5bebdd75c40",
       "headers": [
         "OZ258682.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -1103,7 +1115,8 @@
         "partial_orf1_3prime+no_complete_ORF"
       ],
       "registry_status_at_hold": "review",
-      "sequence_file": "sequences/a70bd0791971713b9a585bc3e69cdb120fa0a0dba75919915792c6477b926466.fasta",
+      "sequence_file": "",
+      "sequence_length": 1779,
       "sequence_sha256": "a70bd0791971713b9a585bc3e69cdb120fa0a0dba75919915792c6477b926466",
       "status": "open"
     },
@@ -1187,13 +1200,13 @@
     },
     "bd93f292a05cd119e117db6732c98f0201668f0eebb5eb61cca303bc1b541345": {
       "accession": "OZ258677",
-      "file_sha256": "bf995534166ee5a77feac9a693dd437b83af3a8049e71138794446b9199c7379",
       "headers": [
         "OZ258677.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -1201,7 +1214,8 @@
         "partial_orf1_3prime+no_complete_ORF"
       ],
       "registry_status_at_hold": "review",
-      "sequence_file": "sequences/80730855cba314732cacfcba4371dd9c802169efa858c35c13656424ac33e64e.fasta",
+      "sequence_file": "",
+      "sequence_length": 1582,
       "sequence_sha256": "80730855cba314732cacfcba4371dd9c802169efa858c35c13656424ac33e64e",
       "status": "open"
     },
@@ -1250,13 +1264,13 @@
     },
     "cb009ef14c62c667801bad34af2b9dfac2cd1eacb69f53c77d6e5fc3546b9301": {
       "accession": "MT010528",
-      "file_sha256": "a01955f8f1c5815edf932e35a421e291112f2cf65d3eca02aff43088ac9aa858",
       "headers": [
         "MT010528.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -1264,19 +1278,20 @@
         "no_complete_ORF"
       ],
       "registry_status_at_hold": "processed",
-      "sequence_file": "sequences/46ce52da668763f73fe3bb34e21ad17abccd8de8a730f23793017ded6cc53f41.fasta",
+      "sequence_file": "",
+      "sequence_length": 1701,
       "sequence_sha256": "46ce52da668763f73fe3bb34e21ad17abccd8de8a730f23793017ded6cc53f41",
       "status": "open"
     },
     "d7d59c8c9c6da46d30cc21e865c621736f5d35de8580ac8ef13c1f56486f6fa8": {
       "accession": "OZ258787",
-      "file_sha256": "dfacff4a68fa669a1515934f30b481459d1cc3163aa37e39bfced1d28990275d",
       "headers": [
         "OZ258787.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -1284,7 +1299,8 @@
         "partial_orf1_3prime+no_complete_ORF"
       ],
       "registry_status_at_hold": "review",
-      "sequence_file": "sequences/e09a08885f58ea52a3c9b676d2cf67916cda675458abc8fb851c974211f38c35.fasta",
+      "sequence_file": "",
+      "sequence_length": 1726,
       "sequence_sha256": "e09a08885f58ea52a3c9b676d2cf67916cda675458abc8fb851c974211f38c35",
       "status": "open"
     },
@@ -1321,13 +1337,13 @@
     },
     "d96c79a09a46ac6db7f2f4564f5c4a033d3e32fbccce532008ea479d8237614c": {
       "accession": "OZ258614",
-      "file_sha256": "bee11c1c1cbd7c1950a57556373f47c4f8841c24f2eb963466678900512bc7de",
       "headers": [
         "OZ258614.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -1335,7 +1351,8 @@
         "no_complete_ORF"
       ],
       "registry_status_at_hold": "processed",
-      "sequence_file": "sequences/e5cd92c8856015a8cb586117dda04694c53f4499b03953ad684582fcc18c9618.fasta",
+      "sequence_file": "",
+      "sequence_length": 1630,
       "sequence_sha256": "e5cd92c8856015a8cb586117dda04694c53f4499b03953ad684582fcc18c9618",
       "status": "open"
     },
@@ -1407,13 +1424,13 @@
     },
     "e4b42437aad08bd822bab12ec94e503ead624b3c5a49edab3c360343a3a8e6ba": {
       "accession": "OZ258671",
-      "file_sha256": "971ef28c2582fdeb1b8a8c2608c403efc82910182d239e4a33d8b3326ce8d412",
       "headers": [
         "OZ258671.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -1421,19 +1438,20 @@
         "no_complete_ORF"
       ],
       "registry_status_at_hold": "processed",
-      "sequence_file": "sequences/a692c2b7b0335714bd7bd47ec28bef13014a4fd6c55844f5b781e39eaa150f24.fasta",
+      "sequence_file": "",
+      "sequence_length": 1504,
       "sequence_sha256": "a692c2b7b0335714bd7bd47ec28bef13014a4fd6c55844f5b781e39eaa150f24",
       "status": "open"
     },
     "e7398fd17cc6caa2aca946f545410e231dc408892847fdc2391e6707727c7027": {
       "accession": "KP296841",
-      "file_sha256": "624241be799642b88c7d65f7c206603056df6e4110f45175da33e3eef4c29648",
       "headers": [
         "KP296841.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -1441,19 +1459,20 @@
         "partial_orf1_both+no_complete_ORF"
       ],
       "registry_status_at_hold": "review",
-      "sequence_file": "sequences/3d66771b5ae23f67e0b6d1f69f63ad3d0f2f38b0b2e0ada806c4ae5b22d8fd5e.fasta",
+      "sequence_file": "",
+      "sequence_length": 1623,
       "sequence_sha256": "3d66771b5ae23f67e0b6d1f69f63ad3d0f2f38b0b2e0ada806c4ae5b22d8fd5e",
       "status": "open"
     },
     "e8854ca6ba8e0cd14e320ab189b9263f1c0fa5967461c56974458eaf0a1f550e": {
       "accession": "OZ258699",
-      "file_sha256": "7b98944b4937e14880b5039c967368a1dd96189ea5cfc4e2939bc84c237a1dd0",
       "headers": [
         "OZ258699.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -1461,19 +1480,20 @@
         "partial_orf1_3prime+no_complete_ORF"
       ],
       "registry_status_at_hold": "review",
-      "sequence_file": "sequences/f5aace1208747cdd72d42c59e12b32f7528734d6858a36d1213cff91c831ba17.fasta",
+      "sequence_file": "",
+      "sequence_length": 1659,
       "sequence_sha256": "f5aace1208747cdd72d42c59e12b32f7528734d6858a36d1213cff91c831ba17",
       "status": "open"
     },
     "eb488f21fcc9b04ac419a98374b0555236eb503feeb1953bc50a2ed156bdff1a": {
       "accession": "OZ258668",
-      "file_sha256": "54e1a20ca68cb7d76e560d645333af342962815927534abf0a281e1f7055fe79",
       "headers": [
         "OZ258668.1"
       ],
       "kinds": [
         "download"
       ],
+      "metadata_only": true,
       "origins": [
         "b0069f202e9ce32621216a7f4867e5537a98c946f17817fbd4c003a187a5a667"
       ],
@@ -1481,7 +1501,8 @@
         "no_complete_ORF"
       ],
       "registry_status_at_hold": "processed",
-      "sequence_file": "sequences/707c39d54220eac61a76a693994c9abe5ca5c4d29f9b04157e1c3b5d8d19767b.fasta",
+      "sequence_file": "",
+      "sequence_length": 1601,
       "sequence_sha256": "707c39d54220eac61a76a693994c9abe5ca5c4d29f9b04157e1c3b5d8d19767b",
       "status": "open"
     },
