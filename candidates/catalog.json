@@ -276,17 +276,27 @@
       "tree_status": "current"
     },
     "Hetorquevirus": {
-      "all_sequences_sha256": "09e4a5b1d2616a02af013dc1ed90c14db2135916127984c99a48dbfdac4722f9",
-      "generation": 2,
+      "all_sequences_sha256": "11cfb0e053cbd3bd4af3ba5e194d5f42cdb54d7ec241f2d395e1192c9aca387a",
+      "generation": 3,
       "open_review": 0,
-      "producer_commit": "c25061610a09cb48687349863b4fb12adcd617f9",
+      "producer_commit": "ea348766e74d1daed5e5d5b4a83fb4047f97c778",
+      "representative_alignments": {
+        "count": 10,
+        "omitted": [],
+        "representatives_sha256": "5bac7b97204223382861bdd7dc9e0f42b66366580245d177c62916e0be932ffc",
+        "sha256": {
+          "aa": "a250af3a4e0c9c6dc09c71779e56aec800c6f650b1c24ac654d35b9a2b00e07e",
+          "nt": "e72072a15008bd5a7eb3956870856e05aefa9c7132b08c2301c61c7779d5c11f"
+        },
+        "state_sha256": "cdc85a92b1b043b83b59eeaeb7b79fc7dd640102bc1bf2d853f0568526ce2404"
+      },
       "representatives": 10,
       "representatives_sha256": "5bac7b97204223382861bdd7dc9e0f42b66366580245d177c62916e0be932ffc",
-      "sequences": 85,
-      "state_sha256": "fe9c54e98a49e71a93adf86dc4dabb8d9508a609c8449c88719edb54428515b7",
-      "target_version": "2025.4",
-      "tree_generation": 2,
-      "tree_snapshot_sha256": "a75f4372f3e7d1f755aa03472f5a51edfb0774d9a18edb23d5ddb863b92d74ae",
+      "sequences": 87,
+      "state_sha256": "cdc85a92b1b043b83b59eeaeb7b79fc7dd640102bc1bf2d853f0568526ce2404",
+      "target_version": "2026.2",
+      "tree_generation": 3,
+      "tree_snapshot_sha256": "e973245e0545d37f9ca209c13a2e65ae1e2ed6dbfbf55b37572d2353ebefa3d4",
       "tree_status": "current"
     },
     "Lamedtorquevirus": {

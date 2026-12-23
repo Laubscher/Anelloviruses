@@ -127,8 +127,8 @@
       }
     },
     "MN769899": {
-      "cluster_sha256": "59e4abc565cdf982392cc223d67b897d2b62bd4afdf7be9f9bab52f75110c8ef",
-      "count": 15,
+      "cluster_sha256": "0a7b941c8e75f18184606aba8cf28227f5c9fea2e44cb8ac79cf74a5e0b2d5f0",
+      "count": 17,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
@@ -149,7 +149,9 @@
         "MN774612",
         "MN774828",
         "OZ258776",
-        "OZ258988"
+        "OZ258988",
+        "PZ726560",
+        "PZ726655"
       ],
       "representative": "MN769899",
       "sequence_sha256": "0b15bf437ca4d8bd2207d95755269382bb9387f463f39c16eac9e1d535b3c010",
@@ -169,7 +171,9 @@
         "MN774612": "n/a",
         "MN774828": "n/a",
         "OZ258776": "n/a",
-        "OZ258988": "n/a"
+        "OZ258988": "n/a",
+        "PZ726560": "n/a",
+        "PZ726655": "n/a"
       }
     },
     "MN770270": {
@@ -332,7 +336,7 @@
     }
   },
   "conflicts": {},
-  "generation": 2,
+  "generation": 3,
   "genus": "Hetorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -420,11 +424,13 @@
     "PV860808": "Homo_sapiens",
     "PV860952": "Homo_sapiens",
     "PV861302": "Homo_sapiens",
+    "PZ726560": "Homo_sapiens",
+    "PZ726655": "Homo_sapiens",
     "PZ934725": "Homo_sapiens"
   },
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Hetorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "fe9c54e98a49e71a93adf86dc4dabb8d9508a609c8449c88719edb54428515b7",
-  "target_version": "2025.4"
+  "state_sha256": "cdc85a92b1b043b83b59eeaeb7b79fc7dd640102bc1bf2d853f0568526ce2404",
+  "target_version": "2026.2"
 }
