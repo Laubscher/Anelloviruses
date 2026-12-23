@@ -17197,8 +17197,8 @@
       }
     },
     "MN776881": {
-      "cluster_sha256": "98aa6d653d947084e43d6cdca17d4132bf1483b150e06e2cb86497a726c8beba",
-      "count": 7,
+      "cluster_sha256": "c5ee1b0a1a9c840d62e3a4576b50dfb246adedef2ffbafdbda931c50de76fba7",
+      "count": 6,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
@@ -17207,7 +17207,6 @@
       "members": [
         "MN776881",
         "MN779414",
-        "MN779423",
         "MN779425",
         "MN779434",
         "MN779463",
@@ -17219,7 +17218,6 @@
       "values": {
         "MN776881": "n/a",
         "MN779414": "n/a",
-        "MN779423": "n/a",
         "MN779425": "n/a",
         "MN779434": "n/a",
         "MN779463": "n/a",
@@ -22463,8 +22461,8 @@
       }
     },
     "MN777727": {
-      "cluster_sha256": "25d119ee8787ef660557d26f152a6ed15523431bcdd74a201286827e6f909878",
-      "count": 14,
+      "cluster_sha256": "5d87b17adb5fad6d4ad8184a007e5bbac7eb690954b08af69b9b2243f2a80f10",
+      "count": 12,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
@@ -22473,7 +22471,6 @@
       "members": [
         "BK069572",
         "MN777727",
-        "MN777876",
         "MN777973",
         "MN778060",
         "MN778069",
@@ -22481,7 +22478,6 @@
         "MN779535",
         "MN779545",
         "MN779554",
-        "MN779564",
         "MN779574",
         "MN779577",
         "PV861389"
@@ -22492,7 +22488,6 @@
       "values": {
         "BK069572": "n/a",
         "MN777727": "n/a",
-        "MN777876": "n/a",
         "MN777973": "n/a",
         "MN778060": "n/a",
         "MN778069": "n/a",
@@ -22500,7 +22495,6 @@
         "MN779535": "n/a",
         "MN779545": "n/a",
         "MN779554": "n/a",
-        "MN779564": "n/a",
         "MN779574": "n/a",
         "MN779577": "n/a",
         "PV861389": "n/a"
@@ -30961,20 +30955,22 @@
       }
     },
     "MN779453": {
-      "cluster_sha256": "e587dc39988d508457d05cd29b6234b51e6c689f3c26c79aac0aed495075afdd",
-      "count": 1,
+      "cluster_sha256": "6353aa61a0675cc3ec5525bbd17fa19c347d61ee612bdb4c26208397aeaddd12",
+      "count": 2,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
       ],
       "group": "B",
       "members": [
+        "MN779423",
         "MN779453"
       ],
       "representative": "MN779453",
       "sequence_sha256": "c0e2491893712a6292fb88dda673ac0567338ff6d705aed59034ac56c29b156a",
       "species": "Gammatorquevirus_homidi7",
       "values": {
+        "MN779423": "n/a",
         "MN779453": "n/a"
       }
     },
@@ -32339,26 +32335,28 @@
       }
     },
     "MN779635": {
-      "cluster_sha256": "d5255622b56d2e5c3928737e75b461abb4cc0b2d388ff28ccbc6dfaad2885844",
-      "count": 1,
+      "cluster_sha256": "ba080b9fa03ff19d1341bd53bca100a44302598f264a555cd7a74dda4207f194",
+      "count": 2,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
       ],
       "group": "B",
       "members": [
-        "MN779635"
+        "MN779635",
+        "MN779636"
       ],
       "representative": "MN779635",
       "sequence_sha256": "b7501d0485c8152af3121a4533f4a379f4493ba74c1374af50e269abde59109b",
       "species": "Gammatorquevirus_homidi2",
       "values": {
-        "MN779635": "n/a"
+        "MN779635": "n/a",
+        "MN779636": "n/a"
       }
     },
     "MN779638": {
-      "cluster_sha256": "6020059d115e5a6b9ed7b42708991cfb7e1e92222ecaaf068e7eebda5dfc6438",
-      "count": 17,
+      "cluster_sha256": "499243a10ed1d51808edf526c21e49c65954ed3da62caf2cd386aa665062e763",
+      "count": 16,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
@@ -32367,7 +32365,6 @@
       "members": [
         "MN779627",
         "MN779633",
-        "MN779636",
         "MN779638",
         "MN779687",
         "MN779692",
@@ -32389,7 +32386,6 @@
       "values": {
         "MN779627": "n/a",
         "MN779633": "n/a",
-        "MN779636": "n/a",
         "MN779638": "n/a",
         "MN779687": "n/a",
         "MN779692": "n/a",
@@ -33315,20 +33311,24 @@
       }
     },
     "MN779911": {
-      "cluster_sha256": "506c83211db44b1a42b6adfbd8e38dc61339b1428dca0fb66d2cf2b302629c68",
-      "count": 1,
+      "cluster_sha256": "0e97c4459a639f92749dba3602fdcda49bed35801a60eae1d5c970aed7562e70",
+      "count": 3,
       "genotype": "n/a",
       "genotypes": [
         "n/a"
       ],
       "group": "C",
       "members": [
+        "MN777876",
+        "MN779564",
         "MN779911"
       ],
       "representative": "MN779911",
       "sequence_sha256": "d5f60d90ebb8c46b836cd43e2882f5a379fa8a8192142eed9f0fd0e9f54eb905",
       "species": "Gammatorquevirus_homidi11",
       "values": {
+        "MN777876": "n/a",
+        "MN779564": "n/a",
         "MN779911": "n/a"
       }
     },
@@ -43320,7 +43320,7 @@
     }
   },
   "conflicts": {},
-  "generation": 16,
+  "generation": 19,
   "genus": "Gammatorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -49875,6 +49875,6 @@
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Gammatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "ebe0e856b0356dd20c7cdb960b2dc5ac6c5ba9ff15f666a58c544640ab7f2518",
+  "state_sha256": "deca8b8991f9ba71ce75dd65acc627ffc890f1e75c1b7687ee2f236a3237ecd5",
   "target_version": "2026.2"
 }

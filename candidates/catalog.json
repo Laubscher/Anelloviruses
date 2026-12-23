@@ -236,7 +236,7 @@
     },
     "Gammatorquevirus": {
       "all_sequences_sha256": "6d7eb3af8c2a201b3a65f004520eb65dffb1d6c97bd603f95c542d2929406e96",
-      "generation": 16,
+      "generation": 19,
       "groups": {
         "A": {
           "group": "A",
@@ -244,7 +244,7 @@
           "representatives": 839,
           "sequences": 2853,
           "status": "current",
-          "tree_generation": 16
+          "tree_generation": 19
         },
         "B": {
           "group": "B",
@@ -252,7 +252,7 @@
           "representatives": 651,
           "sequences": 2394,
           "status": "current",
-          "tree_generation": 16
+          "tree_generation": 19
         },
         "C": {
           "group": "C",
@@ -260,7 +260,7 @@
           "representatives": 265,
           "sequences": 905,
           "status": "current",
-          "tree_generation": 16
+          "tree_generation": 19
         },
         "D": {
           "group": "D",
@@ -268,7 +268,7 @@
           "representatives": 97,
           "sequences": 255,
           "status": "current",
-          "tree_generation": 16
+          "tree_generation": 19
         },
         "E": {
           "group": "E",
@@ -276,7 +276,7 @@
           "representatives": 22,
           "sequences": 103,
           "status": "current",
-          "tree_generation": 16
+          "tree_generation": 19
         },
         "NA": {
           "group": "NA",
@@ -284,11 +284,11 @@
           "representatives": 15,
           "sequences": 37,
           "status": "current",
-          "tree_generation": 16
+          "tree_generation": 19
         }
       },
-      "open_review": 195,
-      "producer_commit": "53f84aceb08fae430f8115d924f0290060291bfd",
+      "open_review": 0,
+      "producer_commit": "04dc6b522e7e3773ea165e8f1f5839d75e28eb0d",
       "representative_alignments": {
         "count": 1889,
         "omitted": [],
@@ -297,14 +297,14 @@
           "aa": "968c09a9569712d7ce278bb633206cff5ca5c50a3631c3ba4df8a8b1288af95d",
           "nt": "9b3f5b32d2162247fd2700decc4aaf25be00171d2491b03d4adfd6c29ca58d1e"
         },
-        "state_sha256": "ebe0e856b0356dd20c7cdb960b2dc5ac6c5ba9ff15f666a58c544640ab7f2518"
+        "state_sha256": "deca8b8991f9ba71ce75dd65acc627ffc890f1e75c1b7687ee2f236a3237ecd5"
       },
       "representatives": 1889,
       "representatives_sha256": "1657f030053951e4e5e6ce2ac2af31438d8dfec5ea729514103ef284be245288",
       "sequences": 6547,
-      "state_sha256": "ebe0e856b0356dd20c7cdb960b2dc5ac6c5ba9ff15f666a58c544640ab7f2518",
+      "state_sha256": "deca8b8991f9ba71ce75dd65acc627ffc890f1e75c1b7687ee2f236a3237ecd5",
       "target_version": "2026.2",
-      "tree_generation": 16,
+      "tree_generation": 19,
       "tree_snapshot_sha256": "8162624c387c21ee33a29d8e72fbc48a135aaeadc32b70398947dd3d3703b0d6",
       "tree_status": "current"
     },
