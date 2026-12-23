@@ -2754,6 +2754,12 @@
     "sequence_sha256": "ee9caaf86b221b4b455576df8a51411376de3293c728723dda83349176840b1f",
     "status": "eligible"
   },
+  "KP343839": {
+    "record_sha256": "64a0cc58e217199de23eae8f37a2215a19cc3c6d039f6ac0fd7724af1fc360ae",
+    "representative": "KP343839",
+    "sequence_sha256": "3b41b30eeb20d660ff72f73192a1126c4fb09af3dc173a224ced0ff347c76384",
+    "status": "eligible"
+  },
   "KP343841": {
     "record_sha256": "87d619d125e2cfa1076725b0c9c2dbc8a4befbe27b5e3a032ff13207b97f775a",
     "representative": "PP816366",

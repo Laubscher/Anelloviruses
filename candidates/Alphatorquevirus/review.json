@@ -154,6 +154,19 @@
           "start_nt": 43
         }
       ]
+    },
+    {
+      "accession": "AF122918",
+      "action": "correct_orf1",
+      "expected_state_sha256": "3ee6f03810664e2411a3a7249672be0d472aec7d57fa0756b74f04571175d8e5",
+      "genus": "Alphatorquevirus",
+      "note": "Restore the SCANellome source ambiguity codes R at ORF1 position 1355 and S at 1542, matching AF122918.1. Preserve the 2026.1 FASTA unchanged.",
+      "path": "src/db_Alphatorquevirus-A/Alphatorquevirus-homin1/AF122918.fasta",
+      "request_id": "67cd95c8-f192-5680-a783-73d7e9163197",
+      "review_id": "14d22202141bb94a66bda97aca62a5d27d8c6e031a03883dbc0a8498a490351c",
+      "revised_sha256": "4339eaadbca2f10b66daec2045600ddaa44896464b35af1b863ef7a227d8386f",
+      "sequence_sha256": "35b902d4d7b587da77774c7ba98ac2bd044afeb202fe94d4d3a6f6538d298bcd",
+      "was_representative": true
     }
   ],
   "genus": "Alphatorquevirus",
@@ -329,6 +342,38 @@
       "sequence_file": "sequences/5030a080c2521bc9946353619a6597d86af2ed08ee669654be3a2e65d7cd00a9.fasta",
       "sequence_sha256": "5030a080c2521bc9946353619a6597d86af2ed08ee669654be3a2e65d7cd00a9",
       "status": "open"
+    },
+    "14d22202141bb94a66bda97aca62a5d27d8c6e031a03883dbc0a8498a490351c": {
+      "accession": "AF122918",
+      "file_sha256": "b659062a2c65b1434e861cf84f8f61dab93cbc5f48856ce2edbb4e7f713f35f1",
+      "headers": [
+        "AF122918,GENUS=Alphatorquevirus,GROUP=1,SPECIES=Alphatorquevirus_homin1,GENOTYPE=A4,HOST=Homo_sapiens,ICTV=True"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "c5db1207e53f581941eab1acbcd71f93b55d156419fd42881532da52f0730713"
+      ],
+      "reasons": [
+        "historical_ambiguity_codes"
+      ],
+      "resolution": {
+        "accession": "AF122918",
+        "action": "correct_orf1",
+        "expected_state_sha256": "3ee6f03810664e2411a3a7249672be0d472aec7d57fa0756b74f04571175d8e5",
+        "genus": "Alphatorquevirus",
+        "note": "Restore the SCANellome source ambiguity codes R at ORF1 position 1355 and S at 1542, matching AF122918.1. Preserve the 2026.1 FASTA unchanged.",
+        "path": "src/db_Alphatorquevirus-A/Alphatorquevirus-homin1/AF122918.fasta",
+        "request_id": "67cd95c8-f192-5680-a783-73d7e9163197",
+        "review_id": "14d22202141bb94a66bda97aca62a5d27d8c6e031a03883dbc0a8498a490351c",
+        "revised_sha256": "4339eaadbca2f10b66daec2045600ddaa44896464b35af1b863ef7a227d8386f",
+        "sequence_sha256": "35b902d4d7b587da77774c7ba98ac2bd044afeb202fe94d4d3a6f6538d298bcd",
+        "was_representative": true
+      },
+      "sequence_file": "sequences/35b902d4d7b587da77774c7ba98ac2bd044afeb202fe94d4d3a6f6538d298bcd.fasta",
+      "sequence_sha256": "35b902d4d7b587da77774c7ba98ac2bd044afeb202fe94d4d3a6f6538d298bcd",
+      "status": "superseded"
     },
     "1618932a26c19829321e0c0bf39493a0da2e98f5c3fa6dd757277f42bd0d7b68": {
       "accession": "PV860904",

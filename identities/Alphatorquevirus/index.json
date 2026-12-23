@@ -29,9 +29,9 @@
     "pairs-00006.tsv": "8fde0ae5c055b6adbdc45d0b070de013e9288e79485f073e4c93d7c416892799"
   },
   "pair_count": 336505,
-  "record_count": 7056,
-  "records_sha256": "263bcdb46fad3b4a303c4c3eda028d8a50a05fc0169d70890f3d4882dc140d28",
+  "record_count": 7058,
+  "records_sha256": "93797d8cdc730f4a4a687849cdfac387d3f3bee55a35e9a03c336d7faa546e20",
   "schema": "scanellome-pairwise-v1",
-  "state_sha256": "3ee6f03810664e2411a3a7249672be0d472aec7d57fa0756b74f04571175d8e5",
+  "state_sha256": "722408745f00fb6143f95f6dbf2b5c75bb5b66e09273e264d35bcdae312a0378",
   "target_version": "2026.2"
 }

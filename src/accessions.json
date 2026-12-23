@@ -3208,7 +3208,7 @@
   "KP343836": {"status":"processed","reasons":["no_complete_orf1"],"in_database":false,"in_history":true,"sources":["apply"]},
   "KP343837": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
   "KP343838": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
-  "KP343839": {"status":"history_only","reasons":["unknown"],"in_database":false,"in_history":true,"sources":["acc.csv"]},
+  "KP343839": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
   "KP343840": {"status":"history_only","reasons":["unknown"],"in_database":false,"in_history":true,"sources":["acc.csv"]},
   "KP343841": {"status":"integrated","reasons":["record_present"],"in_database":true,"in_history":true,"sources":["acc.csv","database"]},
   "KP343842": {"status":"excluded","reasons":["invalid_orf"],"in_database":false,"in_history":true,"sources":["AC_badORF.txt","acc.csv"]},

@@ -3208,7 +3208,7 @@ KP343835	history_only	unknown	0	1	acc.csv
 KP343836	processed	no_complete_orf1	0	1	apply
 KP343837	integrated	record_present	1	1	acc.csv|database
 KP343838	integrated	record_present	1	1	acc.csv|database
-KP343839	history_only	unknown	0	1	acc.csv
+KP343839	integrated	record_present	1	1	acc.csv|database
 KP343840	history_only	unknown	0	1	acc.csv
 KP343841	integrated	record_present	1	1	acc.csv|database
 KP343842	excluded	invalid_orf	0	1	AC_badORF.txt|acc.csv
