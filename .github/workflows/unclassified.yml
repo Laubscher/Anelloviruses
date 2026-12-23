@@ -46,7 +46,9 @@ jobs:
           "$RUNNER_TEMP/curation/bin/python" -m pip install '.[trees,classification]' edlib
       - name: Verify the request and prepare the candidate changes
         id: apply
-        run: '"$RUNNER_TEMP/curation/bin/python" -m scanellome_db.unclassified_jobs'
+        run: |
+          "$RUNNER_TEMP/curation/bin/python" -I -c 'from scanellome_db._nt_fast import counts'
+          "$RUNNER_TEMP/curation/bin/python" -I -u -m scanellome_db.unclassified_jobs
       - name: Commit the entire decision or its failure receipt
         env:
           GH_TOKEN: ${{ github.token }}
