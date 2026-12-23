@@ -288,3 +288,19 @@ def test_queued_update_uses_the_new_base_and_preserves_dispatch_identity(jobs, r
     subprocess.run(["git", "clone", "-q", "--local", str(repo.root), str(work)], check=True)
     info = actions.finalize_candidates(work, last, restore=True)
     assert info["base_sha"] == base and info["origin_sha"] == origin
+
+
+def test_update_checkpoints_only_contain_the_source_inventory(jobs, monkeypatch):
+    def offline(source, genera, output, **kwargs):
+        return acquisition.collect(source, genera, output, client=Client(BLOCKED))
+
+    monkeypatch.setattr(candidate_cycle, "collect", offline)
+    first = jobs("prepare")
+    second = jobs("classify", first)
+    for folder in (first[0], second[0]):
+        compact = json.loads((folder / "input/download_inventory.json").read_bytes())
+        assert compact["Betatorquevirus.quarantine.fasta"]["records"]
+        assert not list((folder / "input").glob("*.fasta"))
+    with pytest.raises(ValueError, match="incomplete or have changed"):
+        jobs("assemble", second, tag="-changed", mutate=lambda out, _: (
+            out / "input/download_inventory.json").write_text("{}"))

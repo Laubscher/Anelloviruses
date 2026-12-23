@@ -113,6 +113,9 @@ def test_partial_cycle(registered, tmp_path, monkeypatch, valid):
     new = load_candidate(repo, G)
     entry = parse(repo.history.read_bytes())[A]
     history = json.loads(new["files"]["review.json"])["records"]
+    assert history[key]["metadata_only"] and not history[key]["sequence_file"]
+    assert history[key]["headers"] == [A + ".1"]
+    assert "sequences/" + history[key]["sequence_sha256"] + ".fasta" not in new["files"]
     if valid:
         assert entry.status == "integrated"
         assert history[key]["status"] == "superseded"
@@ -125,6 +128,14 @@ def test_partial_cycle(registered, tmp_path, monkeypatch, valid):
         expected = reason + "+no_complete_ORF" if valid is None else "start_no_complete_atg"
         assert history[key]["reasons"] == [expected]
         assert A in eligible_removals(G, new).values()
+        if valid is None:
+            from scanellome_db.review_edit import eligible_corrections
+            from scanellome_db.review_reasons import eligible_rechecks
+            from scanellome_db.candidate_pages import render_review
+            assert key not in eligible_rechecks(G, new)
+            assert key not in eligible_corrections(G, new, allow_missing_host=True)
+            page = render_review(G, new)
+            assert "Source metadata only" in page and f'data-remove="{key}"' in page
         assert history[key]["prior_holds"][0]["reasons"] == [reason]
         assert A.encode() not in new["files"]["all_sequences.fasta"]
     assert A not in CurationPolicy.load(repo.curation).genus_queue

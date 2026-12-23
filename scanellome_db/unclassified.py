@@ -34,8 +34,8 @@ def local_reader(root):
     return read
 
 
-def export(read):
-    """One verified ORF1 per open, sole no_hit. No reference or taxon is created."""
+def export(read, *, manual=()):
+    """One verified ORF1 per eligible hold, without creating a reference taxon."""
     read = lru_cache(maxsize=None)(read)
     raw = read(PREFIX + "review.json")
     if raw is None:
@@ -46,11 +46,21 @@ def export(read):
     registry = read("src/accessions.tsv")
     if registry is None:
         raise ValueError("Missing registry for Unclassified candidates")
-    routes = active_no_hits(read, parse(registry))
+    from .screening.host_review import HOLD
+    entries = parse(registry)
+    holds = {k for k, e in entries.items() if e == HOLD}
+    for key in manual:
+        from .registry import Entry
+        item = entries.get(key)
+        if not item or item.source != "unclassified_curation" or item.in_database or item.in_history:
+            raise ValueError("Conflicting manual ownership for " + key)
+        entries[key] = Entry("review", "no_hit", False, False, "apply")
+    routes = active_no_hits(read, entries)
     samples = validate_samples(json.loads(read(PREFIX + "samples.json") or b"{}"))
     rows, fasta = [], []
     for acc, key, row, items in sorted(_cases(review)):
-        if (routes.get(acc) != UNCLASSIFIED or row["reasons"] != ["no_hit"]
+        host_review = row["reasons"] == ["host_review"] and (acc in holds or acc in manual)
+        if (not host_review and (routes.get(acc) != UNCLASSIFIED or row["reasons"] != ["no_hit"])
                 or acc in review.get("monitored", {}) or acc.startswith("NODE_")):
             continue
         name = row["sequence_file"]
@@ -61,6 +71,10 @@ def export(read):
                     for header in item.get("headers", ()) if ACCESSION.fullmatch(header)
                     and accession(header) == acc}
         version = next(iter(versions)) if len(versions) == 1 else acc
+        if host_review:
+            version = row["source_version"]
+            if not ACCESSION.fullmatch(version) or accession(version) != acc:
+                raise ValueError("Invalid host review version")
         sample = samples.get(version, {})
         host = sample.get("source_host", "NA")
         tag = "_".join(host.split())
@@ -69,6 +83,10 @@ def export(read):
         rows.append(dict(accession=acc, version=version, length=len(seq), host=host,
                          country=sample.get("country"), date=sample.get("collection_date"),
                          isolate=sample.get("isolate")))
+        if host_review:
+            rows[-1].update(host_review=True, name=row.get("genbank_name", ""))
+        if row.get("genus_hint"):
+            rows[-1]["genus_hint"] = row["genus_hint"]
         fasta.append(f">{acc},GENUS=Unclassified,GROUP=n/a,SPECIES=Unclassified,"
                      f"GENOTYPE=n/a,HOST={tag},ICTV=False\n{seq}\n")
     data = "".join(fasta).encode("ascii")
@@ -95,23 +113,36 @@ def add_sources(rows, raw):
             row["study"] = sources[row["version"]]
 
 
-def attach(pages, files, read):
+def attach(pages, files, read, *, revision=None):
     """Refresh the listing and download together, outside all genus counts."""
     from .unclassified_view import link, render
 
     pages = Path(pages)
     if read(PREFIX + "review.json") is None and not (pages / DOWNLOAD).exists():
         return
-    rows, fasta = export(read)
-    add_sources(rows, read(SOURCES))
+    if revision:
+        from .unclassified_curation import inventory, unassigned_fasta
+        rows, context = inventory(read, revision)
+        fasta = unassigned_fasta(rows)
+        count = sum(row["current"]["status"] in ("open", "deferred") for row in rows)
+    else:
+        rows, fasta = export(read)
+        add_sources(rows, read(SOURCES))
+        count, context = len(rows), None
     files[DOWNLOAD] = fasta
-    files[LISTING] = render(rows).encode()
+    files[LISTING] = render(rows, context=context).encode()
     index = pages / INDEX
     if index.is_symlink() or index.parent.is_symlink():
         raise ValueError("Unsafe candidate index")
     if INDEX in files or index.is_file():
         original = files[INDEX].decode() if INDEX in files else index.read_text(encoding="utf-8")
-        files[INDEX] = link(original, len(rows)).encode()
+        page = link(original, count)
+        if revision and count:
+            download = '<a download href="Unclassified.fasta">Download FASTA</a>'
+            n = fasta.count(b">")
+            page = page.replace(download, download.replace("Download FASTA", f"Without a genus ({n:,}) - FASTA")
+                                if n else "")
+        files[INDEX] = page.encode()
 
 
 class CandidateDownload:
@@ -122,13 +153,14 @@ class CandidateDownload:
         self.snapshot = None
 
     def _inputs(self):
-        return self.service.git("ls-tree", "origin/dev", "--", "src/accessions.tsv", "candidates", SOURCES)
+        return self.service.git("ls-tree", "origin/dev", "--", "src/accessions.tsv", "candidates", SOURCES,
+                                "curation/unclassified", "config/unclassified_placements.json", "mirror/family.tsv")
 
     def plan(self, pages, files):
         self.snapshot = self._inputs()
         if self.snapshot:
             ref = self.service.git("rev-parse", "origin/dev").decode().strip()
-            attach(pages, files, lambda name: self.service.blob(ref, name))
+            attach(pages, files, lambda name: self.service.blob(ref, name), revision=ref)
         return files
 
     def verify(self):

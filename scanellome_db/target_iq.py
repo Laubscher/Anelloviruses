@@ -16,6 +16,7 @@ from .candidate_artifacts import REPOSITORY
 from .candidate_pages import group_of, tree_inputs, validate_state
 from .candidate_state import load_candidate, json_bytes, sha
 from .config import GENERA, GROUPS
+from .genus_overlay import species_totals
 from .repository import Repository
 from .tree_ignores import tree_review_sets
 from .visualization import dual_inference
@@ -115,6 +116,7 @@ def review(folder, request, revision, info, unique):
     report = dict(alignment="protein-x", genus=request["genus"], version=request["target_version"],
                   provenance={"revision": revision})
     record = candidate_record(folder, counts, report, datetime.now(timezone.utc).date().isoformat())
+    record["species"] = species_totals(record["species"])
     if record["iqtree"].get("engine", "IQ-TREE") != "IQ-TREE":
         raise ValueError("Expected IQ-TREE results")
     record["preview"] = dict(targeted=True, label="Targeted IQ-TREE review", source_label="input.fa",

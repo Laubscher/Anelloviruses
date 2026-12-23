@@ -42,6 +42,9 @@ def annotation_request_path(name):
 def queued_request_path(name):
     from .config import GENERA
 
+    if isinstance(name, str) and re.fullmatch(
+            r"\.github/requests/unclassified/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json", name):
+        return True
     if name in (".github/requests/beta-gamma.txt", ".github/requests/identity-pairs.json") or annotation_request_path(name):
         return True
     match = isinstance(name, str) and re.fullmatch(

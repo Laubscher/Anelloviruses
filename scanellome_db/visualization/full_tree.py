@@ -3,6 +3,7 @@ import io
 
 from Bio import Phylo
 
+from ..genus_overlay import species_totals
 from .trees import trait_scales, tree_record
 
 
@@ -147,7 +148,7 @@ def whole_record(check, records, descriptor, version, producer_commit):
         meta["description"] += " Pending tips are included in the full tree and omitted from the group check."
     dataset = {"version": "v2", "meta": meta, "tree": root}
     review_coloring(dataset, check)
-    return dict(name=genus, version=version, revision=producer_commit, species=dict(species),
+    return dict(name=genus, version=version, revision=producer_commit, species=species_totals(species),
                 n=len(info), r=len(reps), groups=check["groups"], preview=preview,
                 json=dataset, newick=check["newick"], **pair,
                 proposed_metadata={k: tags for k, (_, tags) in records.items()},

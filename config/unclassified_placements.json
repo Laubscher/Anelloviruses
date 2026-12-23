@@ -1,0 +1,965 @@
+{
+  "ON706336": {
+    "genus": "",
+    "group": "",
+    "method": "partial",
+    "reference_count": 0,
+    "version": "ON706336.1",
+    "sequence_sha256": "9e267bcf1797efacf1f0ec8ef80b10fefa5b4bee59b8ee3c874ca94aae3711b7",
+    "candidate": "",
+    "identities": []
+  },
+  "PX374564": {
+    "genus": "Thetatorquevirus",
+    "group": "",
+    "method": "clade",
+    "reference_count": 2,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Thetatorquevirus",
+      "group": "",
+      "anchors": [
+        "JN704611",
+        "MK012439",
+        "MK012446"
+      ],
+      "nearest": "MK012446",
+      "distance": 1.51743
+    },
+    "aa": {
+      "genus": "Thetatorquevirus",
+      "group": "",
+      "anchors": [
+        "JN704611",
+        "MK012439"
+      ],
+      "nearest": "MK012439",
+      "distance": 2.78435743
+    },
+    "version": "PX374564.1",
+    "sequence_sha256": "a3cb458bde7ef8bd38742e25d889087195893c96043b0d13425d284c29202776",
+    "candidate": "",
+    "identities": [
+      {
+        "reference": "JN704611",
+        "genus": "Thetatorquevirus",
+        "identity": 42.59,
+        "matches": 727,
+        "denominator": 1707
+      },
+      {
+        "reference": "MK012439",
+        "genus": "Thetatorquevirus",
+        "identity": 40.16,
+        "matches": 718,
+        "denominator": 1788
+      },
+      {
+        "reference": "MK012446",
+        "genus": "Thetatorquevirus",
+        "identity": 30.15,
+        "matches": 512,
+        "denominator": 1698
+      }
+    ]
+  },
+  "PX374565": {
+    "genus": "",
+    "group": "",
+    "method": "unresolved",
+    "reference_count": 0,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Thetatorquevirus",
+      "group": "",
+      "anchors": [
+        "JN704611",
+        "MK012439",
+        "MK012446"
+      ],
+      "nearest": "MK012446",
+      "distance": 1.56839633
+    },
+    "aa": null,
+    "version": "PX374565.1",
+    "sequence_sha256": "230b189437fe05c025578aff7177df56dc92c0359343baec0edd0a09349e5eed",
+    "candidate": "",
+    "identities": [
+      {
+        "reference": "JN704611",
+        "genus": "Thetatorquevirus",
+        "identity": 41.17,
+        "matches": 720,
+        "denominator": 1749
+      },
+      {
+        "reference": "MK012439",
+        "genus": "Thetatorquevirus",
+        "identity": 39.65,
+        "matches": 709,
+        "denominator": 1788
+      },
+      {
+        "reference": "MK012446",
+        "genus": "Thetatorquevirus",
+        "identity": 30.82,
+        "matches": 539,
+        "denominator": 1749
+      }
+    ]
+  },
+  "PX374566": {
+    "genus": "",
+    "group": "",
+    "method": "unresolved",
+    "reference_count": 0,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Thetatorquevirus",
+      "group": "",
+      "anchors": [
+        "JN704611",
+        "MK012439",
+        "MK012446"
+      ],
+      "nearest": "MK012446",
+      "distance": 1.56499499
+    },
+    "aa": null,
+    "version": "PX374566.1",
+    "sequence_sha256": "334b64344c621104d045e6590321a44ec8c065962b2fc0a69dcf7d9bd8fe57f7",
+    "candidate": "",
+    "identities": [
+      {
+        "reference": "JN704611",
+        "genus": "Thetatorquevirus",
+        "identity": 41.34,
+        "matches": 723,
+        "denominator": 1749
+      },
+      {
+        "reference": "MK012439",
+        "genus": "Thetatorquevirus",
+        "identity": 39.6,
+        "matches": 708,
+        "denominator": 1788
+      },
+      {
+        "reference": "MK012446",
+        "genus": "Thetatorquevirus",
+        "identity": 30.07,
+        "matches": 526,
+        "denominator": 1749
+      }
+    ]
+  },
+  "PX374567": {
+    "genus": "",
+    "group": "",
+    "method": "unresolved",
+    "reference_count": 0,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Thetatorquevirus",
+      "group": "",
+      "anchors": [
+        "JN704611",
+        "MK012439",
+        "MK012446"
+      ],
+      "nearest": "MK012446",
+      "distance": 1.56237696
+    },
+    "aa": null,
+    "version": "PX374567.1",
+    "sequence_sha256": "351f1229d217c440f80fee13d87d73a6bb1851b76e1957406da1fb43121e9e2d",
+    "candidate": "",
+    "identities": [
+      {
+        "reference": "JN704611",
+        "genus": "Thetatorquevirus",
+        "identity": 41.15,
+        "matches": 721,
+        "denominator": 1752
+      },
+      {
+        "reference": "MK012439",
+        "genus": "Thetatorquevirus",
+        "identity": 39.93,
+        "matches": 714,
+        "denominator": 1788
+      },
+      {
+        "reference": "MK012446",
+        "genus": "Thetatorquevirus",
+        "identity": 30.54,
+        "matches": 535,
+        "denominator": 1752
+      }
+    ]
+  },
+  "PX374568": {
+    "genus": "Thetatorquevirus",
+    "group": "",
+    "method": "clade",
+    "reference_count": 2,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Thetatorquevirus",
+      "group": "",
+      "anchors": [
+        "JN704611",
+        "MK012439",
+        "MK012446"
+      ],
+      "nearest": "MK012446",
+      "distance": 1.53470343
+    },
+    "aa": {
+      "genus": "Thetatorquevirus",
+      "group": "",
+      "anchors": [
+        "JN704611",
+        "MK012439"
+      ],
+      "nearest": "MK012439",
+      "distance": 2.79054177
+    },
+    "version": "PX374568.1",
+    "sequence_sha256": "d1f6c79fb68e838ad774a86dd5a4ba99e9c9a8d7862d26316ae93c5d480d7dc5",
+    "candidate": "",
+    "identities": [
+      {
+        "reference": "JN704611",
+        "genus": "Thetatorquevirus",
+        "identity": 40.99,
+        "matches": 723,
+        "denominator": 1764
+      },
+      {
+        "reference": "MK012439",
+        "genus": "Thetatorquevirus",
+        "identity": 38.65,
+        "matches": 691,
+        "denominator": 1788
+      },
+      {
+        "reference": "MK012446",
+        "genus": "Thetatorquevirus",
+        "identity": 31.07,
+        "matches": 548,
+        "denominator": 1764
+      }
+    ]
+  },
+  "PX620727": {
+    "genus": "Thetatorquevirus",
+    "group": "",
+    "method": "clade",
+    "reference_count": 2,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Thetatorquevirus",
+      "group": "",
+      "anchors": [
+        "JN704611",
+        "MK012439",
+        "MK012446"
+      ],
+      "nearest": "MK012446",
+      "distance": 1.470595
+    },
+    "aa": {
+      "genus": "Thetatorquevirus",
+      "group": "",
+      "anchors": [
+        "JN704611",
+        "MK012439"
+      ],
+      "nearest": "MK012439",
+      "distance": 2.56510735
+    },
+    "version": "PX620727.1",
+    "sequence_sha256": "b587812e2b6310e0d1e6db5deb7405de00e9f22ccbecd0abe21fac5956092f7b",
+    "candidate": "",
+    "identities": [
+      {
+        "reference": "JN704611",
+        "genus": "Thetatorquevirus",
+        "identity": 35.86,
+        "matches": 709,
+        "denominator": 1977
+      },
+      {
+        "reference": "MK012439",
+        "genus": "Thetatorquevirus",
+        "identity": 35.36,
+        "matches": 699,
+        "denominator": 1977
+      },
+      {
+        "reference": "MK012446",
+        "genus": "Thetatorquevirus",
+        "identity": 27.01,
+        "matches": 534,
+        "denominator": 1977
+      }
+    ]
+  },
+  "PX620728": {
+    "genus": "Thetatorquevirus",
+    "group": "",
+    "method": "clade",
+    "reference_count": 2,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Thetatorquevirus",
+      "group": "",
+      "anchors": [
+        "JN704611",
+        "MK012439",
+        "MK012446"
+      ],
+      "nearest": "MK012446",
+      "distance": 1.44191411
+    },
+    "aa": {
+      "genus": "Thetatorquevirus",
+      "group": "",
+      "anchors": [
+        "JN704611",
+        "MK012439"
+      ],
+      "nearest": "MK012439",
+      "distance": 2.55526307
+    },
+    "version": "PX620728.1",
+    "sequence_sha256": "82778389cd93862badce47f42de680eda15ee5971f61f2b92520de125de30fd8",
+    "candidate": "",
+    "identities": [
+      {
+        "reference": "JN704611",
+        "genus": "Thetatorquevirus",
+        "identity": 41.23,
+        "matches": 715,
+        "denominator": 1734
+      },
+      {
+        "reference": "MK012439",
+        "genus": "Thetatorquevirus",
+        "identity": 39.93,
+        "matches": 714,
+        "denominator": 1788
+      },
+      {
+        "reference": "MK012446",
+        "genus": "Thetatorquevirus",
+        "identity": 31.66,
+        "matches": 549,
+        "denominator": 1734
+      }
+    ]
+  },
+  "PZ016448": {
+    "genus": "Alphatorquevirus",
+    "group": "NA",
+    "method": "clade_and_study",
+    "reference_count": 4,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Alphatorquevirus",
+      "group": "NA",
+      "anchors": [
+        "AB041958",
+        "AB041959",
+        "KP296853",
+        "KP296854",
+        "KP296856",
+        "KP296857"
+      ],
+      "nearest": "KP296857",
+      "distance": 0.65468065
+    },
+    "aa": {
+      "genus": "Alphatorquevirus",
+      "group": "NA",
+      "anchors": [
+        "AB041958",
+        "AB041959",
+        "KP296856",
+        "KP296857"
+      ],
+      "nearest": "KP296857",
+      "distance": 1.10405066
+    },
+    "version": "PZ016448.1",
+    "sequence_sha256": "6928e5f5abc7ea45983bdecc3bc0507e30356252fc411600cde35e942ff48ef9",
+    "candidate": "Alphatorquevirus",
+    "identities": [
+      {
+        "reference": "KP296857",
+        "genus": "Alphatorquevirus",
+        "identity": 55.74,
+        "matches": 1224,
+        "denominator": 2196
+      },
+      {
+        "reference": "AB041958",
+        "genus": "Alphatorquevirus",
+        "identity": 47.34,
+        "matches": 1041,
+        "denominator": 2199
+      },
+      {
+        "reference": "KP296856",
+        "genus": "Alphatorquevirus",
+        "identity": 47.13,
+        "matches": 1028,
+        "denominator": 2181
+      },
+      {
+        "reference": "AB041959",
+        "genus": "Alphatorquevirus",
+        "identity": 46.91,
+        "matches": 1023,
+        "denominator": 2181
+      },
+      {
+        "reference": "KP296854",
+        "genus": "Alphatorquevirus",
+        "identity": 46.75,
+        "matches": 1070,
+        "denominator": 2289
+      },
+      {
+        "reference": "KP296853",
+        "genus": "Alphatorquevirus",
+        "identity": 46.55,
+        "matches": 1081,
+        "denominator": 2322
+      }
+    ]
+  },
+  "PZ016449": {
+    "genus": "Alphatorquevirus",
+    "group": "NA",
+    "method": "clade_and_study",
+    "reference_count": 4,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Alphatorquevirus",
+      "group": "NA",
+      "anchors": [
+        "AB041958",
+        "AB041959",
+        "KP296853",
+        "KP296854",
+        "KP296856",
+        "KP296857"
+      ],
+      "nearest": "KP296857",
+      "distance": 0.65426194
+    },
+    "aa": {
+      "genus": "Alphatorquevirus",
+      "group": "NA",
+      "anchors": [
+        "AB041958",
+        "AB041959",
+        "KP296856",
+        "KP296857"
+      ],
+      "nearest": "KP296857",
+      "distance": 1.1056663
+    },
+    "version": "PZ016449.1",
+    "sequence_sha256": "3b6f4ad4133e2233c7489cdc6ac60e092621050ca4a2ef610a8aaf3a975a428d",
+    "candidate": "Alphatorquevirus",
+    "identities": [
+      {
+        "reference": "KP296857",
+        "genus": "Alphatorquevirus",
+        "identity": 55.78,
+        "matches": 1225,
+        "denominator": 2196
+      },
+      {
+        "reference": "AB041958",
+        "genus": "Alphatorquevirus",
+        "identity": 47.48,
+        "matches": 1044,
+        "denominator": 2199
+      },
+      {
+        "reference": "KP296856",
+        "genus": "Alphatorquevirus",
+        "identity": 47.3,
+        "matches": 1033,
+        "denominator": 2184
+      },
+      {
+        "reference": "AB041959",
+        "genus": "Alphatorquevirus",
+        "identity": 46.84,
+        "matches": 1023,
+        "denominator": 2184
+      },
+      {
+        "reference": "KP296854",
+        "genus": "Alphatorquevirus",
+        "identity": 46.75,
+        "matches": 1070,
+        "denominator": 2289
+      },
+      {
+        "reference": "KP296853",
+        "genus": "Alphatorquevirus",
+        "identity": 46.43,
+        "matches": 1078,
+        "denominator": 2322
+      }
+    ]
+  },
+  "PZ016450": {
+    "genus": "Alphatorquevirus",
+    "group": "NA",
+    "method": "clade_and_study",
+    "reference_count": 2,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Alphatorquevirus",
+      "group": "NA",
+      "anchors": [
+        "AB041959",
+        "KP296856"
+      ],
+      "nearest": "KP296856",
+      "distance": 0.62359206
+    },
+    "aa": {
+      "genus": "Alphatorquevirus",
+      "group": "NA",
+      "anchors": [
+        "AB041959",
+        "KP296856"
+      ],
+      "nearest": "KP296856",
+      "distance": 0.99962706
+    },
+    "version": "PZ016450.1",
+    "sequence_sha256": "bd2ec8b849bea2c3af15c1fa7aeba8298525ecf7189ebebb6aa2defe0d363068",
+    "candidate": "Alphatorquevirus",
+    "identities": [
+      {
+        "reference": "KP296856",
+        "genus": "Alphatorquevirus",
+        "identity": 57.82,
+        "matches": 1249,
+        "denominator": 2160
+      },
+      {
+        "reference": "AB041959",
+        "genus": "Alphatorquevirus",
+        "identity": 57.5,
+        "matches": 1249,
+        "denominator": 2172
+      }
+    ]
+  },
+  "PZ016451": {
+    "genus": "Alphatorquevirus",
+    "group": "NA",
+    "method": "clade_and_study",
+    "reference_count": 2,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Alphatorquevirus",
+      "group": "NA",
+      "anchors": [
+        "KP296853",
+        "KP296854"
+      ],
+      "nearest": "KP296854",
+      "distance": 0.59162506
+    },
+    "aa": {
+      "genus": "Alphatorquevirus",
+      "group": "NA",
+      "anchors": [
+        "KP296853",
+        "KP296854"
+      ],
+      "nearest": "KP296853",
+      "distance": 1.0165009
+    },
+    "version": "PZ016451.1",
+    "sequence_sha256": "6ca7c12f3524ffe161d4f7338819ce6050f6b89167a9bb56ed6dbeb71f3b5773",
+    "candidate": "Alphatorquevirus",
+    "identities": [
+      {
+        "reference": "KP296854",
+        "genus": "Alphatorquevirus",
+        "identity": 58.42,
+        "matches": 1339,
+        "denominator": 2292
+      },
+      {
+        "reference": "KP296853",
+        "genus": "Alphatorquevirus",
+        "identity": 56.59,
+        "matches": 1314,
+        "denominator": 2322
+      }
+    ]
+  },
+  "PZ016452": {
+    "genus": "Alphatorquevirus",
+    "group": "NA",
+    "method": "clade_and_study",
+    "reference_count": 2,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Alphatorquevirus",
+      "group": "NA",
+      "anchors": [
+        "KP296853",
+        "KP296854"
+      ],
+      "nearest": "KP296853",
+      "distance": 0.72656309
+    },
+    "aa": {
+      "genus": "Alphatorquevirus",
+      "group": "NA",
+      "anchors": [
+        "KP296853",
+        "KP296854"
+      ],
+      "nearest": "KP296853",
+      "distance": 1.07562749
+    },
+    "version": "PZ016452.1",
+    "sequence_sha256": "9d2eee1628b14875997137d283c0a8ff70653094b1d5fdddfd484b9f0b25afe1",
+    "candidate": "Alphatorquevirus",
+    "identities": [
+      {
+        "reference": "KP296854",
+        "genus": "Alphatorquevirus",
+        "identity": 54.13,
+        "matches": 1239,
+        "denominator": 2289
+      },
+      {
+        "reference": "KP296853",
+        "genus": "Alphatorquevirus",
+        "identity": 52.89,
+        "matches": 1228,
+        "denominator": 2322
+      }
+    ]
+  },
+  "PZ016453": {
+    "genus": "Alphatorquevirus",
+    "group": "NA",
+    "method": "clade_and_study",
+    "reference_count": 2,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Alphatorquevirus",
+      "group": "NA",
+      "anchors": [
+        "KP296853",
+        "KP296854"
+      ],
+      "nearest": "KP296853",
+      "distance": 0.72743086
+    },
+    "aa": {
+      "genus": "Alphatorquevirus",
+      "group": "NA",
+      "anchors": [
+        "KP296853",
+        "KP296854"
+      ],
+      "nearest": "KP296853",
+      "distance": 1.08011348
+    },
+    "version": "PZ016453.1",
+    "sequence_sha256": "91389ea9f3f9e2aa3a263384a46e08b6bdc0abe24c9434383d2beabecd899bbb",
+    "candidate": "Alphatorquevirus",
+    "identities": [
+      {
+        "reference": "KP296854",
+        "genus": "Alphatorquevirus",
+        "identity": 54.17,
+        "matches": 1240,
+        "denominator": 2289
+      },
+      {
+        "reference": "KP296853",
+        "genus": "Alphatorquevirus",
+        "identity": 52.89,
+        "matches": 1228,
+        "denominator": 2322
+      }
+    ]
+  },
+  "PZ726337": {
+    "genus": "Alphatorquevirus",
+    "group": "",
+    "method": "clade_and_study",
+    "reference_count": 2,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Alphatorquevirus",
+      "group": "",
+      "anchors": [
+        "AB064607",
+        "AF435014"
+      ],
+      "nearest": "AF435014",
+      "distance": 0.54865369
+    },
+    "aa": {
+      "genus": "Alphatorquevirus",
+      "group": "",
+      "anchors": [
+        "AB041007",
+        "AB041957",
+        "AB049608",
+        "AF435014",
+        "AY666122",
+        "KJ082064"
+      ],
+      "nearest": "AF435014",
+      "distance": 0.90028598
+    },
+    "version": "PZ726337.1",
+    "sequence_sha256": "c5ee76f27bbbd1ff9536bca0f4c0bd3e36e9ce785fb857c7274499305bcc7cf8",
+    "candidate": "Alphatorquevirus",
+    "identities": [
+      {
+        "reference": "AF435014",
+        "genus": "Alphatorquevirus",
+        "identity": 62.03,
+        "matches": 1351,
+        "denominator": 2178
+      },
+      {
+        "reference": "AB041957",
+        "genus": "Alphatorquevirus",
+        "identity": 53.62,
+        "matches": 1184,
+        "denominator": 2208
+      },
+      {
+        "reference": "KJ082064",
+        "genus": "Alphatorquevirus",
+        "identity": 53.42,
+        "matches": 1178,
+        "denominator": 2205
+      },
+      {
+        "reference": "AB049608",
+        "genus": "Alphatorquevirus",
+        "identity": 53.16,
+        "matches": 1161,
+        "denominator": 2184
+      },
+      {
+        "reference": "AB064607",
+        "genus": "Alphatorquevirus",
+        "identity": 52.46,
+        "matches": 1174,
+        "denominator": 2238
+      },
+      {
+        "reference": "AY666122",
+        "genus": "Alphatorquevirus",
+        "identity": 52.28,
+        "matches": 1156,
+        "denominator": 2211
+      },
+      {
+        "reference": "AB041007",
+        "genus": "Alphatorquevirus",
+        "identity": 48.03,
+        "matches": 1111,
+        "denominator": 2313
+      }
+    ]
+  },
+  "PZ726383": {
+    "genus": "Hetorquevirus",
+    "group": "",
+    "method": "clade_and_study",
+    "reference_count": 2,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Hetorquevirus",
+      "group": "",
+      "anchors": [
+        "MN769225",
+        "MN769899"
+      ],
+      "nearest": "MN769899",
+      "distance": 0.4035352
+    },
+    "aa": {
+      "genus": "Hetorquevirus",
+      "group": "",
+      "anchors": [
+        "MN769225",
+        "MN769899"
+      ],
+      "nearest": "MN769899",
+      "distance": 0.67409056
+    },
+    "version": "PZ726383.1",
+    "sequence_sha256": "2f2a5cbb8c9754c3ddd0a6a92922cd8c79e4fdd5be20271689f6804902f15d19",
+    "candidate": "Hetorquevirus",
+    "identities": [
+      {
+        "reference": "MN769899",
+        "genus": "Hetorquevirus",
+        "identity": 68.25,
+        "matches": 1380,
+        "denominator": 2022
+      },
+      {
+        "reference": "MN769225",
+        "genus": "Hetorquevirus",
+        "identity": 62.41,
+        "matches": 1262,
+        "denominator": 2022
+      }
+    ]
+  },
+  "PZ726406": {
+    "genus": "Betatorquevirus",
+    "group": "K",
+    "method": "clade_and_study",
+    "reference_count": 5,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Betatorquevirus",
+      "group": "K",
+      "anchors": [
+        "JX134044",
+        "KF764701",
+        "KM259874",
+        "KY856742",
+        "MH648907"
+      ],
+      "nearest": "KY856742",
+      "distance": 0.79796181
+    },
+    "aa": {
+      "genus": "Betatorquevirus",
+      "group": "K",
+      "anchors": [
+        "JX134044",
+        "KF764701",
+        "KM259874",
+        "KY856742",
+        "MH017546",
+        "MH648907"
+      ],
+      "nearest": "KY856742",
+      "distance": 1.63270315
+    },
+    "version": "PZ726406.1",
+    "sequence_sha256": "fcd04f54d70353bff7b655bc0d0c6d6307f3dd0faa5f45b95b90d1e44a8e977d",
+    "candidate": "Betatorquevirus",
+    "identities": [
+      {
+        "reference": "MH017546",
+        "genus": "Betatorquevirus",
+        "identity": 54.79,
+        "matches": 1093,
+        "denominator": 1995
+      },
+      {
+        "reference": "KY856742",
+        "genus": "Betatorquevirus",
+        "identity": 54.48,
+        "matches": 1113,
+        "denominator": 2043
+      },
+      {
+        "reference": "KM259874",
+        "genus": "Betatorquevirus",
+        "identity": 54.34,
+        "matches": 1084,
+        "denominator": 1995
+      },
+      {
+        "reference": "JX134044",
+        "genus": "Betatorquevirus",
+        "identity": 53.69,
+        "matches": 1084,
+        "denominator": 2019
+      },
+      {
+        "reference": "KF764701",
+        "genus": "Betatorquevirus",
+        "identity": 53.68,
+        "matches": 1071,
+        "denominator": 1995
+      },
+      {
+        "reference": "MH648907",
+        "genus": "Betatorquevirus",
+        "identity": 53.13,
+        "matches": 1060,
+        "denominator": 1995
+      }
+    ]
+  },
+  "PZ726730": {
+    "genus": "Hetorquevirus",
+    "group": "",
+    "method": "clade_and_study",
+    "reference_count": 2,
+    "batch": "batch-1",
+    "nt": {
+      "genus": "Hetorquevirus",
+      "group": "",
+      "anchors": [
+        "MN769225",
+        "MN769899"
+      ],
+      "nearest": "MN769899",
+      "distance": 0.40401263
+    },
+    "aa": {
+      "genus": "Hetorquevirus",
+      "group": "",
+      "anchors": [
+        "MN769225",
+        "MN769899"
+      ],
+      "nearest": "MN769899",
+      "distance": 0.67582719
+    },
+    "version": "PZ726730.1",
+    "sequence_sha256": "3598169f0c7811e7bef44465c824439a7c0d5f335be2dbaeacdc2fc6a8675397",
+    "candidate": "Hetorquevirus",
+    "identities": [
+      {
+        "reference": "MN769899",
+        "genus": "Hetorquevirus",
+        "identity": 68.2,
+        "matches": 1379,
+        "denominator": 2022
+      },
+      {
+        "reference": "MN769225",
+        "genus": "Hetorquevirus",
+        "identity": 62.36,
+        "matches": 1261,
+        "denominator": 2022
+      }
+    ]
+  }
+}

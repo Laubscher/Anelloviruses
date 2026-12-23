@@ -28,7 +28,7 @@ def _digest(text):
     return sha256(text.encode("ascii")).hexdigest()
 
 
-def _infer(records, threads, deadline):
+def _infer(records, threads, deadline, *, paired=False):
     """Use the candidate aligner and a bounded IQ-TREE 2 search for ordering."""
     from ..iq_engine import _run
 
@@ -47,12 +47,20 @@ def _infer(records, threads, deadline):
         _run([sys.executable, "-m", "scanellome_db.iq_engine", str(work), str(threads)],
              Path(__file__).resolve().parents[2],
              dict(env, PYTHONPATH=os.pathsep.join(filter(None, sys.path))), deadline)
-        args = ["-s", "aligned-codons.fasta", "--seqtype", "DNA", "-m", "GTR+F+G4",
-                "-nt", str(threads), "-seed", str(SEED), "-fast", "--prefix", "guide"]
-        _run([iq, *args], work, env, deadline, capture=True)
-        tree = (work / "guide.treefile").read_text(encoding="ascii").strip()
-        return dict(molecule="nt", input_sha256=sha256(payload).hexdigest(),
-                    tree_sha256=_digest(tree), newick=tree, iqtree=version.splitlines()[0], argv=args)
+
+        def infer(molecule, alignment, seqtype, model, prefix):
+            args = ["-s", alignment, "--seqtype", seqtype, "-m", model,
+                    "-nt", str(threads), "-seed", str(SEED), "-fast", "--prefix", prefix]
+            _run([iq, *args], work, env, deadline, capture=True)
+            tree = (work / (prefix + ".treefile")).read_text(encoding="ascii").strip()
+            return dict(molecule=molecule, input_sha256=sha256(payload).hexdigest(),
+                        tree_sha256=_digest(tree), newick=tree, iqtree=version.splitlines()[0], argv=args)
+
+        nt = infer("nt", "aligned-codons.fasta", "DNA", "GTR+F+G4", "guide")
+        if not paired:
+            return nt
+        aa = infer("aa", "aligned-aa.fasta", "AA", "LG+F+G4", "protein")
+        return {"nt": nt, "aa": aa}
 
 
 class GroupGuide:

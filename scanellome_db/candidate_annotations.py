@@ -369,6 +369,11 @@ def annotation_context(genus, bundle):
     sequence_records = _records(files["all_sequences.fasta"])
     members = json.loads(files["members.json"])
     require(isinstance(members, dict), "Invalid candidate cluster map")
+    from .genus_overlay import overlay_keys
+    overlay = set()
+    if "tree_snapshot_sha256" in state:
+        require(sha(files["tree_snapshot.json"]) == state["tree_snapshot_sha256"], "Candidate tree checksum mismatch")
+        overlay = overlay_keys(json.loads(files["tree_snapshot.json"]), sequence_records, members)
     for key, row in members.items():
         require(isinstance(row, dict), "Invalid candidate cluster membership")
         require(row.get("status") != "eligible" or key in representatives or key in sequence_records,
@@ -380,6 +385,8 @@ def annotation_context(genus, bundle):
     for key, record in sequence_records.items():
         tags = fields(record[0])
         require(tags["GENUS"] == genus, "Candidate annotation genus mismatch")
+        if key in overlay:
+            continue
         hosts[key] = tags["HOST"]
         if key in representatives:
             require(record == representatives[key], "Representative variant differs from the candidate tree")

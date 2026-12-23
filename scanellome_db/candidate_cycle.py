@@ -41,6 +41,10 @@ def _tracked_inputs(repo):
     paths = list(repo.src.glob("db_*/*/*.fasta"))
     paths.extend(tracked_files(repo.root))
     paths.append(repo.root / exemplars.POLICY)
+    paths.append(repo.root / "mirror/family.tsv")
+    paths += list((repo.root / "mirror/external_genera").glob("*.fasta"))
+    paths += [p for p in (repo.root / "curation/unclassified").rglob("*") if p.is_file()]
+    paths.append(repo.root / "config/unclassified_placements.json")
     paths += [repo.src / "accessions.tsv", repo.src / "accessions.json", repo.src / "lookUpTable/ICTV.csv"]
     paths += [p for p in (repo.root / "candidates").glob("*/*") if p.is_file()]
     paths += [p for p in (repo.root / "candidates").glob("*/sequences/*.fasta") if p.is_file()]
@@ -57,6 +61,8 @@ def _completion_digest(output, inputs, metadata, snapshot):
         reports.extend((output / "representatives").glob("*/" + pattern))
     reports.extend((output / "representatives").glob("*/identities/*"))
     reports.extend((output / "input/mirror").glob("*"))
+    reports.extend((output / "input/external_genera").glob("*"))
+    reports.extend(p for p in (output / "genus_preclassification").rglob("*") if p.is_file())
     for name in ("family_survey.tsv", "history_only.tsv"):
         reports.extend((output / "input").glob(name))
     for pattern in ("group_preclassification.tsv", "group_guides/*.json"):
@@ -78,7 +84,7 @@ def _reviews(repo, genus, bundle):
 
 
 def _observations(snapshot, run):
-    """Retain original downloaded records and all extracted alternatives for holds."""
+    """Retain source fingerprints and all extracted alternatives for holds."""
     if snapshot is None or run is None:
         return {}
     screen = run / "reports/held_orf1.json"
@@ -89,6 +95,18 @@ def _observations(snapshot, run):
             if row["status"] in {"review", "deferred", "excluded", "processed"}:
                 decisions[(row["genus"], accession(row["accession"]))] = row
     found = {}
+    from .screening import source_inventory
+    if (snapshot / source_inventory.MANIFEST).is_file():
+        index = source_inventory.load(snapshot, _read(snapshot / "snapshot.json"))
+        origin = sha((run / "run.json").read_bytes())
+        for name, rows in index.items():
+            genus = name.split(".")[0]
+            for header, source in rows.items():
+                key = accession(header)
+                item = decisions.get((genus, key))
+                if item:
+                    found.setdefault(genus, []).append(dict(accession=key, sequence=None, source=source,
+                        reasons=[item["reason"]], origin=origin, header=header, kind="download"))
     paths = [(p, "download") for p in snapshot.glob("*.fasta")]
     paths += [(p, "orf1") for p in (run / "reports/orf").glob("*/*.fasta")]
     for path, kind in paths:
@@ -118,10 +136,11 @@ def _sample_batches(samples, accepted, observations):
     return batches
 
 
-def _persist_unclassified(repo, observations, samples=None, *, retries=()):
+def _persist_unclassified(repo, observations, samples=None, *, retries=(), survey=None):
     folder = repo.root / "candidates" / UNCLASSIFIED
     if any(p.is_symlink() for p in (folder, *folder.parents)):
         raise ValueError("Review queue cannot have symbolic link ancestors")
+    folder.mkdir(parents=True, exist_ok=True)
     path = folder / "review.json"
     ledger = _read(path) if path.exists() else empty_review(UNCLASSIFIED)
     registry = parse(repo.history.read_bytes()) if retries else {}
@@ -134,6 +153,13 @@ def _persist_unclassified(repo, observations, samples=None, *, retries=()):
             row = ledger["records"][key]
             if row["status"] == "open" and entry.status == "excluded":
                 row.update(status="rejected", resolution=dict(registry_reason=entry.reason, registry_source=entry.source))
+    if survey:
+        from .screening.host_review import intake, remember_versions
+        snapshot, info = survey
+        samples = (samples or {}) | intake(repo, snapshot, info, ledger, sequences)
+        remember_versions(ledger, info)
+    from .review_privacy import minimize
+    minimize(ledger, sequences)
     for name, data in sequences.items():
         target = folder / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -450,6 +476,8 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         blocked.update(a for a, digest in open_holds(review) if a not in keep and a in prior_members and prior_members[a].get("sequence_sha256") == digest)
         for key in blocked & prior_members.keys():
             prior_members[key]["status"] = "excluded" if key in registry and registry[key].status == "excluded" else "review"
+        if bundle and "tree_snapshot.json" in bundle["files"]:
+            blocked.difference_update(json.loads(bundle["files"]["tree_snapshot.json"]).get("curation_overlay", ()))
         tree_files = filtered_tree_files(bundle, blocked)
         if tree_files:
             descriptor = json.loads(tree_files["tree_snapshot.json"])
@@ -593,6 +621,9 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
             atomic_bytes(final_path, fasta_bytes(final))
         exemplars.remember(review, promotions, published_records, final, next_members)
         tree_files, tree_count = _tree_snapshot(current, final, next_members, published_path, review, sequences, bundle)
+        from .genus_overlay import apply_overlay, overlay_samples
+        tree_files, tree_count = apply_overlay(repo, genus, tree_files, tree_count)
+        samples = overlay_samples(repo, tree_files, samples)
         if review.get("monitored"):
             from .review_validation import refresh_monitors
             decision = review["decisions"][-1] if review_edit and review.get("decisions") else None
@@ -721,6 +752,8 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             from .pipeline import prepare_inputs
             collect(repo, requested, output / "input", email=email, **collection)
             prepare_inputs(repo, output / "input", output / "screened", threads)
+            from .screening.source_inventory import compact
+            compact(output / "input")
             plan["status"] = "screened"
             _save(plan_path, plan)
             return dict(status="screened")
@@ -792,6 +825,8 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                 from .mirror import verify
                 check_history(repo, snapshot, snapshot_info)
                 verify(snapshot, snapshot_info)
+                from .screening.external_fasta import verify_external
+                verify_external(snapshot, snapshot_info)
             samples = read_samples(snapshot)
             apply_run(repo, run)
             effective = _read(run / "run.json")
@@ -803,9 +838,15 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
             _close_transfers(repo, effective.get("genus_queue", {}), accepted, generation_bases)
         observations = _observations(snapshot, run)
         batches = _sample_batches(samples, accepted, observations)
-        if observations.get(UNCLASSIFIED) or retries.get(UNCLASSIFIED):
+        survey = ((snapshot, snapshot_info) if expanded and UNCLASSIFIED in requested
+                  and snapshot_info.get("family_survey") else None)
+        if observations.get(UNCLASSIFIED) or retries.get(UNCLASSIFIED) or survey:
             _persist_unclassified(repo, observations.get(UNCLASSIFIED, []), batches.get(UNCLASSIFIED),
-                                  retries=retries.get(UNCLASSIFIED, ()))
+                                  retries=retries.get(UNCLASSIFIED, ()), survey=survey)
+        placement = None
+        if expanded and UNCLASSIFIED in requested:
+            from . import genus_review
+            placement = genus_review.prepare(repo, output, snapshot, threads, selected, changes)
         review_args = {}
         if resolution is not None:
             from .candidate_review import decide
@@ -844,6 +885,8 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                                         automatic_start_update=resolution is None and genus in review_args,
                                         generation_base=generation_bases.get(genus), update=not refresh_only)
             except (ValueError, RuntimeError, OSError) as exc:
+                if placement is not None and (genus in placement.values() or genus not in requested):
+                    raise ValueError("Could not finalize genus review for " + genus) from exc
                 if genus in automatic:
                     raise ValueError("Automatic reference recheck could not be finalized: " + str(exc)) from exc
                 if genus in review_args and (resolution is None or resolution["action"] == "revise_start"):
@@ -854,7 +897,7 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
         try:
             finalize_export_metadata(repo, result["exports"], metadata_before=metadata_before, source_before=source_before)
         except (ValueError, OSError) as exc:
-            if review_args or automatic:
+            if review_args or automatic or placement:
                 raise
             result["status"] = "incomplete"
             result["metadata_error"] = str(exc)
@@ -863,11 +906,19 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                 raise ValueError("Candidate review could not be finalized: " + str(result["exports"]))
             from .candidate_review import verify_decision
             verify_decision(repo, selected[0], resolution)
+        if placement:
+            result["genus_review"] = dict(projected=placement, report=genus_review.REPORT + "/placements.tsv")
+        if expanded and UNCLASSIFIED in requested and snapshot_info.get("family_survey"):
+            from .screening.survey_registry import persist
+            from .unclassified_curation import owned
+            result["survey_registry_count"] = persist(repo.root, snapshot, owned=owned(repo.root))
         if UNCLASSIFIED in requested:
-            from .unclassified import export, local_reader
-            rows, data = export(local_reader(repo.root))
+            from .unclassified_curation import inventory, unassigned_fasta
+            from .unclassified import local_reader
+            rows, _ = inventory(local_reader(repo.root), repo.revision())
+            data = unassigned_fasta(rows)
             atomic_bytes(output / "Unclassified.fasta", data)
-            result["unclassified"] = dict(file="Unclassified.fasta", count=len(rows), sha256=sha(data))
+            result["unclassified"] = dict(file="Unclassified.fasta", count=data.count(b">"), sha256=sha(data))
         after = _tracked_inputs(repo)
         result["changed_files"] = sorted(path for path in set(plan["before"]) | set(after) if plan["before"].get(path) != after.get(path))
         _save(output / "changed-files.json", result["changed_files"])

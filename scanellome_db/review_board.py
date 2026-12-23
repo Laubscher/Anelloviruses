@@ -11,6 +11,7 @@ import re
 from .config import GENERA
 from .core import records as fasta_records
 from .species_numbering import provisional_label
+from .unclassified_view import genus_hint_text
 
 
 TITLES = {
@@ -350,7 +351,8 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
         labels = reason_text(entry)
         note = row_note(review, entry, kind)
         text = " - ".join(labels)
-        links = "<br>".join(fasta_link(r, bundle["files"].get(r["sequence_file"])) for _, r in pair)
+        links = "<br>".join(fasta_link(r, bundle["files"].get(r["sequence_file"]))
+                            for _, r in pair if len(pair) == 1 or not r.get("metadata_only"))
         decision = entry.get("resolution", {})
         target = str(decision.get("species", "")).split("/")
         provisional = (kind == "validated" and reason == "no_hit" and decision.get("action") == "release"
@@ -360,6 +362,10 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
         if pending_species:
             names = ["Unclassified"]
             note = "Species pending manual validation. Rechecked on the next update."
+            # paired_rows always puts the ORF1 before the downloaded record.
+            placement = genus_hint_text(entry.get("genus_hint"))
+            if placement:
+                note = placement + " Species pending manual validation."
         if provisional:
             names = [target[1]]
             text = "Species pending manual classification"
@@ -453,7 +459,7 @@ def render(genus, bundle, no_hits, multiple_species, fasta_link, screen, header,
                     and reason in {"terminal_qc:invalid_orf", "candidate_tree:orf1_frame"}):
                 attrs["hold"] = "true"
             if notes:
-                note = " - ".join([*notes, *([note] if watch and note else [])])
+                note = " - ".join([*notes, *([note] if (watch or pending_species) and note else [])])
         draft = bool(view and not watch and key not in removable and key not in assignable
                      and re.fullmatch("[a-f0-9]{64}", state_hash)
                      and any(r == "missing_ictv_status" or r.startswith("reference_review=") for r in reasons))

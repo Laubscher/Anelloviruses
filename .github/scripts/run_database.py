@@ -85,6 +85,10 @@ def survey_summary(root):
     if "family_counts" in snapshot:
         pending = int(snapshot["family_counts"].get("PENDING", 0))
         lines.append(f"Family survey - {pending} pending. See `input/family_survey.tsv`.")
+    if "external_genera" in snapshot:
+        external = snapshot["external_genera"]
+        lines.append(f"Outside the catalogue - {external['exported']} CDS in {external['genera']} genus FASTAs, "
+                     f"{external['held']} held. See `input/external_genera/`.")
     if "mirror" in snapshot:
         data = snapshot["mirror"]["pending_scopes"]
         lines.append(f"Taxonomy audit of pending records - {int(data.get('catalogue', 0))} catalogue, "
@@ -339,6 +343,10 @@ def _run():
                       else "Results saved as an artifact. No database changes or publication.\n\n")
         if mode in {"update", "representatives"} and result["status"] == "incomplete":
             summary.write("**Some genera are incomplete. Successful finalized data are retained; inspect cycle.json.**\n\n")
+        if mode == "update" and "genus_review" in result:
+            n = len(result["genus_review"]["projected"])
+            summary.write(f"Genus preclassification - {n} provisional tree placements for review. "
+                          "No species assigned by this step. See `genus_preclassification/placements.tsv`.\n\n")
         if mode in {"check", "download"}:
             summary.write(survey_summary(root) + "\n\n")
         for table in sorted((root / "representatives").glob("*/identities/summary.json")):

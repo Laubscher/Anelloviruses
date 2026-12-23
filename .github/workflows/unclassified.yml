@@ -1,0 +1,73 @@
+name: SCANellome - Unclassified curation
+on:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/requests/unclassified/*.json'
+      - 'config/unclassified_placements.json'
+      - '.github/workflows/unclassified.yml'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: scanellome-processing
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  curate:
+    if: github.repository == 'Laubscher/Anelloviruses' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: write
+    concurrency:
+      group: publication-db-anellovirus
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: dev
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install candidate dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/curation"
+          "$RUNNER_TEMP/curation/bin/python" -m pip install '.[trees]'
+      - name: Verify the request and prepare the candidate changes
+        id: apply
+        run: '"$RUNNER_TEMP/curation/bin/python" -m scanellome_db.unclassified_jobs'
+      - name: Commit the entire decision or its failure receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- candidates identities src/accessions.tsv src/accessions.json
+          if [[ -d curation/unclassified ]]; then git add -A -- curation/unclassified; fi
+          if ! git diff --cached --quiet; then
+            git commit -m 'Apply Unclassified review and refresh candidate projections'
+            gh auth setup-git
+            for attempt in 1 2 3; do
+              if git push origin HEAD:refs/heads/dev; then break; fi
+              if [[ "$attempt" == 3 ]]; then exit 1; fi
+              git fetch origin refs/heads/dev:refs/remotes/origin/dev
+              "$RUNNER_TEMP/curation/bin/python" -c 'from scanellome_db.candidate_actions import require_request_changes; require_request_changes(".", "HEAD^", "origin/dev")'
+              git rebase --onto origin/dev HEAD^
+            done
+          fi
+      - name: Refresh the review page and rebuild affected trees
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GENERA: ${{ steps.apply.outputs.genera }}
+          FAILED: ${{ steps.apply.outputs.failed }}
+        run: |
+          set -euo pipefail
+          gh workflow run candidate-site.yml --ref dev
+          for genus in $GENERA; do
+            gh workflow run candidate-trees.yml --ref dev -f run_id=current -f genus="$genus"
+          done
+          if [[ "$FAILED" == true ]]; then echo "::error::Review rejected. See the receipt in Unclassified."; exit 1; fi

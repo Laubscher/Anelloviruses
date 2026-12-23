@@ -20,7 +20,7 @@ from .mirror_catalog import require_publishable
 from .no_hit import review_sets
 from .tree_ignores import committed_ignores, tree_review_sets
 from .species_numbering import committed_names, proposals, reserved_names
-from .candidate_state import review_key
+from .candidate_state import metadata_only, review_key
 from .publication import Publisher, read_fasta
 from .registry import parse as parse_registry
 from .visualization.comparisons import comparisons
@@ -120,7 +120,11 @@ def validate_state(genus, bundle):
         raise ValueError("Expected canonical candidate review records")
     require_publishable(row["accession"] for row in review["records"].values())
     referenced = set()
-    for entry in review["records"].values():
+    metadata = set()
+    for uid, entry in review["records"].items():
+        if metadata_only(uid, entry):
+            metadata.add(uid)
+            continue
         name = entry.get("sequence_file", "")
         if not re.fullmatch(r"sequences/[a-f0-9]{64}\.fasta", name):
             raise ValueError("Invalid review sequence path")
@@ -128,6 +132,8 @@ def validate_state(genus, bundle):
             raise ValueError("Review sequence checksum mismatch")
         referenced.add(name)
     for row in csv.DictReader(io.StringIO(files["review.tsv"].decode()), delimiter="\t"):
+        if row.get("review_id") in metadata and row.get("sequence_file") == "":
+            continue
         if row.get("sequence_file", "") not in referenced:
             raise ValueError("Review table references an unknown sequence")
     fasta = files["representatives.fasta"]
@@ -136,6 +142,9 @@ def validate_state(genus, bundle):
         raise ValueError("Candidate representative count mismatch")
     if "all_sequences.fasta" in required:
         tree_records, descriptor = tree_inputs(genus, bundle)
+        if "curation_overlay" in descriptor:
+            from .genus_overlay import overlay_keys
+            overlay_keys(descriptor, tree_records, json.loads(files["members.json"]))
         if descriptor.get("schema") != "scanellome-candidate-tree-snapshot-v1" or descriptor.get("fasta") != "candidate_sequences.fasta":
             raise ValueError("Invalid candidate tree snapshot")
         if descriptor.get("sha256") != state["all_sequences_sha256"]:
@@ -370,6 +379,8 @@ def downloads(genus, *, representatives, sequences=None, alignments="", version=
 
 def review_fasta_link(entry, raw):
     """Label the stored FASTA without changing its URL or sequence."""
+    if entry.get("metadata_only"):
+        return '<span>Source metadata only</span>'
     kinds = entry.get("kinds") or entry.get("kind") or []
     if isinstance(kinds, str):
         kinds = [kinds]
@@ -916,6 +927,8 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
                 context if context is not None else {"available": False, "reason": annotation_error}
             )
             for item in json.loads(bundle["files"]["review.json"])["records"].values():
+                if item.get("metadata_only"):
+                    continue
                 name = item["sequence_file"]
                 files["candidates/" + key + "/" + name] = bundle["files"][name]
             files["candidates/" + key + "/review.html"] = render_review(
@@ -971,6 +984,8 @@ def plan(pages, states, trees, *, latest_states, producer_commit, history=None, 
         for name in ("state.json", "representatives.fasta", "review.json", "review.tsv"):
             files["candidates/" + key + "/" + name] = bundle["files"][name]
         for entry in json.loads(bundle["files"]["review.json"])["records"].values():
+            if entry.get("metadata_only"):
+                continue
             name = entry["sequence_file"]
             files["candidates/" + key + "/" + name] = bundle["files"][name]
         files["candidates/" + key + "/review.html"] = render_review(genus, dict(bundle, review_history=history)).encode()
@@ -1001,7 +1016,9 @@ def _state_at(service, ref, genus):
         if content is None:
             raise ValueError("Missing committed candidate file: " + prefix + name)
         files[name] = content
-    for entry in json.loads(files["review.json"]).get("records", {}).values():
+    for uid, entry in json.loads(files["review.json"]).get("records", {}).items():
+        if metadata_only(uid, entry):
+            continue
         name = entry.get("sequence_file", "")
         if not re.fullmatch(r"sequences/[a-f0-9]{64}\.fasta", name):
             raise ValueError("Invalid committed review sequence path")

@@ -87,7 +87,8 @@ def test_assignment_requires_matching_evidence(repo, tmp_path, error):
     elif error == "missing_host":
         orf["recombination"].pop("host")
     elif error == "unverified_source":
-        files[source["sequence_file"]] += b"A"
+        assert source["metadata_only"] and source["sequence_file"] == ""
+        source["sequence_sha256"] = "0" * 64
     elif error == "duplicate":
         key = observe_review(ledger, files, accession=ACC, sequence=QUERY + "AAA", reasons=["multiple_species"],
                              kind="download", origin="test")

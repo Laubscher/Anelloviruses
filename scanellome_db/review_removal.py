@@ -6,7 +6,7 @@ import json
 import re
 
 from .acquisition import require
-from .candidate_state import review_key, sha
+from .candidate_state import metadata_only, review_key, sha
 from .core import accession, inventory, records
 from .genus_queue import PARTIAL
 from .registry import reason_code
@@ -24,6 +24,8 @@ def _checked(files, state, name):
 
 
 def _verified(files, key, row):
+    if metadata_only(key, row):
+        return True
     digest = row["sequence_sha256"]
     name = "sequences/" + digest + ".fasta"
     raw = files[name]

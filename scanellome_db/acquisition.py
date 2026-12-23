@@ -117,7 +117,7 @@ def select_inputs(repo, info, policy):
     return work, ledger
 
 
-def fetch(client, ids, *, annotations=None, samples=None, taxonomy=None):
+def fetch(client, ids, *, annotations=None, samples=None, taxonomy=None, external=None):
     records, hosts = {}, {}
     for start in range(0, len(ids), 60):
         batch = ids[start : start + 60]
@@ -145,6 +145,8 @@ def fetch(client, ids, *, annotations=None, samples=None, taxonomy=None):
             if taxonomy is not None:
                 from .screening.discovery import _genus, _host
                 taxonomy[key] = (_host(rec), _genus(rec))
+                if external is not None:
+                    external.observe(key, rec, taxonomy[key][1])
             else:
                 require_publishable([key])
                 if "Anelloviridae" in rec.findtext("GBSeq_taxonomy", ""):
@@ -242,7 +244,8 @@ def collect(repo, genera, output, *, email="", client=None, check_only=False, fa
                 annotations, samples = {}, {}
                 if audit:
                     taxonomy = {}
-                    records, hosts = fetch(client, ids, annotations=annotations, samples=samples, taxonomy=taxonomy)
+                    records, hosts = fetch(client, ids, annotations=annotations, samples=samples,
+                                           taxonomy=taxonomy, external=audit.external)
                     minima = audit.select(genus, ids, taxonomy, records, hosts, ledger)
                     ids = [key for key in ids if accession(key) in minima]
                     samples = {key: samples[key] for key in ids}
@@ -371,7 +374,7 @@ def _check_quarantine(folder, genus, entry, records, annotations):
     return held
 
 
-def load_snapshot(repo, folder, policy, *, reassess_partial=False):
+def load_snapshot(repo, folder, policy, *, reassess_partial=False, screened_only=False):
     folder = Path(folder).resolve()
     raw = json.loads((folder / "snapshot.json").read_text())
     require(
@@ -405,22 +408,37 @@ def load_snapshot(repo, folder, policy, *, reassess_partial=False):
         diverted = {accession(k) for group in pending.values() for k in group}
         for field in ("genus_queue", "retry_no_hit"):
             raw[field] = {k: g for k, g in raw[field].items() if k not in diverted}
-    elif any(key in raw for key in ("family_survey_sha256", "history_only_sha256", "history_only_counts", "mirror")) or any(
+    elif any(key in raw for key in ("family_survey_sha256", "history_only_sha256", "history_only_counts", "mirror",
+                                    "external_genera")) or any(
             "minimum_by_accession" in entry for entry in raw["files"].values()):
         raise ValueError("Missing family survey flag")
     work = {}
+    from .screening import source_inventory
+    index = None
+    if screened_only and (folder / source_inventory.MANIFEST).is_file():
+        index = source_inventory.load(folder, raw)
     for genus in raw["genera"]:
         path = folder / (genus + ".fasta")
         entry = raw["files"][genus]
-        require(
-            not path.is_symlink() and digest(path) == entry["sha256"],
-            "FASTA file changed for " + genus,
-        )
-        pairs = read_fasta(path)
-        records = dict(pairs)
-        held = set()
-        if screened:
-            held = _check_quarantine(folder, genus, entry, records, annotations[genus])
+        if index is not None:
+            # The signed screening checkpoint already verified the downloads.
+            # Only IDs are consumed by _screened_inputs. Never synthesize bases.
+            records = dict.fromkeys(index[path.name])
+            pairs = list(records.items())
+            held = set(index.get(genus + ".quarantine.fasta", {}))
+            expected = {k for k, (status, _) in annotations[genus].items() if status != "eligible"}
+            require(held == expected and len(held) == entry["quarantine_count"]
+                    and set(records) == annotations[genus].keys() - held, "Changed screened inventory")
+        else:
+            require(
+                not path.is_symlink() and digest(path) == entry["sha256"],
+                "FASTA file changed for " + genus,
+            )
+            pairs = read_fasta(path)
+            records = dict(pairs)
+            held = set()
+            if screened:
+                held = _check_quarantine(folder, genus, entry, records, annotations[genus])
         require_publishable(set(records) | held)
         if "samples" in entry:
             require(set(validate_samples(entry["samples"])) == set(records) | held,
@@ -436,7 +454,8 @@ def load_snapshot(repo, folder, policy, *, reassess_partial=False):
         if reassess_partial and partial:
             hosts = entry.get("partial_hosts", {})
             require(not hosts or set(hosts) == partial, "Inconsistent partial ORF1 host metadata")
-            quarantine = dict(read_fasta(folder / (genus + ".quarantine.fasta")))
+            quarantine = (dict.fromkeys(held) if index is not None else
+                          dict(read_fasta(folder / (genus + ".quarantine.fasta"))))
             entry["hosts"].update({k: hosts.get(k, "") for k in partial})
         for key in needed[genus]:
             if key in pending.get(genus, {}):

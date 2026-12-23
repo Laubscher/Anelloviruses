@@ -24,11 +24,11 @@ class GroupOrder:
 
 
 class NucleotideGuide:
-    def __init__(self, result, sequences):
+    def __init__(self, result, sequences, *, molecule="nt"):
         self._fallback = "missing_tree"
         if not isinstance(result, Mapping) or not result:
             return
-        if result.get("molecule") != "nt":
+        if molecule not in ("nt", "aa") or result.get("molecule") != molecule:
             self._fallback = "not_nucleotide"
             return
         text = result.get("newick")

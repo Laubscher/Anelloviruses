@@ -134,6 +134,9 @@ def allowed_path(name, *, adding_species=False):
     path = PurePosixPath(name)
     if path.is_absolute() or str(path) != name or ".." in path.parts:
         return False
+    if name.startswith("mirror/"):
+        from .screening.survey_registry import PATH, fasta_paths
+        return not adding_species and name in fasta_paths() | {PATH}
     if name in {"src/accessions.tsv", "src/accessions.json"}:
         return True
     parts = path.parts
@@ -262,7 +265,11 @@ def _check_downloads(repo, base, payload, names):
                 entries = [row for key, row in review["records"].items()
                            if old.get(key) != row or "candidates/Unclassified/" + row["sequence_file"] in changed]
             require_publishable(row["accession"] for row in entries)
-            referenced.update((path.parent, row["sequence_file"]) for row in entries)
+            from .candidate_state import metadata_only
+            for key, row in review["records"].items():
+                if row.get("metadata_only") or not row.get("sequence_file"):
+                    require(metadata_only(key, row), "Invalid metadata-only download")
+            referenced.update((path.parent, row["sequence_file"]) for row in entries if row["sequence_file"])
         else:
             # Older records were keyed by accession and stored the digest directly.
             require_publishable(review)
@@ -275,7 +282,13 @@ def check_delta(repo, base, names, payload, run_context=None, *, identity_mode=N
     require(isinstance(names, list) and len(names) == len(set(names))
             and all(allowed_path(p, adding_species=adding_species) or p == ICTV_TABLE for p in names),
             "Unauthorized candidate commit path")
-    _check_downloads(repo, base, payload, names)
+    mirror = [name for name in names if name.startswith("mirror/")]
+    if mirror:
+        from .screening.survey_registry import verify_delta
+        require(identity_mode == "update" and not adding_species, "Unexpected survey registry write")
+        _identity_request(repo, identity_mode, run_context, push)
+        verify_delta(repo, base, mirror, payload)
+    _check_downloads(repo, base, payload, [name for name in names if not name.startswith("mirror/")])
     if adding_species:
         from .candidate_assignment import verify_addition
         verify_addition(Path(repo), base, names, Path(payload), run_context)
@@ -308,7 +321,7 @@ def prepare_producer(repo, output, summary, *, base_sha, origin_sha, run_id, run
                 source_sha=None, changes=[dict(path=name, sha256=file_digest(repo, name)) for name in names])
     selected = {row.get("genus") for row in summary.get("exports", [])}
     identities = {PurePosixPath(name).parts[1] for name in names if name.startswith("identities/")}
-    if identities:
+    if identities or any(name.startswith("mirror/") for name in names):
         info["identity_mode"] = identity_mode
         selected.update(identities)
     selected.update(PurePosixPath(name).parts[1] for name in names

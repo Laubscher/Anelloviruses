@@ -419,7 +419,8 @@ def review(
     output = repo.output(output)
     policy = CurationPolicy.load(repo.curation)
     with locked(repo.src, shared=True):
-        raw, work, ledger = load_snapshot(repo, snapshot, policy, reassess_partial=candidate_mode)
+        raw, work, ledger = load_snapshot(repo, snapshot, policy, reassess_partial=candidate_mode,
+                                          screened_only=prepared_inputs is not None)
         info = stamp(repo, raw["genera"])
         info.update(
             schema="scanellome-review-v1",

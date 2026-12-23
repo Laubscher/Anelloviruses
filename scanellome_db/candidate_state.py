@@ -165,6 +165,8 @@ def _bundle(folder):
     for key, entry in review["records"].items():
         if entry.get("status") not in {"open", "validated", "rejected", "superseded"} or not re.fullmatch(r"[0-9a-f]{64}", entry.get("sequence_sha256", "")):
             raise ValueError("Invalid candidate review record")
+        if metadata_only(key, entry):
+            continue
         name = entry["sequence_file"]
         if not name.startswith("sequences/") or Path(name).name != entry["sequence_sha256"] + ".fasta" or len(Path(name).parts) != 2:
             raise ValueError("Invalid review sequence path")
@@ -201,18 +203,46 @@ def review_key(accession, sequence):
     return sha((accession + "\0" + sha(sequence.encode("ascii"))).encode())
 
 
-def observe_review(review, sequences, *, accession, sequence, reasons, origin, header="", kind="orf1"):
+def download_only(entry):
+    return entry.get("kinds") == ["download"] and not any(
+        "orf1" in hold.get("kinds", ()) for hold in entry.get("prior_holds", ()))
+
+
+def metadata_only(key, entry):
+    """Only an exact download-only observation may omit its FASTA."""
+    if "metadata_only" not in entry:
+        return False
+    digest = entry.get("sequence_sha256", "")
+    length = entry.get("sequence_length")
+    if (entry["metadata_only"] is not True or not download_only(entry)
+            or entry.get("sequence_file") != "" or "file_sha256" in entry
+            or "recombination" in entry or type(length) is not int or length < 1
+            or not re.fullmatch("[a-f0-9]{64}", digest)
+            or sha((entry["accession"] + "\0" + digest).encode()) != key):
+        raise ValueError("Invalid metadata-only review record")
+    return True
+
+
+def observe_review(review, sequences, *, accession, sequence, reasons, origin, header="", kind="orf1", source=None):
     """Merge an observation without reopening manual decisions or duplicating FASTAs."""
     require_publishable((accession,), observation=True)
-    digest = sha(sequence.encode("ascii"))
-    key = review_key(accession, sequence)
-    filename = "sequences/" + digest + ".fasta"
-    raw = f">{digest}\n{sequence}\n".encode("ascii")
-    sequences[filename] = raw
+    if source is None:
+        digest = sha(sequence.encode("ascii"))
+        filename = "sequences/" + digest + ".fasta"
+        raw = f">{digest}\n{sequence}\n".encode("ascii")
+        sequences[filename] = raw
+        details = dict(sequence_file=filename, file_sha256=sha(raw))
+    else:
+        digest, length = source
+        if (kind != "download" or sequence is not None or not re.fullmatch("[a-f0-9]{64}", digest)
+                or type(length) is not int or length < 1):
+            raise ValueError("Invalid source observation")
+        details = dict(metadata_only=True, sequence_file="", sequence_length=length)
+    key = sha((accession + "\0" + digest).encode())
     fresh = key not in review["records"]
     entry = review["records"].setdefault(key, dict(
-        accession=accession, sequence_sha256=digest, sequence_file=filename,
-        file_sha256=sha(raw), status="open", reasons=[], origins=[], headers=[], kinds=[],
+        accession=accession, sequence_sha256=digest, status="open", reasons=[], origins=[],
+        headers=[], kinds=[], **details,
     ))
     if entry["status"] == "superseded" and entry.get("resolution", {}).get("action") in {
             "retry_no_hit", "retry_partial", "retry_metadata"}:
@@ -226,6 +256,11 @@ def observe_review(review, sequences, *, accession, sequence, reasons, origin, h
             and kind in prior.get("kinds", ()) and (not header or header in prior.get("headers", ()))
             for prior in entry.get("prior_holds", ())):
         return key
+    if entry.get("metadata_only") and kind == "orf1":
+        # The same bytes can be a later independently extracted ORF1.
+        entry.pop("metadata_only")
+        entry.pop("sequence_length")
+        entry.update(sequence_file=filename, file_sha256=sha(raw))
     meaningful = fresh or not set(reasons) <= set(entry["reasons"]) or (header and header not in entry["headers"]) or kind not in entry["kinds"]
     for field, values in (("reasons", reasons), ("headers", [header] if header else []), ("kinds", [kind])):
         entry[field] = sorted(set(entry[field]) | set(values))
@@ -243,7 +278,8 @@ def supersede_no_hits(review, accessions, observations, entries):
     observed = {}
     for item in observations:
         if item["accession"] in accessions:
-            key = review_key(item["accession"], item["sequence"])
+            key = (sha((item["accession"] + "\0" + item["source"][0]).encode())
+                   if item.get("source") else review_key(item["accession"], item["sequence"]))
             observed.setdefault(key, set()).add(item["kind"])
     for key, row in review["records"].items():
         acc = row["accession"]
@@ -292,8 +328,10 @@ def open_holds(review):
     return {(row["accession"], row["sequence_sha256"]) for row in review["records"].values() if row["status"] in {"open", "rejected"} and "orf1" in row["kinds"]}
 
 
-def sample_file(previous, samples):
+def sample_file(previous, samples, *, replace=()):
     source = validate_samples(json.loads(previous))
+    if replace:
+        source = {k: v for k, v in source.items() if accession(k) not in replace}
     for key, row in validate_samples(samples).items():
         if key not in source:
             source[key] = row
@@ -325,8 +363,10 @@ class GenerationBase:
 
 def snapshot_files(repo, genus, representatives, members, review, sequences, *, version, counts, previous=None, tree_files=None, annotations=None, samples=None,
                    generation_base=None, update=False):
+    from .review_privacy import minimize
     previous = load_candidate(repo, genus) if previous is None else previous
     files = dict(sequences)
+    minimize(review, files)
     files.update({"representatives.fasta": representatives, "members.json": json_bytes(members), "review.json": json_bytes(review), "review.tsv": review_table(review)})
     old = previous["files"] if previous else {}
     if tree_files is None:
@@ -339,8 +379,12 @@ def snapshot_files(repo, genus, representatives, members, review, sequences, *, 
         files["annotations.json"] = json_bytes(validate_annotations(genus, annotations))
     elif "annotations.json" in old:
         files["annotations.json"] = old["annotations.json"]
-    if samples:
-        files["samples.json"] = sample_file(old.get("samples.json", b"{}"), samples)
+    # Projected descriptors follow curation and undo. Ordinary sample history stays append-only.
+    before = set(json.loads(old.get("tree_snapshot.json", b"{}")).get("curation_overlay", ()))
+    after = set(json.loads(tree_files.get("tree_snapshot.json", b"{}")).get("curation_overlay", ()))
+    replace = (before - after) | (after & {accession(k) for k in samples or {}})
+    if samples or (replace and "samples.json" in old):
+        files["samples.json"] = sample_file(old.get("samples.json", b"{}"), samples or {}, replace=replace)
     elif "samples.json" in old:
         files["samples.json"] = old["samples.json"]
     base = generation_base or GenerationBase.capture(previous)

@@ -1,7 +1,7 @@
 """Route new GenBank records during a family-wide candidate collection.
 
 A checksummed table records the host evidence and per-record length rules. A
-pending observation is confined to this artifact and can be retried later.
+pending observation is available for review without automatic admission.
 """
 
 from collections import Counter
@@ -11,6 +11,7 @@ from ..config import UNCLASSIFIED
 from ..mirror import checkpoint, classify, tree_evidence, verify
 from ..mirror_catalog import isolation_reason
 from ..core import accession, digest, write_tsv
+from .external_fasta import ExternalSurvey, verify_external
 from .hosts import Host, HostResolver
 from .survey import minimum
 
@@ -28,6 +29,7 @@ class FamilyAudit:
         legacy = info["searches"].get(UNCLASSIFIED, {}).get("legacy", {})
         self.legacy = {accession(key) for key in legacy.get("ids", ())}
         self.rows = []
+        self.external = ExternalSurvey()
 
     def select(self, genus, ids, taxonomy, records, hosts, ledger):
         minima = {}
@@ -85,6 +87,9 @@ class FamilyAudit:
         info["family_survey_sha256"] = digest(path)
         info["family_counts"] = dict(Counter(row[-2] for row in self.rows))
         checkpoint(output, info, self.evidence)
+        self.external.save(output, info, self.rows, self.evidence[0])
+        from .host_review import save
+        save(output, info, self.external.host_review)
         print("Family inventory -", info["family_counts"], flush=True)
 
 
@@ -95,6 +100,9 @@ def checked_pending(folder, raw, annotations, root):
             or digest(path) != raw.get("family_survey_sha256")):
         raise ValueError("Missing or changed family survey")
     verify(folder, raw)
+    verify_external(folder, raw)
+    from .host_review import checked
+    checked(folder, raw)
     with path.open(newline="") as stream:
         placements, _ = tree_evidence(root, (row["accession"] for row in csv.DictReader(stream, delimiter="\t")))
     pending = {g: {} for g in raw["genera"]}

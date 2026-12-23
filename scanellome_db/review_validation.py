@@ -192,7 +192,11 @@ def apply_selection(repo, bundle, review, entries, choices, *, output=None, thre
             require(review["monitored"][acc].get("attention") is True,
                     "This record is already monitored and has no new alternatives")
         selected[acc] = decision
-        seq = records(files[row["sequence_file"]].decode("ascii"))[0][1]
+        if row.get("metadata_only"):
+            require(exclude and acc not in members, "A download without ORF1 cannot be accepted")
+            seq = None
+        else:
+            seq = records(files[row["sequence_file"]].decode("ascii"))[0][1]
         if acc in members:
             require("host" not in decision and entry.in_database and entry.status == "integrated",
                     "Existing member or host changed")

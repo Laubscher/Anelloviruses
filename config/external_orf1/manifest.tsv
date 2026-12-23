@@ -1,0 +1,145 @@
+accession_version	genus	species	source_host	feature	location	status	reason	nt	sequence_sha256
+AB057358.1	Deltatorquevirus	Deltatorquevirus tupai1	Tupaia belangeri chinensis	ORF1	432..1940	included		1509	abf26b29033c05f1df70af9a6cc9e63a71ec6fc8b7d7f7103567d038a038631b
+AB076001.1	Iotatorquevirus	Iotatorquevirus suida1a		ORF1	534..2441	included		1908	4ec2a99d8e615cc4dd2cbdc18ffe1343f5a80cb63c0df562ad4a32cd6484721d
+AB076002.1	Petorquevirus	Petorquevirus canid1		ORF1	850..2580	included		1731	f5b2260daf55fcc3ddf1f296e5c09ecb9fd4bb3119b1060eaef5f3ea854c7cc6
+AB076003.1	Etatorquevirus	Etatorquevirus felid1		ORF1	438..1748	included		1311	aa65c038d03faa9f21e55d98958724e8ab52398d27264c3b804e3ba2a85e94d0
+AY823991.1	Kappatorquevirus	Kappatorquevirus suidak2a	swine	ORF1	476..2350	included		1875	de3816df7081b75bee40f044e94205c229360e1a5c6a9ed9069b3f14884385b3
+EF538877.1	Etatorquevirus	Etatorquevirus felid2	cat	ORF1	447..1661	included		1215	4713e972f7c0be0ee6cdd704d3b91702ef9c25f8f0fee12e2546d022f4373054
+FJ459582.1	Sigmatorquevirus	Sigmatorquevirus otari1	Zalophus californianus	ORF1	496..1905	included		1410	10aae52d77206b3ec1bed791e49cb59002fb38823308a034b42f91d2bb8e3b84
+HM590588.1	Gyrovirus	Gyrovirus galga1	Gallus gallus	VP1	953..2335	included		1383	2511f7be73af27eb2649cee22499e9c76d98531d92724bf1f3849ed32b321923
+HQ287751.1	Lambdatorquevirus	Lambdatorquevirus phoci1	Phoca vitulina richardii	ORF1	468..1877	included		1410	ec8447c4820931a287a8bbcb43b51ba5a6cd01f32eb6b7e27d8a38b965079fbe
+HQ335082.1	Aleptorquevirus	Aleptorquevirus culic1	mosquito	ORF1	136..1314	included		1179	6826f16d1530676ae809484e47a1fde9a77443b254b853a57a6515d0400bb342
+HQ335084.1	Wawtorquevirus	Wawtorquevirus culic2	mosquito	ORF1	291..2036	included		1746	77549f927302e8c4e7054912f47cf76c09bcc0f41bc77555d9a5f069648537b4
+JF304937.1	Etatorquevirus	Etatorquevirus felid5	Felis catus	ORF1	443..1702	included		1260	5bf51437049b42dccb3a7e84e809ae7c02594aa3c643f09e770bde6f1b8772a4
+JF304938.1	Etatorquevirus	Etatorquevirus felid4	Felis catus	ORF1		excluded	ambiguous_translation	0	-
+JN704611.1	Thetatorquevirus	Thetatorquevirus muste1	Martes martes	ORF1	474..2180	included		1707	98f0db26e04d73b5ef29e2351a96111015914c545f8b896503c0baddd0086717
+JQ308210.1	Gyrovirus	Gyrovirus homsa1	Homo sapiens	VP1	902..2293	included		1392	b100274f97969560f8fc923ab1a095793f2f4f384c8c4911876491437b37a4b7
+JQ406846.1	Kappatorquevirus	Kappatorquevirus suidak2b	Sus scrofa	ORF1	530..2422	included		1893	aad94f8335c1a7cae7885d2dccf5cd9bbf0352ad287808b97e631d79fcd35011
+JX310702.1	Gyrovirus	Gyrovirus homsa3	Homo sapiens	VP1	976..2034	included		1059	0dbed7102265d2bc02433bc135849542c884d61652ab67fb1044e5e435e0b0f1
+KF294861.1	Gyrovirus	Gyrovirus homsa4	Homo sapiens	VP1	950..2020	included		1071	ef6e5158c408075e8d79c7814a24ae7b34e3eb7a996416c1001a32d2c7dae4fb
+KF294862.1	Gyrovirus	Gyrovirus homsa2	Homo sapiens	VP1	916..2277	included		1362	28c9dbfdb855265cb7dae46da38f47726e03d3dc828ee129a3ddfdfc22b8a365
+KF373758.1	Lambdatorquevirus	Lambdatorquevirus phoci3	Phoca vitulina; isolate 12-410	ORF1	481..1947	included		1467	d98735d95422a09f206aa20f1a86ffd4a7d08c0cf495db2873ea1b5447520530
+KF373760.1	Lambdatorquevirus	Lambdatorquevirus phoci2	Phoca vitulina; isolate 12-410	ORF1	479..1873	included		1395	c1a607db47db6bf010322f490b9ff36954362c1231200d98a3950198ab656ed3
+KJ194604.1	Wawtorquevirus	Wawtorquevirus murid2	Apodemus sylvaticus	ORF1	238..1968	included		1731	88eb671d6843bb1d05785b8416924b6518af6e1ba2d0ad63b206dabb620b4c5d
+KJ194617.1	Rhotorquevirus	Rhotorquevirus murid1	Apodemus sylvaticus	ORF1	259..1287	included		1029	365867b318f69e51b3e102ed5e7a27667ef6a7a06943a273a59dbc0a78ec4c5c
+KM111536.1	Gyrovirus	Gyrovirus galga2		VP1	1009..2406	included		1398	315f70044215bd257b7340b9f1dc7f6bc307502c1f4605adb08876fb31b40c18
+KM262782.1	Nutorquevirus	Nutorquevirus phoci4	Phoca vitulina	ORF1	132..2051	included		1920	0ba0dad7a2397c943a00f2087e1b8718f55b8ddb481d35cfa313caf4445ad0b6
+KM434181.1	Xitorquevirus	Xitorquevirus molos1	Tadarida brasiliensis (bat)	ORF1	168..1811	included		1644	cb441fb7b5232a4efdc226bd60415090e4d58ab38a77852c7301a8c2f78e0976
+KM609325.1	Wawtorquevirus	Wawtorquevirus murid3	Rattus norvegicus	ORF1	237..1961	included		1725	b35b593c99d06f9c62af60b06c9bc9c6859409ba6f2a985b9145b828c7c08722
+KR137527.1	Gyrovirus	Gyrovirus fulgla1	northern fulmar	VP1	780..2216	included		1437	ac0771a9b7f2776772d6aea7a9b747b29f8575cc4820f6fc3ca919ac83be086e
+KR902501.1	Mutorquevirus	Mutorquevirus equid1	Equus caballus	ORF1	1..1908	included		1908	e051caf3df4fb2d19ca319e68fc85620c4ee7ab7ff360b63acceab91897bd27e
+KX262893.1	Tettorquevirus	Tettorquevirus felid6	cat	ORF1	204..2096	included		1893	799b33ecaa4c773ffdd53425daf1fe32714e84b25e929bc8cad68e3d2dc6dc55
+KX611132.1	Thetatorquevirus	Thetatorquevirus ursid1		ORF1		excluded	ambiguous_translation	0	-
+KY246547.1	Lambdatorquevirus	Lambdatorquevirus phoci6	Leptonychotes weddellii	ORF1	454..1929	included		1476	51d443265dd68a5edc51528b629eec253ca0cafab91e7897987742c9e323a484
+KY246582.1	Lambdatorquevirus	Lambdatorquevirus phoci5	Leptonychotes weddellii	ORF1	468..2024	included		1557	ce8ad5ab957ddda9148665ccef7be931b7a4cf0d9efa897e44c3a8e1a1bd5315
+LC387536.1	Zayintorquevirus	Zayintorquevirus viver5	Paguma larvata	ORF1	360..1973	included		1614	4c9cfffa6690ca68182e3bac3371bf0f314c34f47b4e13e0eeea6a723915a195
+LC387540.1	Zayintorquevirus	Zayintorquevirus viver1	Paguma larvata	ORF1	343..2052	included		1710	5c1323f657ec0c338537ec312ba98ab720918ff1da0efa451eb5a2466c6072c2
+LC387543.1	Petorquevirus	Petorquevirus viver4	Paguma larvata	ORF1	428..2176	included		1749	8f9cb4366d3b1c03c5419b4716555f8e4b8fb44e78922b3bfdcb3e3f000daa79
+LC387546.1	Upsilontorquevirus	Upsilontorquevirus viver2	Paguma larvata	ORF1	289..1719	included		1431	1b1a3216ff932d37b3a5c6e5e9cb31edf208c3be69d84868e11976d6d5a4435d
+LC387548.1	Etatorquevirus	Etatorquevirus viver3	Paguma larvata	ORF1	471..1652	included		1182	ae0ad0a2b88ede67dd5555a91ca7cc94cc10ade1b240ac0fe3f91f4a4af19297
+M55918.1	Gyrovirus	Gyrovirus chickenanemia		VP1		excluded	no_explicit_cds	0	-
+MF173068.1	Petorquevirus	Petorquevirus ixodi1	Dermacentor variabilis	ORF1	897..2633	included		1737	1ea6d13bb18c4c9788019acb4602c709efeb2d3e65414bdfb87af4e8b5b78c07
+MF187212.1	Chitorquevirus	Chitorquevirus indri1	Indri indri	ORF1	complement(493..2055)	included		1563	b70a376e23cc77f401a403248fa7cff5a451748fae5efd8884aa903e8c13b775
+MF327539.1	Upsilontorquevirus	Upsilontorquevirus ursid6		ORF1	389..1756	included		1368	634eb8e91736c3ac97db3b74bfedc3b4fa6eea22c1f99f0ff5f7c97d9db29dd3
+MF327540.1	Pitorquevirus	Pitorquevirus ursid7		ORF1	480..1946	included		1467	4e8805622e4840df071947212e19cb2c42da3e6d5a0d2bf0f744c15a49d1d63b
+MF327541.1	Pitorquevirus	Pitorquevirus ursid10		ORF1	391..1878	included		1488	22f456cd503d152e1a58068f3b84722c61dfb8ded61da74fe51d3bf50a5de16d
+MF327542.1	Pitorquevirus	Pitorquevirus ursid8		ORF1	235..1671	included		1437	d900c8f8b878d6d2b5524d1a54eea9bd2175c45f8dcfc2d93fed12c5a0d448ec
+MF327544.1	Gimeltorquevirus	Gimeltorquevirus ursid13		ORF1	511..2046	included		1536	b48b4e2c5c49a4d5fd3449f3a6223a343ea4a3db99ba92e1ef48b41766fd35d6
+MF327547.1	Pitorquevirus	Pitorquevirus ursid12		ORF1	473..2005	included		1533	7e19104d0e98ed0f442347bcd7f6af10fb026fef995ecbfadf3b8f37b063ba70
+MF327548.1	Pitorquevirus	Pitorquevirus ursid11		ORF1	423..1925	included		1503	3c84bd9bc42fc3d2a20a9707a05aea1e8baa3759b9bd816703a2eec33c0d325c
+MF327550.1	Pitorquevirus	Pitorquevirus ursid9		ORF1	501..1985	included		1485	6f161961b9ba5a98806cdc8556e7851b374dfa377d0f6fcd5183534aae180acc
+MF327551.1	Thetatorquevirus	Thetatorquevirus ursid2		ORF1	281..1960	included		1680	7c918902015d2d033ffdd7433cc1c50d49e31b22812a7b6e04e691847bd03c09
+MF327552.1	Thetatorquevirus	Thetatorquevirus ursid3		ORF1	371..2059	included		1689	bcacadeb7f76eedb25f7bd02854f4551e620adcd6465fcd7f8c7577ea9400b57
+MF327554.1	Thetatorquevirus	Thetatorquevirus ursid4		ORF1	462..2087	included		1626	fda6c2ddab74ae7dc598c49310a0e05355025f7052979299d2ef112f56f1a6bf
+MF327557.1	Omicrontorquevirus	Omicrontorquevirus ursid5		ORF1	167..2296	included		2130	82ce00ba67df84ae7d07e2d3559e74e7ecd6c93b50299527835d23c933ff13ed
+MF541374.1	Wawtorquevirus	Wawtorquevirus crice2	Akodon montensis	ORF1	861..2600	included		1740	b503979b382f2960426b3845a22fdd20b7ea74aee48df6020eb90c57ff71c04e
+MF541378.1	Xitorquevirus	Xitorquevirus didel1	Didelphis albiventris	ORF1	473..2095	included		1623	f21aa111a09d94af64bd87b0e14bd16ef527633cc5c8552b36a132dfdbf95749
+MF541388.1	Wawtorquevirus	Wawtorquevirus crice3	Akodon montensis	ORF1	299..2026	included		1728	40e5debdc01976a34d2cf4a3d2c5675f104a41d5e26dbf80697e00471edfbaa1
+MF541389.1	Wawtorquevirus	Wawtorquevirus crice1	Oligoryzomys nigripes	ORF1	329..2020	included		1692	bdc8a1dd90177f7a7f991440b108c8803e3a054340a3566c1fd2d8cf001c5875
+MG837569.1	Sigmatorquevirus	Sigmatorquevirus otari2	Arctocephalus gazella	ORF1	391..1677	included		1287	526dbf5f333edb1c9a25e6c929e2cf19548881017237e7f02643138197b8b703
+MG837571.1	Sigmatorquevirus	Sigmatorquevirus otari3	Arctocephalus gazella	ORF1	477..1853	included		1377	873f7af733e590516e18ae69e1c2eea51273bb392697b8ab4da3fa82f49c8698
+MH016740.1	Gyrovirus	Gyrovirus chauna1	Chauna torquata; MCZ:B4329	VP1	793..2085	included		1293	46137b2b713dbbf63d77cd9834a8df3c45e407129134c3fb94a4cc5711d7fa2a
+MH378452.1	Gyrovirus	Gyrovirus hydho1	Hydrobates homochroa	VP1	609..1976	included		1368	112eaca30f9c226b37dade164040de22ea0bb661cd793e57083f662751bdbd20
+MH638372.1	Gyrovirus	Gyrovirus myferr1	Myrmeciza ferruginea	VP1	680..1873	included		1194	d01f44196fd144505ec3eef83405d73c316af830ebeae40a75cda4818026dc79
+MK012439.1	Thetatorquevirus	Thetatorquevirus procy6		ORF1	669..2456	included		1788	4f5e7ec6e0ba1bfcc21f299e22b8c01c82f3a1bae18b9b3a52fafe16a655ff51
+MK012446.1	Thetatorquevirus	Thetatorquevirus procy5		ORF1	1..1122	included		1122	8660eeefece4aea390677c9165a1a77c3e9ed5bf920c2eddaf4e22d3a8ac7ed8
+MK012447.1	Upsilontorquevirus	Upsilontorquevirus procy1		ORF1	287..1729	included		1443	40ab8cd94e162276d5453a2825617956ad6f3bd0fe99d930f9c8e7b54ad0df90
+MK012464.1	Upsilontorquevirus	Upsilontorquevirus procy7		ORF1	296..1645	included		1350	74475b508105cf9460238f703812b6b2f3068814602257992d22bb4e75b552f6
+MK012467.1	Upsilontorquevirus	Upsilontorquevirus procy8		ORF1	357..1718	included		1362	159bd850f83f16a26e0ef823e0fb4c8f0f7cd3d6c98e299f4b06b4b8a6ba1073
+MK012471.1	Upsilontorquevirus	Upsilontorquevirus procy9		ORF1	complement(465..1784)	included		1320	12ad04df7bfeb21434aad4d50eb2da671d1b8c9620b98644f3bb2f3c7a049024
+MK012497.1	Upsilontorquevirus	Upsilontorquevirus procy3		ORF1	complement(467..1849)	included		1383	d227063069b4413f0d9799adbbe7a47a36b7cbb9a1c2c5daed3f856f838e495e
+MK012516.1	Psitorquevirus	Psitorquevirus procy4		ORF1	complement(526..2094)	included		1569	74599ab79c5ddc8bb9b073b7384cdb2c8b56a08a109e9dde7a81b6c50d30eeb0
+MK012527.1	Upsilontorquevirus	Upsilontorquevirus procy2		ORF1	complement(297..1721)	included		1425	c02b3901fffd1b4b57ced97f91f69c9155fef87246cecb13ee5ad893490386d7
+MK069470.1	Etatorquevirus	Etatorquevirus felid3	Leopardus pardalis	ORF1	436..1659	included		1224	eac62f540ad1028e58b2277f02883417d04e37eb52103310a6843308ba3bc1a5
+MN994854.1	Aleptorquevirus	Aleptorquevirus lepor1	Lepus granatensis	ORF1	334..1749	included		1416	f5412a659376538d9d920594f5477ea6a835266e0283ab387231ffd59d9933f1
+MT318123.1	Gyrovirus	Gyrovirus anas1	Anas platyrhynchos	VP1	522..1889	included		1368	9147b794ff7cf44860d949f5ed58d2662a1d05d6f5c1d0e60242355f267b52e7
+MT318125.1	Gyrovirus	Gyrovirus anas2	Anas platyrhynchos	VP1	561..1979	included		1419	63de018c1cceab30a11f7e824678ad545a6ea029cd0ddc1f0bb7815856a7cda9
+MT537977.1	Zayintorquevirus	Zayintorquevirus felid31	Caracal caracal	ORF1	271..1869	included		1599	d144caf254ebb39cc233c047107f166bbf1bd81a98d167aa7bdc85f0611b3145
+MT537978.1	Zayintorquevirus	Zayintorquevirus felid8	Caracal caracal	ORF1	358..2073	included		1716	70bbe4c34cb5c833c39bae2fea51b61a2d9deef09158cd1c71a41ff0659af931
+MT537980.1	Zayintorquevirus	Zayintorquevirus felid32	Caracal caracal	ORF1	270..1883	included		1614	e9dfee828e7f0e3da333024aa00c3524d2e495ba0b1319a27db537d78efcf40f
+MT537993.1	Zayintorquevirus	Zayintorquevirus felid7	Caracal caracal	ORF1	354..1961	included		1608	6a4c386d66d02cc7de3bdf3375fef7de2cfff36e5936fd917c7d606ea24da155
+MT537996.1	Zayintorquevirus	Zayintorquevirus felid11	Caracal caracal	ORF1	320..2002	included		1683	e3fb6cdc79b200c0d30ce44245a7179178cf5a3b895389f270b192b2f1e4ffc8
+MT537999.1	Zayintorquevirus	Zayintorquevirus felid9	Caracal caracal	ORF1	267..1862	included		1596	3a7d348c8f32bf31bce3490ec72b724c8088693d07290eec9828c6445d3f2071
+MT538011.1	Zayintorquevirus	Zayintorquevirus felid12	Lynx canadensis	ORF1	331..1878	included		1548	aeb33468d9d38b0bcfbd5ff8b4a730fa0abd1747c52591ba723a82ecbb6a433f
+MT538013.1	Zayintorquevirus	Zayintorquevirus felid16	Lynx canadensis	ORF1	385..2022	included		1638	42809cfed439454a2d1d3f60a08ab9669afac9d6e1ea63e1a268f0ed9dd4122b
+MT538017.1	Zayintorquevirus	Zayintorquevirus felid14	Lynx canadensis	ORF1	290..1861	included		1572	5d02dd605637146a6f80fad15fa79bea7c74865e7f04754facb1be2ba5e9e5fb
+MT538020.1	Zayintorquevirus	Zayintorquevirus felid10	Lynx canadensis	ORF1	313..1926	included		1614	88c1470ebc160d227546dbdb1329bdaf8b01debaa85a4311bf5257f6722c1b08
+MT538033.1	Zayintorquevirus	Zayintorquevirus felid13	Lynx canadensis	ORF1	331..1941	included		1611	d4c6ae042097133bd60c41e41a792e00bc51d0b7fd20f1289ae66487a4f6af1d
+MT538050.1	Etatorquevirus	Etatorquevirus felid28	Lynx rufus	ORF1	441..1679	included		1239	fa59cef2b0048b79643404da175254237972d32fe12af6c4435da659b3861192
+MT538051.1	Etatorquevirus	Etatorquevirus felid25	Lynx rufus	ORF1	450..1667	included		1218	c186b598ed385dc8514ef165354f7a99018538b90a273210ce53c47891243ccf
+MT538062.1	Etatorquevirus	Etatorquevirus felid26	Lynx rufus	ORF1	456..1658	included		1203	dbddac43c2a4867f9ba599fe8aa6b7ac3b4f2479052a68ead1552ecdd6f6a05f
+MT538083.1	Etatorquevirus	Etatorquevirus felid17	Puma concolor	ORF1	445..1671	included		1227	70cb02b7b9816d28507549fea4d2f596780e5e760be7153ea30d3fc7a9f1d128
+MT538084.1	Etatorquevirus	Etatorquevirus felid21	Puma concolor	ORF1	447..1739	included		1293	db66ece00061be81aae20d5d6cc73dc69f67ec396c0a3634d7d0a85465854527
+MT538089.1	Etatorquevirus	Etatorquevirus felid27	Puma concolor	ORF1	450..1652	included		1203	16ba0b97c5d5256447c322d6306100b7fc2a3980a2bfb34bcc9c4ed0f7fd62ce
+MT538121.1	Etatorquevirus	Etatorquevirus felid24	Lynx rufus	ORF1	467..1687	included		1221	66d409a36adc56724c3e886c861de44ada600ba9a0d3790d3a99d8d877120129
+MT538124.1	Etatorquevirus	Etatorquevirus felid18	Lynx rufus	ORF1	462..1685	included		1224	45390f40e7ca39cf6b60082863b1fb7de5a51cdaec139a73628c3ff8639db0a0
+MT538127.1	Zayintorquevirus	Zayintorquevirus felid15	Lynx canadensis	ORF1	293..1912	included		1620	36109ccba9e0bfb8e62d28e69611346263ed3f7a0725039affc3ea0a1287aead
+MT538131.1	Etatorquevirus	Etatorquevirus felid22	Puma concolor	ORF1	435..1649	included		1215	bc823fd6024f26514e02d84b12317d8e55c0856669c96a9253007b3200c055b0
+MT538139.1	Rhotorquevirus	Rhotorquevirus rodfelid1	Lynx rufus	ORF1	409..1455	included		1047	201998fb8370579a035b6bbe11ea5dba9983dc978adb07a9d18e40d72a18c2c1
+MT538141.1	Etatorquevirus	Etatorquevirus felid19	Lynx rufus	ORF1	445..1668	included		1224	d1d2f6783aa2f07a5587e459b8d9d4e7c8a5579493a4e7a3583892fe1c4bc7e1
+MT538175.1	Etatorquevirus	Etatorquevirus felid20	Lynx rufus	ORF1	453..1676	included		1224	672b9d7bd0d08decc7e3b08522a266e61a4f612265a712b78e466c760484fb28
+MW842984.1	Mutorquevirus	Mutorquevirus equid2	Equus caballus	ORF1	102..1997	included		1896	f4f698b04b722e5f64aec9a0d59b5313522ca19a85bd1bf30abf9554e317477f
+MZ357148.1	Gimeltorquevirus	Gimeltorquevirus ursid26	Ailuropoda melanoleuca	ORF1		excluded	partial_cds	0	-
+MZ357157.1	Thetatorquevirus	Thetatorquevirus ursid14	Ailuropoda melanoleuca	ORF1	113..1756	included		1644	99bf3cd6a6ebbbc5efbaed509bd936183e5123f6ab0dfd23740c789595cf3929
+MZ357160.1	Thetatorquevirus	Thetatorquevirus ursid15	Ailuropoda melanoleuca	ORF1	211..1872	included		1662	8bfe907d2d5a4ecde61eca0d0b0b6f614a80991628b1a236bd62fa93d7215eaf
+OK665854.1	Gyrovirus	Gyrovirus phaco1	Phasianus colchicus	VP1	925..2292	included		1368	6337a966aee1a88a9eac9b5f998981078bb51d0bd3f34d967739b21d9b479f7e
+ON556610.1	Zayintorquevirus	Zayintorquevirus felid30	Prionailurus bengalensis	ORF1	238..1788	included		1551	c7aa2e39a35866b54bbd8163c0232213795b5a7f2cf471174b4c4eae57c032fb
+ON556611.1	Zayintorquevirus	Zayintorquevirus felid33	Prionailurus bengalensis	ORF1	359..1993	included		1635	d1cb7fcbfe6869fb090b203394c16c237a5997a46158600a8de3a12e89aad469
+ON556612.1	Zayintorquevirus	Zayintorquevirus felid29	Prionailurus bengalensis	ORF1	466..2085	included		1620	49e626f9acae3ddac11206a5ff6c142eced446e4788faadce3b6c30c90c7ea6b
+ON556613.1	Zayintorquevirus	Zayintorquevirus felid34	Prionailurus bengalensis	ORF1	514..2136	included		1623	6505efe70306e3cda1ccf7c7be83fb08c10a8010f4a2ba64f767b7404796278c
+ON556614.1	Etatorquevirus	Etatorquevirus felid35	Prionailurus bengalensis	ORF1	377..1597	included		1221	91bcea9576eb8820bdef546c5c6f1339326acf3830c05e1ab9099c8740dbe6f3
+ON638692.1	Pitorquevirus	Pitorquevirus ursid19	Ailuropoda melanoleuca (giant panda)	ORF1	831..1913	included		1083	f3e1e8312d442ba014328bf6607f9e9c548dba79ecb4c76ecccf063911934fd4
+OP129719.1	Iotatorquevirus	Iotatorquevirus ursid17	Ursus arctos	ORF1	569..2533	included		1965	ed5badc358092edb71741bb80949c5d7d6e6901c679e267b0f1d189ca9dc75bc
+OP629190.1	Pitorquevirus	Pitorquevirus ursid25	Ursus arctos horribilis	ORF1	120..1556	included		1437	c5353a1e39d8755ce38f992840fd43622f958fe1a32d9ef1e4fc0b28cafaf119
+OP629191.1	Pitorquevirus	Pitorquevirus ursid21	Ursus arctos horribilis	ORF1	126..1523	included		1398	70df1785d71b0096a527a514661055bbc5d4baa87e6343e4eb6a8e5212ecad9b
+OP629192.1	Pitorquevirus	Pitorquevirus ursid23	Ursus arctos horribilis	ORF1	162..1613	included		1452	792d218a5378139bfea8c6ea2819cb105e0c96e2ae23c46e8a0958a9444dddcd
+OP629193.1	Pitorquevirus	Pitorquevirus ursid24	Ursus arctos horribilis	ORF1	129..1616	included		1488	ad5fe11e5a2555ff39978561c1644f032628c72afd99a0e31117b3f521c93dfb
+OP629194.1	Pitorquevirus	Pitorquevirus ursid20	Ursus arctos horribilis	ORF1	93..1451	included		1359	af021856834756d0464038be44148e2684364e8e46d07e650c86d4f673393677
+OP629195.1	Pitorquevirus	Pitorquevirus ursid18	Ursus arctos horribilis	ORF1	90..1544	included		1455	b88374a7fcda0b3a3e3633e7b6fabc49fc1b05b4d6222f5ac7328607c274cefd
+OP629196.1	Pitorquevirus	Pitorquevirus ursid22	Ursus arctos horribilis	ORF1	129..1556	included		1428	f366f83b7dc3b1487cf8ac0ef58e7a68af5ea91d50d8825dc3d4bcf65abce2c9
+OP629197.1	Pitorquevirus	Pitorquevirus ursid29	Ursus arctos horribilis	ORF1	96..1532	included		1437	54ec65ccac02e4c2b90aca3efa2248b1a30f19f42911847c6ae8529886fefdc8
+OP629198.1	Omicrontorquevirus	Omicrontorquevirus ursid16	Ursus arctos horribilis	ORF1	111..2210	included		2100	63c3d3354d36a72865ba32702c8c8761b32964b42a195e9e81867e88f04d16ac
+OP629199.1	Ayintorquevirus	Ayintorquevirus ursid28	Ursus arctos horribilis	ORF1	111..1421	included		1311	7e61e9a0ab3d85a74754ecbf80e8a5abcec6ecd2f2dc76e3e31f7919b66e0d2a
+OR779982.1	Gimeltorquevirus	Gimeltorquevirus ursid27	Ursus thibetanus ussuricus	ORF1		excluded	no_explicit_cds	0	-
+PP790224.1	Qoptorquevirus	Qoptorquevirus delphin18	Stenella sp. (in: whales & dolphins)	ORF1	545..3400	included		2856	81fe5680f7cb43caf3962f0fd858f69856e80b41e159da9c2b23db4c7d6af8e0
+PP790225.1	Qoptorquevirus	Qoptorquevirus delphin14	Stenella sp. (in: whales & dolphins)	ORF1	608..3376	included		2769	d12d2d51b14cff5d72c4ca1421f6353f6543f456a0e620d2985d3243adc890dc
+PP790227.1	Qoptorquevirus	Qoptorquevirus delphin22	Orcinus orca	ORF1	592..3594	included		3003	edd8555a1e57fdb97dcf0af696b5f4a7d1a2f9fa2f614af3da137598e3e4e964
+PP790229.1	Qoptorquevirus	Qoptorquevirus delphin21	Orcinus orca	ORF1	571..3501	included		2931	87c5f8215f4a5333c886889f429dfee1703c7bd1fdadfc418ea152749a9d30cf
+PP790230.1	Qoptorquevirus	Qoptorquevirus delphin19	Orcinus orca	ORF1	599..3493	included		2895	4754c44967ffafd61d1c4b57cf93b76da21fd5a1d7b3f7b16dff899b2b62b736
+PP790231.1	Qoptorquevirus	Qoptorquevirus delphin16	Orcinus orca	ORF1	558..3323	included		2766	ffcd224757a7d6704e3df0fd4a5542d57fb1f18e0cb3d3bd05e170eb9fe812f2
+PP790232.1	Qoptorquevirus	Qoptorquevirus delphin20	Orcinus orca	ORF1	571..3534	included		2964	f0875b9eb74b00cb2399cb8027bce31c42b7cdbb0d409d7a382844dc87027bc4
+PP790249.1	Qoptorquevirus	Qoptorquevirus delphin3	Pseudorca crassidens	ORF1	609..3530	included		2922	920629e5990005bc55f57e9f2e9733ffd84cc5c8eb11bcdcb1bfa8eeedd64328
+PP790253.1	Qoptorquevirus	Qoptorquevirus delphin6	Pseudorca crassidens	ORF1	591..3458	included		2868	6c9a98474dcfa1a8eb5e3b7cbbe206eae4a56a87f32555f6a26ef5204aff453b
+PP790254.1	Qoptorquevirus	Qoptorquevirus delphin4	Pseudorca crassidens	ORF1	589..3501	included		2913	fd17226991dcc306d6fe622503d4a841dd7f50628f48d088c11f846182d7cdac
+PP790255.1	Qoptorquevirus	Qoptorquevirus delphin2	Pseudorca crassidens	ORF1	624..3473	included		2850	8b53cc7368f13dc10a60bdcc7739e077f02b50271b31c1b360ccaf25e517475f
+PP790261.1	Qoptorquevirus	Qoptorquevirus delphin1	Globicephala macrorhynchus	ORF1	658..3390	included		2733	95b01ab0e86f9355f3dc630749d74981b889704aeb4b7db37e1c35f983bd8ef1
+PP790266.1	Qoptorquevirus	Qoptorquevirus delphin13	Globicephala macrorhynchus	ORF1	582..3371	included		2790	fb221534da320e190f28c456c42d7d1e1c71f4d1647fc92c8d75c0bebd33294c
+PP790267.1	Qoptorquevirus	Qoptorquevirus delphin8	Orcinus orca	ORF1	577..3510	included		2934	97d37f082fa3bd7bf9941ce03dcd7c093c3113f17d66dadc17d86eaf603e36f5
+PP790268.1	Qoptorquevirus	Qoptorquevirus delphin7	Orcinus orca	ORF1	592..3546	included		2955	c3f904e9ca6b91b93bd03a37bba85385873b170d3bef08502719d85a5f12711c
+PP790269.1	Qoptorquevirus	Qoptorquevirus delphin11	Orcinus orca	ORF1	590..3400	included		2811	7558c55e6b0b2981e14c29abaecab43508537e4b58af85dfd7bdd771d27f8a44
+PP790271.1	Qoptorquevirus	Qoptorquevirus delphin17	Orcinus orca	ORF1	582..3464	included		2883	6c5b3bfecd8d8a641d5a674ba0950b5a0d0d76bafda09510ff85a073081f6a40
+PP790272.1	Qoptorquevirus	Qoptorquevirus delphin15	Orcinus orca	ORF1	603..3665	included		3063	357ed1e34f27301a419c50135cb8ca9e9313defc1e2b8e972cb0f129fa8503e8
+PP790279.1	Qoptorquevirus	Qoptorquevirus delphin10	Globicephala macrorhynchus	ORF1	565..3339	included		2775	5db3ade25f1e2d68d334d1b045a8e9407e73445a59225cc2f7208545979cd606
+PP790288.1	Qoptorquevirus	Qoptorquevirus delphin12	Globicephala macrorhynchus	ORF1	598..3378	included		2781	83c6f3f7043ef1e6be445f8400047ab610db247bb60411aa34cb220c4f7417e8
+PP790291.1	Qoptorquevirus	Qoptorquevirus delphin9	Globicephala macrorhynchus	ORF1	579..3380	included		2802	2a4188a0aa76486588b56e946f4c6d93ad678c99643fcc43379f4747a3917194
+PP790292.1	Qoptorquevirus	Qoptorquevirus delphin5	Orcinus orca	ORF1	594..3509	included		2916	8bd4b11b8d5707c22635b43d73d71197f1fc65642981a31b32d9ce9e73a9f2a3

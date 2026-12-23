@@ -123,7 +123,9 @@ def test_unclassified_invalid_input_has_review_only_queue(registered, tmp_path):
     folder = repo.root / "candidates/Unclassified"
     assert (folder / "review.json").is_file()
     assert not (folder / "state.json").exists() and not (folder / "representatives.fasta").exists()
-    assert len(json.loads((folder / "review.json").read_text())["records"]) == 1
+    row, = json.loads((folder / "review.json").read_text())["records"].values()
+    assert row["metadata_only"] and not row["sequence_file"] and row["sequence_length"] == 9
+    assert not list(folder.rglob("*.fasta"))
     assert "candidates/Unclassified/review.json" in result["changed_files"]
 
 
@@ -247,7 +249,7 @@ def test_interrupted_candidate_directory_swap_resumes(registered, tmp_path, monk
     assert not list((repo.root / "candidates/.transactions").glob("*.json"))
 
 
-def test_update_retains_download_and_extracted_alternatives_while_accepting_peer(registered, tmp_path):
+def test_update_retains_download_metadata_and_extracted_alternatives_while_accepting_peer(registered, tmp_path):
     from scanellome_db.acquisition import import_fasta
     from scanellome_db.core import read_fasta
     from scanellome_db.candidate_state import sha
@@ -273,6 +275,13 @@ def test_update_retains_download_and_extracted_alternatives_while_accepting_peer
     assert len(list(read_fasta(output / "review/reports/orf/Hetorquevirus/multiple_ORFs.fasta"))) == 2
     for row in held:
         name = "sequences/" + row["sequence_sha256"] + ".fasta"
+        if row["kinds"] == ["download"]:
+            assert row["metadata_only"] and row["sequence_file"] == ""
+            assert row["sequence_length"] == len(problematic_genome)
+            assert name not in bundle["files"]
+            assert "candidates/Hetorquevirus/" + name not in result["changed_files"]
+            assert not (registered.root / "candidates/Hetorquevirus" / name).exists()
+            continue
         assert name in bundle["files"]
         assert "candidates/Hetorquevirus/" + name in result["changed_files"]
     accepted = registered.src / "db_Hetorquevirus-NA/Hetorquevirus-hominid1/XY123457.fasta"

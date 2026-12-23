@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-from .candidate_state import sha
+from .candidate_state import metadata_only, sha
 from .config import GENERA, UNCLASSIFIED
 from .core import accession
 from .metadata import SPECIES_METADATA
@@ -56,7 +56,7 @@ def metadata_routes(root, entries):
                 raise ValueError("Invalid hold digest: " + acc)
             name = "sequences/" + digest + ".fasta"
             path = folder / name
-            if (path.parent.is_symlink() or path.is_symlink() or not path.is_file()
+            if not metadata_only(key, row) and (path.parent.is_symlink() or path.is_symlink() or not path.is_file()
                     or not _verified({name: path.read_bytes()}, key, row)):
                 raise ValueError("Unverified metadata hold: " + acc)
             found.setdefault(acc, []).append(tuple(row["kinds"]))
@@ -73,7 +73,7 @@ def automatic_partial(row):
 
 
 def partial_routes(root, entries):
-    """Retry only automatic exclusions still backed by the original download."""
+    """Retry only automatic exclusions with a verified source observation."""
     keys = {key for key, item in entries.items()
             if item.status == "excluded" and item.reason in PARTIAL and item.source == "apply"
             and not item.in_database and not item.in_history and re.fullmatch(r"[A-Z][A-Z0-9_]*[0-9]", key)}
