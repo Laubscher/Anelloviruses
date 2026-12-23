@@ -27,6 +27,7 @@ from .core import (
 )
 from .ictv_representatives import reviewed_terminal_alert
 from .metadata import annotated_records, database_records, fields, previous, version
+from .mirror_catalog import require_publishable
 from .policy import CurationPolicy
 from .representative_review import fasta_bytes, load_review
 from .terminal_qc import screen, selected_alerts
@@ -430,6 +431,8 @@ def build_representatives(
                 "Excluded or deferred accessions require review - "
                 + ", ".join(conflicts)
             )
+        # The ALL download also includes records outside the clustering selection.
+        require_publishable(current.keys() | old.keys())
         if cached:
             selected = set(review.scores)
             scope = "reviewed_accessions"

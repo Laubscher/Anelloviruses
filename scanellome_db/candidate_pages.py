@@ -16,6 +16,7 @@ import re
 from .config import GENERA, GROUPS
 from . import group_check, representative_alignments, start_alerts
 from .metadata import ALPHA_GROUPS
+from .mirror_catalog import require_publishable
 from .no_hit import review_sets
 from .tree_ignores import committed_ignores, tree_review_sets
 from .species_numbering import committed_names, proposals, reserved_names
@@ -113,6 +114,7 @@ def validate_state(genus, bundle):
     review = json.loads(files["review.json"])
     if not isinstance(review.get("records"), dict):
         raise ValueError("Expected canonical candidate review records")
+    require_publishable(row["accession"] for row in review["records"].values())
     referenced = set()
     for entry in review["records"].values():
         name = entry.get("sequence_file", "")
@@ -376,6 +378,7 @@ def review_fasta_link(entry, raw):
     elif "orf1" in kinds:
         label, suffix = "Extracted ORF1", "ORF1"
     if raw:
+        require_publishable((entry["accession"],))
         lines = raw.splitlines()
         if lines and lines[0].startswith(b">") and not any(line.startswith(b">") for line in lines[1:]):
             length = sum(len(b"".join(line.split())) for line in lines[1:])

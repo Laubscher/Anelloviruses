@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import uuid
 
+from .candidate_fasta import check_fasta_scope
 from .candidate_state import (
     candidate_lease, install_candidate, json_bytes, load_candidate, recover_candidates,
     repository, sha, snapshot_files,
@@ -15,6 +16,7 @@ from .candidate_state import (
 from .config import GENERA, select_genera, source_fingerprint
 from .core import accession, atomic_bytes, records
 from .metadata import FIELDS, fields
+from .mirror_catalog import require_publishable
 from .representative_review import fasta_bytes
 from .species_numbering import RESTORED_NAMES
 
@@ -489,6 +491,8 @@ def export_snapshot(repo, genus, bundle, output):
     representatives = _records(files["representatives.fasta"])
     if not representatives:
         return None
+    require_publishable(representatives)
+    check_fasta_scope(files["all_sequences.fasta"])
     summary = dict(genus=genus, all_sequences=state["counts"]["tree_sequences"], final_representatives=len(representatives),
                    previous_representatives=len(representatives), added_representatives=0, removed_representatives=0)
     manifest = dict(schema="scanellome-representatives-v1", genus=genus, version=state["target_version"],

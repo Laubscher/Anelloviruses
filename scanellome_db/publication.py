@@ -17,6 +17,7 @@ import urllib.request
 from .config import PRERELEASE_GENERA
 from .core import DNA, accession as canonical_accession
 from .metadata import fields, version
+from .mirror_catalog import require_publishable
 
 BRANCH = "db_Anellovirus"
 PAGES_BRANCH = "gh-pages"
@@ -76,6 +77,7 @@ def read_fasta(data, genus, strict=True):
     finish()
     if not records:
         raise ValueError("Empty FASTA file")
+    require_publishable(records)
     return records
 
 

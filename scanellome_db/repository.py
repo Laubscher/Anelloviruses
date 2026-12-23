@@ -59,6 +59,9 @@ class Repository:
         policy = self.root / POLICY
         if policy.exists() or policy.is_symlink():
             paths.append(policy)
+        tree = self.root / "config/family_taxonomy.nwk"
+        if tree.exists() or tree.is_symlink():
+            paths.append(tree)
         starts = self.root / "config/alternative_starts.tsv"
         if starts.exists() or starts.is_symlink():
             paths.append(starts)

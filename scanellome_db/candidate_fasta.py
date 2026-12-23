@@ -1,11 +1,19 @@
 """Derive the versioned candidate FASTA from its own representative snapshot."""
 
 import hashlib
+import io
 from pathlib import Path
 
 from .config import GENERA, sync_directory
 from .core import atomic_bytes
 from .metadata import version
+from .mirror_catalog import require_publishable
+
+
+def check_fasta_scope(data):
+    """Check headers without materializing or decoding whole sequence records."""
+    with io.TextIOWrapper(io.BytesIO(data), encoding="utf-8-sig") as stream:
+        require_publishable(line[1:] for line in map(str.strip, stream) if line.startswith(">"))
 
 
 def export_name(genus, state):
@@ -22,6 +30,7 @@ def export_changes(genus, state, data, previous, read):
     old = export_name(genus, previous) if previous else None
     if hashlib.sha256(data).hexdigest() != state.get("representatives_sha256"):
         raise ValueError("Versioned candidate FASTA differs from the selected representatives")
+    check_fasta_scope(data)
     changes = {}
     existing = read(new)
     if existing != data:

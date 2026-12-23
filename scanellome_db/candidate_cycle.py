@@ -54,6 +54,7 @@ def _completion_digest(output, inputs, metadata, snapshot):
     for pattern in ("*.fasta", "run.json", "summary.tsv", "member_links.tsv"):
         reports.extend((output / "representatives").glob("*/" + pattern))
     reports.extend((output / "representatives").glob("*/identities/*"))
+    reports.extend((output / "input/mirror").glob("*"))
     for name in ("family_survey.tsv", "history_only.tsv"):
         reports.extend((output / "input").glob(name))
     for pattern in ("group_preclassification.tsv", "group_guides/*.json"):
@@ -775,15 +776,18 @@ def candidate_cycle(repo, genera, output, *, version=None, threads=4, email="", 
                 return dict(status="classified")
             if snapshot_info.get("family_survey"):
                 from .screening.inventory_audit import check_history
+                from .mirror import verify
                 check_history(repo, snapshot, snapshot_info)
+                verify(snapshot, snapshot_info)
             samples = read_samples(snapshot)
             apply_run(repo, run)
-            for acc, source in snapshot_info.get("retry_no_hit", {}).items():
+            effective = _read(run / "run.json")
+            for acc, source in effective.get("retry_no_hit", {}).items():
                 retries.setdefault(source, set()).add(acc)
             accepted = {p.name.split(".")[0]: p.parents[1].name.removeprefix("db_").split("-")[0]
                         for p in (run / "staging/src").glob("db_*/*/*.fasta")}
             selected = list(dict.fromkeys([*selected, *sorted(set(accepted.values()) & set(GENERA.values()))]))
-            _close_transfers(repo, snapshot_info.get("genus_queue", {}), accepted)
+            _close_transfers(repo, effective.get("genus_queue", {}), accepted)
         observations = _observations(snapshot, run)
         batches = _sample_batches(samples, accepted, observations)
         if observations.get(UNCLASSIFIED) or retries.get(UNCLASSIFIED):

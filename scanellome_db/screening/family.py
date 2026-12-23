@@ -8,9 +8,11 @@ from collections import Counter
 import csv
 
 from ..config import UNCLASSIFIED
+from ..mirror import checkpoint, classify, tree_evidence, verify
+from ..mirror_catalog import isolation_reason
 from ..core import accession, digest, write_tsv
 from .hosts import Host, HostResolver
-from .survey import minimum, route
+from .survey import minimum
 
 COLUMNS = ("source_genus", "accession", "reported_genus", "host", "normalized_host",
            "host_class", "host_evidence", "lemur", "minimum_nt", "minimum_reason",
@@ -19,7 +21,8 @@ REPORT = "family_survey.tsv"
 
 
 class FamilyAudit:
-    def __init__(self, client, info):
+    def __init__(self, client, info, root, needed):
+        self.evidence = tree_evidence(root, (key for group in needed.values() for key in group))
         self.resolver = HostResolver(client)
         self.retries = set(info["genus_queue"]) | set(info["retry_no_hit"])
         legacy = info["searches"].get(UNCLASSIFIED, {}).get("legacy", {})
@@ -31,11 +34,21 @@ class FamilyAudit:
         for key in ids:
             acc = accession(key)
             raw_host, reported = taxonomy[key]
-            if genus != UNCLASSIFIED:
-                reported = genus
+            # Preserve the submitted lineage separately from the query that found it.
+            isolated = isolation_reason(key, reported, genus)
+            placement = self.evidence[0].get(key, ("", ""))
+            _, _, scope, status, _, _ = classify(key, reported, genus, placement)
+            if status == "Conflict":
+                isolated = "discordant_taxonomy"
+            elif scope == "external" and not isolated:
+                isolated = "external_tree_proposal"
             host = self.resolver.resolve(raw_host)
-            length, rule = minimum(reported, host)
-            if acc in self.retries:
+            length, rule = minimum(reported or genus, host)
+            if isolated:
+                decision, reason = "PENDING", isolated
+                if reported == "Chitorquevirus" or acc == "MF187212":
+                    reason = "catalogue_review:Chitorquevirus"
+            elif acc in self.retries:
                 # Existing review and reassessment queues retain their original route.
                 if not records[key]:
                     raise ValueError("Queued record has no GenBank sequence: " + key)
@@ -44,15 +57,18 @@ class FamilyAudit:
                 decision, reason = "PENDING", "missing_sequence"
             elif genus != UNCLASSIFIED:
                 decision, reason = "NAMED", "catalogue_genus"
-            elif reported == "Chitorquevirus" or acc == "MF187212":
-                decision, reason = "PENDING", "catalogue_review:Chitorquevirus"
+            elif scope == "catalogue" and host.kind != "primate":
+                # Surface even a discordant host to human review, without admission.
+                decision, reason = "PENDING", "catalogue_genus_review"
             elif acc in self.legacy and host.evidence == "missing":
                 # Preserve text-only primate hits for ordinary classification.
                 # A missing host still fails the verified host-code check.
                 decision, reason = "LEGACY", "unverified_host"
                 hosts[key] = ""
+            elif host.kind == "primate":
+                decision, reason = "KEEP", "primate"
             else:
-                decision, reason = route(host.kind, "not_assessed")
+                decision, reason = "PENDING", "unresolved_taxonomy"
             self.rows.append((genus, key, reported, raw_host, host.normalized, host.kind, host.evidence,
                               int(host.lemur), length, rule, decision, reason))
             if decision == "PENDING":
@@ -68,15 +84,19 @@ class FamilyAudit:
         write_tsv(path, COLUMNS, self.rows)
         info["family_survey_sha256"] = digest(path)
         info["family_counts"] = dict(Counter(row[-2] for row in self.rows))
+        checkpoint(output, info, self.evidence)
         print("Family inventory -", info["family_counts"], flush=True)
 
 
-def checked_pending(folder, raw, annotations):
+def checked_pending(folder, raw, annotations, root):
     """Verify decisions and minima on each runner without another host lookup."""
     path = folder / REPORT
     if (path.is_symlink() or not path.is_file()
             or digest(path) != raw.get("family_survey_sha256")):
         raise ValueError("Missing or changed family survey")
+    verify(folder, raw)
+    with path.open(newline="") as stream:
+        placements, _ = tree_evidence(root, (row["accession"] for row in csv.DictReader(stream, delimiter="\t")))
     pending = {g: {} for g in raw["genera"]}
     minima = {g: {} for g in raw["genera"]}
     seen = set()
@@ -89,13 +109,20 @@ def checked_pending(folder, raw, annotations):
             if genus not in minima or acc in seen or lemur not in {"0", "1"}:
                 raise ValueError("Invalid family survey accession: " + key)
             seen.add(acc)
+            isolated = isolation_reason(key, reported, genus)
+            if key in placements:
+                _, _, scope, status, _, _ = classify(key, reported, genus, placements[key])
+                isolated = isolated or scope == "external" or status == "Conflict"
+            if isolated and decision != "PENDING":
+                raise ValueError("External or conflicting family survey entry: " + key)
             if decision == "PENDING":
-                if key in annotations[genus] or acc in raw["genus_queue"] or acc in raw["retry_no_hit"]:
+                queued = acc in raw["genus_queue"] or acc in raw["retry_no_hit"]
+                if key in annotations[genus] or (queued and not isolated):
                     raise ValueError("Pending record entered the processing pipeline: " + key)
                 pending[genus][key] = "survey_pending:" + reason
             elif decision in {"KEEP", "NAMED", "LEGACY", "RETRY"} and key in annotations[genus]:
-                expected, expected_rule = minimum(reported, Host(lemur=lemur == "1"))
-                if length != str(expected) or rule != expected_rule or (genus != UNCLASSIFIED and reported != genus):
+                expected, expected_rule = minimum(reported or genus, Host(lemur=lemur == "1"))
+                if length != str(expected) or rule != expected_rule:
                     raise ValueError("Inconsistent family survey minimum: " + key)
                 minima[genus][acc] = expected
             else:

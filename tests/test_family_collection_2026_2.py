@@ -94,24 +94,25 @@ def test_host_decisions_preserve_queues_and_do_not_update_registry(repo, tmp_pat
     info = collect(repo, ["unclassified", "beta"], folder, client=client, family_survey=True)
     assert len(client.fetched) == len(set(client.fetched)) == 10
     assert not set(client.fetched) & {"AX999999.2", "AX999998.2", "AC000000.2"}
-    assert info["family_counts"] == {"NAMED": 2, "PENDING": 4, "KEEP": 2, "LEGACY": 1, "RETRY": 1}
+    assert info["family_counts"] == {"NAMED": 2, "PENDING": 5, "KEEP": 1, "LEGACY": 1, "RETRY": 1}
     assert info["retry_no_hit"] == {KEY: UNCLASSIFIED}
     with (folder / "family_survey.tsv").open() as stream:
         rows = {r["accession"]: r for r in csv.DictReader(stream, delimiter="\t")}
     assert rows["MF187212.1"]["reason"] == "catalogue_review:Chitorquevirus"
-    assert rows["AA123452.2"]["reason"] == "unknown_host"
+    assert rows["AA123452.2"]["reason"] == "unresolved_taxonomy"
     assert rows["AA123451.1"]["decision"] == "PENDING"
+    assert rows["AA123456.1"]["reason"] == "external_taxonomy"
     assert rows["AA123457.1"]["reason"] == "missing_sequence"
     assert info["files"][BETA]["minimum_by_accession"] == {"AA123454": 1800, "AA123455": 1500}
     assert info["files"][UNCLASSIFIED]["minimum_by_accession"] == {
-        KEY: 1500, "AA123450": 1500, "AA123453": 1500, "AA123456": 1800}
+        KEY: 1500, "AA123450": 1500, "AA123453": 1500}
     assert info["files"][BETA]["hosts"]["AA123454.1"] == "Pan_troglodytes"
     assert info["files"][UNCLASSIFIED]["hosts"]["AA123453.1"] == ""
     _, work, decisions = load_snapshot(repo, folder, CurationPolicy.load(repo.curation), reassess_partial=True)
     assert {row[0] for row in work[BETA]} == {"AA123454.1", "AA123455.1"}
     assert work[UNCLASSIFIED] == read_fasta(folder / "Unclassified.fasta")
     assert {key for g, key, status, why in decisions if status == "skipped" and why.startswith("survey_pending:")} == {
-        "AA123451.1", "AA123452.2", "AA123457.1", "MF187212.1"}
+        "AA123451.1", "AA123452.2", "AA123456.1", "AA123457.1", "MF187212.1"}
     assert original == repo.history.read_bytes()
 
 

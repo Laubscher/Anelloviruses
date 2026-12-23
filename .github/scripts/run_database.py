@@ -85,6 +85,12 @@ def survey_summary(root):
     if "family_counts" in snapshot:
         pending = int(snapshot["family_counts"].get("PENDING", 0))
         lines.append(f"Family survey - {pending} pending. See `input/family_survey.tsv`.")
+    if "mirror" in snapshot:
+        data = snapshot["mirror"]["pending_scopes"]
+        lines.append(f"Taxonomy audit of pending records - {int(data.get('catalogue', 0))} catalogue, "
+                     f"{int(data.get('external', 0))} external, {int(data.get('unresolved', 0))} unresolved. "
+                     f"See input/mirror/index.html and review.tsv in the screened archive. "
+                     f"{int(snapshot['mirror']['review'])} flagged across the full audit.")
     if "history_only_counts" in snapshot:
         counts = snapshot["history_only_counts"]
         lines.append(f"History only - {int(counts['total'])} recorded, {int(counts['matched'])} found in searches, "

@@ -160,13 +160,18 @@ def allowed_path(name, *, adding_species=False):
             or len(parts) == 4 and parts[2] == "sequences" and bool(re.fullmatch(r"[0-9a-f]{64}\.fasta", parts[3])))
 
 
-def file_digest(repo, name):
+def _candidate_file(repo, name):
     path = Path(repo) / name
     require(not any(p.is_symlink() for p in (path, *path.parents)), "Candidate paths cannot contain symlinks")
     if not path.exists():
         return None
     require(path.is_file(), "Candidate path is not a regular file")
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return path
+
+
+def file_digest(repo, name):
+    path = _candidate_file(repo, name)
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path else None
 
 
 def write_json(path, value):
@@ -228,11 +233,49 @@ def _identity_payload(payload, changes):
     require(found == expected, "Identity payload does not match the declared writes and deletions")
 
 
+def _check_downloads(repo, base, payload, names):
+    """Link newly written digest-only FASTAs to an in-scope review in the same delta."""
+    from .candidate_fasta import check_fasta_scope
+    from .mirror_catalog import require_publishable
+
+    downloads, referenced = set(), set()
+    changed = set(names)
+    for name in names:
+        if not name.endswith((".fasta", "/review.json")):
+            continue
+        path = _candidate_file(payload, name)
+        if path is None:
+            continue
+        if path.suffix == ".fasta":
+            check_fasta_scope(path.read_bytes())
+            if path.parent.name == "sequences":
+                downloads.add((path.parent.parent, "sequences/" + path.name))
+            continue
+        review = json.loads(path.read_bytes())
+        if "records" in review:
+            entries = review["records"].values()
+            # The internal Unclassified ledger predates isolation. Only a row and
+            # its download left untouched since the trusted base can be retained.
+            if name == "candidates/Unclassified/review.json" and git(
+                    repo, "ls-tree", base, "--", name).startswith(b"100644 blob "):
+                old = json.loads(git(repo, "show", base + ":" + name)).get("records", {})
+                entries = [row for key, row in review["records"].items()
+                           if old.get(key) != row or "candidates/Unclassified/" + row["sequence_file"] in changed]
+            require_publishable(row["accession"] for row in entries)
+            referenced.update((path.parent, row["sequence_file"]) for row in entries)
+        else:
+            # Older records were keyed by accession and stored the digest directly.
+            require_publishable(review)
+            referenced.update((path.parent, "sequences/" + row["sequence"] + ".fasta") for row in review.values())
+    require(downloads <= referenced, "Unreferenced candidate review download")
+
+
 def check_delta(repo, base, names, payload, run_context=None, *, identity_mode=None, push=False):
     adding_species = isinstance(names, list) and ICTV_TABLE in names
     require(isinstance(names, list) and len(names) == len(set(names))
             and all(allowed_path(p, adding_species=adding_species) or p == ICTV_TABLE for p in names),
             "Unauthorized candidate commit path")
+    _check_downloads(repo, base, payload, names)
     if adding_species:
         from .candidate_assignment import verify_addition
         verify_addition(Path(repo), base, names, Path(payload), run_context)

@@ -20,6 +20,7 @@ from .core import (
 )
 from .genbank_orf1 import COLUMNS, DECISIONS, screen_annotation
 from .metadata import fields
+from .mirror_catalog import isolation_reason, require_publishable
 from .genus_queue import PARTIAL, selected_routes, supplement
 from .ncbi import NCBI, query_for
 from .policy import CurationPolicy, POLICY
@@ -144,6 +145,12 @@ def fetch(client, ids, *, annotations=None, samples=None, taxonomy=None):
             if taxonomy is not None:
                 from .screening.discovery import _genus, _host
                 taxonomy[key] = (_host(rec), _genus(rec))
+            else:
+                require_publishable([key])
+                if "Anelloviridae" in rec.findtext("GBSeq_taxonomy", ""):
+                    from .screening.discovery import _genus
+                    require(not isolation_reason(key, _genus(rec), UNCLASSIFIED),
+                            "External taxon requires a family survey: " + key)
             values = {
                 q.findtext("GBQualifier_value", "").strip().lower()
                 for feature in rec.findall(".//GBFeature")
@@ -220,7 +227,7 @@ def collect(repo, genera, output, *, email="", client=None, check_only=False, fa
             write_history(repo, output, info)
         if family_survey and not check_only:
             from .screening.family import FamilyAudit
-            audit = FamilyAudit(client, info)
+            audit = FamilyAudit(client, info, repo.root, needed)
         if not check_only:
             info["schema"] = "scanellome-input-v2"
         info["status"] = "running"
@@ -295,6 +302,11 @@ def import_fasta(repo, genus, fasta, output, *, orf1=False, host=""):
     output = repo.output(output)
     rows = read_fasta(fasta)
     ids = [accession(h) for h, _ in rows]
+    require_publishable(ids)
+    for header, _ in rows:
+        reported = fields(header, strict=False).get("GENUS", "")
+        if reported != UNCLASSIFIED:
+            require(not isolation_reason(header, reported, genus), "External or conflicting FASTA genus")
     require(len(ids) == len(set(ids)), "Duplicate accessions in the local FASTA file")
     with locked(repo.src, shared=True):
         info = stamp(repo, selected)
@@ -384,8 +396,13 @@ def load_snapshot(repo, folder, policy, *, reassess_partial=False):
         from .screening.family import checked_pending
         from .screening.inventory_audit import check_history
         check_history(repo, folder, raw)
-        pending = checked_pending(folder, raw, annotations)
-    elif any(key in raw for key in ("family_survey_sha256", "history_only_sha256", "history_only_counts")) or any(
+        pending = checked_pending(folder, raw, annotations, repo.root)
+        # The snapshot authenticates the original queues. Do not close a retry
+        # that has been diverted to the taxonomy audit.
+        diverted = {accession(k) for group in pending.values() for k in group}
+        for field in ("genus_queue", "retry_no_hit"):
+            raw[field] = {k: g for k, g in raw[field].items() if k not in diverted}
+    elif any(key in raw for key in ("family_survey_sha256", "history_only_sha256", "history_only_counts", "mirror")) or any(
             "minimum_by_accession" in entry for entry in raw["files"].values()):
         raise ValueError("Missing family survey flag")
     work = {}
@@ -401,6 +418,7 @@ def load_snapshot(repo, folder, policy, *, reassess_partial=False):
         held = set()
         if screened:
             held = _check_quarantine(folder, genus, entry, records, annotations[genus])
+        require_publishable(set(records) | held)
         if "samples" in entry:
             require(set(validate_samples(entry["samples"])) == set(records) | held,
                     "Sample metadata does not match the downloaded records")

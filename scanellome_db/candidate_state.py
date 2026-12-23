@@ -14,9 +14,10 @@ import subprocess
 import uuid
 
 from .config import GENERA, GROUPS, sync_directory
-from .candidate_fasta import sync_export
+from .candidate_fasta import check_fasta_scope, sync_export
 from .core import accession, atomic_bytes, read_fasta, records
 from .metadata import ALPHA_GROUPS, fields, version
+from .mirror_catalog import require_publishable
 from .repository import Repository
 from .sample_metadata import validate_samples
 
@@ -130,6 +131,7 @@ def _bundle(folder):
         all_records = {accession(header): (header, seq) for header, seq in all_rows}
         rep_rows = records(files["representatives.fasta"].decode())
         rep_records = {accession(header): (header, seq) for header, seq in rep_rows}
+        require_publishable(all_records.keys() | rep_records.keys())
         if descriptor.get("schema") != "scanellome-candidate-tree-snapshot-v1" or descriptor.get("fasta") != "candidate_sequences.fasta" or descriptor.get("sha256") != state["all_sequences_sha256"]:
             raise ValueError("Invalid candidate tree snapshot descriptor")
         if (descriptor.get("representatives") != sorted(rep_records)
@@ -145,9 +147,13 @@ def _bundle(folder):
             raise ValueError("Candidate tree changes a representative variant")
         if state.get("counts", {}).get("tree_sequences") != len(all_records) or descriptor.get("groups", {}) != tree_groups(all_rows):
             raise ValueError("Candidate tree snapshot counts differ")
+    else:
+        check_fasta_scope(files["representatives.fasta"])
     review = json.loads(files["review.json"])
     if review.get("schema") != "scanellome-candidate-review-v1" or review.get("genus") != state["genus"] or not isinstance(review.get("records"), dict):
         raise ValueError("Invalid candidate review ledger")
+    # Review FASTA headers are content digests, so use the ledger for their IDs.
+    require_publishable(row["accession"] for row in review["records"].values())
     if all(tree_keys):
         members = json.loads(files["members.json"])
         totals = dict(representatives=len(rep_records),
@@ -196,6 +202,7 @@ def review_key(accession, sequence):
 
 def observe_review(review, sequences, *, accession, sequence, reasons, origin, header="", kind="orf1"):
     """Merge an observation without reopening manual decisions or duplicating FASTAs."""
+    require_publishable((accession,), observation=True)
     digest = sha(sequence.encode("ascii"))
     key = review_key(accession, sequence)
     filename = "sequences/" + digest + ".fasta"

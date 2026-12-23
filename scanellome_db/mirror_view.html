@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; base-uri 'none'; form-action 'none'">
+<title>SCANellome Database | Local taxonomy audit</title>
+<style>
+:root{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#132f40;background:#f2f6f8;--rule:#d7e2e7;--quiet:#506778;--teal:#006a64;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,h1,p{margin:0}
+main,.bar{max-width:1330px;margin:auto;padding:0 24px}
+header{background:#0c2b3c;color:white}
+.bar,.title,.row,nav,.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.bar{min-height:48px;font-size:16px}
+.bar small{font-size:13px;color:#b4eadf}
+.title{margin:24px 0 6px}
+h1{font-size:clamp(22px,3vw,29px);letter-spacing:-.6px}
+p,label,nav,small{color:var(--quiet);font-size:13px}
+section{margin:18px 0 28px;background:white;border-radius:12px;border:1px solid var(--rule);overflow:hidden}
+#filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:10px;padding:16px}
+label{min-width:0;font-weight:600}
+button,select,input{font:inherit;font-size:14px;border:1px solid #bdced5;border-radius:7px;padding:5px 10px;background:white;color:#132f40;min-height:38px}
+button,select,summary{cursor:pointer}
+input,select{display:block;width:100%;font-weight:400;margin-top:4px}
+button{font-weight:600}
+:focus-visible{outline:3px solid #3595d9;outline-offset:2px}
+button:disabled{opacity:.48;cursor:default}
+button:enabled:hover{background:#edf4f5}
+#download{color:white;background:var(--teal);border-color:var(--teal)}
+#download:enabled:hover{background:#00534e}
+.row,nav{padding:10px 16px}
+.row{border-top:1px solid var(--rule)}
+table{width:100%;border-spacing:0;table-layout:fixed;font-size:13px}
+td,th{text-align:left;vertical-align:top;border-bottom:1px solid #e5edef;padding:11px 12px;overflow-wrap:anywhere}
+th{background:#eef4f6;color:var(--quiet);font-size:12px}
+th:nth-child(2),th:nth-child(6){width:11%}
+th:last-child{width:21%}
+tbody tr:hover{background:#f7fafa}
+td:first-child{font:600 14px ui-monospace,monospace}
+.scope{display:inline-block;padding:2px 7px;border-radius:6px;font-weight:550;font-size:12px}
+.catalogue{background:#dff2ef;color:#00534e}
+.external{background:#e7edfa;color:#25457e}
+.unresolved{background:#fff2db;color:#864100}
+td p{font-size:12px;white-space:pre-wrap;margin-top:3px}
+summary{margin-top:4px;color:var(--teal)}
+#empty{text-align:center;padding:30px;background:#f7fafa}
+@media(max-width:980px){#filters{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:780px){
+ main,.bar{padding:0 12px}
+ #filters{grid-template-columns:repeat(2,1fr);padding:12px}
+ button,input,select{min-height:42px}
+ table,tbody{display:block}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ tbody tr{display:grid;grid-template-columns:1fr 1fr;padding:14px;gap:10px;border-bottom:1px solid var(--rule)}
+ td{padding:0;border:0;min-width:0}
+ td::before{content:attr(data-label);display:block;font:600 12px/1.5 system-ui;color:var(--quiet)}
+ td:last-child{grid-column:span 2}
+ .row,nav{padding:12px}
+}
+</style>
+</head>
+<body>
+<header><div class="bar"><div><strong>SCANellome</strong> Database</div><small>Offline / Read only</small></div></header>
+<main>
+<div class="title"><h1>Mirror taxonomy audit</h1><button id="download" disabled>Export filtered TSV</button></div>
+<p>This local audit shows metadata only. It does not integrate records into the catalogue or publish them.</p>
+<p>Host classes come from the declared metadata. This viewer does not infer hosts. Suggested genera remain proposals.</p>
+<p>Selection describes the original collection. PENDING means held for review. External means outside the 12 catalogue genera, regardless of host.</p>
+<noscript>Enable JavaScript to browse the local report.</noscript>
+<section aria-label="Taxonomy metadata">
+<div id="filters">
+  <label>Accession<input id="accession" type="search" placeholder="Any accession" spellcheck="false" autocomplete="off"></label>
+  <label>Genus<input id="genus" type="search" placeholder="Any genus field" spellcheck="false" autocomplete="off"></label>
+  <label>Status<select id="status"><option value="">All statuses</option></select></label>
+  <label>Declared host class<select id="host"><option value="">All host classes</option></select></label>
+  <label>Scope<select id="scope"><option value="">All scopes</option></select></label>
+  <label>Original selection<select id="decision"><option value="">Any selection</option></select></label>
+  <label>Audit flag<select id="attention"><option value="">All records</option><option value="review">Review</option></select></label>
+  <button id="clear">Clear filters</button>
+</div>
+<div class="row" aria-live="polite"><strong id="count">Loading metadata...</strong><small id="summary"></small></div>
+<table aria-label="Mirror records">
+<thead><tr><th>Accession</th><th>Declared host class</th><th>Reported genus</th><th>ICTV genus</th><th>Suggested genus</th><th>Scope</th><th>Status and evidence</th></tr></thead>
+<tbody id="records"></tbody>
+</table>
+<p id="empty" hidden></p>
+<nav aria-label="Results pages">
+  <span id="position"></span>
+  <div class="controls"><button id="prev" disabled>Previous</button><button id="next" disabled>Next</button></div>
+</nav>
+</section>
+</main>
+<script type="application/json" id="audit">__AUDIT_DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const {fields, rows} = JSON.parse($("audit").textContent);
+$("audit").remove();
+const size = 25;
+const fmt = value => value.toLocaleString("en-US");
+let matches = [], page = 0;
+
+function append(parent, tag, text) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  parent.append(element);
+  return element;
+}
+
+function options(id, col) {
+  const values = [...new Set(rows.map(row => row[col]))].sort();
+  values.forEach((value, i) => {
+    append($(id), "option", value || "Not supplied").value = String(i);
+  });
+  return () => $(id).value === "" ? undefined : values[Number($(id).value)];
+}
+
+const getStatus = options("status", 6);
+const getHost = options("host", 2);
+const getScope = options("scope", 5);
+const getDecision = options("decision", 9);
+
+function renderRow(row) {
+  const tr = append($("records"), "tr");
+  function cell(label, text) {
+    const td = append(tr, "td", text);
+    td.dataset.label = label;
+    return td;
+  }
+  const [accession, reported, host, ictv, suggested, scope, status, reason, evidence, selection, flag] = row;
+  const first = cell("Accession", accession);
+  append(first, "p", selection);
+  if (flag) append(first, "span", flag).className = "scope unresolved";
+  cell("Declared host class", host || "Not supplied");
+  cell("Reported genus", reported || "Not supplied");
+  cell("ICTV genus", ictv || "Not supplied");
+  cell("Suggested genus", suggested || "None");
+  append(cell("Scope"), "span", scope).className = "scope " + scope;
+  const statusCell = cell("Status and evidence");
+  append(statusCell, "strong", status || "Not supplied");
+  if (reason) append(statusCell, "p", reason);
+  if (evidence) {
+    const details = append(statusCell, "details");
+    append(details, "summary", "Evidence");
+    append(details, "p", evidence);
+  }
+}
+
+function render() {
+  $("records").replaceChildren();
+  matches.slice(page * size, (page + 1) * size).forEach(renderRow);
+  $("empty").hidden = matches.length > 0;
+  $("empty").textContent = rows.length ? "No records match these filters." : "No records in this audit.";
+  $("prev").disabled = page === 0;
+  $("next").disabled = (page + 1) * size >= matches.length;
+  $("position").textContent = matches.length ? "Page " + fmt(page+1) + " of " + fmt(Math.ceil(matches.length/size)) : "No results";
+  $("download").disabled = !matches.length;
+}
+
+function filter() {
+  const accession = $("accession").value.trim().toLowerCase();
+  const genus = $("genus").value.trim().toLowerCase();
+  const status = getStatus(), host = getHost(), scope = getScope();
+  const selection = getDecision(), flagged = $("attention").value === "review";
+  const totals = {catalogue:0, external:0, unresolved:0};
+  matches = rows.filter(row => {
+    if ((selection !== undefined && row[9] !== selection) || (flagged && row[10] !== "Review")
+        || (status !== undefined && row[6] !== status) || (host !== undefined && row[2] !== host)
+        || (scope !== undefined && row[5] !== scope) || !row[0].toLowerCase().includes(accession)
+        || (genus && ![1,3,4].some(col => row[col].toLowerCase().includes(genus)))) return false;
+    totals[row[5]]++;
+    return true;
+  });
+  $("count").textContent = fmt(matches.length) + " of " + fmt(rows.length) + " records";
+  $("summary").textContent = Object.entries(totals).map(([scope,n]) => fmt(n) + " " + scope).join(" / ");
+  page = 0;
+  render();
+}
+
+function tsvCell(value) {
+  // Keep every field in one spreadsheet cell and neutralize formula prefixes.
+  let text = value.replace(/[\x00-\x1f\x7f]/g, " ");
+  if (/^[\s\u200b]*[=+@＝＋－＠-]/u.test(text)) text = "'" + text;
+  return text.includes('"') ? '"' + text.replaceAll('"', '""') + '"' : text;
+}
+
+function exportTSV() {
+  const parts = [fields.join("\t") + "\n"];
+  for (const row of matches) parts.push(row.map(tsvCell).join("\t") + "\n");
+  const blob = new Blob(parts, {type:"text/tab-separated-values;charset=utf-8"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "mirror-taxonomy-filtered.tsv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+$("filters").addEventListener("input", filter);
+$("prev").onclick = () => { page--; render(); };
+$("next").onclick = () => { page++; render(); };
+$("download").onclick = exportTSV;
+$("clear").onclick = () => {
+  for (const control of $("filters").querySelectorAll("input,select")) control.value = "";
+  filter();
+};
+filter();
+</script>
+</body>
+</html>
