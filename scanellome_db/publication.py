@@ -589,6 +589,19 @@ class Publisher:
         """Plan against the latest Pages commit and publish with a normal Git push."""
         if type(attempts) is not int or attempts < 1:
             raise ValueError("Expected a positive Pages attempt count")
+
+        def check_publisher():
+            # Only candidate tree jobs opt in. The tree producer SHA is independent.
+            revision = os.environ.get("SCANELLOME_PUBLISHER_SHA")
+            if not revision:
+                return
+            self.git("fetch", "origin", "+refs/heads/dev:refs/remotes/origin/dev")
+            current = self.git("rev-parse", "refs/remotes/origin/dev").decode().strip()
+            if current != revision:
+                print(f"::notice::Publisher changed from {revision} to {current}. Refreshing candidate pages.")
+                raise SystemExit(75)
+
+        check_publisher()
         settings = api.request("/pages")
         source = settings.get("source", {})
         if (
@@ -669,6 +682,7 @@ class Publisher:
                     expected = self.git("rev-parse", "HEAD", cwd=checkout).decode().strip()
                     if before_push is not None:
                         before_push(checkout)
+                    check_publisher()
                     if changed:
                         try:
                             self.git("push", "origin", f"{expected}:refs/heads/{PAGES_BRANCH}")
@@ -690,6 +704,8 @@ class Publisher:
             if attempt + 1 == attempts:
                 raise RuntimeError("Pages changed during each publication attempt; retry the run")
         confirm_pages(expected, api, settings)
+        # Catch a push to dev between the final check and Pages deployment.
+        check_publisher()
         return expected
 
     def update_pages(self, items, api, revision, bootstrap=False, *, defer_trees=False):

@@ -14,6 +14,8 @@ For the first rollout choose **SCANellome - rebuild candidate trees by genus** i
 
 Each genus publishes as soon as its own required pairs are complete and its committed state is still current. Writers take turns using the existing Pages publication lock. A slow calculation for one genus leaves the other pipelines free to finish.
 
+The tree and Unclassified publishers check out `dev` after acquiring that lock. Calculations and previews keep their original commit and verified inputs. If `dev` advances during rendering or deployment, the publisher uses the new revision and reuses the same artifacts for up to three publication attempts in total. After three changes, use **Re-run failed jobs** once `dev` is stable. Runs created before this protection retain the old workflow. For those runs, use **Run workflow** on `dev` to refresh the candidate interface.
+
 For a single genus use **SCANellome - candidate trees** on `dev` with `run_id=current` and select the genus. This exports the committed snapshot without running the database update. On this workflow, selecting `genus=all` produces one batch with a shared publication gate. A numeric `run_id` replays a successful database or annotation producer for the genera in its artifact. The same validation runs automatically after successful producers on `dev`.
 
 ## Reviewing the result

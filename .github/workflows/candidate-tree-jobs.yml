@@ -156,16 +156,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: refs/heads/dev
           fetch-depth: 0
           persist-credentials: false
       - name: Publish the current Unclassified FASTA and listing from dev
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 -m venv .venv
-          .venv/bin/python -m pip install '.[classification]'
-          .venv/bin/python -m scanellome_db.unclassified --publish-pages
+          bash .github/scripts/publish_candidate_pages.sh classification \
+            scanellome_db.unclassified --publish-pages
 
   calculate:
     name: FastTree NT + AA / ${{ matrix.unit }}
@@ -348,10 +347,10 @@ jobs:
       queue: max
       cancel-in-progress: false
     steps:
-      - name: Check out trusted publisher code
+      - name: Check out dev after acquiring the publication lock
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: refs/heads/dev
           fetch-depth: 0
           persist-credentials: false
       - name: Download the verified tree build
@@ -362,13 +361,10 @@ jobs:
           merge-multiple: true
           path: ${{ runner.temp }}/candidate-publish
           digest-mismatch: error
-      - name: Install publisher dependencies
-        run: |
-          python3 -m venv .venv
-          .venv/bin/python -m pip install '.[trees,classification]'
       - name: Publish current candidate pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          .venv/bin/python -m scanellome_db.candidate_actions publish-pages \
+          bash .github/scripts/publish_candidate_pages.sh trees,classification \
+            scanellome_db.candidate_actions publish-pages \
             --repo . --input "$RUNNER_TEMP/candidate-publish"

@@ -173,3 +173,35 @@ def test_release_wrapper_keeps_tree_failures_and_release_links(monkeypatch, tmp_
     with pytest.raises(RuntimeError, match="Tree publication incomplete"):
         service.update_pages([{"tag": "Yodtorquevirus_2026.1"}], object(), "a" * 40)
     assert transactions == [({"index.html": b"original catalogue release links"}, "Update SCANellome Database - Yodtorquevirus_2026.1")]
+
+
+@pytest.mark.parametrize("phase", ["before_render", "before_push", "after_deploy"])
+def test_fasttree_publisher_detects_new_dev_revision(pages, monkeypatch, phase):
+    service, source, remote, confirmations = pages
+    initial = git(remote, "rev-parse", "gh-pages")
+    git(source, "push", "origin", "HEAD:dev")
+    monkeypatch.setenv("SCANELLOME_PUBLISHER_SHA", initial)
+
+    def advance():
+        git(source, "commit", "--allow-empty", "-m", "New candidate interface")
+        git(source, "push", "origin", "HEAD:dev")
+
+    if phase == "before_render":
+        advance()
+    if phase == "after_deploy":
+        monkeypatch.setattr(publication, "confirm_pages", lambda *_: advance())
+
+    def planner(_):
+        assert phase != "before_render"
+        if phase == "before_push":
+            advance()
+        return {"candidates/index.html": b"first render"}
+
+    with pytest.raises(SystemExit) as error:
+        service.commit_pages(PagesAPI(), planner, "Publish candidates")
+    assert error.value.code == 75
+    assert git(service.repo, "rev-parse", "origin/dev") == git(source, "rev-parse", "HEAD")
+    if phase != "after_deploy":
+        assert git(remote, "rev-parse", "gh-pages") == initial
+        assert not confirmations
+    assert len(git(service.repo, "worktree", "list", "--porcelain").split("worktree ")) == 2

@@ -92,6 +92,21 @@ def test_public_iq_tree_still_has_two_independent_jobs_with_a_single_immutable_a
     assert upload["overwrite"] == "true"
 
 
+@pytest.mark.parametrize("name", ["publish", "publish_unclassified"])
+def test_current_dev_publisher_is_selected_inside_the_pages_lock(name):
+    job = MAIN["jobs"][name]
+    assert job["concurrency"]["group"] == "publication-db-anellovirus"
+    checkout = job["steps"][0]
+    assert checkout["uses"].startswith("actions/checkout@")
+    assert checkout["with"]["ref"] == "refs/heads/dev"
+    assert checkout["with"]["fetch-depth"] == "0"
+    assert "bash .github/scripts/publish_candidate_pages.sh" in job["steps"][-1]["run"]
+    if name == "publish":
+        download = job["steps"][1]["with"]
+        assert download["artifact-ids"] == "${{ needs.preview.outputs.artifact_id }}"
+        assert download["path"] == "${{ runner.temp }}/candidate-publish"
+
+
 def test_read_only_calculations_with_pinned_actions_and_checked_downloads():
     for workflow_data in (MAIN, UNIT, STAGE):
         assert workflow_data["permissions"] == {"actions": "read", "contents": "read"}
@@ -100,7 +115,6 @@ def test_read_only_calculations_with_pinned_actions_and_checked_downloads():
                 assert job["permissions"] == {"contents": "write", "pages": "write"}
                 assert "github.ref == 'refs/heads/dev'" in job["if"]
                 assert "github.repository == 'Laubscher/Anelloviruses'" in job["if"]
-                assert job["steps"][0]["with"]["ref"] == "${{ github.sha }}"
                 assert not any("download-artifact" in step.get("uses", "") for step in job["steps"])
             elif name != "publish":
                 assert "write" not in job.get("permissions", {}).values()
