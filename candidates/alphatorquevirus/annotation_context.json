@@ -1,8 +1,8 @@
 {
   "clusters": {
     "AB028668": {
-      "cluster_sha256": "fed8720e138ad38d9455983bc86b76151a19772a9fd8b604ae70d595a334e85c",
-      "count": 23,
+      "cluster_sha256": "14885176a3e5bdb27b82935a7258a3a37387a3dd16917bcd7d2e85cca6cf81b3",
+      "count": 22,
       "genotype": "F11",
       "genotypes": [
         "F11"
@@ -18,7 +18,6 @@
         "HM449773",
         "MN767890",
         "PP255615",
-        "PP255759",
         "PP816483",
         "PQ581018",
         "PQ754000",
@@ -46,7 +45,6 @@
         "HM449773": "F11",
         "MN767890": "F11",
         "PP255615": "F11",
-        "PP255759": "F11",
         "PP816483": "F11",
         "PQ581018": "F11",
         "PQ754000": "F11",
@@ -173,8 +171,8 @@
       }
     },
     "AB041007": {
-      "cluster_sha256": "0d0e802125c48cddc0f9a82f90afc0a16853b6459994e2df92e78e1f223d8601",
-      "count": 62,
+      "cluster_sha256": "0bcf788b0f8225d87515c985469e3f88333118ea5e977de935422103a271b3d7",
+      "count": 61,
       "genotype": "A1",
       "genotypes": [
         "A1"
@@ -240,7 +238,6 @@
         "PP856740",
         "PQ580940",
         "PQ753986",
-        "PV857823",
         "PV858899",
         "PV860403"
       ],
@@ -307,7 +304,6 @@
         "PP856740": "A1",
         "PQ580940": "A1",
         "PQ753986": "A1",
-        "PV857823": "A1",
         "PV858899": "A1",
         "PV860403": "A1"
       }
@@ -869,8 +865,8 @@
       }
     },
     "AJ620212": {
-      "cluster_sha256": "ccebdb29627b09581f37d7b2ec1b53f23fe8ffc4487ca7cc3050fe737cba3d47",
-      "count": 36,
+      "cluster_sha256": "aeb80dad5dfde0012ec0018869072ab21292f8815431cc1c6097bcdc63a8a287",
+      "count": 35,
       "genotype": "B2",
       "genotypes": [
         "B2"
@@ -907,7 +903,6 @@
         "PP816567",
         "PV013219",
         "PV013220",
-        "PV858553",
         "PV860454",
         "PV860892",
         "PV861106",
@@ -948,7 +943,6 @@
         "PP816567": "B2",
         "PV013219": "B2",
         "PV013220": "B2",
-        "PV858553": "B2",
         "PV860454": "B2",
         "PV860892": "B2",
         "PV861106": "B2",
@@ -10816,8 +10810,8 @@
       }
     },
     "MN767247": {
-      "cluster_sha256": "faf5730349caced0de5555831cd74adaf0c10c47999a670b6900278b5b5f6066",
-      "count": 28,
+      "cluster_sha256": "0e7ebf6615fee1e069534a694ce3c37935f198009f61dbca5131ea3bcf9eb335",
+      "count": 27,
       "genotype": "H22",
       "genotypes": [
         "H22"
@@ -10842,7 +10836,6 @@
         "MZ824877",
         "PP255580",
         "PP255620",
-        "PP255621",
         "PP255679",
         "PP255704",
         "PP255764",
@@ -10875,7 +10868,6 @@
         "MZ824877": "H22",
         "PP255580": "H22",
         "PP255620": "H22",
-        "PP255621": "H22",
         "PP255679": "H22",
         "PP255704": "H22",
         "PP255764": "H22",
@@ -16484,7 +16476,7 @@
       }
     },
     "MZ286129": {
-      "cluster_sha256": "1b7bde6256fa2f3ed3457c3931403c19be8c2883ede4681b78f91ca236f50adc",
+      "cluster_sha256": "921a2bfdbe4528d2fac303f30f3d2d1d24492aef2bef8ddf1685b06078e53d3c",
       "count": 27,
       "genotype": "D11",
       "genotypes": [
@@ -24789,7 +24781,7 @@
     }
   },
   "conflicts": {},
-  "generation": 15,
+  "generation": 16,
   "genus": "Alphatorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -29262,7 +29254,6 @@
     "PP255615": "Homo_sapiens",
     "PP255619": "Homo_sapiens",
     "PP255620": "Homo_sapiens",
-    "PP255621": "Homo_sapiens",
     "PP255622": "Homo_sapiens",
     "PP255623": "Homo_sapiens",
     "PP255624": "Homo_sapiens",
@@ -29335,7 +29326,6 @@
     "PP255751": "Homo_sapiens",
     "PP255757": "Homo_sapiens",
     "PP255758": "Homo_sapiens",
-    "PP255759": "Homo_sapiens",
     "PP255761": "Homo_sapiens",
     "PP255762": "Homo_sapiens",
     "PP255764": "Homo_sapiens",
@@ -30401,7 +30391,6 @@
     "PV857802": "Homo_sapiens",
     "PV857815": "Homo_sapiens",
     "PV857820": "Homo_sapiens",
-    "PV857823": "Homo_sapiens",
     "PV857824": "Homo_sapiens",
     "PV857829": "Homo_sapiens",
     "PV857830": "Homo_sapiens",
@@ -30534,7 +30523,6 @@
     "PV858533": "Homo_sapiens",
     "PV858539": "Homo_sapiens",
     "PV858542": "Homo_sapiens",
-    "PV858553": "Homo_sapiens",
     "PV858554": "Homo_sapiens",
     "PV858559": "Homo_sapiens",
     "PV858561": "Homo_sapiens",
@@ -31615,6 +31603,6 @@
   },
   "request_path": ".github/requests/candidate-annotations/Alphatorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "6d8efe38670f8b210eca41c0726383d56ed75ce0634387635ca17e7c0303178d",
+  "state_sha256": "cf99bf3c38dda2f068b665cf3f225cec46b582ca242390fe710c29359782155e",
   "target_version": "2026.2"
 }

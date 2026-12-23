@@ -1,25 +1,25 @@
 {
   "genera": {
     "Alphatorquevirus": {
-      "all_sequences_sha256": "32544921b85f04023427fc8a1b3fd30e277377bdb9da3b63a640194f744dcaa7",
-      "frame_view_state": "6d8efe38670f8b210eca41c0726383d56ed75ce0634387635ca17e7c0303178d",
-      "generation": 15,
+      "all_sequences_sha256": "63f797482b9a494afd029187c29ba352b10771b8c6f3f27745fb9620a76a374c",
+      "frame_view_state": "cf99bf3c38dda2f068b665cf3f225cec46b582ca242390fe710c29359782155e",
+      "generation": 16,
       "groups": {
         "A": {
           "group": "A",
           "href": "alphatorquevirus-a.html",
           "representatives": 101,
-          "sequences": 1240,
+          "sequences": 1239,
           "status": "current",
-          "tree_generation": 15
+          "tree_generation": 16
         },
         "B": {
           "group": "B",
           "href": "alphatorquevirus-b.html",
           "representatives": 53,
-          "sequences": 400,
+          "sequences": 399,
           "status": "current",
-          "tree_generation": 15
+          "tree_generation": 16
         },
         "C": {
           "group": "C",
@@ -27,7 +27,7 @@
           "representatives": 51,
           "sequences": 412,
           "status": "current",
-          "tree_generation": 15
+          "tree_generation": 16
         },
         "D": {
           "group": "D",
@@ -35,7 +35,7 @@
           "representatives": 99,
           "sequences": 993,
           "status": "current",
-          "tree_generation": 15
+          "tree_generation": 16
         },
         "E": {
           "group": "E",
@@ -43,15 +43,15 @@
           "representatives": 109,
           "sequences": 1018,
           "status": "current",
-          "tree_generation": 15
+          "tree_generation": 16
         },
         "F": {
           "group": "F",
           "href": "alphatorquevirus-f.html",
           "representatives": 84,
-          "sequences": 1156,
+          "sequences": 1155,
           "status": "current",
-          "tree_generation": 15
+          "tree_generation": 16
         },
         "G": {
           "group": "G",
@@ -59,15 +59,15 @@
           "representatives": 62,
           "sequences": 712,
           "status": "current",
-          "tree_generation": 15
+          "tree_generation": 16
         },
         "H": {
           "group": "H",
           "href": "alphatorquevirus-h.html",
           "representatives": 110,
-          "sequences": 719,
+          "sequences": 718,
           "status": "current",
-          "tree_generation": 15
+          "tree_generation": 16
         },
         "J": {
           "group": "J",
@@ -75,7 +75,7 @@
           "representatives": 7,
           "sequences": 35,
           "status": "current",
-          "tree_generation": 15
+          "tree_generation": 16
         },
         "K": {
           "group": "K",
@@ -83,7 +83,7 @@
           "representatives": 15,
           "sequences": 113,
           "status": "current",
-          "tree_generation": 15
+          "tree_generation": 16
         },
         "NA": {
           "group": "NA",
@@ -91,11 +91,11 @@
           "representatives": 12,
           "sequences": 14,
           "status": "current",
-          "tree_generation": 15
+          "tree_generation": 16
         }
       },
       "open_review": 0,
-      "producer_commit": "04dc6b522e7e3773ea165e8f1f5839d75e28eb0d",
+      "producer_commit": "42fd91af949591dc9896fcf519b2b49d2c117f5d",
       "representative_alignments": {
         "count": 703,
         "omitted": [
@@ -103,18 +103,18 @@
         ],
         "representatives_sha256": "944c88b8d6d934ff13f7ab636a3d3335eda8aab81919ca0ebfea8306a0d07e0f",
         "sha256": {
-          "aa": "07a8e00ed57cac3d6fc11010d3b6d3a0177cc5bac583464d414193e3e2545daf",
-          "nt": "d1fae05f45eb9c98990cf1a385a0f101a196044c6b8b20d004fd3ecff71e1304"
+          "aa": "32bdb46f0a40253ebf5ba0ecf3a54f0de1ffb9525151949ffbf6691dcbeb9bc2",
+          "nt": "2db44cdbabdc1864061bd0140c01c255a12965ac36415924b533d66046263566"
         },
-        "state_sha256": "6d8efe38670f8b210eca41c0726383d56ed75ce0634387635ca17e7c0303178d"
+        "state_sha256": "cf99bf3c38dda2f068b665cf3f225cec46b582ca242390fe710c29359782155e"
       },
       "representatives": 704,
       "representatives_sha256": "944c88b8d6d934ff13f7ab636a3d3335eda8aab81919ca0ebfea8306a0d07e0f",
-      "sequences": 6812,
-      "state_sha256": "6d8efe38670f8b210eca41c0726383d56ed75ce0634387635ca17e7c0303178d",
+      "sequences": 6808,
+      "state_sha256": "cf99bf3c38dda2f068b665cf3f225cec46b582ca242390fe710c29359782155e",
       "target_version": "2026.2",
-      "tree_generation": 15,
-      "tree_snapshot_sha256": "f944499f28e438d815ecff73dce2680bb12eaa154321bf2976425e9d42ec6263",
+      "tree_generation": 16,
+      "tree_snapshot_sha256": "797a23ab0b10a5424fc280057f83a5cf0625a4133271a9bee7ad5e900c70be51",
       "tree_status": "current"
     },
     "Betatorquevirus": {

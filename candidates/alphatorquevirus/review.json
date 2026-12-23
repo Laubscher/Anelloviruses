@@ -102,6 +102,38 @@
       "revised_sha256": "4339eaadbca2f10b66daec2045600ddaa44896464b35af1b863ef7a227d8386f",
       "sequence_sha256": "35b902d4d7b587da77774c7ba98ac2bd044afeb202fe94d4d3a6f6538d298bcd",
       "was_representative": true
+    },
+    {
+      "accessions": [
+        "PV857823",
+        "PV858553",
+        "PP255621",
+        "PP255759"
+      ],
+      "action": "withdraw",
+      "actor": "SCANellome-curation",
+      "expected_state_sha256": "6d8efe38670f8b210eca41c0726383d56ed75ce0634387635ca17e7c0303178d",
+      "genus": "Alphatorquevirus",
+      "note": "PV857823 and PV858553 were withdrawn for ORF1 frameshifts. PP255621 and PP255759 were withdrawn for atypical ORF1 termini. Assembly errors are suspected but unconfirmed.",
+      "origin": "04dc6b522e7e3773ea165e8f1f5839d75e28eb0d",
+      "reason": "manual_withdrawal",
+      "request_id": "307043d9-b97f-5f42-8f4e-915c1a911b87",
+      "schema": "scanellome-candidate-curation-request-v1"
+    },
+    {
+      "accessions": [
+        "PX206761"
+      ],
+      "action": "revise_start",
+      "actor": "SCANellome-curation",
+      "expected_state_sha256": "6d8efe38670f8b210eca41c0726383d56ed75ce0634387635ca17e7c0303178d",
+      "genus": "Alphatorquevirus",
+      "note": "Manual decision after start revision. Retain Alphatorquevirus homin20 (95.15% identity) and record the secondary hit to Alphatorquevirus homin19 (69.65%).",
+      "origin": "04dc6b522e7e3773ea165e8f1f5839d75e28eb0d",
+      "request_id": "5dca0062-71ec-5608-8a3c-ff7f8bf5bbbe",
+      "schema": "scanellome-candidate-curation-request-v1",
+      "sequence_sha256": "f903bbb1e327799162aea423d1a6e60c0e95842fa15e80971a77b4979a82e5ac",
+      "start_nt": 316
     }
   ],
   "genus": "Alphatorquevirus",
@@ -384,6 +416,29 @@
       "sequence_sha256": "c8116d4595e75b1620fd8b08e0074dcf31f3a0e706a87ea1dad7db3dbe6a2340",
       "status": "validated"
     },
+    "f23daef4ecbadc1c3673f3a4a90d9f276b4b50ca0ab613d34ab4a861008bd17d": {
+      "accession": "PX206761",
+      "file_sha256": "a525ef5f8583902396e33a594fbd28102fe69be778da0f5845ebc65c0194ae5e",
+      "headers": [
+        "PX206761,GENUS=Alphatorquevirus,GROUP=3a,SPECIES=Alphatorquevirus_homin20,GENOTYPE=D11,HOST=Homo_sapiens,ICTV=True"
+      ],
+      "kinds": [
+        "orf1"
+      ],
+      "origins": [
+        "5dca0062-71ec-5608-8a3c-ff7f8bf5bbbe"
+      ],
+      "reasons": [
+        "start_revision_original"
+      ],
+      "resolution": {
+        "action": "revise_start",
+        "request_id": "5dca0062-71ec-5608-8a3c-ff7f8bf5bbbe"
+      },
+      "sequence_file": "sequences/f903bbb1e327799162aea423d1a6e60c0e95842fa15e80971a77b4979a82e5ac.fasta",
+      "sequence_sha256": "f903bbb1e327799162aea423d1a6e60c0e95842fa15e80971a77b4979a82e5ac",
+      "status": "superseded"
+    },
     "f6909606f025feec32f49cdae6f262f833c6196314c5bf1abfa07c6fce1390fe": {
       "accession": "FR751489",
       "file_sha256": "69a1ce6bcdc8c198a1ed0f80d2f202d84ea2f168dca63109a3d583f0e70b4080",
@@ -502,9 +557,65 @@
         "status": "pending",
         "was_representative": false
       }
+    ],
+    "PX206761": [
+      {
+        "actor": "SCANellome-curation",
+        "alert": {
+          "identity_pct": {
+            "Alphatorquevirus_homin19": 69.65,
+            "Alphatorquevirus_homin20": 95.15
+          },
+          "reason": "multiple_species",
+          "retained_species": "Alphatorquevirus_homin20"
+        },
+        "cluster_members": {},
+        "header": "PX206761,GENUS=Alphatorquevirus,GROUP=3a,SPECIES=Alphatorquevirus_homin20,GENOTYPE=D11,HOST=Homo_sapiens,ICTV=True",
+        "original_sha256": "f903bbb1e327799162aea423d1a6e60c0e95842fa15e80971a77b4979a82e5ac",
+        "path": "src/db_Alphatorquevirus-D/Alphatorquevirus-homin20/PX206761.fasta",
+        "previous": {
+          "in_database": true,
+          "in_history": true,
+          "reason": "record_present",
+          "source": "acc.csv|database",
+          "status": "integrated"
+        },
+        "reason": "manual_multiple_species",
+        "request_id": "5dca0062-71ec-5608-8a3c-ff7f8bf5bbbe",
+        "revised_sha256": "7b0f08d6a98f7f7b8649f89d51243538c24fa24e7e07d43e3fdfc8f766c6f6c2",
+        "start_nt": 316,
+        "status": "accepted",
+        "was_representative": false
+      }
     ]
   },
   "withdrawn": {
+    "PP255621": {
+      "actor": "SCANellome-curation",
+      "header": null,
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "acb73f48c8dca68dc94404b85b07fb014a93ecab80e65d0ca61f9b6626538ed2"
+    },
+    "PP255759": {
+      "actor": "SCANellome-curation",
+      "header": null,
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "06c4c5f66cb4fc08acbc60be2e109bc2893f6c699c490eb1c0ba49ad32d75b5b"
+    },
     "PV113281": {
       "actor": "Laubscher",
       "header": null,
@@ -517,6 +628,32 @@
       },
       "reason": "manual_withdrawal",
       "sequence_sha256": "4cf1f6783687db150a055880ee0cf49c90e2ca1992acdf24748050c1abec05e4"
+    },
+    "PV857823": {
+      "actor": "SCANellome-curation",
+      "header": null,
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "1a237d7ea0bad805698e6627221fa3b30d0f58a3a25fa7167b2a45b65a2e297a"
+    },
+    "PV858553": {
+      "actor": "SCANellome-curation",
+      "header": null,
+      "previous": {
+        "in_database": true,
+        "in_history": true,
+        "reason": "record_present",
+        "source": "acc.csv|database",
+        "status": "integrated"
+      },
+      "reason": "manual_withdrawal",
+      "sequence_sha256": "360c52e40506e43e83b9a248fc3fefc2719210ba7993042b71f3c8e107f69d93"
     }
   }
 }
