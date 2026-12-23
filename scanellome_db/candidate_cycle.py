@@ -9,6 +9,7 @@ import tempfile
 
 from . import ictv_representatives as exemplars
 from . import curation_clusters
+from .beta_merges import approved_merge
 from .acquisition import collect
 from .application import apply_run
 from .candidate_annotations import apply_rules, finalize_export_metadata, ledger_for, published_compatible, source_metadata
@@ -421,7 +422,8 @@ def _build_genus(repo, genus, output, *, requested_version, threads, observation
         _reviewed_baseline(review, protected, published_records)
         baseline_members = json.loads(bundle["files"]["members.json"])
         former = {a: row for a, row in published_records.items()
-                  if exemplars.replaced(a, row, protected, baseline_members, review, restored)}
+                  if exemplars.replaced(a, row, protected, baseline_members, review, restored)
+                  or approved_merge(a, row, protected, baseline_members, review)}
         metadata_history.update(former)
         exemplar_species = {}
         if any("split_exemplar" in row for row in ledger.get("species_corrections", {}).values()):

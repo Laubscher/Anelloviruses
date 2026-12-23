@@ -31,8 +31,8 @@
   },
   "pair_count": 353582,
   "record_count": 8613,
-  "records_sha256": "af85c52be30a23747a198590ff5d968fd08f83a6e2b6edc4c08b6a66c27bd5d5",
+  "records_sha256": "f0ed93c6cf9f37dec98057b41e23496be20e279b458bd1ab29f4406241e52c04",
   "schema": "scanellome-pairwise-v1",
-  "state_sha256": "234478256ba1eae33bce1bfbd39f67f7aef50d3e0ef7533776538dd3fe9f25e6",
+  "state_sha256": "dad000006be2f1934b546f754052b5dd60c6fdbe5e6410624b9b88474266a5ba",
   "target_version": "2026.2"
 }
