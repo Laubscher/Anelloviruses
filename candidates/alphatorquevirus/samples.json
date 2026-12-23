@@ -1,0 +1,224 @@
+{
+  "KP296811.1": {
+    "collection_date": "2011",
+    "country": "Gambia",
+    "isolate": "VGA00123.1",
+    "source_host": "Chlorocebus sabaeus (African green monkey); female; subadult"
+  },
+  "KP296841.1": {
+    "collection_date": "2011",
+    "country": "Saint Kitts and Nevis",
+    "isolate": "VWP00522.1",
+    "source_host": "Chlorocebus sabaeus (African green monkey); male; subadult"
+  },
+  "MN893311.1": {
+    "collection_date": "2018-10-29",
+    "country": "China",
+    "isolate": "HTTVL4",
+    "source_host": "Homo sapiens"
+  },
+  "MT010525.1": {
+    "collection_date": "2019",
+    "country": "Brazil",
+    "isolate": "NA",
+    "source_host": "Cerdocyun thous"
+  },
+  "MT010526.1": {
+    "collection_date": "2019",
+    "country": "Brazil",
+    "isolate": "NA",
+    "source_host": "Cerdocyun thous"
+  },
+  "MT010527.1": {
+    "collection_date": "2019",
+    "country": "Brazil",
+    "isolate": "NA",
+    "source_host": "Cerdocyun thous"
+  },
+  "MT010528.1": {
+    "collection_date": "2018",
+    "country": "Brazil",
+    "isolate": "NA",
+    "source_host": "Lycalopex gymnocercus"
+  },
+  "MZ969341.1": {
+    "collection_date": "2019",
+    "country": "Sweden",
+    "isolate": "P15003_1032",
+    "source_host": "Homo sapiens"
+  },
+  "OZ258611.1": {
+    "collection_date": "NA",
+    "country": "Thailand",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "OZ258614.1": {
+    "collection_date": "NA",
+    "country": "Thailand",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "OZ258637.1": {
+    "collection_date": "NA",
+    "country": "Thailand",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "OZ258638.1": {
+    "collection_date": "NA",
+    "country": "Thailand",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "OZ258651.1": {
+    "collection_date": "NA",
+    "country": "Thailand",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "OZ258666.1": {
+    "collection_date": "NA",
+    "country": "Thailand",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "OZ258668.1": {
+    "collection_date": "NA",
+    "country": "Thailand",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "OZ258671.1": {
+    "collection_date": "NA",
+    "country": "Thailand",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "OZ258677.1": {
+    "collection_date": "NA",
+    "country": "Thailand",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "OZ258682.1": {
+    "collection_date": "NA",
+    "country": "Thailand",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "OZ258696.1": {
+    "collection_date": "NA",
+    "country": "Thailand",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "OZ258699.1": {
+    "collection_date": "NA",
+    "country": "Thailand",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "OZ258746.1": {
+    "collection_date": "NA",
+    "country": "Thailand",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "OZ258787.1": {
+    "collection_date": "NA",
+    "country": "Thailand",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "PP255584.1": {
+    "collection_date": "07-May-2020",
+    "country": "Brazil",
+    "isolate": "67287",
+    "source_host": "Homo sapiens"
+  },
+  "PP255587.1": {
+    "collection_date": "07-May-2020",
+    "country": "Brazil",
+    "isolate": "67287",
+    "source_host": "Homo sapiens"
+  },
+  "PP255649.1": {
+    "collection_date": "11-May-2020",
+    "country": "Brazil",
+    "isolate": "67601",
+    "source_host": "Homo sapiens"
+  },
+  "PP255784.1": {
+    "collection_date": "11-May-2020",
+    "country": "Brazil",
+    "isolate": "67222",
+    "source_host": "Homo sapiens"
+  },
+  "PX725949.1": {
+    "collection_date": "13-Aug-2013",
+    "country": "Argentina",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "PX725950.1": {
+    "collection_date": "10-Sep-2013",
+    "country": "Argentina",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "PX725951.1": {
+    "collection_date": "13-Aug-2013",
+    "country": "Argentina",
+    "isolate": "NA",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726288.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "AMBA24_1S_DNA_170",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726467.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_9S_DNA_335",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726468.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_9S_DNA_369",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726476.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MARO24_12S_DNA_558",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726528.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "MFEN24_4S_DNA_480",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726713.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "NAMO24_4S_DNA_547",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726775.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_16S_DNA_217",
+    "source_host": "Homo sapiens"
+  },
+  "PZ726805.1": {
+    "collection_date": "2024-09",
+    "country": "Madagascar",
+    "isolate": "SAHA24_19S_DNA_609",
+    "source_host": "Homo sapiens"
+  }
+}
