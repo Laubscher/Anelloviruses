@@ -1,6 +1,6 @@
 # Comparing candidate trees
 
-The interactive trees under `candidates/` can display two independently inferred IQ-TREE 2 topologies for the same candidate. Published release trees under `phylogeny/`, FASTA releases and curation decisions are unchanged. Previously generated pages remain readable until rebuilt. An interface refresh alone cannot infer an additional topology.
+The interactive trees under `candidates/` can display two independently inferred FastTree topologies for the same candidate. Published release trees under `phylogeny/`, FASTA releases and curation decisions are unchanged. Previously generated pages remain readable until rebuilt. An interface refresh alone cannot infer an additional topology.
 
 ## Rebuilding existing candidates on dev
 
@@ -12,7 +12,7 @@ For the first rollout choose **SCANellome - rebuild candidate trees by genus** i
 | `major` | Alpha, Beta and Gamma |
 | `small` | He, Sade, Yod, Lamed, Mem and Samek |
 
-Each genus publishes as soon as its own required pairs are complete and its committed state is still current. Writers take turns using the existing Pages publication lock. A paused calculation for one genus leaves the other pipelines free to finish.
+Each genus publishes as soon as its own required pairs are complete and its committed state is still current. Writers take turns using the existing Pages publication lock. A slow calculation for one genus leaves the other pipelines free to finish.
 
 For a single genus use **SCANellome - candidate trees** on `dev` with `run_id=current` and select the genus. This exports the committed snapshot without running the database update. On this workflow, selecting `genus=all` produces one batch with a shared publication gate. A numeric `run_id` replays a successful database or annotation producer for the genera in its artifact. The same validation runs automatically after successful producers on `dev`.
 
@@ -35,8 +35,8 @@ A committed Ignore hides a pending no-hit or multiple-species tip from both full
 
 ## Execution and recovery
 
-Each group, eligible whole genus and small genus has a separate workflow call. One MAFFT protein alignment and its codon projection feed parallel nucleotide and protein jobs. The models are GTR+F+G4 and LG+F+G4 respectively, with seed 20261219, 1,000 SH-aLRT and 1,000 ultrafast bootstrap replicates. Each pair is checked for matching tips, codons, input, settings, hashes and branch supports. Fewer than four accessions yield an explicit unavailable status. Publication checks the current candidate again and omits superseded results.
+One job per group, eligible whole genus or small genus runs MAFFT once and uses the same alignment for both FastTree trees. The nucleotide tree uses the codon projection with GTR+CAT and the protein tree uses LG+CAT. Branch labels show local SH-like support between 0 and 1. Existing IQ-TREE results retain their original supports. The collector verifies the engine, inputs, models, tips and checksums. Fewer than four accessions yield an explicit unavailable status. Publication omits superseded results.
 
-An inference job reserves time for checkpoint upload before the runner timeout. When a job reports a pause, use **Re-run failed jobs** on the same run. A compatible cached IQ-TREE checkpoint permits continuation. Cache eviction, changed inputs or settings can require recomputation. MAFFT starts over after an interrupted alignment. Completed sibling artifacts are retained for 14 days. If those expire, start a new build for the affected genus.
+Each calculation matrix runs up to four jobs concurrently and queues the largest inputs first. A new run can reuse matching, verified FastTree pairs and alignments from cache. Use **Re-run failed jobs** for a failed FastTree run while successful sibling artifacts are still available (14 days). An interrupted calculation can restart from scratch. To switch from an old IQ-TREE run, start a new workflow on `dev`.
 
 The candidate site path uses `scanellome_db.dual_jobs`. The older standalone preview command and separate IQ-TREE archive workflows remain available for their original uses.

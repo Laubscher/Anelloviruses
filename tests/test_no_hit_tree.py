@@ -3,9 +3,9 @@ from copy import deepcopy
 
 from scanellome_db import candidate_state as state, group_check as check
 from scanellome_db.candidate_pages import tree_inputs
-from scanellome_db.visualization import candidate, dual_inference
+from scanellome_db.visualization import candidate
 from test_candidate_pages import GENUS, make_plan, pages, payload
-from test_group_check import three_groups, example, mock_results
+from test_group_check import three_groups, example, mock_fasttree
 
 ACC = 'ZZ909001'
 SEQ = 'ATGGGATAA'
@@ -27,6 +27,8 @@ def fixture():
 
 
 def test_publication_uses_same_extra_input_without_new_representatives(monkeypatch, pages):
+    from scanellome_db.visualization import fast_pair
+
     bundle, supplied = fixture()
     records, desc = tree_inputs(GENUS, bundle)
     old = deepcopy(bundle)
@@ -43,11 +45,10 @@ def test_publication_uses_same_extra_input_without_new_representatives(monkeypat
         assert (folder / 'input.fa').read_bytes() == combined
         assert translation == 'protein-x'
         calls.append(True)
-        nt = stale["newick"].replace(")0.98:", ")85/95:").replace(
-            "XY100002:0.2", f"(XY100002:0.1,{ACC}:0.2)88/92:0.1")
-        mock_results(folder, nt, nt.replace("88/92", "82/94"))
+        nt = stale["newick"].replace("XY100002:0.2", f"(XY100002:0.1,{ACC}:0.2)0.88:0.1")
+        mock_fasttree(folder, nt, nt.replace("0.88", "0.82"))
 
-    monkeypatch.setattr(dual_inference, 'infer_pair', run)
+    monkeypatch.setattr(fast_pair, 'infer_pair', run)
     raw = check.compute('.', '.', GENUS, stale, 2)
     assert check.compute('.', '.', GENUS, raw, 2) == raw and len(calls) == 1
     assert check.assess(GENUS, records, desc, raw)['status'] == 'unavailable'

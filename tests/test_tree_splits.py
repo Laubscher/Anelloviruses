@@ -22,6 +22,21 @@ def test_unrooted_group_and_its_complement_share_support_including_zero():
     assert results("(D,(B,A)0/99,C);", dict(reversed(list(labels.items())))) == rows
 
 
+def test_fasttree_support_follows_splits_after_rerooting_and_keeps_zero():
+    labels = dict(A="F", B="F", C="G", D="G")
+    display = {"children": [{"name": "A"}, {"name": "B"},
+                           {"children": [{"name": "C"}, {"name": "D"}],
+                            "node_attrs": {"ufboot": {"value": 95}}}]}
+    rows = annotate("((A,B)0.0,C,D);", labels, display, fasttree=True)
+    assert len(rows) == 2 and all(row["sh_like"] == 0 for row in rows)
+    assert display["children"][2]["node_attrs"] == {"sh_like": {"value": 0}}
+    conflicts = annotate("((A,C)0.99,B,D);", labels, fasttree=True)
+    assert all(row["sh_like"] is None and row["conflicting_sh_like"] == 0.99 for row in conflicts)
+    for invalid in ("98/99", "1.01", "-0.1", "NaN"):
+        with pytest.raises(ValueError):
+            annotate(f"((A,B){invalid},C,D);", labels, fasttree=True)
+
+
 def test_incompatible_splits_rank_by_bootstrap_then_sh_and_ignore_nested_edges():
     tree = "(((A,B)100/100,C)99/50,(D,E)74.3/96,(F,G)73/96,H);"
     labels = {name: "F" if name in "ABDF" else "NA" for name in "ABCDEFGH"}

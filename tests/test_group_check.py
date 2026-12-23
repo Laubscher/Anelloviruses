@@ -1,9 +1,11 @@
+import csv
 import hashlib
 import json
+import re
 
 from scanellome_db import group_check as check
 from scanellome_db.candidate_pages import encoded, sha256, tree_inputs
-from scanellome_db.visualization import candidate, dual_inference
+from scanellome_db.visualization import candidate
 from test_candidate_pages import GENUS, apply_plan, make_plan, pages, payload, snapshot_bundle, snapshot_tree
 
 TREE = "((AX1,AX2),((BX1,(PX1,PX2)0.998),BX2),(CX1,CX2),(DX1,DX2));"
@@ -24,6 +26,18 @@ def mock_results(folder, nt=IQ_ALERT, aa=IQ_CLEAR):
     (folder / "tree.nwk").write_text(nt + "\n")
     (folder / "tree-aa.nwk").write_text(aa + "\n")
     (folder / "iq.json").write_text(json.dumps(manifest))
+
+
+def mock_fasttree(folder, nt=IQ_ALERT, aa=IQ_CLEAR):
+    def single(text):
+        return re.sub(r"[0-9.]+/[0-9.]+", "0.998", text)
+    mock_results(folder, single(nt), single(aa))
+    path = folder / "iq.json"
+    manifest = json.loads(path.read_bytes())
+    for key in ("seed", "sh_alrt", "ufboot"):
+        del manifest[key]
+    manifest.update(engine="FastTree", version="2.1.11", models={"nt": "GTR+CAT", "aa": "LG+CAT"})
+    path.write_text(json.dumps(manifest))
 
 
 def example():
@@ -82,6 +96,8 @@ def test_two_groups_and_editor_survive_an_unavailable_check(pages):
 
 
 def test_cache_reuse_does_not_run_alignment(monkeypatch):
+    from scanellome_db.visualization import fast_pair
+
     records, descriptor, raw, fasta = example()
     tags = {key: dict(group="ABCD"["1234".index(row[1]["GROUP"])], species=row[1]["SPECIES"],
                       representative=key in descriptor["representatives"]) for key,row in records.items()}
@@ -90,14 +106,35 @@ def test_cache_reuse_does_not_run_alignment(monkeypatch):
     calls = []
     def run(folder, threads, translation):
         assert (folder / "input.fa").read_bytes() == fasta
-        mock_results(folder)
+        mock_fasttree(folder)
         calls.append(translation)
-    monkeypatch.setattr(dual_inference, "infer_pair", run)
+    monkeypatch.setattr(fast_pair, "infer_pair", run)
     # The pre-existing single FastTree result must not be reused as a pair.
     pair = check.compute(None, None, GENUS, raw, 2)
-    assert (pair["newick"], pair["aa_newick"]) == (IQ_ALERT, IQ_CLEAR)
+    assert pair["method"] == check.FASTTREE_METHOD
+    assert pair["newick"] != pair["aa_newick"]
     assert check.compute(None, None, GENUS, pair, 2) == pair
     assert calls == ["protein-x"]
+
+
+def test_fasttree_alerts_and_exports_use_local_support_per_topology(tmp_path):
+    records, descriptor, _, fasta = example()
+    tags = {key: dict(group="ABCD"[int(row[1]["GROUP"]) - 1], species=row[1]["SPECIES"],
+                      representative=key in descriptor["representatives"]) for key, row in records.items()}
+    (tmp_path / "input.fa").write_bytes(fasta)
+    mock_fasttree(tmp_path)
+    raw = check.pair_from_work(tmp_path, GENUS, fasta, tags, {})
+    report = check.assess(GENUS, records, descriptor, raw)
+    assert report["status"] == "assessed" and report["method"] == check.FASTTREE_METHOD
+    flag, = report["flags"]
+    assert flag["topology"] == "nt" and flag["sh_like"] == 0.998
+    assert "sh_alrt" not in flag and "ufboot" not in flag
+    rows = list(csv.DictReader(check.table(report).decode().splitlines(), delimiter="\t"))
+    assert [(row["topology"], row["sh_like"]) for row in rows] == [
+        ("nt", "0.998"), ("nt", "0.998"), ("aa", "")]
+    assert "FastTree" in check.notice(report) and "IQ-TREE" not in check.notice(report)
+    raw["method"] = check.METHOD
+    assert check.assess(GENUS, records, descriptor, raw)["status"] == "unavailable"
 
 
 def test_optional_coloring_preserves_standard_editor_and_navigation(pages, monkeypatch):

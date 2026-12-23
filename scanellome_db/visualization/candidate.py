@@ -351,7 +351,7 @@ def build_candidate(repo_root, export_dir, output_dir, *, threads=2, alignment="
                         shutil.copyfile(Path(prepared_pair) / name, folder / name)
                     result = candidate_record(folder, stats, report, date)
                     mafft = result["aligner"]
-                    inference = "IQ-TREE 2 - NT (GTR+F+G4)"
+                    inference = result["json"]["meta"]["description"]
                 after, _ = _inspect(repo.root, export_dir, alignment=alignment, group=group)
                 if after != report:
                     report["issues"].append(dict(code="inputs_changed", accession="", path="run.json", detail="Candidate inputs or repository curation changed during tree construction"))

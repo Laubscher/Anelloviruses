@@ -264,10 +264,11 @@ def validate_tree(record, genus, state, records, *, snapshot=None, group=None):
         from .tree_splits import annotate
         iq = record.get("iqtree", {})
         validate_pair(iq, record["newick"], record.get("aa_newick"), records, fasta=record["fasta"])
-        annotate(record["newick"], dict.fromkeys(records, "NA"), record["json"]["tree"])
+        annotate(record["newick"], dict.fromkeys(records, "NA"), record["json"]["tree"],
+                 fasttree=iq.get("engine") == "FastTree")
         source = canonical_fasta({a: seq for a, (seq, _) in records.items()})
         if iq["translation"] != "protein-x" or iq["input_sha256"] != hashlib.sha256(source).hexdigest():
-            raise ValueError("IQ-TREE inputs differ from the accepted snapshot")
+            raise ValueError("Tree inputs differ from the accepted snapshot")
     return comparisons(record)
 
 
@@ -679,7 +680,8 @@ def _snapshot_pages(pages, genus, bundle, supplied, producer_commit, history=Non
         extras, multiple = tree_review_sets(genus, bundle, records, repo=repo)
         check = group_check.assess(genus, records, descriptor, raw or {}, extras, multiple)
         if raw and ("iqtree" in raw or "aa_newick" in raw) and check["status"] != "assessed":
-            raise ValueError("Incompatible IQ-TREE pair for the full candidate tree")
+            engine = "FastTree" if raw.get("method") == group_check.FASTTREE_METHOD else "IQ-TREE"
+            raise ValueError(f"Incompatible {engine} pair for the full candidate tree")
         check.update(generation=state["generation"], version=state["target_version"],
                      state_sha256=bundle["state_sha256"], producer_commit=producer_commit)
         prefix = "candidates/" + genus.lower() + "/group_review."

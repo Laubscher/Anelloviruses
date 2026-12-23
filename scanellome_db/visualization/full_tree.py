@@ -89,7 +89,8 @@ def whole_record(check, records, descriptor, version, producer_commit):
     counts = dict(n=len(info), r=len(reps), groups=groups,
                   sp=len({row["species"] for row in info.values()}))
     if pair:
-        root, species = _rooted(check["newick"], info, counts, genus)
+        fasttree = pair["iqtree"].get("engine") == "FastTree"
+        root, species = _rooted(check["newick"], info, counts, genus, fasttree=fasttree)
     else:
         root, species = tree_record(Phylo.read(io.StringIO(check["newick"]), "newick"), info, counts, genus)
     for label, tips, _ in review_labels:
@@ -127,8 +128,9 @@ def whole_record(check, records, descriptor, version, producer_commit):
                 description="Legacy whole-genus tree used for the cross-group check. Original candidate labels are retained. "
                             "The midpoint root is for display. Download the original Newick under Methods.")
     if pair:
+        engine = f"FastTree {pair['iqtree']['version']}" if fasttree else "IQ-TREE 2"
         meta["description"] = (
-            f"IQ-TREE 2 - NT ({pair['iqtree']['models']['nt']}). Separate nucleotide and amino acid trees use the same tips. "
+            f"{engine} - NT ({pair['iqtree']['models']['nt']}). Separate nucleotide and amino acid trees use the same tips. "
             "Cross-group flags identify the topology or topologies producing each alert. "
             "Neither topology changes species or group assignments. Midpoint rooting is for display only."
         )

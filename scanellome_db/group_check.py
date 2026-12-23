@@ -17,6 +17,7 @@ from .visualization.group_review import review_groups
 
 LEGACY_METHOD = "candidate-group-check-v1"
 METHOD = "candidate-group-check-iqtree-v2"
+FASTTREE_METHOD = "candidate-group-check-fasttree-v2"
 PAIR_FIELDS = ("iqtree", "aa_newick", "aa_tree_sha256")
 TREE_FIELDS = ("input_sha256", "tree_sha256", "newick", *PAIR_FIELDS)
 LIMIT = 12 * 1024 * 1024
@@ -61,7 +62,7 @@ def _labelled_tree(root, held):
     return root
 
 
-def _flags(text, labels, held, topology=None):
+def _flags(text, labels, held, topology=None, *, fasttree=False):
     from Bio import Phylo
     phy = Phylo.read(io.StringIO(text), "newick")
     seen, root = set(), {}
@@ -96,10 +97,14 @@ def _flags(text, labels, held, topology=None):
         memberships = {key: tags["species"] if tags["species"] in taxa else "NA"
                        for key, tags in labels.items()}
         memberships.update(dict.fromkeys(held, "NA"))
-        supports = {row["group"]: row for row in annotate(text, memberships)}
+        supports = {row["group"]: row for row in annotate(text, memberships, fasttree=fasttree)}
         for row in flags:
             split = supports.get(row["species"], {})
-            row.update(topology=topology, sh_alrt=split.get("sh_alrt"), ufboot=split.get("ufboot"))
+            row["topology"] = topology
+            if fasttree:
+                row["sh_like"] = split.get("sh_like")
+            else:
+                row.update(sh_alrt=split.get("sh_alrt"), ufboot=split.get("ufboot"))
     return flags
 
 
@@ -112,7 +117,7 @@ def _check_text(text, checksum, *, paired):
 
 
 def _paired(raw):
-    return raw.get("method") == METHOD or any(key in raw for key in PAIR_FIELDS)
+    return raw.get("method") in (METHOD, FASTTREE_METHOD) or any(key in raw for key in PAIR_FIELDS)
 
 
 def interpret(raw, digest, labels, held=(), *, fasta=None):
@@ -129,19 +134,20 @@ def interpret(raw, digest, labels, held=(), *, fasta=None):
         return _flags(raw["newick"], labels, held)
 
     from .visualization.dual_trees import validate_pair
-    if raw.get("method", METHOD) != METHOD:
-        raise ValueError("Unexpected paired group check method")
     _check_text(raw["aa_newick"], raw["aa_tree_sha256"], paired=True)
     iq = raw["iqtree"]
     if not isinstance(iq, dict):
-        raise ValueError("Invalid whole-genus IQ-TREE manifest")
+        raise ValueError("Invalid whole-genus tree manifest")
+    fasttree = iq.get("engine") == "FastTree"
+    if raw.get("method", METHOD) != (FASTTREE_METHOD if fasttree else METHOD):
+        raise ValueError("Unexpected paired group check method")
     if fasta is not None and iq.get("input_sha256") != hashlib.sha256(fasta).hexdigest():
-        raise ValueError("Different IQ-TREE input")
+        raise ValueError("Different whole-genus tree input")
     if iq.get("translation") != "protein-x":
         raise ValueError("Unexpected whole-genus translation")
     validate_pair(iq, raw["newick"], raw["aa_newick"], set(labels) | held)
-    return (_flags(raw["newick"], labels, held, "nt") +
-            _flags(raw["aa_newick"], labels, held, "aa"))
+    return (_flags(raw["newick"], labels, held, "nt", fasttree=fasttree) +
+            _flags(raw["aa_newick"], labels, held, "aa", fasttree=fasttree))
 
 
 def assess(genus, records, descriptor, raw, extras=None, multiple=None):
@@ -155,7 +161,7 @@ def assess(genus, records, descriptor, raw, extras=None, multiple=None):
                         representative=key in representatives)
               for key, (_, tags) in records.items()}
     counts = Counter(v["group"] for v in labels.values())
-    result = dict(method=METHOD, genus=genus, sequences=len(records),
+    result = dict(method=FASTTREE_METHOD, genus=genus, sequences=len(records),
                   groups=dict(counts), status="unavailable", flags=[])
     if not extras and len(set(counts) - {"NA", None}) < 3:
         result["status"] = "insufficient_groups"
@@ -171,6 +177,7 @@ def assess(genus, records, descriptor, raw, extras=None, multiple=None):
     except Exception:
         return result
     if _paired(raw):
+        result["method"] = raw.get("method", METHOD)
         result.update({key: raw[key] for key in PAIR_FIELDS})
     else:
         result["method"] = LEGACY_METHOD
@@ -185,7 +192,11 @@ def table(report):
         return "'" + value if value.startswith(("=", "+", "-", "@")) else value
     paired = "iqtree" in report
     header = ["status", "accession", "species", "assigned_group", "surrounding_group", "representative"]
-    header += ["topology", "sh_alrt_pct", "ufboot_pct"] if paired else ["clade_support"]
+    if paired:
+        fields = ("sh_like",) if report["method"] == FASTTREE_METHOD else ("sh_alrt", "ufboot")
+        header += ["topology"] + [key if key == "sh_like" else key + "_pct" for key in fields]
+    else:
+        header.append("clade_support")
     rows = ["\t".join(header)]
     for flag in report["flags"]:
         reps = set(flag["representatives"])
@@ -193,14 +204,15 @@ def table(report):
             row = ["review", name, flag["species"], flag["group"], flag["neighbour"],
                    "yes" if name in reps else "no"]
             if paired:
-                row.extend((flag["topology"], flag["sh_alrt"], flag["ufboot"]))
+                row.append(flag["topology"])
+                row.extend(flag[key] for key in fields)
             else:
                 row.append(flag["support"])
             rows.append("\t".join(safe(value) if value is not None else "" for value in row))
     if paired:
         for topology in ("nt", "aa"):
             if not any(row["topology"] == topology for row in report["flags"]):
-                rows.append("no_flag" + "\t" * 6 + topology + "\t\t")
+                rows.append("no_flag" + "\t" * 6 + topology + "\t" * len(fields))
     elif len(rows) == 1:
         rows.append(("no_flag" if report["status"] == "assessed" else report["status"]) + "\t" * 6)
     return ("\n".join(rows) + "\n").encode()
@@ -227,7 +239,8 @@ def notice(report, *, whole_tree=False):
     export = "Legacy report with one Newick tree"
     if "iqtree" in report:
         export = "Report with both Newick trees"
-        parts.append("IQ-TREE group alerts by topology (NT and AA) - ")
+        engine = "FastTree" if report["method"] == FASTTREE_METHOD else "IQ-TREE"
+        parts.append(f"{engine} group alerts by topology (NT and AA) - ")
     parts.append('<a download href="' + prefix + 'tsv">Review TSV</a> - <a download href="' +
                  prefix + 'json">' + export + '</a></section>')
     return "".join(parts)
@@ -261,8 +274,9 @@ def pair_from_work(work, genus, fasta, labels, extras):
     """Read both completed trees. Refuse a mixed, partial or mismatched pair."""
     work = Path(work)
     nt, aa = ((work / name).read_text().strip() for name in ("tree.nwk", "tree-aa.nwk"))
-    raw = dict(method=METHOD, input_sha256=fingerprint(genus, fasta),
-               iqtree=json.loads((work / "iq.json").read_bytes()),
+    iq = json.loads((work / "iq.json").read_bytes())
+    method = FASTTREE_METHOD if iq.get("engine") == "FastTree" else METHOD
+    raw = dict(method=method, input_sha256=fingerprint(genus, fasta), iqtree=iq,
                newick=nt, tree_sha256=hashlib.sha256(nt.encode()).hexdigest(),
                aa_newick=aa, aa_tree_sha256=hashlib.sha256(aa.encode()).hexdigest())
     flags = interpret(raw, raw["input_sha256"], labels, extras, fasta=fasta)
@@ -272,19 +286,19 @@ def pair_from_work(work, genus, fasta, labels, extras):
 
 
 def compute(repo, folder, genus, previous, threads):
-    from .visualization.dual_inference import infer_pair
+    from .visualization.fast_pair import infer_pair
 
     inputs = whole_inputs(repo, folder, genus)
     if inputs is None:
         return None
     fasta, labels, extras = inputs
-    if previous.get("method") == METHOD:
+    if previous.get("method") == FASTTREE_METHOD:
         try:
             interpret(previous, fingerprint(genus, fasta), labels, extras, fasta=fasta)
         except Exception:
             pass
         else:
-            print(genus + " - reusing matching whole-genus IQ-TREE pair", flush=True)
+            print(genus + " - reusing matching whole-genus FastTree pair", flush=True)
             return {key: previous[key] for key in ("method", *TREE_FIELDS)}
     print(genus + " - checking groups across " + str(len(labels) + len(extras)) + " tips", flush=True)
     with tempfile.TemporaryDirectory(prefix="candidate-group-check-") as name:

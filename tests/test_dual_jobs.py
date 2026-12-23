@@ -95,6 +95,9 @@ def test_current_to_paired_pages(dispatch, repo, tmp_path, monkeypatch, pages):
         _call(*command)
     assert not out.exists()
     assert _call("pair", "--work", job, "--out", results / unit) == 0
+    with pytest.raises(ValueError, match="Expected a candidate FastTree pair"):
+        _call(*command, "--require-fasttree")
+    assert not out.exists()
     assert _call(*command) == 0
     item = json.loads((out / "summary.json").read_bytes())["exports"][0]
     assert item["status"] == "ready" and item["group"] == "A"
@@ -158,3 +161,15 @@ def test_small_groups_are_unavailable_without_fallback(dispatch, tmp_path, monke
     assert [x["group"] for x in items] == ["A", "B"]
     assert all(x["error"] and x["sequences"] == 2 for x in items)
     assert "planned=false" in (tmp_path / "outputs").read_text()
+
+
+def test_largest_unit_is_queued_first(dispatch, tmp_path, monkeypatch):
+    def job(name, count):
+        return (dict(unit=name, sequences=count, digest="a" * 64), None, b"input", None)
+    catalog = {"group-a": job("group-a", 8), "group-b": job("group-b", 15), "whole": job("whole", 23)}
+    monkeypatch.setattr(jobs, "_catalog", lambda *args: catalog)
+    (tmp_path / "provenance.json").write_text("{}")
+    assert _call("plan", *dispatch, "--input", tmp_path, "--out", tmp_path / "plan") == 0
+    line = next(x for x in (tmp_path / "outputs").read_text().splitlines() if x.startswith("matrix="))
+    matrix = json.loads(line.split("=", 1)[1])
+    assert [row["unit"] for row in matrix["include"]] == ["whole", "group-b", "group-a"]

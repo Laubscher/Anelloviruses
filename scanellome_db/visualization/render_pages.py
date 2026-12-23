@@ -398,10 +398,14 @@ def render(folder, mode, allsets, slug="", index="", *, public=False, source_hre
                 if online:
                     _, protein_table = prepare_assets(assets, section, stem, record, protein_table, prefix="changes-aa-")
                 protein["comparison"] = protein_table
+    fast_pair = protein is not None and sets[slug]["iqtree"].get("engine") == "FastTree"
     values = {
+        "TREEENGINE": "FastTree" if fast_pair or protein is None else "IQ-TREE",
         "IQPAIR": ('<script type="application/json" id="iq-aa">' + encode(protein) + '</script>'
                    if protein is not None else ""),
         "NEWICKORIGIN": (
+            "The Newick preserves the selected FastTree topology before midpoint rooting, with SH-like local support where available."
+            if fast_pair else
             "The Newick preserves the selected IQ-TREE topology before midpoint rooting, with SH-aLRT/UFBoot support where available."
             if protein is not None else
             "The Newick preserves the original FastTree topology before midpoint rooting, with SH-like local support values."
