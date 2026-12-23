@@ -19195,6 +19195,138 @@
       "status": "validated"
     }
   },
+  "representative_merges": {
+    "MN768741": {
+      "direct_nt_coverage": {
+        "BK069466": {
+          "columns": 2005,
+          "matches": 1920
+        },
+        "MN768741": {
+          "columns": 2028,
+          "matches": 1982
+        },
+        "MN770630": {
+          "columns": 2001,
+          "matches": 2001
+        },
+        "MN771200": {
+          "columns": 2001,
+          "matches": 1992
+        },
+        "MN773652": {
+          "columns": 2002,
+          "matches": 1983
+        },
+        "MN773800": {
+          "columns": 2001,
+          "matches": 1994
+        },
+        "MN774417": {
+          "columns": 2005,
+          "matches": 1920
+        }
+      },
+      "published_sha256": "42b1a42289cc9bc6ebc7cfde29687d9bc3dd01189dfafceb5b968ef897d5b777",
+      "reassigned": [
+        "MN768741"
+      ],
+      "retained": "MN770630",
+      "retained_sequence_sha256": "5c8f54ecccabdf1c252c3eea4e096a849cd9f62889edf3871520d4cb2b03634c",
+      "version": "2026.2"
+    },
+    "MN770940": {
+      "direct_nt_coverage": {
+        "MN768660": {
+          "columns": 1998,
+          "matches": 1998
+        },
+        "MN768797": {
+          "columns": 2001,
+          "matches": 1963
+        },
+        "MN770940": {
+          "columns": 2002,
+          "matches": 1953
+        },
+        "MN774093": {
+          "columns": 2001,
+          "matches": 1962
+        },
+        "MN774276": {
+          "columns": 2003,
+          "matches": 1963
+        }
+      },
+      "published_sha256": "6bad18bcd2b0802c37211cd1bfbb50730a5ac8a44ab679797a2308dc25fbe80c",
+      "reassigned": [
+        "MN770940",
+        "MN768797"
+      ],
+      "retained": "MN768660",
+      "retained_sequence_sha256": "8acdac9e25266b2d87ef1aba14c94012aec786cbe9008ba11f79a68727f7af93",
+      "version": "2026.2"
+    },
+    "MN773978": {
+      "direct_nt_coverage": {
+        "MN770578": {
+          "columns": 1941,
+          "matches": 1941
+        },
+        "MN770812": {
+          "columns": 1941,
+          "matches": 1916
+        },
+        "MN770840": {
+          "columns": 1941,
+          "matches": 1915
+        },
+        "MN770969": {
+          "columns": 1941,
+          "matches": 1932
+        },
+        "MN771593": {
+          "columns": 1941,
+          "matches": 1920
+        },
+        "MN773331": {
+          "columns": 1941,
+          "matches": 1935
+        },
+        "MN773680": {
+          "columns": 1941,
+          "matches": 1915
+        },
+        "MN773978": {
+          "columns": 1941,
+          "matches": 1887
+        },
+        "MN774142": {
+          "columns": 1941,
+          "matches": 1926
+        },
+        "PV013319": {
+          "columns": 1941,
+          "matches": 1917
+        },
+        "PV860118": {
+          "columns": 1944,
+          "matches": 1874
+        },
+        "PV860119": {
+          "columns": 1944,
+          "matches": 1874
+        }
+      },
+      "published_sha256": "ddf649f60a8a08d02a4ecc2dffdddf300f9c60e7de98b0ed079a1d8d1bb25d32",
+      "reassigned": [
+        "MN773978"
+      ],
+      "retained": "MN770578",
+      "retained_sequence_sha256": "002d0373b90c501b90a8b803ba7eae869731385edde3b477c1df33efc2291eb5",
+      "version": "2026.2"
+    }
+  },
   "representative_replacements": {
     "MN768723": {
       "exemplar": "LC381845",
