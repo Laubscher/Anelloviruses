@@ -1,20 +1,20 @@
 {
   "all_sequences_sha256": "275577031b8e91dc80755b8368b4923cca7ad8380d3270766894a238f3f499c2",
-  "base_commit": "a5fe65c901444fd4f1d6fe31a4d837863e3f3470",
+  "base_commit": "0a298ccbb90176e4bfccd3ab04aceaaadadbd9f8",
   "counts": {
     "eligible_sequences": 42,
     "open_review": 0,
     "representatives": 6,
     "tree_sequences": 42
   },
-  "generation": 2,
+  "generation": 3,
   "genus": "Sadetorquevirus",
   "members_sha256": "2be1abecb9ef42477b0e7aa31f68d5a2ac81c91843a6df4e03945115a4cd1756",
-  "parent_state_sha256": "0f9880e9e283ee5b1aaef15f754502a33d63c70e204766c0e38d91b177311a54",
+  "parent_state_sha256": "03cbad509410f20d9d61d8700811a5ce7caf53816d1760f2a2092a8f3a313043",
   "representatives_sha256": "2addba868a1a0b1052e268bfafec5d6882edc713755c82a172f18f3ce90941db",
   "review_sha256": "a1ff9115404c30564513434f5b70dedf45336505add9cb22323bc6960a538279",
   "review_tsv_sha256": "3b1c170ca8f3acc4a495add36f419da5fa6b6091b1ffa2d1d2ca1039c92c4644",
   "schema": "scanellome-candidate-state-v1",
-  "target_version": "2025.4",
+  "target_version": "2026.2",
   "tree_snapshot_sha256": "ecbe2ad4b415e3bf2a1bcb6f497ca38d3b5bca636295ae8c22891e90adb9151a"
 }

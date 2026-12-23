@@ -329,15 +329,25 @@
     },
     "Sadetorquevirus": {
       "all_sequences_sha256": "275577031b8e91dc80755b8368b4923cca7ad8380d3270766894a238f3f499c2",
-      "generation": 2,
+      "generation": 3,
       "open_review": 0,
-      "producer_commit": "c25061610a09cb48687349863b4fb12adcd617f9",
+      "producer_commit": "ea348766e74d1daed5e5d5b4a83fb4047f97c778",
+      "representative_alignments": {
+        "count": 6,
+        "omitted": [],
+        "representatives_sha256": "2addba868a1a0b1052e268bfafec5d6882edc713755c82a172f18f3ce90941db",
+        "sha256": {
+          "aa": "f14791c79c3726e8b97aad3e65dc2f445175368a277b4e71f3f04eb82bf93eff",
+          "nt": "98ebfd864e4e41fd6697a97bc15a08b40acb7f061a5635535abf133339c24dfc"
+        },
+        "state_sha256": "d6f85daf185b4dec364e68e34062462ad47b3b31981f2c36c12866cadcbdb364"
+      },
       "representatives": 6,
       "representatives_sha256": "2addba868a1a0b1052e268bfafec5d6882edc713755c82a172f18f3ce90941db",
       "sequences": 42,
-      "state_sha256": "03cbad509410f20d9d61d8700811a5ce7caf53816d1760f2a2092a8f3a313043",
-      "target_version": "2025.4",
-      "tree_generation": 2,
+      "state_sha256": "d6f85daf185b4dec364e68e34062462ad47b3b31981f2c36c12866cadcbdb364",
+      "target_version": "2026.2",
+      "tree_generation": 3,
       "tree_snapshot_sha256": "ecbe2ad4b415e3bf2a1bcb6f497ca38d3b5bca636295ae8c22891e90adb9151a",
       "tree_status": "current"
     },

@@ -182,7 +182,7 @@
     }
   },
   "conflicts": {},
-  "generation": 2,
+  "generation": 3,
   "genus": "Sadetorquevirus",
   "host_conflicts": {},
   "hosts": {
@@ -232,6 +232,6 @@
   "receipts": {},
   "request_path": ".github/requests/candidate-annotations/Sadetorquevirus.json",
   "schema": "scanellome-candidate-annotation-context-v1",
-  "state_sha256": "03cbad509410f20d9d61d8700811a5ce7caf53816d1760f2a2092a8f3a313043",
-  "target_version": "2025.4"
+  "state_sha256": "d6f85daf185b4dec364e68e34062462ad47b3b31981f2c36c12866cadcbdb364",
+  "target_version": "2026.2"
 }
