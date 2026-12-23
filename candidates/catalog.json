@@ -313,26 +313,26 @@
     },
     "Hetorquevirus": {
       "all_sequences_sha256": "deb55ec6c2709638d8aaf2fe86e250412d5d21e0ea8b99d12ebdad4f9f5822d8",
-      "generation": 5,
+      "generation": 6,
       "open_review": 0,
-      "producer_commit": "f0661949626ff96b580e5e45979bebae4f87c941",
+      "producer_commit": "da15a832ec7cfd51d9811f4c6936e5233a33c12b",
       "representative_alignments": {
-        "count": 10,
+        "count": 11,
         "omitted": [],
-        "representatives_sha256": "5bac7b97204223382861bdd7dc9e0f42b66366580245d177c62916e0be932ffc",
+        "representatives_sha256": "8fb614dd08b2ff3bcb24fe8af41ff697da7a053dc64d525e9ff02306956ca740",
         "sha256": {
-          "aa": "06bed90627e2cc561877ac9767085661af83ac29f86ac90f68de80e15ce4ae99",
-          "nt": "8bcfe695deeaff32ae039d23de39a72a105988c31e88cc344a781f4b33f52d54"
+          "aa": "c743307ed67e735bc15e64aeff376c0792bae7a64058fccf20f70d6a412b870f",
+          "nt": "23bfba7af2c7ab27292ab794cc73a497f70ba9f0c00959160671b21d9a9dc757"
         },
-        "state_sha256": "1913872aee18d3104f43ba2af682b3166b15757743a6cc644c67df15e3f4842a"
+        "state_sha256": "6604632481fb4b93f727c2191f8c5671e9420dc967c4e554427f0d2e3b60bd0d"
       },
-      "representatives": 10,
-      "representatives_sha256": "5bac7b97204223382861bdd7dc9e0f42b66366580245d177c62916e0be932ffc",
+      "representatives": 11,
+      "representatives_sha256": "8fb614dd08b2ff3bcb24fe8af41ff697da7a053dc64d525e9ff02306956ca740",
       "sequences": 93,
-      "state_sha256": "1913872aee18d3104f43ba2af682b3166b15757743a6cc644c67df15e3f4842a",
+      "state_sha256": "6604632481fb4b93f727c2191f8c5671e9420dc967c4e554427f0d2e3b60bd0d",
       "target_version": "2026.2",
-      "tree_generation": 5,
-      "tree_snapshot_sha256": "857664b6dea9da08c7afb2c652081a7805df536d338828a7922b6bd58939a334",
+      "tree_generation": 6,
+      "tree_snapshot_sha256": "220163b37db3ee2c4a1fed73229e5f395f044b73e5211f143f6edb2ad96e24c9",
       "tree_status": "current"
     },
     "Lamedtorquevirus": {

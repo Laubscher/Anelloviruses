@@ -1,4 +1,8 @@
 {
+  "curation_links": {
+    "PZ726383": "PZ726383",
+    "PZ726730": "PZ726383"
+  },
   "curation_overlay": [
     "PZ726383",
     "PZ726730"
@@ -29,7 +33,8 @@
     "MN771277",
     "MN771617",
     "MN773512",
-    "PP857194"
+    "PP857194",
+    "PZ726383"
   ],
   "schema": "scanellome-candidate-tree-snapshot-v1",
   "sha256": "deb55ec6c2709638d8aaf2fe86e250412d5d21e0ea8b99d12ebdad4f9f5822d8"
