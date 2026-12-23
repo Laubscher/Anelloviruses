@@ -379,7 +379,7 @@
   },
   "PP816719": {
     "record_sha256": "d06d44779b413f35b6850f84d932ac13c15fcc9add929652451d705ba8ac79e9",
-    "representative": "PP816719",
+    "representative": "PZ934704",
     "sequence_sha256": "547e1147a4da496f465ed50ac08d3ea14c33d321472a30aadbfa70e380d7fd99",
     "status": "eligible"
   },
@@ -505,7 +505,7 @@
   },
   "PZ934704": {
     "record_sha256": "ab64a7216ad2f10272089be58e9dad5706690b14f3ad94685be49076bd8594a7",
-    "representative": "PP816719",
+    "representative": "PZ934704",
     "sequence_sha256": "0eab1f9f0563c9d4deff0c3efcdb879f1e9b1f41dff4ff8874590cd5134932d1",
     "status": "eligible"
   }

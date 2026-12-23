@@ -13,5 +13,29 @@
       "sequence_sha256": "b11265ce6e25cb4bd90557b6b3ad6fb3d0fe5b5f4ea6af79b9b099a9fe47e449"
     }
   },
+  "representative_swaps": [
+    {
+      "base_state_sha256": "8a42d55310fba6ab531b0a5b703097eeb8546c6d3604aeb0ebed477bf7768100",
+      "cluster_sha256": "ab76f0a454cebfa05785a94800f17dbfd814254c7bb47d7540a3f18d73634575",
+      "direct_nt_coverage": {
+        "PP816719": {
+          "columns": 1996,
+          "matches": 1839
+        },
+        "PZ934704": {
+          "columns": 1989,
+          "matches": 1989
+        }
+      },
+      "new": "PZ934704",
+      "new_sequence_sha256": "0eab1f9f0563c9d4deff0c3efcdb879f1e9b1f41dff4ff8874590cd5134932d1",
+      "old": "PP816719",
+      "old_sequence_sha256": "547e1147a4da496f465ed50ac08d3ea14c33d321472a30aadbfa70e380d7fd99",
+      "published_sha256": "d06d44779b413f35b6850f84d932ac13c15fcc9add929652451d705ba8ac79e9",
+      "reason": "PP816719 Δ",
+      "request_id": "f679592e-fe34-481d-9ca4-dfe5d51ac390",
+      "version": "2026.2"
+    }
+  ],
   "schema": "scanellome-candidate-review-v1"
 }
