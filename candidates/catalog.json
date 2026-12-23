@@ -324,17 +324,27 @@
       "tree_status": "current"
     },
     "Memtorquevirus": {
-      "all_sequences_sha256": "d163b4d7b5e4c5455f1d7748636919c762f43eedc0ca0b3b17bfa1a1540ffd07",
-      "generation": 2,
+      "all_sequences_sha256": "efcb4a6747d53b46d1486b916b04bc4a781a05420c16cb5fde25f7a91316cf63",
+      "generation": 3,
       "open_review": 0,
-      "producer_commit": "c25061610a09cb48687349863b4fb12adcd617f9",
-      "representatives": 25,
-      "representatives_sha256": "348c087906eb27cbc332bad76f4f32a1074e4625d0213fd4a61e915c5818746f",
-      "sequences": 71,
-      "state_sha256": "cf5669209b016c287735af0459f5080d6145f4308ef8c6faa027b69a062bfd96",
+      "producer_commit": "ea348766e74d1daed5e5d5b4a83fb4047f97c778",
+      "representative_alignments": {
+        "count": 28,
+        "omitted": [],
+        "representatives_sha256": "46503908e6299b88e8c391de7f9117b26ea4f6de7ae59dc0aaec198fe35fba2e",
+        "sha256": {
+          "aa": "da4c765ac74fc5bd336adcd4ffaa53510ca4bb759d62009d77b92b2b9d7a34ab",
+          "nt": "35c0cfc3089740b60cbe8777db65b46939d3591cc2c96689ebd801d4d00d0c9d"
+        },
+        "state_sha256": "8a42d55310fba6ab531b0a5b703097eeb8546c6d3604aeb0ebed477bf7768100"
+      },
+      "representatives": 28,
+      "representatives_sha256": "46503908e6299b88e8c391de7f9117b26ea4f6de7ae59dc0aaec198fe35fba2e",
+      "sequences": 85,
+      "state_sha256": "8a42d55310fba6ab531b0a5b703097eeb8546c6d3604aeb0ebed477bf7768100",
       "target_version": "2026.2",
-      "tree_generation": 2,
-      "tree_snapshot_sha256": "1390df20594367cefc75ca59ac3808472ed78040c1f8fe738bee6e0d717c43c6",
+      "tree_generation": 3,
+      "tree_snapshot_sha256": "6a0cae9dd37ce9799db2935cb33ef82748403426c3af82deb33755acf7197635",
       "tree_status": "current"
     },
     "Sadetorquevirus": {
