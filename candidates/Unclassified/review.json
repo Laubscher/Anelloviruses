@@ -1593,9 +1593,14 @@
       "reasons": [
         "missing_or_conflicting_species_metadata"
       ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
       "sequence_file": "sequences/72aa2a0f0d19ca544dfbd7adeee531792c043f26d01952c8ba97be31cd51e35b.fasta",
       "sequence_sha256": "72aa2a0f0d19ca544dfbd7adeee531792c043f26d01952c8ba97be31cd51e35b",
-      "status": "open"
+      "status": "superseded"
     },
     "07a903608d4294bc8c1b5f50386efb2c5c954311eb878c279cf202fb8eb73f83": {
       "accession": "KP343855",
@@ -2638,9 +2643,14 @@
       "reasons": [
         "missing_or_conflicting_species_metadata"
       ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
       "sequence_file": "sequences/d789428ba18d55b329b679c17dafa0db021a12324cf578fe03f05af121994575.fasta",
       "sequence_sha256": "d789428ba18d55b329b679c17dafa0db021a12324cf578fe03f05af121994575",
-      "status": "open"
+      "status": "superseded"
     },
     "0dc7456a333c67d6943c62bc06dd288dc580624ff79976d2f8f4be40871e2bb0": {
       "accession": "AB449392",
@@ -5317,9 +5327,14 @@
       "reasons": [
         "missing_or_conflicting_species_metadata"
       ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
       "sequence_file": "sequences/598b12987fc5761437131d47d8c5361583436dcf031befed9ad1eb787d193cbd.fasta",
       "sequence_sha256": "598b12987fc5761437131d47d8c5361583436dcf031befed9ad1eb787d193cbd",
-      "status": "open"
+      "status": "superseded"
     },
     "1ce1774c6e8dcdeadf40cc300372cc2e5589cf48a94fef9f361962c193ed7f6a": {
       "accession": "AB449535",
@@ -11017,9 +11032,14 @@
       "reasons": [
         "missing_or_conflicting_species_metadata"
       ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
       "sequence_file": "sequences/e36ddd659ebd127984ab526703934a94aa0afea5d7542cb23c24e78f669f3854.fasta",
       "sequence_sha256": "e36ddd659ebd127984ab526703934a94aa0afea5d7542cb23c24e78f669f3854",
-      "status": "open"
+      "status": "superseded"
     },
     "3abaefaf192dba4de71ced2b708f9f768e46c6fd52b871c89f6f8e9c1020693d": {
       "accession": "OZ285328",
@@ -21315,9 +21335,14 @@
       "reasons": [
         "missing_or_conflicting_species_metadata"
       ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
       "sequence_file": "sequences/f7bdc1ef543b13e93671dbfde93b9bd751b38bec69874d7ddbebbbd71d86564e.fasta",
       "sequence_sha256": "f7bdc1ef543b13e93671dbfde93b9bd751b38bec69874d7ddbebbbd71d86564e",
-      "status": "open"
+      "status": "superseded"
     },
     "72c6a9f6cbdcec21e576e97a5ccf9570cd6547541c26e2c68cc27984e2c416b5": {
       "accession": "AJ244130",
@@ -23348,9 +23373,14 @@
       "reasons": [
         "missing_or_conflicting_species_metadata"
       ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
       "sequence_file": "sequences/ee7909a81b4e951b1bbc7ea3e2c864f80d5838a7f6456bbe218143e0e5271379.fasta",
       "sequence_sha256": "ee7909a81b4e951b1bbc7ea3e2c864f80d5838a7f6456bbe218143e0e5271379",
-      "status": "open"
+      "status": "superseded"
     },
     "7cdb8a73fc9abb5ddc424460a5911a0ba84d8379fc7e1f23318fcc78cd1eb7ad": {
       "accession": "AF513361",
@@ -23785,9 +23815,14 @@
       "reasons": [
         "missing_or_conflicting_species_metadata"
       ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
       "sequence_file": "sequences/5622bc5e4775535ba84434d30903347cab31d87edfd892f92d919e62e6d8ecbf.fasta",
       "sequence_sha256": "5622bc5e4775535ba84434d30903347cab31d87edfd892f92d919e62e6d8ecbf",
-      "status": "open"
+      "status": "superseded"
     },
     "7f954a2ee8392e37a4fe4b8a67b39d57c9cb21e174afab8567983e0245426c1a": {
       "accession": "PP255606",
@@ -24507,9 +24542,14 @@
       "reasons": [
         "missing_or_conflicting_species_metadata"
       ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
       "sequence_file": "sequences/5622bc5e4775535ba84434d30903347cab31d87edfd892f92d919e62e6d8ecbf.fasta",
       "sequence_sha256": "5622bc5e4775535ba84434d30903347cab31d87edfd892f92d919e62e6d8ecbf",
-      "status": "open"
+      "status": "superseded"
     },
     "81d85ab5c28593fe6d705b82867fbe7f90c2d524e4ae4f3835f7be014a949561": {
       "accession": "AB355305",
@@ -27015,9 +27055,14 @@
       "reasons": [
         "missing_or_conflicting_species_metadata"
       ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
       "sequence_file": "sequences/ac535342730ceefd55d52bd7cb8f67005c91b56a4279d3787e52935fec120d0d.fasta",
       "sequence_sha256": "ac535342730ceefd55d52bd7cb8f67005c91b56a4279d3787e52935fec120d0d",
-      "status": "open"
+      "status": "superseded"
     },
     "8f1f87fd2d0cdae4837746eaf8d0c65574cfeec5dee6e94e102932a0bfdad09f": {
       "accession": "LC034760",
@@ -32278,9 +32323,14 @@
       "reasons": [
         "missing_or_conflicting_species_metadata"
       ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
       "sequence_file": "sequences/a8bfaa515f6636eb49be9d7bc0d2829cd1728fa18b5d99aefc079f5448814094.fasta",
       "sequence_sha256": "a8bfaa515f6636eb49be9d7bc0d2829cd1728fa18b5d99aefc079f5448814094",
-      "status": "open"
+      "status": "superseded"
     },
     "ac97fb591d633317153ccb6b3ae41484caacf64024e2672d79c0f8e416bc1c62": {
       "accession": "ON423632",
@@ -46870,9 +46920,14 @@
       "reasons": [
         "missing_or_conflicting_species_metadata"
       ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
       "sequence_file": "sequences/a9538b628714ccbb3647fb71c1548c7f3b21d5832cecc5ef148cb426490d3426.fasta",
       "sequence_sha256": "a9538b628714ccbb3647fb71c1548c7f3b21d5832cecc5ef148cb426490d3426",
-      "status": "open"
+      "status": "superseded"
     },
     "f7192f06d43f5b8a97f408b0e5022db75148ffbcb6e81a7ddc8b9e01402ed970": {
       "accession": "AB355279",
@@ -48485,9 +48540,14 @@
       "reasons": [
         "missing_or_conflicting_species_metadata"
       ],
+      "resolution": {
+        "action": "retry_metadata",
+        "registry_reason": "record_present",
+        "registry_status": "integrated"
+      },
       "sequence_file": "sequences/3d9ce518709c73d8307b42fc128e0cba1fcccebb20c8ec6f36f3c49e3b588872.fasta",
       "sequence_sha256": "3d9ce518709c73d8307b42fc128e0cba1fcccebb20c8ec6f36f3c49e3b588872",
-      "status": "open"
+      "status": "superseded"
     },
     "fe451157ded20a039811948a269c9cdda8ccb44643f08a5f45d3e02de0217ed0": {
       "accession": "OZ285114",

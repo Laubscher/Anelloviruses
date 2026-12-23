@@ -20,12 +20,12 @@
   },
   "method_sha256": "d03c2980f53401b95c464c8b29cc33eeda191767b1725a9e7f832fbd5eb5736f",
   "pages": {
-    "pairs-00000.tsv": "3e71c02f877cd767626124bcccc1243bf879904db81566c00245c867cf9e0ecc"
+    "pairs-00000.tsv": "0b0592f784233dae466af4254b618a14419c2457c4a66bce73945ca08a3bce83"
   },
-  "pair_count": 134,
-  "record_count": 42,
-  "records_sha256": "c50a675fe347d8af866c7831632bf3cb135667b943589c292e9a728de5facd05",
+  "pair_count": 138,
+  "record_count": 44,
+  "records_sha256": "dc44b31e41f30fcb5e74fff50fbda254c0769515e05c3633e9bff6126a97b220",
   "schema": "scanellome-pairwise-v1",
-  "state_sha256": "d6f85daf185b4dec364e68e34062462ad47b3b31981f2c36c12866cadcbdb364",
+  "state_sha256": "a5ba49f9157aff50a9236d0de8df8762a13e1768bc552bdb2b45e9c3920f82f8",
   "target_version": "2026.2"
 }

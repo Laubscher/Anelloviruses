@@ -250,5 +250,17 @@
     "representative": "MN768709",
     "sequence_sha256": "3131561760b8873c68976621fda4e5879393a8daacfaa98e776539a3b712c566",
     "status": "eligible"
+  },
+  "PZ726493": {
+    "record_sha256": "3c5c7d52a09e7407580b54c1fcebc8f67f250f5e191f3b82899092a8cc3d4f99",
+    "representative": "MN771248",
+    "sequence_sha256": "5622bc5e4775535ba84434d30903347cab31d87edfd892f92d919e62e6d8ecbf",
+    "status": "eligible"
+  },
+  "PZ726567": {
+    "record_sha256": "c7246645efa064aa8653092edc48da67940446e6fed3354b98a79529969f2d5c",
+    "representative": "MN771248",
+    "sequence_sha256": "5622bc5e4775535ba84434d30903347cab31d87edfd892f92d919e62e6d8ecbf",
+    "status": "eligible"
   }
 }
