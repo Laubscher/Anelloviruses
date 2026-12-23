@@ -1,14 +1,4 @@
 {
-  "ON706336": {
-    "genus": "",
-    "group": "",
-    "method": "partial",
-    "reference_count": 0,
-    "version": "ON706336.1",
-    "sequence_sha256": "9e267bcf1797efacf1f0ec8ef80b10fefa5b4bee59b8ee3c874ca94aae3711b7",
-    "candidate": "",
-    "identities": []
-  },
   "PX374564": {
     "genus": "Thetatorquevirus",
     "group": "",

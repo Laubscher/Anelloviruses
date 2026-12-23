@@ -113,28 +113,57 @@ def refresh_published(pages, files, catalog, current_states):
     return rebound
 
 
+def _replaced_review(checkout, files, prefix, genus, old_raw, new):
+    """A ledger-only refresh cannot retire ORF1 files from a published snapshot."""
+    from .candidate_pages import STATE_SCHEMA, _generation_change
+
+    name = prefix + "state.json"
+    prior = checkout / name
+    if name not in files or not prior.is_file():
+        return False
+    if prior.resolve() != prior.absolute():
+        raise ValueError("Unsafe published candidate state")
+    raw = prior.read_bytes()
+    before, after = json.loads(raw), json.loads(files[name])
+    if (new.get("schema") != "scanellome-candidate-review-v1" or new.get("genus") != genus
+            or not isinstance(new.get("records"), dict)
+            or any(s.get("schema") != STATE_SCHEMA or s.get("genus") != genus for s in (before, after))
+            or before.get("review_sha256") != sha(old_raw)
+            or after.get("review_sha256") != sha(files[prefix + "review.json"])):
+        raise ValueError("Unverified replacement of published review")
+    return _generation_change(before, after, sha(raw)) > 0
+
+
 def obsolete_downloads(checkout, files):
-    """Retire previously served raw FASTAs when a verified ledger replaces them."""
+    """Retire raw downloads and ORF1 files orphaned by a verified replacement."""
     obsolete = set()
     for genus in GENERA.values():
         prefix = "candidates/" + genus.lower() + "/"
         name = prefix + "review.json"
         if name not in files:
             continue
-        current = json.loads(files[name]).get("records", {})
+        replacement = json.loads(files[name])
+        current = replacement.get("records", {})
         retained = {row.get("sequence_file") for row in current.values()}
         retired = {row["sequence_sha256"] for key, row in current.items() if metadata_only(key, row)}
+        removed_orfs = {}
         previous = checkout / name
         if previous.resolve() != previous.absolute():
             raise ValueError("Unsafe prior review path")
         if previous.is_file():
-            old = json.loads(previous.read_bytes())
+            old_raw = previous.read_bytes()
+            old = json.loads(old_raw)
             if old.get("schema") == "scanellome-candidate-review-v1" and old.get("genus") == genus:
-                for row in old["records"].values():
+                removed = old["records"].keys() - current.keys()
+                if removed and not _replaced_review(checkout, files, prefix, genus, old_raw, replacement):
+                    removed.clear()
+                for key, row in old["records"].items():
                     digest = row.get("sequence_sha256", "")
-                    if (download_only(row) and re.fullmatch("[a-f0-9]{64}", digest)
+                    if ((download_only(row) or key in removed) and re.fullmatch("[a-f0-9]{64}", digest)
                             and row.get("sequence_file") == "sequences/" + digest + ".fasta"):
                         retired.add(digest)
+                        if not download_only(row):
+                            removed_orfs[digest] = (key, row)
                     elif not download_only(row):
                         retained.add(row.get("sequence_file"))
         for digest in retired:
@@ -144,7 +173,12 @@ def obsolete_downloads(checkout, files):
                 continue
             if path.is_symlink() or path.parent.is_symlink() or path.resolve() != path.absolute():
                 raise ValueError("Unsafe published review download")
-            (header, seq), = records(path.read_text(encoding="ascii"))
+            raw = path.read_bytes()
+            if digest in removed_orfs:
+                from .review_removal import _verified
+                if not _verified({relative: raw}, *removed_orfs[digest]):
+                    raise ValueError("Published review ORF1 changed")
+            (header, seq), = records(raw.decode("ascii"))
             if header != digest or sha(seq.encode()) != header:
                 raise ValueError("Published review download changed")
             obsolete.add(prefix + relative)

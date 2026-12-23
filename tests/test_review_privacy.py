@@ -167,3 +167,58 @@ def test_pages_cleanup_only_verified_downloads(tmp_path):
     path.write_bytes(b">different\nACGTA\n")
     with pytest.raises(ValueError, match="changed"):
         obsolete_downloads(tmp_path, publication)
+
+
+def _published_orf(tmp_path, shared=False):
+    prefix = "candidates/" + GENUS.lower() + "/"
+    review, files = empty_review(GENUS), {}
+    key = observe(review, files, kind="orf1")
+    name = review["records"][key]["sequence_file"]
+    if shared:
+        observe(review, files, kind="orf1", acc="XY123456")
+    previous = json_bytes(review)
+    state = dict(schema="scanellome-candidate-state-v1", genus=GENUS, target_version="2026.2",
+                 generation=5, review_sha256=sha(previous))
+    folder = tmp_path / prefix
+    (folder / "sequences").mkdir(parents=True)
+    (folder / name).write_bytes(files[name])
+    (folder / "review.json").write_bytes(previous)
+    (folder / "state.json").write_bytes(json_bytes(state))
+    del review["records"][key]
+    updated = json_bytes(review)
+    new = dict(state, generation=6, parent_state_sha256=sha(json_bytes(state)), review_sha256=sha(updated))
+    return prefix + name, {prefix + "review.json": updated, prefix + "state.json": json_bytes(new)}
+
+
+def test_pages_retire_only_orfs_removed_from_a_replaced_state(tmp_path):
+    name, publication = _published_orf(tmp_path)
+    path = tmp_path / name
+    other = path.with_name("0" * 64 + ".fasta")
+    other.write_bytes(path.read_bytes())
+    assert not obsolete_downloads(tmp_path, {})
+    for partial in publication.items():
+        assert not obsolete_downloads(tmp_path, dict([partial]))
+    assert not obsolete_downloads(tmp_path, publication | {name: path.read_bytes()})
+    assert obsolete_downloads(tmp_path, publication) == {name}
+    assert path.is_file() and other.is_file()
+    path.write_bytes(b">different\nACGTA\n")
+    with pytest.raises(ValueError, match="changed"):
+        obsolete_downloads(tmp_path, publication)
+
+
+def test_pages_preserve_shared_orf_after_one_accession_is_removed(tmp_path):
+    _, publication = _published_orf(tmp_path, shared=True)
+    assert not obsolete_downloads(tmp_path, publication)
+
+
+@pytest.mark.parametrize("side", ["old", "new"])
+def test_pages_do_not_retire_orfs_with_mismatched_ledgers(tmp_path, side):
+    name, publication = _published_orf(tmp_path)
+    ledger = "candidates/" + GENUS.lower() + "/review.json"
+    if side == "old":
+        (tmp_path / ledger).write_bytes((tmp_path / ledger).read_bytes() + b" ")
+    else:
+        publication[ledger] += b" "
+    with pytest.raises(ValueError, match="Unverified replacement"):
+        obsolete_downloads(tmp_path, publication)
+    assert (tmp_path / name).is_file()

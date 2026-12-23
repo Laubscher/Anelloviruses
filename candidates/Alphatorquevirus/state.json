@@ -1,22 +1,22 @@
 {
-  "all_sequences_sha256": "ea644c923a1fff8b82823cf2bd88baef29eb5f91bb6977f2534aa34090455c18",
-  "annotations_sha256": "4a91ae5d7270334885904f5d80c52a68a0a466f362bc43f6fbdaca2342d1043c",
-  "base_commit": "18de9b64f7ca9f0366c7c9c735827bf960eb05b5",
+  "all_sequences_sha256": "3dd828e0913c74be533befee69edeabd2fc7e1edf9200a580b15d61a4f9a0547",
+  "annotations_sha256": "cdaa02396baeaa0f3c6aad51580dcee6f175dc7c7752181ebeddc6109b25d1d0",
+  "base_commit": "f0661949626ff96b580e5e45979bebae4f87c941",
   "counts": {
-    "eligible_sequences": 7059,
-    "open_review": 41,
+    "eligible_sequences": 6724,
+    "open_review": 0,
     "representatives": 699,
-    "tree_sequences": 7065
+    "tree_sequences": 6730
   },
-  "generation": 11,
+  "generation": 12,
   "genus": "Alphatorquevirus",
-  "members_sha256": "e8ba51e77e8f6ca6f7ad00cba52b03cc6911e40a93d088393d673d9f412b6edf",
-  "parent_state_sha256": "44e15d4e92b0eaf494fd10347666ae9e05adb7f717ace62bf379784610a343ff",
+  "members_sha256": "b729382c333c3d3b0bbe83d72761a2493c15c9f3ddd8161e604da378d606ba6d",
+  "parent_state_sha256": "d54b56d73cecf5dcf94d01cd0b335f7c05ed92633203d5e80c0aef85f1e730cf",
   "representatives_sha256": "0a70a50911afb88efd10a8632119c00183b0e1254bffa4fb366615974ddf9001",
-  "review_sha256": "716aa86a9710e19a137e5b58c98a40006ec7f8776b356749d72cbca0d0a2c2cc",
-  "review_tsv_sha256": "25c1280599d61a569c3bad898cf315a897800c27d9b5e210f3bbef7c01cad2af",
-  "samples_sha256": "b2593185b3c307dfc61c6347665cbba2506ff502e59a73223788a817b2e9220f",
+  "review_sha256": "9b4f918946d0675bf3510f839b847f95674f221783ce5d6e892c51c9e49e0a88",
+  "review_tsv_sha256": "014501dff3befb9594287b070d75d547653541b3767f730a79d0c098a59b6960",
+  "samples_sha256": "1799b2e5d6d9b27d89b06848068dcdc32efe11db0519f9a873655860d062c4b3",
   "schema": "scanellome-candidate-state-v1",
   "target_version": "2026.2",
-  "tree_snapshot_sha256": "1aff6b96aa47a7957a670f3f2e7d1404b2022a0194ab9b5ce6236ff6cd9c6eac"
+  "tree_snapshot_sha256": "9c175304a9fded19ff841a0ec3b8edba1d4dbd902f842b4e3c8fc3083ee42c95"
 }

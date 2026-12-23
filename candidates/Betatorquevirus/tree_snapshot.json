@@ -4,7 +4,7 @@
   ],
   "fasta": "candidate_sequences.fasta",
   "groups": {
-    "A": 1392,
+    "A": 1391,
     "B": 346,
     "C": 246,
     "D": 1236,
@@ -13,7 +13,7 @@
     "G": 1823,
     "H": 376,
     "J": 414,
-    "K": 1525,
+    "K": 1524,
     "NA": 44
   },
   "omitted_records": [],
@@ -5115,5 +5115,5 @@
     "PZ934702"
   ],
   "schema": "scanellome-candidate-tree-snapshot-v1",
-  "sha256": "f174ab84e94ee52d86e8be28c4f77dacc1338518dee2fe64eea7a36056da6de6"
+  "sha256": "9e607020159ff6bb8cc3827f3e761be781c3c59bf28a34f626fe8b5efb1b8edd"
 }
