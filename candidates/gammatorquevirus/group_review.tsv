@@ -1,2 +1,3 @@
-status	accession	species	assigned_group	surrounding_group	representative	clade_support
-no_flag						
+status	accession	species	assigned_group	surrounding_group	representative	topology	sh_like
+no_flag						nt	
+no_flag						aa	
